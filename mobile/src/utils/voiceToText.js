@@ -11,7 +11,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Platform, Alert } from 'react-native';
-import logger from './logger';
+import { logger } from './logger';
 import { notify } from '../lib/notify';
 
 /**

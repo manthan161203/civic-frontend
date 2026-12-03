@@ -4,6 +4,8 @@ import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { adminApi } from '../../src/api/index';
 import { DashboardSkeleton } from '../../src/components/ui/SkeletonLoaders';
 import { logger } from '../../src/lib/logger';
+import { toApiError } from '../../src/api/errors';
+import { ErrorPanel } from '../../src/components/ui/AsyncBoundary';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   LineChart, Line, PieChart, Pie, Cell, Legend,
