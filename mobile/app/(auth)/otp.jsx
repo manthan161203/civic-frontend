@@ -3,14 +3,20 @@ import {
   View, Text, TextInput, TouchableOpacity,
   StyleSheet, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { authApi } from '../../src/api/auth';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
+import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
 
 export default function OtpScreen() {
   const router = useRouter();
-  const { phone, devOtp } = useLocalSearchParams();
+  const { phone, devOtp, clear: clearHandoff } = useOtpHandoffStore();
+
+  // Opened without a phone (a web reload, or a typed URL): start over at login.
+  useEffect(() => {
+    if (!phone) router.replace('/(auth)/login');
+  }, [phone, router]);
   const { setSession, user } = useAuthStore();
   const { addToast } = useUiStore();
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
@@ -57,6 +63,7 @@ export default function OtpScreen() {
     try {
       const { data } = await authApi.verifyOtp(phone, code);
       await setSession(data.access_token, data.refresh_token);
+      clearHandoff();
       addToast('Signed in successfully', 'success');
       // Route based on role after store updates user
       // useAuthStore will trigger _layout re-render which routes to correct tab

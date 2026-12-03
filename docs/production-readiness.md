@@ -43,22 +43,22 @@ Decisions taken with the project owner:
     breaks voice input
 - [ ] Commit the local fix to `mobile/src/components/AIInsightWidgets.jsx` (the `COLORS.` prefix).
 - [ ] Found in the browser check on 2026-12-03 (each needs a test or lint rule first):
-  - admin Issues search does nothing: the page sends `search`, `GET /admin/issues` has no such
+  - [x] admin Issues search does nothing: the page sends `search`, `GET /admin/issues` has no such
     parameter (backend P2)
-  - admin Worker complaints shows every worker as "Unknown": the page reads `worker_name`, the
+  - [x] admin Worker complaints shows every worker as "Unknown": the page reads `worker_name`, the
     API returns only `worker_id`
-  - admin Geofences: a `<div>` inside a `<p>` (hydration error) in the zone card
-  - mobile citizen Announcements always fails and the home search silently does nothing: both
+  - [x] admin Geofences: a `<div>` inside a `<p>` (hydration error) in the zone card
+  - [x] mobile citizen Announcements always fails and the home search silently does nothing: both
     endpoints return 500 (backend P2, `apply_pagination(...).all()`)
-  - mobile issue detail shows "0 comments, be the first" when the comments request got a 403
-  - mobile citizen Map spins forever without location permission; fall back to the saved home
+  - [x] mobile issue detail shows "0 comments, be the first" when the comments request got a 403
+  - [x] mobile citizen Map spins forever without location permission; fall back to the saved home
     location and add a timeout
-  - mobile setup: address search fails silently when geocoding is unavailable
+  - [x] mobile setup: address search fails silently when geocoding is unavailable
   - mobile worker Rewards: a stray text node `.` inside a `<View>` (crashes on native). Not in
     `rewards.jsx` itself; reproduce with the component stack to find the source
   - worker numbers disagree between Profile (0 completed), Tasks (2 completed), Performance
     (110 pts, #10) and Rewards (10 pts, #19); settle in the P4 rewards/leaderboard work
-  - `/otp?phone=...&devOtp=...` puts the phone number and the dev OTP in the URL and browser
+  - [x] `/otp?phone=...&devOtp=...` puts the phone number and the dev OTP in the URL and browser
     history; pass them in router state instead
 - [ ] The rest of the 17 admin ESLint errors (`react-hooks/set-state-in-effect`,
       `react/no-unescaped-entities`, `react-hooks/refs`).

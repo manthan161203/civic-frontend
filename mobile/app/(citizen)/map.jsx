@@ -6,6 +6,19 @@ import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { issuesApi } from '../../src/api/issues';
+import { useAuthStore } from '../../src/store/authStore';
+import { logger } from '../../src/utils/logger';
+
+// How long to wait for a GPS fix before falling back to the saved home
+// location. A permission prompt nobody answers never resolves at all.
+const LOCATION_TIMEOUT_MS = 8000;
+
+function withTimeout(promise, timeoutMs) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('Location timed out')), timeoutMs)),
+  ]);
+}
 
 const STATUS_COLORS = {
   open: '#ef4444',
@@ -30,13 +43,34 @@ export default function MapScreen() {
     setLoading(true);
     setError(null);
     try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setError('Location access required to view nearby issues');
+      // The live position when it is available in time; otherwise the home
+      // location saved at setup. The screen used to spin forever when the
+      // permission prompt went unanswered, and showed nothing when it was denied.
+      let coords = null;
+      try {
+        const { status } = await withTimeout(
+          Location.requestForegroundPermissionsAsync(),
+          LOCATION_TIMEOUT_MS,
+        );
+        if (status === 'granted') {
+          const position = await withTimeout(Location.getCurrentPositionAsync({}), LOCATION_TIMEOUT_MS);
+          coords = position.coords;
+        }
+      } catch (locationError) {
+        logger.warn('CitizenMap', 'No live location, using the saved home location', locationError);
+      }
+      if (!coords) {
+        const { user } = useAuthStore.getState();
+        if (user?.latitude != null && user?.longitude != null) {
+          coords = { latitude: user.latitude, longitude: user.longitude };
+        }
+      }
+      if (!coords) {
+        setError('Turn on location access, or set your home location in Profile, to see nearby issues.');
         setLoading(false);
         return;
       }
-      const loc = await Location.getCurrentPositionAsync({});
+      const loc = { coords };
       setUserLocation(loc.coords);
       const { data } = await issuesApi.nearby({
         lat: loc.coords.latitude,
