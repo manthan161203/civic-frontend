@@ -6,13 +6,8 @@ import { authApi, locationsApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
+import { getRoleLabel } from '@civic/domain';
 
-const ROLE_LABELS = {
-  admin: 'Super Admin',
-  district_admin: 'District Admin',
-  taluka_admin: 'Taluka Admin',
-  ward_admin: 'Ward Admin',
-};
 
 const ROLE_COLORS = {
   admin: 'bg-accent-soft text-accent',
@@ -114,7 +109,7 @@ function ProfileInfo() {
           <div className="text-lg font-bold text-ink">{user?.name || '—'}</div>
           <div className="text-sm text-ink-subtle">{user?.phone}</div>
           <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-xs font-semibold ${ROLE_COLORS[user?.role] || 'bg-surface-alt text-ink-muted'}`}>
-            {ROLE_LABELS[user?.role] || user?.role}
+            {getRoleLabel(user?.role)}
           </span>
         </div>
       </div>

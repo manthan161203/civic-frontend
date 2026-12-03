@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { locationsApi } from '../api/locations';
 import { authApi } from '../api/auth';
 import LoadingButton from './LoadingButton';
+import { isValidEmail } from '@civic/domain';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -131,7 +132,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   }, [taluka]);
 
   const validateEmail = (email) => {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    return isValidEmail(email);
   };
 
   const handleSave = async () => {

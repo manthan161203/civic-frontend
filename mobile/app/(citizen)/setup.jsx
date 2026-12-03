@@ -17,6 +17,7 @@ import { locationsApi } from '../../src/api/locations';
 import { reverseGeocode, forwardGeocode } from '../../src/utils/geocode';
 import { notify, notifyError } from '../../src/lib/notify';
 import haptics from '../../src/lib/haptics';
+import { isValidEmail } from '@civic/domain';
 
 /**
  * Validation lives beside the field it is about.
@@ -142,7 +143,7 @@ export default function SetupScreen() {
     const found = {};
     if (!name.trim()) found.name = 'Enter your full name.';
     if (!email.trim()) found.email = 'Enter your email address.';
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) found.email = 'Check this address — it does not look right.';
+    else if (!isValidEmail(email)) found.email = 'Check this address — it does not look right.';
     if (!wardObj) found.ward = 'Choose the ward you live in.';
     if (!lat || !lon) found.location = 'Set your home with GPS, search, or by dragging the pin.';
 

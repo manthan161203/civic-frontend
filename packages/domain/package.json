@@ -1,0 +1,12 @@
+{
+  "name": "@civic/domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Labels, rules and formats both Civic apps share, defined once.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "sideEffects": false
+}

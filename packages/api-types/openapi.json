@@ -137,6 +137,52 @@
         "title": "AdminSetupRequest",
         "type": "object"
       },
+      "ApiResponse_dict_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[dict]",
+        "type": "object"
+      },
       "AssignWorker": {
         "description": "Request body for ``POST /admin/issues/{id}/assign`` and ``POST /admin/issues/{id}/reassign``.\n\nAttributes:\n    worker_id: UUID of the worker to assign to the issue. Must be an active worker.",
         "properties": {
@@ -1317,6 +1363,42 @@
           "updated_at"
         ],
         "title": "DisputeResponse",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "description": "One problem with the request: which field (if any) and what is wrong.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "ErrorDetail",
         "type": "object"
       },
       "FlagRequest": {
@@ -9435,6 +9517,27 @@
         "summary": "List Public Announcements",
         "tags": [
           "Features"
+        ]
+      }
+    },
+    "/api/v1/meta": {
+      "get": {
+        "operationId": "get_api_meta_api_v1_meta_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "API version, for clients deciding between /api/v1 and the legacy paths",
+        "tags": [
+          "Meta"
         ]
       }
     },
