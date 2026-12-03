@@ -718,6 +718,17 @@
             "format": "uuid",
             "title": "Worker Id",
             "type": "string"
+          },
+          "worker_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Name"
           }
         },
         "required": [
@@ -6924,6 +6935,25 @@
               "description": "Drill-down for the insights screen: low_confidence | poor_resolution",
               "title": "Ai Flag"
             }
+          },
+          {
+            "description": "Case-insensitive match on description, address, ward",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Case-insensitive match on description, address, ward",
+              "title": "Search"
+            }
           }
         ],
         "responses": {
@@ -10303,7 +10333,7 @@
     },
     "/chat": {
       "post": {
-        "description": "Chat with the multilingual civic assistant.\n\nThe AI responds in the same language the user writes in (English / Hindi / Gujarati).\nOptionally pass ``issue_id`` to ground the conversation around a specific complaint.\n\nThe AI can answer questions about:\n- Issue status, timeline, and next steps\n- How to report issues or track existing ones\n- Civic information and responsibilities\n- Rewards and gamification features\n- Ward, taluka, and district information\n\nRole-based issue access:\n- **Citizens**: can only reference their own issues.\n- **Workers**: can only reference their assigned issues.\n- **Admins**: can reference any issue.\n\nReturns:\n    ``ChatResponse`` with the AI's reply.\n\nRaises:\n    401: Not authenticated.\n    500: AI service unavailable.",
+        "description": "Chat with the multilingual civic assistant.\n\nThe AI responds in the same language the user writes in (English / Hindi / Gujarati).\nOptionally pass ``issue_id`` to ground the conversation around a specific complaint.\n\nThe AI can answer questions about:\n- Issue status, timeline, and next steps\n- How to report issues or track existing ones\n- Civic information and responsibilities\n- Rewards and gamification features\n- Ward, taluka, and district information\n\nRole-based issue access:\n- **Citizens**: can only reference their own issues.\n- **Workers**: can only reference their assigned issues.\n- **Admins**: can reference issues inside their jurisdiction.\n\nReturns:\n    ``ChatResponse`` with the AI's reply.\n\nRaises:\n    401: Not authenticated.\n    500: AI service unavailable.",
         "operationId": "civic_chat_chat_post",
         "requestBody": {
           "content": {
@@ -11190,7 +11220,7 @@
     },
     "/issues/{issue_id}": {
       "get": {
-        "description": "Get a single issue by its UUID.\n\nCitizens can view any issue. Workers can only view their assigned issues. Admins can view any issue.\n\nReturns:\n    ``IssueResponse`` with all fields including AI analysis and photos.\n\nRaises:\n    404: Issue not found.",
+        "description": "Get a single issue by its UUID.\n\nCitizens can view any issue. Workers can only view their assigned issues. Admins can view issues inside their jurisdiction.\n\nReturns:\n    ``IssueResponse`` with all fields including AI analysis and photos.\n\nRaises:\n    404: Issue not found.",
         "operationId": "get_issue_issues__issue_id__get",
         "parameters": [
           {
@@ -11688,7 +11718,7 @@
     },
     "/issues/{issue_id}/disputes": {
       "get": {
-        "description": "Get all disputes for an issue.",
+        "description": "Get all disputes for an issue.\n\nCitizens see disputes on their own issues, workers on issues assigned to\nthem, admins on issues inside their jurisdiction.",
         "operationId": "get_issue_disputes_issues__issue_id__disputes_get",
         "parameters": [
           {

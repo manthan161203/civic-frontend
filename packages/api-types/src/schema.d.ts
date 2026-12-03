@@ -1187,6 +1187,9 @@ export interface paths {
         /**
          * Get Issue Disputes
          * @description Get all disputes for an issue.
+         *
+         *     Citizens see disputes on their own issues, workers on issues assigned to
+         *     them, admins on issues inside their jurisdiction.
          */
         get: operations["get_issue_disputes_issues__issue_id__disputes_get"];
         put?: never;
@@ -1706,7 +1709,7 @@ export interface paths {
          * Get Issue
          * @description Get a single issue by its UUID.
          *
-         *     Citizens can view any issue. Workers can only view their assigned issues. Admins can view any issue.
+         *     Citizens can view any issue. Workers can only view their assigned issues. Admins can view issues inside their jurisdiction.
          *
          *     Returns:
          *         ``IssueResponse`` with all fields including AI analysis and photos.
@@ -4077,7 +4080,7 @@ export interface paths {
          *     Role-based issue access:
          *     - **Citizens**: can only reference their own issues.
          *     - **Workers**: can only reference their assigned issues.
-         *     - **Admins**: can reference any issue.
+         *     - **Admins**: can reference issues inside their jurisdiction.
          *
          *     Returns:
          *         ``ChatResponse`` with the AI's reply.
@@ -4966,6 +4969,8 @@ export interface components {
              * Format: uuid
              */
             worker_id: string;
+            /** Worker Name */
+            worker_name?: string | null;
             /**
              * Citizen Id
              * Format: uuid
@@ -9758,6 +9763,8 @@ export interface operations {
                 is_blocked?: boolean | null;
                 /** @description Drill-down for the insights screen: low_confidence | poor_resolution */
                 ai_flag?: string | null;
+                /** @description Case-insensitive match on description, address, ward */
+                search?: string | null;
             };
             header?: never;
             path?: never;
