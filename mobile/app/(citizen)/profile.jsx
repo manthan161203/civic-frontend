@@ -673,7 +673,7 @@ export default function ProfileScreen() {
               }
             }
           } catch (err) {
-            console.error('Error loading locations:', err);
+            logger.error('CitizenProfile', 'Error loading locations', err);
           }
           
           setEditModal(true); 

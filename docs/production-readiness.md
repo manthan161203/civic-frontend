@@ -54,7 +54,8 @@ Decisions taken with the project owner:
   - mobile citizen Map spins forever without location permission; fall back to the saved home
     location and add a timeout
   - mobile setup: address search fails silently when geocoding is unavailable
-  - mobile worker Rewards: a stray text node `.` inside a `<View>` (crashes on native)
+  - mobile worker Rewards: a stray text node `.` inside a `<View>` (crashes on native). Not in
+    `rewards.jsx` itself; reproduce with the component stack to find the source
   - worker numbers disagree between Profile (0 completed), Tasks (2 completed), Performance
     (110 pts, #10) and Rewards (10 pts, #19); settle in the P4 rewards/leaderboard work
   - `/otp?phone=...&devOtp=...` puts the phone number and the dev OTP in the URL and browser
@@ -68,14 +69,14 @@ Decisions taken with the project owner:
   - turn on `autoIncrement`
   - move `cli.appVersionSource` out of `expo.extra`
 - [ ] The production guard in `mobile/app.config.js` must also reject `http://` and emulator hosts.
-- [ ] Error boundaries: admin `app/error.js` and `app/global-error.js`, mobile expo-router
+- [x] Error boundaries: admin `app/error.js` and `app/global-error.js`, mobile expo-router
       `ErrorBoundary`.
-- [ ] Startup keeps the session when offline (`admin/src/store/authStore.js`,
+- [x] Startup keeps the session when offline (`admin/src/store/authStore.js`,
       `mobile/src/store/authStore.js`). Fix the mobile `setSession` path that leaves
       `isAuthenticated: true` with `user: null`.
-- [ ] Stop retrying POST, PATCH and DELETE on 5xx and timeouts (`admin/src/api/http.js`). Today a
+- [x] Stop retrying POST, PATCH and DELETE on 5xx and timeouts (`admin/src/api/http.js`). Today a
       single timeout can send a geofence broadcast three times.
-- [ ] Remove the leftover `console.log` calls (`disputes/page.js:237`, `custom-types/page.js:42,182`).
+- [x] Remove the leftover `console.log` calls (`disputes/page.js:237`, `custom-types/page.js:42,182`).
 
 ## P3. Shared foundation
 

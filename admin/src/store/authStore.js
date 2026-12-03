@@ -2,6 +2,7 @@
 import { create } from 'zustand';
 import { authApi } from '../api/index';
 import { tokens } from '../api/http';
+import { toApiError } from '../api/errors';
 import { isAdminUser } from '../api/permissions';
 
 /**
@@ -41,10 +42,11 @@ export const useAuthStore = create((set, get) => ({
       }
 
       set({ user: data, isAuthenticated: true, isLoading: false, deniedReason: null });
-    } catch {
-      // Either an expired session the transport could not refresh, or a network
-      // problem. Either way there is nothing to restore.
-      tokens.clear();
+    } catch (error) {
+      // Only an ended session (a refresh that failed with 401) clears the
+      // tokens. A network blip or a backend restart used to sign the admin out
+      // too; now the tokens survive and the next load restores the session.
+      if (toApiError(error).isSessionEnded) tokens.clear();
       set({ isLoading: false, isAuthenticated: false, user: null });
     }
   },

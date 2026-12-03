@@ -60,11 +60,11 @@ export default function WorkerLayout() {
         if (!cancelled) {
           workersApi.updateLocation(pos.coords.latitude, pos.coords.longitude)
             .catch(err => {
-              console.error('Failed to update location:', err.message);
+              logger.warn('WorkerLayout', 'Failed to update location', err);
             });
         }
       } catch (err) {
-        console.error('Location tracking error:', err.message);
+        logger.warn('WorkerLayout', 'Location tracking error', err);
       }
     };
 

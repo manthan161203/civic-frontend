@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, ActivityIndicator, Alert } from 'react-native';
+import { AppState, ActivityIndicator, Alert, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useAuthStore, registerPushToken } from '../src/store/authStore';
 import { onSessionEnded } from '../src/api/client';
 import { startNetworkMonitoring, stopNetworkMonitoring } from '../src/api/networkStatus';
@@ -15,6 +15,8 @@ import { assertConfig } from '../src/config/env';
 // actually enforces.
 import { ADMIN_ROLES } from '@civic/api-types';
 import Toast from '../src/components/Toast';
+import { logger } from '../src/utils/logger';
+import { Colors } from '../src/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -39,6 +41,36 @@ if (!__DEV__ && CONFIG_PROBLEMS.some((p) => p.level === 'error')) {
 }
 
 
+
+/**
+ * Shown by expo-router when any screen throws while rendering, instead of a
+ * blank screen (or, on device, a crash back to the home screen).
+ *
+ * @param {{ error: Error, retry: () => Promise<void> }} props
+ */
+export function ErrorBoundary({ error, retry }) {
+  useEffect(() => {
+    logger.error('ErrorBoundary', 'A screen failed to render', error);
+  }, [error]);
+
+  return (
+    <View style={errorStyles.container} accessibilityRole="alert">
+      <Text style={errorStyles.title}>Something went wrong on this screen</Text>
+      <Text style={errorStyles.body}>It has been logged. Try again, or go back and reopen it.</Text>
+      <TouchableOpacity style={errorStyles.button} onPress={retry}>
+        <Text style={errorStyles.buttonText}>Try again</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const errorStyles = StyleSheet.create({
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: Colors.white },
+  title: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center' },
+  body: { marginTop: 8, fontSize: 14, color: Colors.textMuted, textAlign: 'center' },
+  button: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, backgroundColor: Colors.citizen },
+  buttonText: { color: Colors.white, fontWeight: '600' },
+});
 
 export default function RootLayout() {
   const { isLoading, isAuthenticated, mustChangePassword, initSession } = useAuthStore();
