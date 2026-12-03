@@ -1,0 +1,183 @@
+# CLAUDE.md: civic-frontend
+
+Rules for working in this repo. They apply to every new edit and every new file; code that breaks
+a rule is fixed when it is touched. If a rule is unclear or blocks a task, ask instead of working
+around it. Keep this file true: when a change makes something here wrong, fix it in the same change.
+`admin/CLAUDE.md` adds Next.js 16 rules for the admin app (read `node_modules/next/dist/docs/`
+before writing Next code).
+
+## 1. Overview
+
+Clients for the Civic issue platform (backend: `civic-backend`). One npm workspace with one
+lockfile (`package-lock.json` at the root) and three packages:
+
+| Package | What | Stack |
+|---|---|---|
+| `admin/` | Web console for state, district, taluka and ward admins | Next.js 16 App Router, React 19.1, zustand, TanStack Query, Tailwind v4, Jest |
+| `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 54, expo-router, React Native + react-native-web, zustand, expo-secure-store |
+| `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
+
+Both apps pin React to exactly 19.1.0, because React Native 0.81 needs that version and the
+workspace must hold a single React. Upgrade React only together with Expo.
+
+Both apps are plain JavaScript today and are moving to TypeScript. The roadmap and its checklist
+live in [docs/production-readiness.md](docs/production-readiness.md). Section 4 describes the code
+as it is now; section 5 describes where new code goes.
+
+## 2. Commands
+
+```bash
+make help              # every target, with a one-line description
+make install           # npm ci for the whole workspace, from the root package-lock.json
+make run-admin         # http://localhost:3000 (needs admin/.env.local: NEXT_PUBLIC_API_URL=http://localhost:8000)
+make run-mobile-web    # http://localhost:8081 (needs mobile/.env: EXPO_PUBLIC_API_URL)
+make run-mobile        # Expo Go on a phone on the same Wi-Fi
+make lint              # ESLint, both apps; red until roadmap P2 fixes the known crash bugs
+make typecheck         # tsc --noEmit in admin, mobile and packages/api-types
+make test              # admin Jest (137 tests); the live suite needs RUN_LIVE_API_TESTS=1
+make build-admin / build-mobile-web     # production build smoke tests
+make api-types         # regenerate packages/api-types from the backend checkout (BACKEND_DIR)
+make api-types-check   # fail if the committed types are stale; no backend server needed
+make check             # everything CI runs, one step at a time
+```
+
+Add a dependency with `npm install <name> --workspace admin` (or `mobile`), never inside an app
+folder on its own, and ask first (rule 3).
+
+Never save a new `tsconfig.json` or `package.json` while `next dev` is running: Next "helpfully"
+runs `npm install` on its own, which rewrites `admin/package.json` and the lockfile. Stop the dev
+server first.
+
+## 3. Rules for Claude
+
+1. **Never commit or push unless the user asks.** Approval for one commit does not cover the next.
+2. **Commits and PRs carry no attribution:** no `Co-Authored-By:`, no "Generated with Claude Code".
+   Subjects use Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `build`, `ci`,
+   `chore`, `perf`), optionally scoped (`fix(mobile): ...`), the body is bullet points, and commits
+   are small. Work happens on feature branches off `development`.
+3. **Ask before:** adding or removing a dependency, changing `packages/*`, changing app config
+   (`app.config.js`, `eas.json`, `next.config.mjs`, `metro.config.js`), or adding a top-level folder.
+4. Change only what the task needs. No unrelated refactors or reformatting.
+5. Follow existing patterns before inventing new ones; when a convention changes, update this file.
+6. **When something is removed, remove everything only it used** in the same change: screens,
+   components, API functions, query keys, constants, env keys (plus `.env.example`), tests and doc
+   references. Then grep for the removed names.
+7. After changes run lint and the affected tests, and report the results honestly, failures included.
+8. **The user's PC must never hang.** Run installs, builds, test suites and dev servers one at a
+   time under `nice -n 19 ionice -c3`; give Node builds `NODE_OPTIONS=--max-old-space-size=2048`.
+9. Work only the user can do (Google Cloud, Firebase, Expo/EAS, GitHub settings, keys) goes into a
+   numbered task file in `~/civic-tasks-for-me/`. Never read secrets from email or type them into
+   web forms. For browser checks use the Chrome profile `manthanlp3204@gmail.com`.
+
+## 4. Architecture (current)
+
+- **API clients:** `admin/src/api/http.js` and `mobile/src/api/client.js` are near-copies. Each has
+  one axios instance, a Bearer token, `X-Request-ID`, one shared refresh call on 401 (with a
+  `NO_REFRESH` list), an `onSessionEnded` event, and `withRetry` (3 attempts, backoff, only when
+  `ApiError.retryable`). Errors are always `ApiError` (`src/api/errors.js`); show them with
+  `getErrorMessage` / `getFieldErrors`.
+- **Token storage:** admin uses `localStorage`; mobile uses `mobile/src/api/secureStorage.js`
+  (expo-secure-store on devices, `sessionStorage` on web).
+- **Domain API modules:** admin `admin/src/api/index.js` (`authApi`, `adminApi`, `locationsApi`,
+  `publicApi`); mobile `mobile/src/api/<domain>.js`. Admin query keys live in
+  `admin/src/api/queryKeys.js`.
+- **Role routing:** admin `AuthGuard` in `admin/src/lib/providers.js` with `canVisit` from
+  `admin/src/api/permissions.js`; mobile in `mobile/app/_layout.jsx` (login, change password,
+  citizen setup, `ADMIN_ROLES` to `/admin-blocked`, worker tabs). Both read `ADMIN_ROLES` and
+  `ENDPOINT_ACCESS` from `@civic/api-types`.
+- **Mobile config:** `APP_ENV` (development, staging, production) selects names, bundle id, API URL
+  and cleartext in `mobile/app.config.js`; values reach code only through `mobile/src/config/env.js`.
+- **Mobile offline:** `mobile/src/api/offlineQueue.js` queues actions in AsyncStorage and replays
+  them to `POST /sync`, deduplicated by `client_id`.
+- **Styling:** admin uses Tailwind v4 tokens (`admin/app/globals.css`) and primitives in
+  `admin/src/components/ui/`; mobile uses `StyleSheet.create` with tokens in `mobile/src/theme.js`.
+- **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports
+  only: `logger`, `addLogSink`).
+- **Admin pages come in two styles.** New-style pages use TanStack Query, `@/` imports and ui
+  primitives (issues, workers, admins, citizens, ...). Legacy pages fetch in `useEffect` with
+  relative imports (announcements, map, locations, analytics, ...). New work follows the new style.
+
+## 5. Target architecture (new code goes here)
+
+Decided 2026-12-03: TypeScript everywhere, the backend's `/api/v1` with one response envelope, and
+phased delivery where the apps keep working after every PR.
+
+```
+package.json               npm workspaces: admin, mobile, packages/*  (one lockfile)
+packages/api-types/        generated types (unchanged role)
+packages/api-client/       TS: axios core, pluggable token storage, envelope unwrap, refresh, ApiError
+packages/domain/           TS: status/priority/role labels and colors, phone + email validation, dates
+admin/src/features/<domain>/   api.ts, queries.ts (query keys), components/, hooks/
+admin/src/shared/              ui primitives, lib
+admin/app/**/page.tsx          thin: renders a feature screen
+mobile/src/features/<domain>/  api.ts, hooks/, components/
+mobile/app/**                  thin expo-router files
+```
+
+- Each feature folder moves to TypeScript when it is restructured. `tsconfig` is strict, with
+  `allowJs` only until the migration ends.
+- Every value duplicated between the apps today (role labels, status colors, phone regex, date
+  formatting, the HTTP layer) has exactly one home in `packages/`.
+- Admin pages all use TanStack Query. Mobile adopts TanStack Query too, which is an ask-first
+  dependency.
+
+## 6. Invariants (do not break)
+
+- Never edit generated files in `packages/api-types/src` (`schema.d.ts`, `models.d.ts`,
+  `endpoint-access.js`). Regenerate them instead. `field-access.js` is maintained by hand.
+- Follow `packages/api-types/README.md`:
+  - build no UI on `IssueUpdate.priority` or `department`, because the backend ignores them
+  - never offer `is_internal` on mobile
+  - never share a comment cache between the two apps
+- Client code reads only `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` values, and never a secret. Never commit
+  `.env`, `.env.local` or `credentials/`.
+- Mobile tokens go only through `secureStorage`.
+- Never retry a request that is not idempotent (POST, PATCH, DELETE) unless it carries an
+  idempotency key. A timeout must not send a broadcast twice.
+- New colors come from theme tokens (`mobile/src/theme.js`, admin Tailwind tokens), never hex literals.
+- Keep `mobile/metro.config.js` hierarchical lookup on (do not set `disableHierarchicalLookup`).
+- The mobile production build refuses a local API URL (`mobile/app.config.js`). Never weaken that.
+
+## 7. Conventions
+
+- **Names say what a thing is or does, in full words.** camelCase for variables and functions,
+  PascalCase for components and types, UPPER_SNAKE_CASE for constants. Components live in files named
+  after them.
+- **Function prefixes:** `get`/`fetch` read, `create`/`update`/`delete` write, `is`/`has`/`can`/
+  `should` return a boolean, `build`/`parse`/`format`/`validate` transform. Hooks start with `use`.
+- **Banned names:** `data` (unless it is a query result), `temp`, `obj`, `val`, `res`, `info`,
+  `item` when a better noun exists, single letters except `i`/`j` in short loops.
+- **Units in names:** `timeoutMs`, `radiusKm`, `fileSizeBytes`. Booleans read as yes/no questions.
+- Imports use the `@/` alias, not `../../src/...`.
+- No `console.log`; use the app's logger. No empty `catch {}`: handle the error or explain why not.
+- User-facing errors go through `notify` / `notifyError` (mobile) or `addToast` (admin).
+- Comments explain why, in plain full sentences. No commented-out code.
+
+## 8. Testing
+
+- Admin: Jest with jsdom (`admin/jest.config.js`, `admin/jest.setup.js`), tests in
+  `admin/__tests__/`. Mobile has no tests yet; it is covered by ESLint (`mobile/eslint.config.js`),
+  `tsc` and the web export smoke build.
+- Both ESLint configs turn on `no-undef` and `react/jsx-no-undef`; mobile also turns on
+  `import/default`, which only works because `mobile/tsconfig.json` sets `esModuleInterop: false`.
+  Admin cannot: Next forces `esModuleInterop: true`. Never switch these off to make lint pass.
+- Every bug fix ships with a test or a lint rule that would have caught it.
+- Check UI changes in the browser before calling them done: admin at `:3000`, mobile web at `:8081`
+  in Chrome device mode, with no console errors.
+
+## 9. Things not to do
+
+- Do not add code to `admin/src/api/index.js` or new legacy-style pages; new work goes in feature folders.
+- Do not create new `.js` / `.jsx` files once a folder has moved to TypeScript.
+- Do not hardcode `localhost:8000` or other URLs; read them from env config.
+- Do not install `expo-cli` globally; use `npx expo`.
+- Do not trust `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md`, the `INTEGRATION_GUIDE.md` files or the
+  package READMEs as current; they are rewritten in roadmap P6.
+
+## 10. Rule history
+
+- 2026-12-03: roadmap P1 tooling: npm workspaces with one lockfile, React 19.1.0 in both apps,
+  root `Makefile`, `tsconfig.json` (strict, `allowJs`) in both apps, mobile ESLint, CI.
+- 2026-12-03: file created from a full review of the codebase. Git rules (no attribution), naming
+  rules, TypeScript + workspaces + shared packages target, and the task-file rule come from the
+  user's decisions that day.
