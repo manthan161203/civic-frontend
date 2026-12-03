@@ -17,6 +17,7 @@ const MapViewWeb = forwardRef(({ style, children, initialRegion }, ref) => {
     </View>
   );
 });
+MapViewWeb.displayName = 'MapViewWeb';
 
 const Marker = ({ coordinate, title, description, onCalloutPress }) => {
   const handlePress = () => {

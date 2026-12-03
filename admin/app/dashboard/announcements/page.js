@@ -284,7 +284,7 @@ function CreateModal({ onClose, onCreated }) {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-ink-subtle">Citizens will see a "View on Map" button in the notification.</p>
+                <p className="text-xs text-ink-subtle">Citizens will see a &ldquo;View on Map&rdquo; button in the notification.</p>
               </div>
             )}
           </div>
@@ -578,7 +578,7 @@ function EditModal({ announcement, onClose, onSaved }) {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-ink-subtle">Citizens will see a "View on Map" button in the notification.</p>
+                <p className="text-xs text-ink-subtle">Citizens will see a &ldquo;View on Map&rdquo; button in the notification.</p>
               </div>
             )}
           </div>

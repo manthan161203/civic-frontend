@@ -35,13 +35,6 @@ export default function AnalyticsPage() {
   const [locationTree, setLocationTree] = useState([]);
 
   /**
-   * Fetch analytics data on mount and when days filter changes
-   */
-  useEffect(() => {
-    fetchAnalyticsData();
-  }, [days]);
-
-  /**
    * Fetch location tree on mount
    */
   useEffect(() => {
@@ -75,6 +68,13 @@ export default function AnalyticsPage() {
       setLoading(false);
     }
   };
+
+  /**
+   * Fetch analytics data on mount and when days filter changes
+   */
+  useEffect(() => {
+    fetchAnalyticsData();
+  }, [days]);
 
   /**
    * Generate and download PDF analytics report
