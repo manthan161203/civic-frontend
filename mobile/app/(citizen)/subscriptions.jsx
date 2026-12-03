@@ -73,7 +73,7 @@ export default function SubscriptionsScreen() {
         await locationsApi.subscribe(wardId);
         setSubscriptions((prev) => [...prev, wardId]);
       }
-    } catch {
+    } catch (err) {
       notifyError(err, 'Could not update that subscription.');
     }
     setToggling((prev) => ({ ...prev, [wardId]: false }));

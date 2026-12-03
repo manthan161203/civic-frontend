@@ -38,6 +38,10 @@ const eslintConfig = defineConfig([
       // An undefined identifier is a runtime crash (`toApiError is not defined`).
       "no-undef": "error",
       "react/jsx-no-undef": "error",
+      // A warning until roadmap P4: the 21 hits are legacy pages that fetch in
+      // `useEffect`, and P4 rewrites each of them on TanStack Query, which removes
+      // the pattern. Turn this back into an error when the last one is converted.
+      "react-hooks/set-state-in-effect": "warn",
       // `import/default` (a default import of a module with only named exports)
       // is on in mobile but not here: Next forces `esModuleInterop: true` in
       // tsconfig.json, and with it on eslint-plugin-import pretends every module

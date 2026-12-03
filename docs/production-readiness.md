@@ -115,6 +115,9 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
       form), locations (669), messages, overrides, geofence, bulk notifications, squads, moderation.
 - [ ] chat.
 
+- [ ] When the last legacy admin page is on TanStack Query, set
+      `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.
+
 ## P5. Hardening
 
 - [ ] Admin security headers and a CSP in `next.config.mjs`. Move tokens from `localStorage` to

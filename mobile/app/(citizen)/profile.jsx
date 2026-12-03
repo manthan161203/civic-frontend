@@ -605,7 +605,7 @@ export default function ProfileScreen() {
                   </Text>
                 </View>
                 {s.feedback ? (
-                  <Text style={styles.surveyFeedback}>"{s.feedback}"</Text>
+                  <Text style={styles.surveyFeedback}>&ldquo;{s.feedback}&rdquo;</Text>
                 ) : null}
                 <Text style={styles.complaintDate}>
                   {s.created_at ? new Date(s.created_at).toLocaleDateString() : ''}

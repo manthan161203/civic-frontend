@@ -103,7 +103,7 @@ export default function WorkerProfile() {
         const compressedUri = await compressImage(result.assets[0].uri);
         setSelectedPhotoUri(compressedUri);
       }
-    } catch {
+    } catch (err) {
       notifyError(err, 'Could not open your photo library.');
     }
   };

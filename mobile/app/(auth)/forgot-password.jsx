@@ -192,7 +192,7 @@ export default function ForgotPasswordScreen() {
 
                 {/* Resend Button */}
                 <View style={styles.resendContainer}>
-                  <Text style={styles.resendText}>Didn't receive the code? </Text>
+                  <Text style={styles.resendText}>Didn&apos;t receive the code? </Text>
                   {countdown > 0 ? (
                     <Text style={styles.countdownText}>Resend in {countdown}s</Text>
                   ) : (

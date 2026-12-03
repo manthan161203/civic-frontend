@@ -284,7 +284,7 @@ function CreateModal({ onClose, onCreated }) {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-ink-subtle">Citizens will see a "View on Map" button in the notification.</p>
+                <p className="text-xs text-ink-subtle">Citizens will see a &ldquo;View on Map&rdquo; button in the notification.</p>
               </div>
             )}
           </div>
@@ -323,23 +323,24 @@ function EditModal({ announcement, onClose, onSaved }) {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [areaError, setAreaError] = useState('');
 
   useEffect(() => {
     locationsApi.getDistricts()
-      .then(({ data }) => setDistricts(data.items || data))
-      .catch((err) => {
-        console.error('Failed to load districts:', err);
-        setError('Failed to load districts');
+      .then(({ data }) => { setDistricts(data.items || data); setAreaError(''); })
+      .catch((loadError) => {
+        logger.error('Announcements', 'Area list failed to load: districts', loadError);
+        setAreaError('Could not load the area list. Reload to try again.');
       });
   }, []);
 
   useEffect(() => {
     if (!selectedDistrict) { setTalukas([]); setSelectedTaluka(''); return; }
     locationsApi.getTalukas(selectedDistrict)
-      .then(({ data }) => setTalukas(data.items || data))
-      .catch((err) => {
-        console.error('Failed to load talukas:', err);
-        setError('Failed to load talukas');
+      .then(({ data }) => { setTalukas(data.items || data); setAreaError(''); })
+      .catch((loadError) => {
+        logger.error('Announcements', 'Area list failed to load: talukas', loadError);
+        setAreaError('Could not load talukas for that district.');
       });
     setSelectedTaluka('');
     setSelectedWard('');
@@ -348,10 +349,10 @@ function EditModal({ announcement, onClose, onSaved }) {
   useEffect(() => {
     if (!selectedTaluka) { setWards([]); setSelectedWard(''); return; }
     locationsApi.getWards(selectedTaluka)
-      .then(({ data }) => setWards(data.items || data))
-      .catch((err) => {
-        console.error('Failed to load wards:', err);
-        setError('Failed to load wards');
+      .then(({ data }) => { setWards(data.items || data); setAreaError(''); })
+      .catch((loadError) => {
+        logger.error('Announcements', 'Area list failed to load: wards', loadError);
+        setAreaError('Could not load wards for that taluka.');
       });
     setSelectedWard('');
   }, [selectedTaluka]);
@@ -577,7 +578,7 @@ function EditModal({ announcement, onClose, onSaved }) {
                     />
                   </div>
                 </div>
-                <p className="text-xs text-ink-subtle">Citizens will see a "View on Map" button in the notification.</p>
+                <p className="text-xs text-ink-subtle">Citizens will see a &ldquo;View on Map&rdquo; button in the notification.</p>
               </div>
             )}
           </div>

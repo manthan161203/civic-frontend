@@ -36,7 +36,7 @@ export default function AdminBlockedScreen() {
 
         <Text style={styles.title}>Admin Access Detected</Text>
         <Text style={styles.subtitle}>
-          You're signed in as <Text style={styles.roleText}>{roleLabel}</Text>.
+          You&apos;re signed in as <Text style={styles.roleText}>{roleLabel}</Text>.
         </Text>
         <Text style={styles.body}>
           The mobile app is for citizens and field workers only. Please use the{' '}

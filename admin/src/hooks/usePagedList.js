@@ -48,7 +48,11 @@ export function usePagedList({
   // Keep the callback in a ref so a caller passing an inline arrow does not
   // re-trigger the reset effect on every render.
   const onResetRef = useRef(onReset);
-  onResetRef.current = onReset;
+  // Updated in an effect, not during render: writing a ref while rendering is
+  // unsafe under concurrent rendering. It runs before the reset effect below.
+  useEffect(() => {
+    onResetRef.current = onReset;
+  });
 
   const resetKey = JSON.stringify(resetOn);
   const firstRun = useRef(true);

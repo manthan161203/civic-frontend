@@ -27,15 +27,15 @@ const COLORS = {
 };
 
 const SEVERITY_COLORS = {
-  high: { bg: red50, border: '#FECACA', text: '#991B1B' },
-  medium: { bg: yellow50, border: '#FCD34D', text: '#92400E' },
-  low: { bg: green50, border: '#BBFAD0', text: '#166534' },
+  high: { bg: COLORS.red50, border: '#FECACA', text: '#991B1B' },
+  medium: { bg: COLORS.yellow50, border: '#FCD34D', text: '#92400E' },
+  low: { bg: COLORS.green50, border: '#BBFAD0', text: '#166534' },
 };
 
 const QUALITY_COLORS = {
-  good: { bg: green50, border: '#BBFAD0', text: '#166534' },
-  partial: { bg: yellow50, border: '#FCD34D', text: '#92400E' },
-  poor: { bg: red50, border: '#FECACA', text: '#991B1B' },
+  good: { bg: COLORS.green50, border: '#BBFAD0', text: '#166534' },
+  partial: { bg: COLORS.yellow50, border: '#FCD34D', text: '#92400E' },
+  poor: { bg: COLORS.red50, border: '#FECACA', text: '#991B1B' },
 };
 
 export function AIClassificationWidget({ issue }) {
