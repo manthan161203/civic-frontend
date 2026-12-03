@@ -10,7 +10,8 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:live": "bash scripts/live-test.sh"
+    "test:live": "bash scripts/live-test.sh",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@civic/api-types": "file:../packages/api-types",
@@ -20,10 +21,10 @@
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "next": "16.2.1",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "react-hook-form": "^7.72.0",
-    "react-is": "^19.2.4",
+    "react-is": "19.1.0",
     "recharts": "^3.8.1",
     "zustand": "^5.0.12"
   },
@@ -32,10 +33,14 @@
     "@testing-library/jest-dom": "^6.1.5",
     "@testing-library/react": "^16.0.0",
     "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^20",
+    "@types/react": "~19.1.10",
+    "@types/react-dom": "~19.1.9",
     "eslint": "^9",
     "eslint-config-next": "16.2.1",
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^30.3.0",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "typescript": "~5.9.2"
   }
 }
