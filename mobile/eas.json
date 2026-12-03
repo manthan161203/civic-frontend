@@ -1,28 +1,26 @@
 {
+  "cli": {
+    "version": ">= 9.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "development": {
       "developmentClient": true,
       "distribution": "internal",
-      "ios": {
-        "enterpriseProvisioning": "adhoc"
-      },
-      "android": {
-        "gradleCommand": ":app:assembleDebug"
-      }
+      "env": { "APP_ENV": "development" },
+      "android": { "gradleCommand": ":app:assembleDebug" }
     },
-    "preview": {
+    "staging": {
       "distribution": "internal",
-      "ios": {
-        "enterpriseProvisioning": "adhoc"
-      }
+      "env": { "APP_ENV": "staging" },
+      "autoIncrement": true
     },
     "production": {
-      "ios": {
-        "enterpriseProvisioning": "adhoc"
-      }
+      "env": { "APP_ENV": "production" },
+      "autoIncrement": true
     }
   },
-  "cli": {
-    "version": ">= 9.0.0"
+  "submit": {
+    "production": {}
   }
 }

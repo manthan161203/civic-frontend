@@ -5,8 +5,8 @@
  * environments. Pick one with `APP_ENV`:
  *
  *   APP_ENV=development npx expo start
- *   APP_ENV=staging     eas build --profile staging
- *   APP_ENV=production  eas build --profile production
+ *   eas build --profile staging      (eas.json sets APP_ENV=staging)
+ *   eas build --profile production   (eas.json sets APP_ENV=production)
  *
  * Staging and development get their own bundle identifier and display name, so
  * all three can sit on one device without overwriting each other — and so
@@ -68,9 +68,24 @@ if (!env) {
   );
 }
 
-// Fail the build rather than shipping a production binary aimed at a laptop.
-if (APP_ENV === 'production' && /localhost|127\.0\.0\.1/.test(env.apiUrl)) {
-  throw new Error(`Refusing to build production against a local API URL: ${env.apiUrl}`);
+// Fail the build rather than ship a release binary aimed at a laptop, an
+// emulator or a LAN: a staging or production app talks HTTPS to a public host.
+// The old check caught only localhost and 127.0.0.1, so `http://10.0.2.2:8000`
+// (the Android emulator's host alias) or a LAN IP went straight into a build.
+const LOCAL_OR_PRIVATE_HOST =
+  /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?)/;
+if (APP_ENV !== 'development') {
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(env.apiUrl);
+  } catch {
+    throw new Error(`APP_ENV=${APP_ENV} has an API URL that is not a URL: ${env.apiUrl}`);
+  }
+  if (parsedUrl.protocol !== 'https:' || LOCAL_OR_PRIVATE_HOST.test(parsedUrl.hostname)) {
+    throw new Error(
+      `Refusing to build ${APP_ENV} against ${env.apiUrl}: it must be https:// on a public host.`,
+    );
+  }
 }
 
 module.exports = () => ({
@@ -160,7 +175,6 @@ module.exports = () => ({
 
       router: {},
       eas: { projectId: '9332e1d8-b6d4-469e-ae01-dda9806aa467' },
-      cli: { appVersionSource: 'local' },
     },
   },
 });
