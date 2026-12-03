@@ -1,0 +1,84 @@
+name: CI
+
+# Every job calls the same `make` target a developer runs locally, so CI and laptops cannot drift.
+# Versions come from package-lock.json; `make check` locally runs all of these jobs in one go.
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main, development]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make install
+      - run: make lint
+      - run: make typecheck
+
+  test:
+    name: Admin tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make install
+      - run: make test
+
+  build:
+    name: Builds (admin, mobile web)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make install
+      - run: make build-admin
+      - run: make build-mobile-web
+
+  api-types:
+    name: API types match the backend
+    runs-on: ubuntu-latest
+    # The OpenAPI document comes straight from the FastAPI app, so no server or database runs.
+    # These two values only let the settings load; nothing connects with them.
+    env:
+      SECRET_KEY: ci-only-not-a-secret-0123456789abcdef0123456789
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out the backend (development)
+        uses: actions/checkout@v4
+        with:
+          repository: manthan161203/civic-backend
+          ref: development
+          path: civic-backend
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: civic-backend/uv.lock
+      - name: Install the backend
+        working-directory: civic-backend
+        run: uv sync --frozen --no-dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: make api-types-check BACKEND_DIR=civic-backend
