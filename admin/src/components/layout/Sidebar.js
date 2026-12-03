@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../store/authStore';
 import { adminApi } from '../../api/index';
 import { logger } from '../../lib/logger';
+import { getRoleLabel } from '@civic/domain';
 
 // roles that can see each nav item — undefined means visible to all
 // 'admin' = super admin only, 'district+' = district/super, 'any' = all admin roles
@@ -298,12 +299,6 @@ const NAV = [
   },
 ];
 
-const ROLE_LABELS = {
-  admin: 'Super Admin',
-  district_admin: 'District Admin',
-  taluka_admin: 'Taluka Admin',
-  ward_admin: 'Ward Admin',
-};
 
 export default function Sidebar() {
   const pathname = usePathname();
@@ -379,7 +374,7 @@ export default function Sidebar() {
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-white text-xs font-semibold truncate group-hover:text-primary transition-colors">{user?.name || 'Admin'}</div>
-            <div className="text-chrome-ink text-xs truncate">{ROLE_LABELS[user?.role] || user?.role}</div>
+            <div className="text-chrome-ink text-xs truncate">{getRoleLabel(user?.role)}</div>
             {scope?.district_name && (
               <div className="text-xs text-primary mt-0.5 truncate flex items-center gap-1">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{width:10,height:10}} className="flex-shrink-0">

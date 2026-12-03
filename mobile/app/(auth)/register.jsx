@@ -10,6 +10,7 @@ import CivicLogo from '../../src/components/CivicLogo';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
 import { authApi } from '../../src/api/auth';
+import { isValidEmail } from '@civic/domain';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -26,7 +27,7 @@ export default function RegisterScreen() {
     const e = {};
     if (form.phone.replace(/\D/g, '').length !== 10) e.phone = 'Enter a valid 10-digit number';
     if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Enter a valid email';
+    if (!form.email.trim() || !isValidEmail(form.email)) e.email = 'Enter a valid email';
     if (form.password.length < 8) e.password = 'At least 8 characters required';
     if (form.password !== form.confirmPassword) e.confirmPassword = 'Passwords do not match';
     setErrors(e);

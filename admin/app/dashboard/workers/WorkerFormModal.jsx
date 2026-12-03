@@ -12,6 +12,7 @@ import { useWardOptions } from '@/hooks/useWardOptions';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { TextField, SelectField, FormError } from '@/components/ui/form';
+import { isValidEmail } from '@civic/domain';
 
 /**
  * Create or edit a worker.
@@ -155,7 +156,7 @@ export default function WorkerFormModal({ open, worker, onClose }) {
               hint="The invitation goes here. It cannot be changed later from this screen."
               rules={{
                 required: 'An email is required to send the invitation',
-                pattern: { value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/, message: 'Check this address' },
+                validate: (value) => !value || isValidEmail(value) || 'Check this address',
               }}
             />
           )}

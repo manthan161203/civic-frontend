@@ -25,12 +25,8 @@ export const ALLOWED_ADMIN_ROLES = /** @type {readonly Role[]} */ (ADMIN_ROLES);
  */
 export const ROLE_HIERARCHY = ['admin', 'district_admin', 'taluka_admin', 'ward_admin'];
 
-export const ROLE_LABELS = {
-  admin: 'Super Admin',
-  district_admin: 'District Admin',
-  taluka_admin: 'Taluka Admin',
-  ward_admin: 'Ward Admin',
-};
+// One set of role labels for both apps; re-exported for existing imports.
+export { ROLE_LABELS } from '@civic/domain';
 
 /**
  * Is this user allowed into the admin app at all?
