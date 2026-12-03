@@ -1,6 +1,30 @@
 import { create } from 'zustand';
 import * as SecureStore from '../utils/secureStoreShim';
 import { authApi } from '../api/auth';
+import { toApiError } from '../api/errors';
+import { logger } from '../utils/logger';
+
+// The last profile the server returned, so a restart without a connection can
+// still route the user to their own screens instead of signing them out.
+const CACHED_USER_KEY = 'cached_user';
+
+async function cacheUser(user) {
+  try {
+    await SecureStore.setItemAsync(CACHED_USER_KEY, JSON.stringify(user));
+  } catch (cacheError) {
+    logger.warn('AuthStore', 'Could not cache the profile for offline start', cacheError);
+  }
+}
+
+async function readCachedUser() {
+  try {
+    const cached = await SecureStore.getItemAsync(CACHED_USER_KEY);
+    return cached ? JSON.parse(cached) : null;
+  } catch {
+    // A corrupt or unreadable cache is the same as no cache.
+    return null;
+  }
+}
 
 // Re-entrancy guard — prevents recursive loop when getDevicePushTokenAsync fires the
 // addPushTokenListener which would otherwise call registerPushToken() again.
@@ -59,12 +83,30 @@ export const useAuthStore = create((set, get) => ({
         mustChangePassword: data.must_change_password || false,
         isLoading: false,
       });
+      cacheUser(data);
       // Re-register push token on every app start — handles token rotation after reinstall
       registerPushToken();
-    } catch {
-      await SecureStore.deleteItemAsync('access_token');
-      await SecureStore.deleteItemAsync('refresh_token');
-      set({ isLoading: false, isAuthenticated: false, user: null, mustChangePassword: false });
+    } catch (error) {
+      // Only an ended session signs the user out. Starting the app with no
+      // signal, or while the server is down, used to delete the tokens too.
+      if (!toApiError(error).isSessionEnded) {
+        const cachedUser = await readCachedUser();
+        if (cachedUser) {
+          set({
+            user: cachedUser,
+            isAuthenticated: true,
+            mustChangePassword: cachedUser.must_change_password || false,
+            isLoading: false,
+          });
+          return;
+        }
+        // No cached profile to route with: show sign-in, but keep the tokens so
+        // the next start with a connection restores the session.
+        set({ isLoading: false, isAuthenticated: false, user: null });
+        return;
+      }
+      await get().clearSession();
+      set({ isLoading: false });
     }
   },
 
@@ -79,21 +121,28 @@ export const useAuthStore = create((set, get) => ({
         isAuthenticated: true,
         mustChangePassword: data.must_change_password || false,
       });
+      cacheUser(data);
       // Register push token after successful login (best-effort)
       registerPushToken();
-    } catch {
-      set({ isAuthenticated: true });
+    } catch (error) {
+      // Signed in with no profile is not a usable state: every screen routes on
+      // the user's role. Undo the sign-in and let the screen show the error.
+      await get().clearSession();
+      throw error;
     }
   },
 
-  updateUser: (updates) =>
-    set((state) => ({ user: { ...state.user, ...updates } })),
+  updateUser: (updates) => {
+    set((state) => ({ user: { ...state.user, ...updates } }));
+    cacheUser(get().user);
+  },
 
   setMustChangePassword: (val) => set({ mustChangePassword: val }),
 
   clearSession: async () => {
     await SecureStore.deleteItemAsync('access_token');
     await SecureStore.deleteItemAsync('refresh_token');
+    await SecureStore.deleteItemAsync(CACHED_USER_KEY);
     set({ user: null, isAuthenticated: false, mustChangePassword: false });
   },
 
