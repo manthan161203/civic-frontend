@@ -295,12 +295,20 @@ export async function withRetry(attempt, { retries = MAX_ATTEMPTS } = {}) {
  * are what new code should use.
  */
 
+/*
+ * POST, PATCH and DELETE are sent once. A timeout usually means the server did
+ * the work and only the response was slow, so a retry repeats the action: a
+ * geofence broadcast went out three times. They still go through withRetry for
+ * the ApiError conversion. Never retry a write without an idempotency key.
+ */
+const SEND_ONCE = { retries: 1 };
+
 /** @template T @returns {Promise<T>} */
 export const get = (url, config) => withRetry(() => api.get(url, config)).then((r) => r.data);
 
 /** @template T @returns {Promise<T>} */
 export const post = (url, body, config) =>
-  withRetry(() => api.post(url, body, config)).then((r) => r.data);
+  withRetry(() => api.post(url, body, config), SEND_ONCE).then((r) => r.data);
 
 /** @template T @returns {Promise<T>} */
 export const put = (url, body, config) =>
@@ -308,10 +316,10 @@ export const put = (url, body, config) =>
 
 /** @template T @returns {Promise<T>} */
 export const patch = (url, body, config) =>
-  withRetry(() => api.patch(url, body, config)).then((r) => r.data);
+  withRetry(() => api.patch(url, body, config), SEND_ONCE).then((r) => r.data);
 
 /** @template T @returns {Promise<T>} */
-export const del = (url, config) => withRetry(() => api.delete(url, config)).then((r) => r.data);
+export const del = (url, config) => withRetry(() => api.delete(url, config), SEND_ONCE).then((r) => r.data);
 
 export { getErrorMessage, getFieldErrors, ApiError, toApiError, isQueueable } from './errors';
 export { api };
