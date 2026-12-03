@@ -107,7 +107,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "GET /admin/blocked-tasks": {
@@ -387,7 +389,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "GET /admin/issues": {

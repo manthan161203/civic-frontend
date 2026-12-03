@@ -6,7 +6,9 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@civic/api-types": "file:../packages/api-types",
@@ -50,5 +52,11 @@
     "react-refresh": "^0.18.0",
     "zustand": "^5.0.12"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@types/react": "~19.1.10",
+    "eslint": "^9",
+    "eslint-config-expo": "~10.0.0",
+    "typescript": "~5.9.2"
+  }
 }

@@ -11,43 +11,19 @@ Civic is a citizen-facing platform for reporting, tracking, and resolving local 
 ## Getting Started
 
 Prerequisites:
-- Node.js (v18+ recommended) and `npm` or `pnpm`
-- Git
-- For mobile: Expo CLI (optional) — `npm install -g expo-cli` (or use `npx expo`)
+- Node.js 20.19.4 or newer (`.nvmrc`); use `npx expo`, never a global `expo-cli`
+- Git and `make`
 
-### Admin (web)
-
-Path: `admin/` (Next.js)
-
-Commands:
+The repo is one npm workspace (`admin`, `mobile`, `packages/*`) with one lockfile at the root.
+Install and run everything from the root:
 
 ```
-cd admin
-npm install
-npm run dev
-```
-
-This starts the Next.js development server at `http://localhost:3000` by default.
-
-### Mobile (Expo)
-
-Path: `mobile/` (Expo / React Native)
-
-Commands:
-
-```
-cd mobile
-npm install
-npm run start       # open Expo Dev Tools
-npm run android     # open on Android device/emulator
-npm run ios         # open on iOS simulator (macOS only)
-```
-
-If you prefer `npx expo`:
-
-```
-npx expo start
-npx expo run:android
+make install          # npm ci for every package
+make run-admin        # admin console on http://localhost:3000
+make run-mobile-web   # mobile app in the browser on http://localhost:8081
+make run-mobile       # Expo Go on a phone on the same Wi-Fi
+make check            # lint, types, tests and build smoke tests
+make help             # every target
 ```
 
 ## Environment

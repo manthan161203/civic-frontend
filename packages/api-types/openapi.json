@@ -12811,7 +12811,7 @@
     },
     "/locations/nearby-ward": {
       "get": {
-        "description": "Find the ward closest to given coordinates within a specified radius using Haversine distance. **Public.**\n\nOnly considers wards that have centroid coordinates set and are within the specified radius.\n\n**Query params**:\n- `latitude`: Required, GPS latitude.\n- `longitude`: Required, GPS longitude.\n- `radius_km`: Optional, search radius in km (default 10, max 50).\n\nReturns: {\"id\": ward_id, \"name\": ward_name, \"taluka_id\": taluka_id, \"distance_km\": distance} \n         or null if no ward found within radius.",
+        "description": "Find the ward closest to given coordinates within a specified radius using Haversine distance. **Public.**\n\nOnly considers wards that have centroid coordinates set and are within the specified radius.\n\n**Query params**:\n- `latitude`: Required, GPS latitude.\n- `longitude`: Required, GPS longitude.\n- `radius_km`: Optional, search radius in km (default 10, max 50).\n\nReturns: {\"id\": ward_id, \"name\": ward_name, \"taluka_id\": taluka_id, \"distance_km\": distance}\n         or null if no ward found within radius.",
         "operationId": "get_nearby_ward_locations_nearby_ward_get",
         "parameters": [
           {

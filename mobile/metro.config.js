@@ -1,15 +1,15 @@
 // Metro configuration.
 //
-// Exists solely so Metro can resolve `@civic/api-types`, which lives at
-// ../packages/api-types — outside this project's root. Metro does not follow a
-// symlink out of the project directory by default, so it has to be told to
-// watch the workspace root as well.
+// The repo is an npm workspace: almost every dependency is hoisted to the
+// root `node_modules`, and `@civic/api-types` is a symlink to
+// ../packages/api-types. Both live outside this project's root, so Metro has
+// to watch the workspace root and resolve from its `node_modules` as well.
 //
 // Note what is deliberately NOT set: `resolver.disableHierarchicalLookup`.
-// That is the standard recipe for a hoisted monorepo, but this repo is not
-// one — each app keeps its own complete `node_modules`. Turning it on stops
-// Metro walking up for transitively-nested dependencies, and the bundle fails
-// on things like `semver/functions/satisfies` inside react-native-reanimated.
+// npm still nests a package inside another one's `node_modules` when two
+// versions are needed. Turning it on stops Metro walking up for those nested
+// dependencies, and the bundle fails on things like `semver/functions/satisfies`
+// inside react-native-reanimated.
 //
 // Everything else is Expo's defaults.
 const { getDefaultConfig } = require('expo/metro-config');

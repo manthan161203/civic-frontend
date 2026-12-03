@@ -74,24 +74,17 @@ const { roles } = ENDPOINT_ACCESS['POST /admin/admins'];
 // roles -> ['admin', 'district_admin', 'taluka_admin']
 ```
 
-### Wiring (not done yet — needs a decision)
+### Wiring
 
-There is no root `package.json`, so the two apps do not currently share a
-dependency graph. Two ways to fix that:
+The repo root is an npm workspace (`admin`, `mobile`, `packages/*`), so both apps resolve
+`@civic/api-types` through `node_modules` like any package: bundlers get `src/index.js` and
+TypeScript gets `src/index.d.ts` from the `exports` map. Neither app's `tsconfig.json` maps it in
+`paths`; a mapping to the `.js` file would hide the generated types. Next transpiles it through
+`transpilePackages`, and Metro watches the workspace root (`mobile/metro.config.js`).
 
-**A. npm workspaces (recommended).** Add a root `package.json` with
-`"workspaces": ["admin", "mobile", "packages/*"]`, then `"@civic/api-types": "*"`
-in each app. Standard, and both Next 16 and Expo 54 support it — Expo needs the
-documented monorepo `metro.config.js` additions (`watchFolders`,
-`disableHierarchicalLookup`).
-
-**B. Path alias only.** Add `"@civic/api-types": ["../packages/api-types/src"]`
-to each app's `jsconfig.json` `paths`. No install, no hoisting risk; Metro needs
-`watchFolders` for the out-of-root directory either way.
-
-I have not touched `admin/package.json`, `mobile/package.json`, or either Metro
-config — rewiring two build systems is a bigger change than generating the
-package, and A vs B is your call.
+Regenerate from the repo root with `make api-types`, and check for drift with
+`make api-types-check`. Both read the OpenAPI document straight from a backend checkout
+(`BACKEND_DIR`), so no backend server has to run.
 
 ---
 
