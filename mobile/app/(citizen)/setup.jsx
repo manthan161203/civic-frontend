@@ -124,6 +124,12 @@ export default function SetupScreen() {
       }
     } catch (err) {
       notifyError(err, 'Address search failed. Try again, or drag the pin on the map.');
+      // Also inline, under the field: the toast disappears after a few seconds,
+      // and on web, where there is no map to drag, this is the only way forward.
+      setErrors((prev) => ({
+        ...prev,
+        location: 'Address search is not working right now. Use "Use My Current Location" instead.',
+      }));
     } finally {
       setSearching(false);
     }

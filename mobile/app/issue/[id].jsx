@@ -12,6 +12,8 @@ import { BASE_URL } from '../../src/api/client';
 import { useAuthStore } from '../../src/store/authStore';
 import { formatDate, formatDateTime } from '../../src/utils/dateUtils';
 import { logger } from '../../src/utils/logger';
+import { toApiError } from '../../src/api/errors';
+import { Colors } from '../../src/theme';
 import { AIClassificationWidget, AIResolutionWidget } from '../../src/components/AIInsightWidgets';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
 import haptics from '../../src/lib/haptics';
@@ -418,6 +420,8 @@ export default function IssueDetailScreen() {
   const [issue, setIssue] = useState(null);
   const [timeline, setTimeline] = useState([]);
   const [comments, setComments] = useState([]);
+  // Set when the comments request fails, so the screen does not claim there are none.
+  const [commentsError, setCommentsError] = useState(null);
   const [comment, setComment] = useState('');
   const [replyingTo, setReplyingTo] = useState(null);
   const [upvoted, setUpvoted] = useState(false);
@@ -486,8 +490,14 @@ export default function IssueDetailScreen() {
       try {
         const commentsRes = await issuesApi.getComments(id);
         setComments(commentsRes.data.items || commentsRes.data);
-      } catch {
+        setCommentsError(null);
+      } catch (commentsLoadError) {
+        // A 403 used to render as "No comments yet. Be the first!", inviting a
+        // reply the server would refuse.
+        const apiError = toApiError(commentsLoadError);
+        logger.warn('IssueDetail', 'Comments failed to load', apiError);
         setComments([]);
+        setCommentsError(apiError.isForbidden ? 'forbidden' : 'failed');
       }
     } catch {}
     setLoading(false);
@@ -994,11 +1004,22 @@ export default function IssueDetailScreen() {
         <View style={styles.commentHeader}>
           <Ionicons name="chatbubbles-outline" size={16} color="#374151" />
           <Text style={styles.commentHeaderText}>
-            {comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0)} Comments
+            {commentsError
+              ? 'Comments'
+              : `${comments.reduce((acc, c) => acc + 1 + (c.replies?.length || 0), 0)} Comments`}
           </Text>
         </View>
 
-        {comments.length === 0 ? (
+        {commentsError ? (
+          <View style={styles.commentEmpty}>
+            <Ionicons name="lock-closed-outline" size={28} color={Colors.textDisabled} />
+            <Text style={styles.commentEmptyText}>
+              {commentsError === 'forbidden'
+                ? 'Comments on this issue are visible only to the people working on it.'
+                : 'Could not load comments. Pull down to try again.'}
+            </Text>
+          </View>
+        ) : comments.length === 0 ? (
           <View style={styles.commentEmpty}>
             <Ionicons name="chatbubble-ellipses-outline" size={32} color="#d1d5db" />
             <Text style={styles.commentEmptyText}>No comments yet. Be the first!</Text>
@@ -1044,6 +1065,7 @@ export default function IssueDetailScreen() {
           </View>
         )}
 
+        {commentsError !== 'forbidden' && (
         <View style={styles.commentInputRow}>
           <View style={styles.commentInputAvatar}>
             <Text style={styles.commentInputAvatarText}>
@@ -1071,6 +1093,7 @@ export default function IssueDetailScreen() {
             </TouchableOpacity>
           </View>
         </View>
+        )}
       </View>
 
       <View style={{ height: 32 }} />

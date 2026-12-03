@@ -11,6 +11,7 @@ import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/CivicLogo';
 import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
+import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
 
 
 export default function LoginScreen() {
@@ -48,10 +49,8 @@ export default function LoginScreen() {
     try {
       const { data } = await authApi.sendOtp(`+91${cleaned}`);
       addToast('OTP sent successfully', 'success');
-      router.push({
-        pathname: '/(auth)/otp',
-        params: { phone: `+91${cleaned}`, devOtp: data?.dev_otp ?? '' },
-      });
+      useOtpHandoffStore.getState().start(`+91${cleaned}`, data?.dev_otp);
+      router.push('/(auth)/otp');
     } catch (err) {
       const errorMsg = err.response?.data?.detail || 'Failed to send OTP. Try again.';
       addToast(errorMsg, 'error');
