@@ -57,6 +57,8 @@ api-types: ## Regenerate packages/api-types from the backend checkout (BACKEND_D
 	$(export_openapi_spec)
 	$(API_TYPES_GENERATOR) --from $(OPENAPI_SPEC)
 	@rm -f $(OPENAPI_SPEC)
+	# Roles are not in OpenAPI, so endpoint-access.js is derived from the backend source.
+	cd packages/api-types && python3 scripts/derive-endpoint-access.py "$(abspath $(BACKEND_DIR))"
 
 api-types-check: ## Fail if packages/api-types is stale against the backend checkout
 	$(export_openapi_spec)
