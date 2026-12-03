@@ -62,13 +62,13 @@ Decisions taken with the project owner:
     history; pass them in router state instead
 - [ ] The rest of the 17 admin ESLint errors (`react-hooks/set-state-in-effect`,
       `react/no-unescaped-entities`, `react-hooks/refs`).
-- [ ] `mobile/eas.json`:
+- [x] `mobile/eas.json`:
   - set `env.APP_ENV` per profile; today a production build gets the development config
   - add a `staging` profile
   - drop `enterpriseProvisioning: "adhoc"` from production
   - turn on `autoIncrement`
   - move `cli.appVersionSource` out of `expo.extra`
-- [ ] The production guard in `mobile/app.config.js` must also reject `http://` and emulator hosts.
+- [x] The production guard in `mobile/app.config.js` must also reject `http://` and emulator hosts.
 - [x] Error boundaries: admin `app/error.js` and `app/global-error.js`, mobile expo-router
       `ErrorBoundary`.
 - [x] Startup keeps the session when offline (`admin/src/store/authStore.js`,
