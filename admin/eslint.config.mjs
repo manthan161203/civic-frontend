@@ -11,6 +11,40 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  {
+    languageOptions: {
+      // The Google Maps script defines `google` on window before the map pages use it.
+      globals: { google: "readonly" },
+    },
+  },
+  {
+    files: ["__tests__/**", "jest.setup.js"],
+    languageOptions: {
+      globals: {
+        jest: "readonly",
+        describe: "readonly",
+        it: "readonly",
+        test: "readonly",
+        expect: "readonly",
+        beforeAll: "readonly",
+        beforeEach: "readonly",
+        afterAll: "readonly",
+        afterEach: "readonly",
+      },
+    },
+  },
+  {
+    rules: {
+      // An undefined identifier is a runtime crash (`toApiError is not defined`).
+      "no-undef": "error",
+      "react/jsx-no-undef": "error",
+      // `import/default` (a default import of a module with only named exports)
+      // is on in mobile but not here: Next forces `esModuleInterop: true` in
+      // tsconfig.json, and with it on eslint-plugin-import pretends every module
+      // has a default export, so the rule would never fire. TypeScript catches
+      // that mistake once a file moves to .ts.
+    },
+  },
 ]);
 
 export default eslintConfig;
