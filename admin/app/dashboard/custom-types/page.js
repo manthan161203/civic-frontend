@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { logger } from '../../../src/lib/logger';
 import { adminApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
@@ -39,7 +40,6 @@ function ApprovalModal({ customType, onClose, onApproved }) {
       } else if (action === 'reject') {
         // Note: Backend doesn't have reject endpoint yet, so we just skip approval
         // In future, add DELETE /admin/custom-issue-types/{id} endpoint
-        console.log('Reject reason:', reason);
         throw new Error('Reject functionality not yet implemented on backend');
       }
       onApproved();
@@ -48,7 +48,7 @@ function ApprovalModal({ customType, onClose, onApproved }) {
       const errorMsg = getErrorMessage(err, 'Failed to process');
       setError(errorMsg);
       useUiStore.getState().addToast(errorMsg, 'error');
-      console.error('Error:', err);
+      logger.error('CustomTypes', 'Error', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -179,9 +179,9 @@ export default function CustomIssueTypesPage() {
       }));
       
       setTypes(customTypes);
-      console.log(`Loaded ${customTypes.length} custom types with status: ${filterStatus}`, customTypes);
+      logger.debug('CustomTypes', `Loaded ${customTypes.length} custom types`, { status: filterStatus });
     } catch (err) {
-      console.error('Failed to load custom types:', err);
+      logger.error('CustomTypes', 'Failed to load custom types', err);
       setTypes([]);
     } finally {
       setLoading(false);

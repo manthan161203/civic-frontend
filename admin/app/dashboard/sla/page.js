@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { logger } from '../../../src/lib/logger';
 import { adminApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 
@@ -33,7 +34,7 @@ export default function SLADashboardPage() {
       setPage(1);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to load SLA metrics'));
-      console.error('SLA Error:', err);
+      logger.error('SLA', 'SLA Error', err);
     } finally {
       setLoading(false);
     }

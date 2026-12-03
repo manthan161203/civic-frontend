@@ -107,7 +107,7 @@ export default function LocationsPage() {
       const { data } = await locationsApi.getTree();
       setTree(data.districts || data);
     } catch (err) {
-      console.error('Failed to reload location tree:', err);
+      logger.error('Locations', 'Failed to reload location tree', err);
       addToast('Could not reload locations. Try refreshing the page.', 'error');
       logger.error('Locations', 'Reload failed', err);
     }

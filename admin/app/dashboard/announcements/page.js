@@ -612,7 +612,7 @@ export default function AnnouncementsPage() {
     adminApi.getAnnouncements()
       .then(({ data }) => setAnnouncements(data.items || data))
       .catch((err) => {
-        console.error('Failed to load announcements:', err);
+        logger.error('Announcements', 'Failed to load announcements', err);
         setAnnouncements([]);
       })
       .finally(() => setLoading(false));
@@ -633,7 +633,7 @@ export default function AnnouncementsPage() {
       await adminApi.deleteAnnouncement(id);
       setAnnouncements((prev) => prev.filter((a) => a.id !== id));
     } catch (err) {
-      console.error('Failed to delete announcement:', err);
+      logger.error('Announcements', 'Failed to delete announcement', err);
       useUiStore.getState().addToast(
         getErrorMessage(err, 'Could not delete the announcement'),
         'error',

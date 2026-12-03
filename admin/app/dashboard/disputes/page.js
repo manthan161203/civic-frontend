@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import { logger } from '../../../src/lib/logger';
 import { adminApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
@@ -47,7 +48,7 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
       const errorMsg = getErrorMessage(err, 'Failed to resolve dispute');
       setError(errorMsg);
       addToast(errorMsg, 'error');
-      console.error('Error resolving dispute:', err);
+      logger.error('Disputes', 'Error resolving dispute', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -234,7 +235,6 @@ export default function DisputesPage() {
       });
       
       // Debug logging
-      console.log('Disputes API Response:', data);
       
       // Handle response structure
       let disputesList = [];
@@ -253,7 +253,7 @@ export default function DisputesPage() {
         setPagination((p) => ({ ...p, page, total: totalCount }));
       }
     } catch (err) {
-      console.error('Failed to load disputes:', err);
+      logger.error('Disputes', 'Failed to load disputes', err);
       setDisputes([]);
     } finally {
       setLoading(false);

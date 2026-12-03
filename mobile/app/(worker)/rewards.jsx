@@ -14,6 +14,7 @@ import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Polyline, Polygon } from 'react-native-svg';
 import { workersApi } from '../../src/api/workers';
 import { authApi } from '../../src/api/auth';
+import { logger } from '../../src/utils/logger';
 
 const COLORS = {
   primary: '#006AFF',
@@ -114,7 +115,7 @@ export default function RewardsPage() {
       setLeaderboard(leaderArray);
       setStats(statsRes.data || {});
     } catch (err) {
-      console.error('Failed to load rewards:', err);
+      logger.error('WorkerRewards', 'Failed to load rewards', err);
       setError('Failed to load rewards data: ' + err.message);
     } finally {
       setLoading(false);
