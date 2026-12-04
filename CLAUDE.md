@@ -108,6 +108,8 @@ server first.
   them to `POST /sync`, deduplicated by `client_id`.
 - **Styling:** admin uses Tailwind v4 tokens (`admin/app/globals.css`) and primitives in
   `admin/src/components/ui/`; mobile uses `StyleSheet.create` with tokens in `mobile/src/theme.js`.
+  Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
+  Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports
   only: `logger`, `addLogSink`).
 - **Admin pages come in two styles.** New-style pages use TanStack Query, `@/` imports and ui
