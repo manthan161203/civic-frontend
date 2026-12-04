@@ -117,6 +117,10 @@ server first.
   solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
   `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
   allow it by hash.
+  Motion comes from `motion/react` as `m.*` components inside `MotionProvider` (LazyMotion, strict,
+  reduced motion honoured); toasts go through `addToast` (sonner underneath); page changes animate
+  through `<ViewTransition default="page-content">` in the dashboard layout; skeletons wait 150 ms.
+  The command palette (Ctrl/Cmd+K) lists the sidebar's pages, so a new page is found there too.
   Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
   Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports

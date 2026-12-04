@@ -33,7 +33,9 @@ src/api/permissions.js  role checks, driven by the generated role map in @civic/
 src/api/queryKeys.js    TanStack Query keys
 src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
 src/components/         shared UI (ui/ holds the primitives)
-src/components/layout/  the sidebar and header; navigation.constants.ts holds the page groups
+src/components/layout/  sidebar, header, theme switch and command palette; navigation.constants.ts
+                        holds the page groups both the sidebar and the palette show
+src/lib/                logger, theme, chart colours, the motion provider, toasts
 src/store/              zustand stores (auth, ui)
 __tests__/              Jest tests, including the shared packages' tests
 ```

@@ -95,3 +95,44 @@
   outline-offset: 2px;
   border-radius: var(--radius-control);
 }
+
+/*
+ * Toasts (sonner) take the theme tokens, so they follow light and dark. The `html` prefix
+ * outranks sonner's own [data-sonner-theme] rules, which it injects after this file.
+ */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-surface-raised);
+  --normal-border: var(--color-border);
+  --normal-text: var(--color-ink);
+  --border-radius: var(--radius-card);
+  font-family: var(--font-sans);
+}
+
+/*
+ * Route changes: the page content cross-fades and rises 8px (docs/DESIGN-SYSTEM.md, section 4).
+ * React's <ViewTransition default="page-content"> in app/dashboard/layout.js names the
+ * element; Back and Forward do not animate. The exit takes 70% of the enter time.
+ */
+::view-transition-old(.page-content) {
+  animation: civic-page-out calc(var(--duration-medium-2) * 0.7) var(--ease-emphasized-accelerate) both;
+}
+
+::view-transition-new(.page-content) {
+  animation: civic-page-in var(--duration-medium-2) var(--ease-emphasized-decelerate) both;
+}
+
+@keyframes civic-page-out {
+  to { opacity: 0; }
+}
+
+@keyframes civic-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

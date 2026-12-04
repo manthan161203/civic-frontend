@@ -5,7 +5,8 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '../store/authStore';
 import { onSessionEnded } from '../api/http';
 import { canVisit } from '../api/permissions';
-import { ToastContainer } from '../components/Toast';
+import AppToaster from '../components/ui/AppToaster';
+import MotionProvider from './MotionProvider';
 import { ConfirmProvider } from '../components/ui/ConfirmDialog';
 
 function Splash({ message }) {
@@ -121,13 +122,15 @@ const queryClient = new QueryClient({
 export default function Providers({ children }) {
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Mounted once, above the routes: `useConfirm()` resolves a promise from
-          this single dialog, which is what lets the fourteen `window.confirm`
-          call sites stay one-liners inside their async handlers. */}
-      <ConfirmProvider>
-        <AuthGuard>{children}</AuthGuard>
-      </ConfirmProvider>
-      <ToastContainer />
+      <MotionProvider>
+        {/* Mounted once, above the routes: `useConfirm()` resolves a promise from
+            this single dialog, which is what lets the fourteen `window.confirm`
+            call sites stay one-liners inside their async handlers. */}
+        <ConfirmProvider>
+          <AuthGuard>{children}</AuthGuard>
+        </ConfirmProvider>
+        <AppToaster />
+      </MotionProvider>
     </QueryClientProvider>
   );
 }

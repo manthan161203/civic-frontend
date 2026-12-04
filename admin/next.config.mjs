@@ -29,9 +29,26 @@ const devOrigins = [
 // Set ADMIN_DEV_ORIGIN in .env.local if your machine is on some other range.
 if (process.env.ADMIN_DEV_ORIGIN) devOrigins.push(process.env.ADMIN_DEV_ORIGIN);
 
+/**
+ * Where issue and profile photos come from, for `next/image`: Cloudinary when
+ * STORAGE_BACKEND=cloudinary, otherwise the API's own `/uploads`.
+ */
+function buildImageRemotePatterns() {
+  const patterns = [{ protocol: 'https', hostname: 'res.cloudinary.com', pathname: '/**' }];
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  try {
+    const { protocol, hostname, port } = new URL(apiUrl);
+    patterns.push({ protocol: protocol.replace(':', ''), hostname, port, pathname: '/uploads/**' });
+  } catch {
+    // A malformed URL is reported by src/api/http.js; images then load from Cloudinary only.
+  }
+  return patterns;
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: devOrigins,
+  images: { remotePatterns: buildImageRemotePatterns() },
   turbopack: {
     // Must match outputFileTracingRoot or Next warns and picks one — they
     // disagreed, which is the "Both ... are set" warning in the dev log.
@@ -41,7 +58,7 @@ const nextConfig = {
   // declarations are erased at build time, but `endpoint-access.js` and
   // `field-access.js` are real ESM modules the permission layer imports at
   // runtime, so Next has to transpile them like first-party source.
-  transpilePackages: ['@civic/api-client', '@civic/api-types', '@civic/domain'],
+  transpilePackages: ['@civic/api-client', '@civic/api-types', '@civic/domain', '@civic/ui-tokens'],
   outputFileTracingRoot: join(__dirname, '..'),
 };
 
