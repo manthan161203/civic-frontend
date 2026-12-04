@@ -874,7 +874,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/ai_routes"
   },
   "POST /api/v1/auth/aadhaar/send-otp": {
@@ -982,7 +984,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/chat_routes"
   },
   "GET /api/v1/issues": {
@@ -1115,6 +1119,78 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/issue_routes"
   },
+  "DELETE /api/v1/issues/{issue_id}/bookmark": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_feedback_routes"
+  },
+  "PUT /api/v1/issues/{issue_id}/bookmark": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_feedback_routes"
+  },
+  "GET /api/v1/issues/{issue_id}/comments": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_comment_routes"
+  },
+  "POST /api/v1/issues/{issue_id}/comments": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_comment_routes"
+  },
+  "DELETE /api/v1/issues/{issue_id}/comments/{comment_id}": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_comment_routes"
+  },
+  "POST /api/v1/issues/{issue_id}/flags": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_feedback_routes"
+  },
   "DELETE /api/v1/issues/{issue_id}/photos": {
     "roles": [
       "citizen",
@@ -1168,6 +1244,30 @@ export const ENDPOINT_ACCESS = {
       "mobile"
     ],
     "router": "v1/issue_routes"
+  },
+  "DELETE /api/v1/issues/{issue_id}/upvote": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_feedback_routes"
+  },
+  "PUT /api/v1/issues/{issue_id}/upvote": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_feedback_routes"
   },
   "GET /api/v1/locations/districts": {
     "roles": null,
@@ -1231,7 +1331,10 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/location_routes"
   },
   "GET /api/v1/locations/nearby-ward": {
@@ -1250,7 +1353,10 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/location_routes"
   },
   "GET /api/v1/locations/suggest": {
@@ -1643,9 +1749,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "chat"
   },
   "GET /health/": {
