@@ -4,7 +4,7 @@ import { logger } from '../../../src/lib/logger';
 import { adminApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
-import { formatDate } from '../../../src/lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
 
 const STATUS_COLORS = {

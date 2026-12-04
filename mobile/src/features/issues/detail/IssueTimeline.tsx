@@ -3,7 +3,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { IssueTimelineEvent } from '@civic/api-types';
 
-import { formatDateTime } from '../../../utils/dateUtils';
+import { formatDateTime } from '@civic/domain';
 import { detailStyles } from './issueDetail.styles';
 
 export default function IssueTimeline({ events }: { events: IssueTimelineEvent[] }) {

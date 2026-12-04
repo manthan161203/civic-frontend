@@ -4,7 +4,7 @@ import { adminApi } from '../../../src/api/index';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 import { useAuthStore } from '../../../src/store/authStore';
-import { formatDate, formatDateTime } from '../../../src/lib/dateUtils';
+import { formatDate, formatDateTime } from '@civic/domain';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
 import Skeleton, { SkeletonText } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';

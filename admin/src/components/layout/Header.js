@@ -1,7 +1,7 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '../../store/authStore';
-import { formatDate } from '../../lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import { NAV_GROUPS } from './navigation.constants';
 import { findActiveHref, findGroup } from './navigation.utils';
 import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';

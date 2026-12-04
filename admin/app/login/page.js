@@ -8,6 +8,7 @@ import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/ui/CivicLogo';
 import LoadingButton from '../../src/components/ui/LoadingButton';
 import SvgIcon from '../../src/components/ui/SvgIcon';
+import { toE164IndianPhone } from '@civic/domain';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -36,12 +37,12 @@ export default function LoginPage() {
   const sendOtp = async (e) => {
     e.preventDefault();
     setError('');
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) { setError('Enter a valid 10-digit phone number.'); return; }
+    const e164Phone = toE164IndianPhone(phone);
+    if (!e164Phone) { setError('Enter a valid 10-digit mobile number.'); return; }
     setLoading(true);
     try {
-      await authApi.sendSignInCode(`+91${cleaned}`);
-      setPhone(`+91${cleaned}`);
+      await authApi.sendSignInCode(e164Phone);
+      setPhone(e164Phone);
       setStep('otp');
       addToast('OTP sent successfully', 'success');
       startCountdown();

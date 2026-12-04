@@ -16,6 +16,7 @@ import { spring } from '@civic/ui-tokens';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
 import { getErrorMessage } from '@civic/api-client';
+import { toE164IndianPhone } from '@civic/domain';
 
 
 // The logo settles in on a spatial spring, then the form rises in (docs/DESIGN-SYSTEM.md).
@@ -38,16 +39,16 @@ export default function LoginScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleSendOtp = async () => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) {
+    const e164Phone = toE164IndianPhone(phone);
+    if (!e164Phone) {
       addToast('Please enter a 10-digit mobile number', 'error');
       return;
     }
     setLoading(true);
     try {
-      const data = await authApi.sendSignInCode(`+91${cleaned}`);
+      const data = await authApi.sendSignInCode(e164Phone);
       addToast('OTP sent successfully', 'success');
-      useOtpHandoffStore.getState().start(`+91${cleaned}`, data?.dev_otp);
+      useOtpHandoffStore.getState().start(e164Phone, data?.dev_otp);
       router.push('/(auth)/otp');
     } catch (err) {
       const errorMsg = getErrorMessage(err, 'Failed to send OTP. Try again.');
@@ -64,10 +65,10 @@ export default function LoginScreen() {
       return;
     }
 
-    // If it's a 10-digit phone number, add +91 prefix
-    const cleanedPhone = id.replace(/\D/g, '');
-    if (cleanedPhone.length === 10 && !id.includes('@')) {
-      id = '+91' + cleanedPhone;
+    // A phone number signs in as +91XXXXXXXXXX; anything with an @ is an email.
+    const e164Phone = id.includes('@') ? null : toE164IndianPhone(id);
+    if (e164Phone) {
+      id = e164Phone;
     }
 
     setLoading(true);

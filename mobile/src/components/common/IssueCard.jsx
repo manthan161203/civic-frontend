@@ -1,7 +1,7 @@
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import AppImage from '../AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { getImageUrl } from '@civic/domain';
+import { getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import { BASE_URL } from '../../api/client';
 import { Colors, StatusColors, PriorityColors, Typography, Radius, Spacing, Shadow } from '../../theme';
 
@@ -19,7 +19,7 @@ export default function IssueCard({ issue, onPress }) {
         <View style={styles.topRow}>
           <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>
             <Text style={[styles.statusText, { color: status.text }]}>
-              {issue.status?.replace('_', ' ')}
+              {getIssueStatusLabel(issue.status)}
             </Text>
           </View>
           <View style={[styles.priorityDot, { backgroundColor: priority.dot }]} />
@@ -54,7 +54,7 @@ export default function IssueCard({ issue, onPress }) {
 
         <View style={styles.footer}>
           <View style={styles.typeChip}>
-            <Text style={styles.typeText}>{issue.issue_type?.replace('_', ' ')}</Text>
+            <Text style={styles.typeText}>{getIssueTypeLabel(issue.issue_type)}</Text>
           </View>
           <View style={styles.statsRow}>
             <Ionicons name="arrow-up-outline" size={12} color={Colors.textLight} />

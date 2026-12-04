@@ -27,6 +27,7 @@ import SvgIcon from '@/components/ui/SvgIcon';
 
 import AssignModal from './AssignModal';
 import IssueDetailModal from './IssueDetailModal';
+import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
 /**
  * Issue triage.
@@ -215,7 +216,7 @@ export default function IssuesPage() {
         hideBelow: 'md',
         render: (issue) => (
           <span className="text-xs capitalize text-ink-muted">
-            {issue.issue_type?.replace(/_/g, ' ') || '—'}
+            {getIssueTypeLabel(issue.issue_type) || '—'}
           </span>
         ),
       },
@@ -383,7 +384,7 @@ export default function IssuesPage() {
         <FilterSelect
           value={filters.status}
           onChange={(v) => setFilters((f) => ({ ...f, status: v }))}
-          options={STATUSES.map((s) => ({ value: s, label: s.replace(/_/g, ' ') }))}
+          options={STATUSES.map((s) => ({ value: s, label: getIssueStatusLabel(s) }))}
           placeholder="All statuses"
           label="Filter by status"
         />

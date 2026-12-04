@@ -10,7 +10,9 @@ import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { notify, notifyError } from '../../lib/notify';
 import { profileApi } from './profile.api';
 import ProfileSheet, { fieldStyles } from './ProfileSheet';
+import { toE164IndianPhone } from '@civic/domain';
 
+// Shown before the input; the number itself is built by toE164IndianPhone.
 const INDIA_PREFIX = '+91';
 const PHONE_DIGITS = 10;
 const CODE_DIGITS = 6;
@@ -39,11 +41,11 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
   }, [isVisible]);
 
   const sendCode = async () => {
-    if (digits.length !== PHONE_DIGITS) {
+    const newPhone = toE164IndianPhone(digits);
+    if (!newPhone) {
       notify.error(`Enter the ${PHONE_DIGITS}-digit mobile number.`);
       return;
     }
-    const newPhone = `${INDIA_PREFIX}${digits}`;
     if (newPhone === currentPhone) {
       notify.error('That is already your number.');
       return;

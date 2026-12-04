@@ -14,7 +14,7 @@ import AppList from '../../src/components/AppList';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { formatDateTime } from '../../src/utils/dateUtils';
+import { formatDateTime } from '@civic/domain';
 import { confirm } from '../../src/lib/notify';
 
 export default function NotificationsScreen() {

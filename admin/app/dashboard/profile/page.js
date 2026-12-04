@@ -5,9 +5,8 @@ import { useUiStore } from '../../../src/store/uiStore';
 import { profileApi } from '@/features/profile/profile.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { getErrorMessage } from '../../../src/lib/apiError';
-import { formatDate } from '../../../src/lib/dateUtils';
+import { findScopeName, formatDate, getRoleLabel, toE164IndianPhone } from '@civic/domain';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
-import { findScopeName, getRoleLabel } from '@civic/domain';
 
 
 const ROLE_COLORS = {
@@ -138,9 +137,9 @@ function ChangePhone() {
 
   const sendOtp = async (e) => {
     e.preventDefault();
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) { 
-      const msg = 'Enter a valid 10-digit phone number.';
+    const e164Phone = toE164IndianPhone(phone);
+    if (!e164Phone) {
+      const msg = 'Enter a valid 10-digit mobile number.';
       setError(msg);
       addToast(msg, 'error');
       return; 
@@ -148,8 +147,8 @@ function ChangePhone() {
     setLoading(true);
     setError('');
     try {
-      await profileApi.sendPhoneChangeCode(`+91${cleaned}`);
-      setPhone(`+91${cleaned}`);
+      await profileApi.sendPhoneChangeCode(e164Phone);
+      setPhone(e164Phone);
       setStep('otp');
       addToast('OTP sent successfully!', 'success');
     } catch (err) {

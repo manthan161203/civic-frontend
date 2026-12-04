@@ -6,6 +6,7 @@ import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
 import { authApi } from '../../src/features/auth/auth.api';
+import { toE164IndianPhone } from '@civic/domain';
 
 export default function ForgotPasswordScreen() {
   const [step, setStep] = useState('input'); // 'input' or 'otp'
@@ -18,12 +19,11 @@ export default function ForgotPasswordScreen() {
   const { addToast } = useUiStore();
 
   const handleSendOtp = async () => {
-    const cleaned = phone.replace(/\D/g, '');
-    if (cleaned.length !== 10) {
+    const normalizedPhone = toE164IndianPhone(phone);
+    if (!normalizedPhone) {
       setErrors({ phone: 'Enter a valid 10-digit mobile number' });
       return;
     }
-    const normalizedPhone = '+91' + cleaned;
 
     setLoading(true);
     try {
@@ -72,7 +72,7 @@ export default function ForgotPasswordScreen() {
     }
 
     // Navigate to reset-password screen with phone and code
-    const normalizedPhone = '+91' + phone.replace(/\D/g, '');
+    const normalizedPhone = toE164IndianPhone(phone);
     router.push({
       pathname: '/(auth)/reset-password',
       params: { phone: normalizedPhone, code },
@@ -81,7 +81,7 @@ export default function ForgotPasswordScreen() {
 
   const handleResend = async () => {
     setLoading(true);
-    const normalizedPhone = '+91' + phone.replace(/\D/g, '');
+    const normalizedPhone = toE164IndianPhone(phone);
     try {
       await authApi.requestPasswordReset(normalizedPhone);
       addToast('OTP resent!', 'success');
