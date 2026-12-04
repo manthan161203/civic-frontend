@@ -50,19 +50,24 @@ All values come from `packages/ui-tokens`. Admin reads them as CSS variables thr
 | `canvas` | `#f8fafc` | `#070b14` | app background behind surfaces |
 | `surface` | `#ffffff` | `#0b1020` | cards, sheets, table rows |
 | `surface-raised` | `#ffffff` | `#111830` | menus, popovers, dialogs |
+| `surface-alt` | `#f8fafc` | `#0f1528` | table headers, toolbars, zebra rows |
 | `surface-tint` | `#eff4ff` | `#16224a` | highlighted panels (ward health) |
 | `border` | `#e5e7eb` | `#222a3d` | dividers and card edges |
 | `border-strong` | `#7c8597` | `#5b6780` | input and control edges (3.7:1 and 3.3:1 against surface) |
+| `divider` | `#f1f5f9` | `#161d2e` | hairlines inside a card or table |
 | `ink` | `#111827` | `#e8ecf5` | body text |
 | `ink-muted` | `#4b5563` | `#a3acbf` | secondary text (4.5:1 on surface) |
-| `primary` | `#1d4ed8` | `#7aa2ff` | the one primary action, links, focus ring |
-| `primary-hover` | `#1e40af` | `#9bb8ff` | hover and pressed |
+| `ink-subtle` | `#6b7280` | `#8a93a8` | metadata and placeholders (still 4.5:1 on surface) |
+| `primary` / `-hover` | `#1d4ed8` / `#1e40af` | `#7aa2ff` / `#9bb8ff` | the one primary action, links, focus ring; hover and pressed |
+| `primary-soft` / `-strong` | `#eff4ff` / `#1e3a8a` | `#16224a` / `#bfd1ff` | selected rows and nav items; text on them |
 | `on-primary` | `#ffffff` | `#0b1020` | text on primary |
-| `danger` / `-soft` | `#b91c1c` / `#fde8e8` | `#fca5a5` / `#3b1416` | open, overdue, destructive |
-| `warning` / `-soft` | `#92400e` / `#fef3c7` | `#fcd34d` / `#3a2a0b` | in progress, at risk |
-| `success` / `-soft` | `#065f46` / `#d1fae5` | `#6ee7b7` / `#0c3326` | resolved |
-| `info` / `-soft` | `#155e75` / `#cffafe` | `#67e8f9` / `#0b2e36` | assigned, informational |
-| `accent` / `-soft` | `#5b21b6` / `#ede9fe` | `#c4b5fd` / `#24163f` | escalated |
+| `danger` / `-soft` / `-strong` | `#b91c1c` / `#fde8e8` / `#991b1b` | `#fca5a5` / `#3b1416` / `#fecaca` | open, overdue, destructive |
+| `warning` / `-soft` / `-strong` | `#92400e` / `#fef3c7` / `#78350f` | `#fcd34d` / `#3a2a0b` / `#fde68a` | in progress, at risk |
+| `success` / `-soft` / `-strong` | `#065f46` / `#d1fae5` / `#064e3b` | `#6ee7b7` / `#0c3326` / `#a7f3d0` | resolved |
+| `info` / `-soft` / `-strong` | `#155e75` / `#cffafe` / `#164e63` | `#67e8f9` / `#0b2e36` / `#a5f3fc` | assigned, informational |
+| `accent` / `-soft` / `-strong` | `#5b21b6` / `#ede9fe` / `#4c1d95` | `#c4b5fd` / `#24163f` / `#ddd6fe` | escalated |
+| `neutral` / `-soft` / `-strong` | `#475569` / `#f1f5f9` / `#334155` | `#94a3b8` / `#1a2233` / `#cbd5e1` | closed, rejected, inactive |
+| `chrome` / `-hover` / `-border` / `-ink` | `#0f172a` / `#1e293b` / `#1e293b` / `#94a3b8` | `#050811` / `#111830` / `#1a2233` / `#a3acbf` | the admin sidebar |
 
 Status text always uses the strong shade on its soft background (UX4G: the 800 shades for text).
 Colour never carries meaning alone: every status pill has a label, and every chart series has a
@@ -95,7 +100,8 @@ element that holds user text.
 - Space, on a 4px scale: 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Screen gutters are 16 on
   mobile and 24 to 32 in admin.
 - Radius: `xs` 4 (tags), `sm` 6 (inputs, buttons in admin), `md` 8, `lg` 12 (cards, mobile
-  buttons), `xl` 16 (sheets), `full` (pills, avatars).
+  buttons), `xl` 16 (sheets), `full` (pills, avatars). Admin names them by role (`rounded-tag`, `rounded-control`,
+  `rounded-card`, `rounded-sheet`) so Tailwind's own `rounded-lg` and friends keep their sizes.
 - Elevation: `0` flat with a border; `1` cards, `0 1px 2px rgb(17 24 39 / 6%)`; `2` menus and
   popovers, `0 8px 24px rgb(17 24 39 / 12%)`; `3` dialogs and sheets, `0 16px 48px rgb(17 24 39 / 18%)`.
   In dark mode, elevation is a lighter surface (`surface-raised`), not a shadow.

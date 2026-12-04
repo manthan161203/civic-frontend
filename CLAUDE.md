@@ -18,6 +18,7 @@ lockfile (`package-lock.json` at the root) and three packages:
 | `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP core both apps build their client from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, rules and formats both apps share | TypeScript |
+| `packages/ui-tokens/` | `@civic/ui-tokens`: colours (light and dark), type, space, radius, elevation and motion | TypeScript |
 
 Both apps pin React to exactly the version Expo's SDK needs (19.3.0 for SDK 58), and the
 workspace must hold a single React. Upgrade React only together with Expo.
@@ -107,8 +108,11 @@ server first.
   and cleartext in `mobile/app.config.js`; values reach code only through `mobile/src/config/env.js`.
 - **Mobile offline:** `mobile/src/api/offlineQueue.js` queues actions in AsyncStorage and replays
   them to `POST /sync`, deduplicated by `client_id`.
-- **Styling:** admin uses Tailwind v4 tokens (`admin/app/globals.css`) and primitives in
-  `admin/src/components/ui/`; mobile uses `StyleSheet.create` with tokens in `mobile/src/theme.js`.
+- **Styling:** every token comes from `@civic/ui-tokens`. Admin reads them as Tailwind v4 classes
+  from `admin/app/tokens.css`, which `make tokens` generates (never edit it; `make check` fails when
+  it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
+  `useTheme()` from `mobile/src/theme/`; the old constants in `mobile/src/theme/legacy.ts` go away
+  screen by screen as each is redesigned.
   Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
   Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports
@@ -127,6 +131,7 @@ package.json               npm workspaces: admin, mobile, packages/*  (one lockf
 packages/api-types/        generated types (unchanged role)
 packages/api-client/       TS: axios core, pluggable token storage, envelope unwrap, refresh, ApiError
 packages/domain/           TS: status/priority/role labels and colors, phone + email validation, dates
+packages/ui-tokens/        TS: colour roles, type, space, radius, elevation, motion; generates admin/app/tokens.css
 admin/src/features/<domain>/   <domain>.api.ts, <domain>.queries.ts (query keys + hooks), components/, hooks/
 admin/src/shared/              ui primitives, lib
 admin/app/**/page.tsx          thin: renders a feature screen
@@ -154,7 +159,8 @@ mobile/app/**                  thin expo-router files
 - Mobile tokens go only through `secureStorage`.
 - Never retry a request that is not idempotent (POST, PATCH, DELETE) unless it carries an
   idempotency key. A timeout must not send a broadcast twice.
-- New colors come from theme tokens (`mobile/src/theme.js`, admin Tailwind tokens), never hex literals.
+- New colours, sizes and durations come from `@civic/ui-tokens` (admin token classes, mobile
+  `useTheme()`), never hex literals or literal milliseconds. A new value goes into the package first.
 - Keep `mobile/metro.config.js` hierarchical lookup on (do not set `disableHierarchicalLookup`).
 - The mobile production build refuses a local API URL (`mobile/app.config.js`). Never weaken that.
 
@@ -219,6 +225,8 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 
 ## 10. Rule history
 
+- 2026-12-04: `packages/ui-tokens` is the one token source; admin `tokens.css` is generated from it
+  and checked in CI; mobile `src/theme.js` became `src/theme/` with `useTheme()`.
 - 2026-12-04: Expo SDK 58 (React Native 0.88, React 19.3.0 in both apps), Next 16.5. React's
   `<ViewTransition>` is stable and Next 16.3+ needs no flag for it; Next's bundled docs moved to
   `node_modules/next/dist/docs/app/` (no numbered folders).
