@@ -1,9 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, TouchableOpacity,
-  ActivityIndicator, Image, TextInput, Modal, KeyboardAvoidingView, Platform, Linking,
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+  TextInput,
+  Modal,
+  KeyboardAvoidingView,
+  Platform,
+  Linking,
   RefreshControl,
 } from 'react-native';
+import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
 import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
@@ -236,7 +246,7 @@ export default function TaskDetailScreen() {
       style={styles.container}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
     >
-      {photoUri && <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="cover" />}
+      {photoUri && <AppImage source={{ uri: photoUri }} style={styles.photo} />}
 
       <View style={styles.section}>
         <View style={styles.badgeRow}>

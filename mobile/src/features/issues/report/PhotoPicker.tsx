@@ -1,6 +1,7 @@
 /** Up to three photos from the camera or the library, compressed before upload. */
 
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AppImage from '../../../components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
@@ -68,7 +69,7 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
       <View style={styles.row}>
         {photos.map((photo, index) => (
           <View key={photo.uri} style={styles.thumb}>
-            <Image source={{ uri: photo.uri }} style={styles.thumbImage} />
+            <AppImage source={{ uri: photo.uri }} style={styles.thumbImage} />
             <TouchableOpacity
               style={styles.remove}
               onPress={() => onChange(photos.filter((_, photoIndex) => photoIndex !== index))}

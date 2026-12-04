@@ -199,8 +199,18 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         Tabs keep their own implementations, which already meet the ARIA dialog and tabs
         patterns with 14 tests; on Base UI they lost `aria-modal` and the tested Tab wrap.
         Popover, Menu and Select come from Base UI in the first screen that needs one
-- [ ] Mobile foundations, in two PRs: Reanimated primitives, bottom sheets, haptics policy,
-      `expo-image`, dark mode, stack transitions; then TanStack Query and `FlashList`
+- [ ] Mobile foundations, in two PRs:
+  - [x] motion: `src/lib/motion.ts` (token springs, timings and enter/exit presets, reduce
+        motion honoured); RN `Animated` gone from login, LoadingButton (now press-scale),
+        Skeleton (pulse after 150 ms, still under reduced motion), Toast and OfflineBanner;
+        every photo on `expo-image` (`AppImage`: cached, fades in); the haptics policy in
+        `src/lib/haptics.js` already matched the brief; stacks keep the native push. Bottom
+        sheets and other primitives arrive with the first redesigned screen that uses them.
+        Dark mode flips (`userInterfaceStyle: 'automatic'`) with the screen redesigns: until
+        then screens hard-code light colours and a dark system bar would clash
+  - [ ] TanStack Query and `FlashList`
+  - [ ] follow-up: after sign-in, expo-router logs a dev-only `ROUTE_NAMES_CHANGED` warning
+        from the citizen tab layout, which the app shows as an error toast in development
 - [ ] `@civic/domain`: status and priority labels, `Intl` dates and relative time, phone
       normalisation (finishes the P3 item for moved features)
 - [x] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`, reused by its retries

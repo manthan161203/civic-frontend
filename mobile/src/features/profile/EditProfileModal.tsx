@@ -7,7 +7,8 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import AppImage from '../../components/AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { findLocationSelection, getImageUrl, type LocationSelection } from '@civic/domain';
@@ -143,7 +144,7 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       <View style={styles.photoSection}>
         <View style={styles.photoFrame}>
           {photoUri ? (
-            <Image source={{ uri: photoUri }} style={styles.photo} resizeMode="contain" />
+            <AppImage source={{ uri: photoUri }} style={styles.photo} contentFit="contain" />
           ) : (
             <View style={styles.photoPlaceholder}>
               <Ionicons name="image-outline" size={48} color="#d1d5db" />

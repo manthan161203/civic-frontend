@@ -7,7 +7,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -17,6 +16,7 @@ import {
   Text,
   View,
 } from 'react-native';
+import AppImage from '../../src/components/AppImage';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
 
@@ -133,7 +133,7 @@ export default function IssueDetailScreen() {
         {afterPhotoUrl && (
           <View style={detailStyles.section}>
             <Text style={detailStyles.sectionTitle}>Resolution Photo</Text>
-            <Image source={{ uri: afterPhotoUrl }} style={styles.afterPhoto} resizeMode="cover" />
+            <AppImage source={{ uri: afterPhotoUrl }} style={styles.afterPhoto} />
           </View>
         )}
 

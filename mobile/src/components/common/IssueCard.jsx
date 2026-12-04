@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import AppImage from '../AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { getImageUrl } from '@civic/domain';
 import { BASE_URL } from '../../api/client';
@@ -13,7 +14,7 @@ export default function IssueCard({ issue, onPress }) {
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>
-      {photo && <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />}
+      {photo && <AppImage source={{ uri: photo }} style={styles.photo} />}
       <View style={styles.content}>
         <View style={styles.topRow}>
           <View style={[styles.statusBadge, { backgroundColor: status.bg }]}>

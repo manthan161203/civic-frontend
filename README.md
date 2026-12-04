@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #32 | `feat/mobile-foundations-ui` | Mobile motion on Reanimated from the tokens (reduce motion honoured); legacy `Animated` removed; photos on `expo-image` |
 | #31 | `feat/admin-base-ui-primitives` | Icon buttons get accessible tooltips from Base UI (hover and keyboard focus); Modal and Tabs stay our own tested ARIA implementations |
 | #30 | `feat/admin-motion-toasts-palette` | Admin: Motion with reduced motion honoured, sonner toasts, a Ctrl+K command palette, route transitions, delayed skeletons, `next/image` patterns |
 | #29 | `feat/admin-dark-mode` | Admin dark mode: light, dark and system themes without a flash; `on-solid` and a validated chart palette in ui-tokens; map markers coloured by real issue types |

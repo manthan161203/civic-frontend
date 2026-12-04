@@ -1,7 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, ScrollView, TouchableOpacity, StyleSheet, Switch, Modal, TextInput, Image, ActivityIndicator, KeyboardAvoidingView, Platform,
+  View,
+  Text,
+  ScrollView,
+  TouchableOpacity,
+  StyleSheet,
+  Switch,
+  Modal,
+  TextInput,
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
+import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useAuthStore } from '../../src/store/authStore';
@@ -157,7 +168,7 @@ export default function WorkerProfile() {
       <View style={styles.header}>
         <TouchableOpacity style={styles.avatarWrap} onPress={pickProfilePhoto}>
           {(selectedPhotoUri || profilePhoto) ? (
-            <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.avatarImage} />
+            <AppImage source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.avatarImage} />
           ) : (
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{user?.name?.charAt(0)?.toUpperCase() || 'W'}</Text>
@@ -295,7 +306,7 @@ export default function WorkerProfile() {
               <View style={styles.photoSection}>
                 <View style={styles.photoPreview}>
                   {(selectedPhotoUri || profilePhoto) ? (
-                    <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.photoImg} />
+                    <AppImage source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.photoImg} />
                   ) : (
                     <View style={styles.photoPlaceholder}>
                       <Ionicons name="person" size={40} color="#d1d5db" />

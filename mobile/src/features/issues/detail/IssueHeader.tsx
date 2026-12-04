@@ -3,7 +3,8 @@
  * description and address, the AI results, and where the issue is in its life.
  */
 
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import AppImage from '../../../components/AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
@@ -30,7 +31,7 @@ export default function IssueHeader({ issue }: { issue: IssueResponse }) {
 
   return (
     <>
-      {photoUrl && <Image source={{ uri: photoUrl }} style={styles.photo} resizeMode="cover" />}
+      {photoUrl && <AppImage source={{ uri: photoUrl }} style={styles.photo} />}
       <View style={styles.section}>
         <View style={styles.badges}>
           <View style={[styles.badge, { backgroundColor: status.background }]}>
