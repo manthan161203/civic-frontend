@@ -53,6 +53,7 @@ build-admin: ## Production build of the admin console, as a smoke test
 	$(LOW_PRIORITY) env $(NODE_HEAP) NEXT_TELEMETRY_DISABLED=1 npm run build --workspace admin
 
 build-mobile-web: ## Export the mobile app for web into mobile/dist, as a smoke test
+	node scripts/copy-maplibre-worker.mjs mobile/public
 	cd mobile && $(LOW_PRIORITY) env $(NODE_HEAP) CI=1 npx expo export --platform web --output-dir dist
 
 # API types
@@ -83,6 +84,7 @@ run-mobile: ## Expo dev server for Expo Go on a phone on the same Wi-Fi (needs m
 	cd mobile && npx expo start --lan
 
 run-mobile-web: ## Mobile app in the browser on http://localhost:8081
+	node scripts/copy-maplibre-worker.mjs mobile/public
 	cd mobile && npx expo start --web --localhost
 
 clean: ## Remove build output and caches (keeps node_modules)

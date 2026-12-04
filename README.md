@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #36 | `feat/mobile-maps-geocoding` | Mobile web gets a real MapLibre map (citizen, worker, address picker); geocoding through the backend; Leaflet removed |
 | #35 | `feat/maps-maplibre` | Admin maps on MapLibre + OpenFreeMap (Google Maps and its key gone); locations geocode through the backend; chart and map colours fixed (`@theme static`) |
 | #34 | `feat/domain-labels-dates` | `@civic/domain` owns issue labels, `Intl` dates and +91 phone numbers; both `dateUtils.js` copies deleted |
 | #33 | `feat/mobile-query-flashlist` | Mobile TanStack Query (offline-aware, refetch on return) with ward health as the first query; FlashList for the feed and notifications |

@@ -12,7 +12,7 @@ import * as Location from 'expo-location';
 import { findLocationSelection, type LocationSelection } from '@civic/domain';
 
 import { logger } from '../../../utils/logger';
-import { reverseGeocode } from '../../../utils/geocode';
+import { findAddressAt } from '../../locations/geocoding.utils';
 import { locationsApi } from '../../locations/locations.api';
 import { EMPTY_LOCATION_SELECTION } from '../../locations/LocationCascadePicker';
 import type { PickedPoint } from '../../locations/AddressPicker';
@@ -53,8 +53,8 @@ export function useReportLocation() {
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
       const { latitude, longitude } = position.coords;
       setPoint({ latitude, longitude });
-      const place = await reverseGeocode(latitude, longitude);
-      if (place) setAddress(place.address);
+      const placeAddress = await findAddressAt(latitude, longitude);
+      if (placeAddress) setAddress(placeAddress);
       await findWardFor(latitude, longitude);
     } catch (error) {
       logger.warn('ReportLocation', 'Could not get the current position', error);

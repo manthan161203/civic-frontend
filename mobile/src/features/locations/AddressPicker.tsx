@@ -14,7 +14,8 @@ import * as Location from 'expo-location';
 import MapView, { Marker, PROVIDER_GOOGLE } from '../../components/PlatformMap';
 import { haptics } from '../../lib/haptics';
 import { notify, notifyError } from '../../lib/notify';
-import { forwardGeocode, reverseGeocode } from '../../utils/geocode';
+import { findAddressAt } from './geocoding.utils';
+import { locationsApi } from './locations.api';
 
 /** Gujarat, roughly centred, for a map with no point yet. */
 const DEFAULT_CENTER = { latitude: 22.2587, longitude: 71.1924 };
@@ -57,18 +58,18 @@ export default function AddressPicker({
   };
 
   const describePoint = async (latitude: number, longitude: number) => {
-    const place = await reverseGeocode(latitude, longitude);
-    if (place) onAddressChange(place.address);
+    const placeAddress = await findAddressAt(latitude, longitude);
+    if (placeAddress) onAddressChange(placeAddress);
   };
 
   const searchAddress = async () => {
     if (!address.trim()) return;
     setIsSearching(true);
     try {
-      const match = await forwardGeocode(address.trim());
+      const [match] = await locationsApi.geocode(address.trim());
       if (match) {
         moveTo(match.latitude, match.longitude);
-        onAddressChange(match.address);
+        onAddressChange(match.display_name);
         haptics.success();
       } else {
         notify.info('No match for that address. Try adding a landmark or the area name.', 4000);
