@@ -21,6 +21,7 @@
   --color-primary-soft: #eff4ff;
   --color-primary-strong: #1e3a8a;
   --color-on-primary: #ffffff;
+  --color-on-solid: #ffffff;
   --color-danger: #b91c1c;
   --color-danger-soft: #fde8e8;
   --color-danger-strong: #991b1b;
@@ -43,6 +44,14 @@
   --color-chrome-hover: #1e293b;
   --color-chrome-border: #1e293b;
   --color-chrome-ink: #94a3b8;
+
+  /* Chart series, in order: --color-chart-1 ... */
+  --color-chart-1: #257de0;
+  --color-chart-2: #f47230;
+  --color-chart-3: #00b894;
+  --color-chart-4: #f2a600;
+  --color-chart-5: #ee7fac;
+  --color-chart-6: #008a17;
 
   /* Type: text-display, text-title, text-heading, text-body, text-label, text-caption. */
   --text-display: 2rem;
@@ -86,6 +95,7 @@
 
 /* Durations for CSS transitions and keyframes; Tailwind has no theme key for them. */
 :root {
+  color-scheme: light;
   --duration-short-1: 50ms;
   --duration-short-2: 100ms;
   --duration-short-3: 150ms;
@@ -119,6 +129,7 @@
   --color-primary-soft: #16224a;
   --color-primary-strong: #bfd1ff;
   --color-on-primary: #0b1020;
+  --color-on-solid: #0b1020;
   --color-danger: #fca5a5;
   --color-danger-soft: #3b1416;
   --color-danger-strong: #fecaca;
@@ -141,6 +152,12 @@
   --color-chrome-hover: #111830;
   --color-chrome-border: #1a2233;
   --color-chrome-ink: #a3acbf;
+  --color-chart-1: #338ced;
+  --color-chart-2: #e76624;
+  --color-chart-3: #00a888;
+  --color-chart-4: #d28e05;
+  --color-chart-5: #e24d8b;
+  --color-chart-6: #0aac23;
   --shadow-elevation-1: none;
   --shadow-elevation-2: none;
   --shadow-elevation-3: none;

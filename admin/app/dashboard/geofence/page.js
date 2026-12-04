@@ -150,7 +150,7 @@ export default function GeofenceAdminPage() {
         </div>
         <button
           onClick={() => setShowForm(true)}
-          className="px-4 py-2 rounded-lg bg-primary text-white font-semibold hover:bg-primary-hover transition"
+          className="px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold hover:bg-primary-hover transition"
         >
           + Add Zone
         </button>
@@ -228,7 +228,7 @@ export default function GeofenceAdminPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 px-4 py-2.5 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary-hover transition disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition disabled:opacity-50"
                 >
                   {submitting ? 'Creating...' : 'Create Zone'}
                 </button>

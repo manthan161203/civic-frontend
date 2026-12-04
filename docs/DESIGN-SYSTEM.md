@@ -61,6 +61,7 @@ All values come from `packages/ui-tokens`. Admin reads them as CSS variables thr
 | `primary` / `-hover` | `#1d4ed8` / `#1e40af` | `#7aa2ff` / `#9bb8ff` | the one primary action, links, focus ring; hover and pressed |
 | `primary-soft` / `-strong` | `#eff4ff` / `#1e3a8a` | `#16224a` / `#bfd1ff` | selected rows and nav items; text on them |
 | `on-primary` | `#ffffff` | `#0b1020` | text on primary |
+| `on-solid` | `#ffffff` | `#0b1020` | text on a solid status fill (`bg-danger`, `bg-success`, ...); the dark fills are light, so the text turns dark |
 | `danger` / `-soft` / `-strong` | `#b91c1c` / `#fde8e8` / `#991b1b` | `#fca5a5` / `#3b1416` / `#fecaca` | open, overdue, destructive |
 | `warning` / `-soft` / `-strong` | `#92400e` / `#fef3c7` / `#78350f` | `#fcd34d` / `#3a2a0b` / `#fde68a` | in progress, at risk |
 | `success` / `-soft` / `-strong` | `#065f46` / `#d1fae5` / `#064e3b` | `#6ee7b7` / `#0c3326` / `#a7f3d0` | resolved |
@@ -72,6 +73,13 @@ All values come from `packages/ui-tokens`. Admin reads them as CSS variables thr
 Status text always uses the strong shade on its soft background (UX4G: the 800 shades for text).
 Colour never carries meaning alone: every status pill has a label, and every chart series has a
 direct label.
+
+Chart series take `chart-1` to `chart-6` in that order and never cycle; a seventh series folds
+into `neutral` as "Other". Light: `#257de0`, `#f47230`, `#00b894`, `#f2a600`, `#ee7fac`, `#008a17`;
+dark: `#338ced`, `#e76624`, `#00a888`, `#d28e05`, `#e24d8b`, `#0aac23`. Both sets pass the dataviz
+palette validator on our surfaces (colour-blind and normal-vision separation of every adjacent
+pair); in light mode four sit under 3:1 against white, so every chart keeps a legend or direct
+labels. Statuses and priorities in charts use their status tone, not a series colour.
 
 Status colours, one mapping for both apps (`@civic/domain` holds the labels, ui-tokens the colours):
 open → danger, assigned → info, in progress → warning, resolved → success, closed → neutral,

@@ -54,7 +54,7 @@ function ConfirmModal({ formData, onConfirm, onCancel, loading }) {
           <button
             onClick={onConfirm}
             disabled={loading}
-            className="flex-1 py-2.5 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors"
+            className="flex-1 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors"
           >
             {loading ? 'Sending…' : 'Send Notification'}
           </button>
@@ -242,7 +242,7 @@ export default function BulkNotificationsPage() {
         {/* Map Section */}
         <div className="lg:col-span-2">
           <div className="bg-surface rounded-card border border-border overflow-hidden">
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 px-5 py-4 border-b border-border">
+            <div className="bg-surface-tint px-5 py-4 border-b border-border">
               <h2 className="font-semibold text-ink flex items-center gap-2">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-primary">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
@@ -368,7 +368,7 @@ export default function BulkNotificationsPage() {
                   onClick={() => handleChange('radius_km', r)}
                   className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
                     formData.radius_km === r
-                      ? 'bg-warning text-white shadow-md'
+                      ? 'bg-warning text-on-solid shadow-md'
                       : 'bg-surface text-warning border border-warning/30 hover:border-warning'
                   }`}
                 >
@@ -432,7 +432,7 @@ export default function BulkNotificationsPage() {
               {/* Notification card */}
               <div className="bg-surface rounded-xl overflow-hidden shadow-lg">
                 {/* Notification header */}
-                <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3">
+                <div className="bg-primary text-on-primary px-4 py-3">
                   <div className="flex items-center gap-2">
                     <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
                       <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
@@ -495,7 +495,7 @@ export default function BulkNotificationsPage() {
         <button
           onClick={() => setShowConfirm(true)}
           disabled={loading || !isValid}
-          className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-blue-800 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
+          className="flex-1 px-6 py-3 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
             <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />

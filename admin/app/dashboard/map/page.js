@@ -524,13 +524,13 @@ export default function MapPage() {
             <input type="date" value={tmEndDate} onChange={(e) => setTmEndDate(e.target.value)}
               className="border border-border rounded-lg px-2 py-1.5 text-xs outline-none focus:border-primary bg-surface" />
             <button onClick={fetchTimeMachine}
-              className="px-3 py-1.5 bg-accent text-white text-xs font-semibold rounded-lg hover:bg-accent transition-colors">
+              className="px-3 py-1.5 bg-accent text-on-solid text-xs font-semibold rounded-lg hover:bg-accent transition-colors">
               Load
             </button>
             {tmSnapshots.length > 1 && (
               <>
                 <button onClick={() => setTmPlaying(!tmPlaying)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${tmPlaying ? 'bg-danger text-white hover:bg-danger' : 'bg-success text-white hover:bg-success'}`}>
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${tmPlaying ? 'bg-danger text-on-solid hover:bg-danger' : 'bg-success text-on-solid hover:bg-success'}`}>
                   <span className="inline-flex items-center gap-1.5">
                     {tmPlaying
                       ? <><svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>Pause</>
@@ -583,7 +583,7 @@ export default function MapPage() {
         <button
           onClick={handleRefresh}
           disabled={loading}
-          className="px-3 py-1.5 bg-primary text-white text-xs font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-60 flex items-center gap-1.5 transition-colors"
+          className="px-3 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-60 flex items-center gap-1.5 transition-colors"
         >
           {loading ? (
             <Spinner size="sm" label={null} className="!w-3 !h-3" />

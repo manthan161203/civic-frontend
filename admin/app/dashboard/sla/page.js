@@ -102,7 +102,7 @@ export default function SLADashboardPage() {
             onClick={() => setFilterStatus('all')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               filterStatus === 'all'
-                ? 'bg-primary text-white'
+                ? 'bg-primary text-on-primary'
                 : 'bg-surface-alt text-ink-muted hover:bg-border'
             }`}
           >
@@ -112,7 +112,7 @@ export default function SLADashboardPage() {
             onClick={() => setFilterStatus('breached')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               filterStatus === 'breached'
-                ? 'bg-danger text-white'
+                ? 'bg-danger text-on-primary'
                 : 'bg-surface-alt text-ink-muted hover:bg-border'
             }`}
           >
@@ -122,7 +122,7 @@ export default function SLADashboardPage() {
             onClick={() => setFilterStatus('warning')}
             className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
               filterStatus === 'warning'
-                ? 'bg-warning text-white'
+                ? 'bg-warning text-on-primary'
                 : 'bg-surface-alt text-ink-muted hover:bg-border'
             }`}
           >

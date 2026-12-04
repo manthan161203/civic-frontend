@@ -4,6 +4,12 @@ import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { adminApi } from '../../src/api/index';
 import { DashboardSkeleton } from '../../src/components/ui/SkeletonLoaders';
 import { logger } from '../../src/lib/logger';
+import {
+  CHART_GRID_COLOR,
+  issueTypeColor,
+  seriesColor,
+  statusColor,
+} from '../../src/lib/chartColors';
 import { toApiError } from '@civic/api-client';
 import { ErrorPanel } from '../../src/components/ui/AsyncBoundary';
 import {
@@ -11,12 +17,6 @@ import {
   LineChart, Line, PieChart, Pie, Cell, Legend,
 } from 'recharts';
 
-const PIE_COLORS = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6'];
-
-const TYPE_COLORS = {
-  roads: '#ef4444', water: '#3b82f6', electricity: '#f59e0b',
-  sanitation: '#10b981', parks: '#8b5cf6', garbage: '#f97316', other: '#6b7280',
-};
 
 const STAT_ICONS = {
   open: (
@@ -103,7 +103,7 @@ function DashboardMap({ points }) {
           style={{ width: '100%', height: '100%' }}
         >
           {points.map((p, i) => {
-            const color = TYPE_COLORS[p.issue_type] || TYPE_COLORS.other;
+            const color = issueTypeColor(p.issue_type);
             const scale = p.weight === 3 ? 1.3 : p.weight === 2 ? 1.0 : 0.8;
             return (
               <AdvancedMarker key={`hp-${i}`} position={{ lat: p.lat, lng: p.lng }}>
@@ -229,11 +229,11 @@ export default function DashboardPage() {
           {dailyData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <LineChart data={dailyData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="count" stroke={seriesColor(0)} strokeWidth={2} dot={{ r: 3 }} />
               </LineChart>
             </ResponsiveContainer>
           ) : (
@@ -246,11 +246,11 @@ export default function DashboardPage() {
           {typeData.length > 0 ? (
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={typeData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
                 <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Bar dataKey="value" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill={seriesColor(0)} radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -267,7 +267,7 @@ export default function DashboardPage() {
             <ResponsiveContainer width="100%" height={280}>
               <PieChart>
                 <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="45%" outerRadius={70} innerRadius={35} paddingAngle={3} label={({ name, percent }) => `${(percent * 100).toFixed(0)}%`} labelLine={true}>
-                  {statusData.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                  {statusData.map((entry) => <Cell key={entry.name} fill={statusColor(entry.name)} />)}
                 </Pie>
                 <Tooltip />
                 <Legend verticalAlign="bottom" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />

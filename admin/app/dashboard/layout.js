@@ -30,7 +30,7 @@ function SOSBanner() {
   if (!sosIssues.length || !visible) return null;
 
   return (
-    <div className="relative bg-danger text-white px-4 py-2.5 flex items-center gap-3 animate-pulse shadow-lg z-50">
+    <div className="relative bg-danger text-on-solid px-4 py-2.5 flex items-center gap-3 animate-pulse shadow-lg z-50">
       <span className="flex items-center gap-2 font-bold text-sm">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} style={{ width: 18, height: 18 }}>
           <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
@@ -51,7 +51,7 @@ function SOSBanner() {
       </div>
       <button
         onClick={() => setVisible(false)}
-        className="text-white/70 hover:text-white p-1 rounded transition-colors flex-shrink-0"
+        className="text-on-solid/70 hover:text-on-solid p-1 rounded transition-colors flex-shrink-0"
         title="Dismiss"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>

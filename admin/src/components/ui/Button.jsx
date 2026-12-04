@@ -32,7 +32,7 @@ import Spinner from './Spinner';
 /** @type {Record<ButtonVariant, string>} */
 const VARIANTS = {
   primary:
-    'bg-primary text-white hover:bg-primary-hover disabled:bg-primary/50',
+    'bg-primary text-on-primary hover:bg-primary-hover disabled:bg-primary/50',
   secondary:
     'bg-surface text-ink border border-border-strong hover:bg-surface-alt disabled:text-ink-subtle',
   outline:
@@ -40,9 +40,9 @@ const VARIANTS = {
   ghost:
     'bg-transparent text-ink-muted hover:bg-surface-alt hover:text-ink disabled:text-ink-subtle',
   danger:
-    'bg-danger text-white hover:bg-danger-strong disabled:bg-danger/50',
+    'bg-danger text-on-solid hover:bg-danger-strong disabled:bg-danger/50',
   success:
-    'bg-success text-white hover:bg-success-strong disabled:bg-success/50',
+    'bg-success text-on-solid hover:bg-success-strong disabled:bg-success/50',
 };
 
 /** A danger-toned variant of the quieter styles, for destructive row actions. */

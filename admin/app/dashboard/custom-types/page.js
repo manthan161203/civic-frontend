@@ -219,7 +219,7 @@ export default function CustomIssueTypesPage() {
             onClick={() => setFilterStatus(status)}
             className={`px-4 py-2 rounded-lg text-sm font-semibold capitalize transition-colors ${
               filterStatus === status
-                ? 'bg-primary text-white'
+                ? 'bg-primary text-on-primary'
                 : 'bg-surface-alt text-ink-muted hover:bg-border'
             }`}
           >

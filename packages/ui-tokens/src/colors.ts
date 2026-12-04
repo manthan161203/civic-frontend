@@ -22,6 +22,7 @@ export const COLOR_ROLES = [
   'primary-soft',
   'primary-strong',
   'on-primary',
+  'on-solid',
   'danger',
   'danger-soft',
   'danger-strong',
@@ -67,6 +68,7 @@ export const lightColors: ColorPalette = {
   'primary-soft': '#eff4ff',
   'primary-strong': '#1e3a8a',
   'on-primary': '#ffffff',
+  'on-solid': '#ffffff',
   danger: '#b91c1c',
   'danger-soft': '#fde8e8',
   'danger-strong': '#991b1b',
@@ -108,6 +110,7 @@ export const darkColors: ColorPalette = {
   'primary-soft': '#16224a',
   'primary-strong': '#bfd1ff',
   'on-primary': '#0b1020',
+  'on-solid': '#0b1020',
   danger: '#fca5a5',
   'danger-soft': '#3b1416',
   'danger-strong': '#fecaca',
@@ -136,6 +139,32 @@ export const colorsByScheme: Readonly<Record<ColorScheme, ColorPalette>> = {
   light: lightColors,
   dark: darkColors,
 };
+
+/**
+ * Chart series colours, in the order series take them; a seventh series folds into "Other".
+ * Checked with the dataviz palette validator on our surfaces (2026-12-04): every adjacent pair
+ * clears the colour-blind and normal-vision floors in both modes. In light mode four sit under
+ * 3:1 against white, so every chart keeps its legend or direct labels.
+ */
+export const CHART_SERIES_COUNT = 6;
+
+export const lightChartColors: readonly string[] = [
+  '#257de0',
+  '#f47230',
+  '#00b894',
+  '#f2a600',
+  '#ee7fac',
+  '#008a17',
+];
+
+export const darkChartColors: readonly string[] = [
+  '#338ced',
+  '#e76624',
+  '#00a888',
+  '#d28e05',
+  '#e24d8b',
+  '#0aac23',
+];
 
 /** The colour families a status, priority or badge can take. */
 export type Tone = 'primary' | 'danger' | 'warning' | 'success' | 'info' | 'accent' | 'neutral';

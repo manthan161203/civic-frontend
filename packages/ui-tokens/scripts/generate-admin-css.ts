@@ -10,7 +10,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { COLOR_ROLES, darkColors, lightColors } from '../src/colors.ts';
+import {
+  COLOR_ROLES,
+  darkChartColors,
+  darkColors,
+  lightChartColors,
+  lightColors,
+} from '../src/colors.ts';
 import { elevation, radius } from '../src/layout.ts';
 import { cubicBezierCss, duration, easing } from '../src/motion.ts';
 import { typeScale } from '../src/typography.ts';
@@ -48,6 +54,8 @@ function buildCss(): string {
   for (const role of COLOR_ROLES) {
     lines.push(`  --color-${role}: ${lightColors[role]};`);
   }
+  lines.push('', '  /* Chart series, in order: --color-chart-1 ... */');
+  lightChartColors.forEach((color, index) => lines.push(`  --color-chart-${index + 1}: ${color};`));
   lines.push('', '  /* Type: text-display, text-title, text-heading, text-body, text-label, text-caption. */');
   for (const [role, style] of Object.entries(typeScale)) {
     lines.push(`  --text-${role}: ${rem(style.fontSize)};`);
@@ -71,6 +79,7 @@ function buildCss(): string {
   lines.push('}', '');
   lines.push('/* Durations for CSS transitions and keyframes; Tailwind has no theme key for them. */');
   lines.push(':root {');
+  lines.push('  color-scheme: light;');
   for (const [name, milliseconds] of Object.entries(duration)) {
     lines.push(`  --duration-${kebab(name)}: ${milliseconds}ms;`);
   }
@@ -81,6 +90,7 @@ function buildCss(): string {
   for (const role of COLOR_ROLES) {
     lines.push(`  --color-${role}: ${darkColors[role]};`);
   }
+  darkChartColors.forEach((color, index) => lines.push(`  --color-chart-${index + 1}: ${color};`));
   for (const level of [1, 2, 3] as const) {
     lines.push(`  --shadow-elevation-${level}: none;`);
   }

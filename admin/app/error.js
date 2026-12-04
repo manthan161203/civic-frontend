@@ -22,7 +22,7 @@ export default function ErrorPage({ error, unstable_retry: retry }) {
       <button
         type="button"
         onClick={() => retry()}
-        className="mt-4 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-white"
+        className="mt-4 rounded-control bg-primary px-4 py-2 text-sm font-semibold text-on-primary"
       >
         Try again
       </button>

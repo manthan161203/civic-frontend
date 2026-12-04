@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #29 | `feat/admin-dark-mode` | Admin dark mode: light, dark and system themes without a flash; `on-solid` and a validated chart palette in ui-tokens; map markers coloured by real issue types |
 | #28 | `fix/admin-header-title` | The admin header names the open page (it said "Dashboard" on every page) |
 | #27 | `feat/admin-grouped-nav` | Admin sidebar in seven groups with their pages beneath; each admin tier sees only the pages it may open; route roles aligned with the backend |
 | #25 | `feat/ui-tokens` | `@civic/ui-tokens`: one source for colours (light and dark), type, space, radius, elevation and motion; admin `tokens.css` generated and checked in CI; mobile `useTheme()` |

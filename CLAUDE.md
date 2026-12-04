@@ -113,6 +113,10 @@ server first.
   it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
   `useTheme()` from `mobile/src/theme/`; the old constants in `mobile/src/theme/legacy.ts` go away
   screen by screen as each is redesigned.
+  Admin has light, dark and system themes (`src/lib/theme.ts`, the switch in the sidebar): text on a
+  solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
+  `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
+  allow it by hash.
   Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
   Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports

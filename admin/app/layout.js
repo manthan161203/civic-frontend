@@ -1,6 +1,7 @@
 import { Inter, IBM_Plex_Mono } from 'next/font/google';
 import "./globals.css";
 import Providers from '../src/lib/providers';
+import { THEME_BOOT_SCRIPT } from '../src/lib/theme';
 
 /*
  * The console rendered in `Arial, Helvetica, sans-serif` — a `body` rule in
@@ -40,7 +41,12 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`h-full ${sans.variable} ${mono.variable}`}>
+    // suppressHydrationWarning: the boot script sets data-theme before React hydrates.
+    <html lang="en" className={`h-full ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Applies the stored or system theme before the first paint, so dark mode never flashes white. */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="h-full bg-canvas text-ink antialiased">
         <Providers>{children}</Providers>
       </body>

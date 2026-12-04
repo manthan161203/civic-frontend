@@ -13,7 +13,7 @@ function Splash({ message }) {
     <div className="flex min-h-screen items-center justify-center bg-canvas">
       <div className="text-center">
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-card bg-primary">
-          <span className="text-xl font-black text-white">C</span>
+          <span className="text-xl font-black text-on-primary">C</span>
         </div>
         <p className="text-sm text-ink-muted">{message}</p>
       </div>
