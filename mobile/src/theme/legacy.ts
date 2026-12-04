@@ -1,8 +1,9 @@
 /**
- * Civic App — Shared Design Tokens
- * Single source of truth for all colors, spacing, typography, and radii.
- * Citizen context: blue (#1a56db)
- * Worker  context: green (#059669)
+ * The mobile theme from before the Civic Clear tokens, kept so unconverted screens look the same.
+ *
+ * New code uses `useTheme()` (./useTheme.ts), backed by `@civic/ui-tokens`. Each screen moves off
+ * these values when it is redesigned (docs/DESIGN-SYSTEM.md, section 8); when nothing imports
+ * one of them any more, it is deleted.
  */
 
 // ── Base Colors ───────────────────────────────────────────────────────────────
@@ -58,8 +59,8 @@ export const PriorityColors = {
 };
 
 // ── Typography ────────────────────────────────────────────────────────────────
-// `const`, so TypeScript screens see '600' rather than any string as a font weight.
-export const Typography = /** @type {const} */ ({
+// `as const`, so TypeScript screens see '600' rather than any string as a font weight.
+export const Typography = {
   // Font sizes
   xs:   10,
   sm:   12,
@@ -77,7 +78,7 @@ export const Typography = /** @type {const} */ ({
   semibold:   '600',
   bold:       '700',
   extrabold:  '800',
-});
+} as const;
 
 // ── Border Radius ─────────────────────────────────────────────────────────────
 export const Radius = {
@@ -115,24 +116,5 @@ export const Shadow = {
     shadowOpacity: 0.08,
     shadowRadius: 6,
     elevation: 4,
-  },
-};
-
-// ── Common Styles ─────────────────────────────────────────────────────────────
-export const Common = {
-  card: {
-    backgroundColor: Colors.white,
-    borderRadius: Radius.md,
-    ...Shadow.sm,
-  },
-  chip: {
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-    borderRadius: Radius.sm,
-    backgroundColor: Colors.bgLight,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
   },
 };
