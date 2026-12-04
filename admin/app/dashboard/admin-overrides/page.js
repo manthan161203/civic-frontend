@@ -10,7 +10,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
 import { usePagedList } from '@/hooks/usePagedList';
-import { formatDateTime } from '@/lib/dateUtils';
+import { formatDateTime } from '@civic/domain';
 
 import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';

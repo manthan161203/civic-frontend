@@ -4,7 +4,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueCommentResponse, UserResponse } from '@civic/api-types';
 
-import { formatDate } from '../../../utils/dateUtils';
+import { formatDate } from '@civic/domain';
 
 const AVATAR_COLORS: Record<string, { background: string; text: string }> = {
   citizen: { background: '#dbeafe', text: '#1a56db' },

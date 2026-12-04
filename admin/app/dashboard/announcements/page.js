@@ -5,7 +5,7 @@ import { adminApi } from '../../../src/api/index';
 import { useLocationCascade } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '../../../src/lib/apiError';
-import { formatDate } from '../../../src/lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import { useUiStore } from '../../../src/store/uiStore';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
 import { useConfirm } from '@/components/ui/ConfirmDialog';

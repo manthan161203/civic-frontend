@@ -7,7 +7,7 @@ import { adminApi } from '@/api/index';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
-import { formatDate } from '@/lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 
 import PageHeader from '@/components/ui/PageHeader';

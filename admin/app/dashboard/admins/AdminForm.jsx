@@ -19,6 +19,7 @@ import {
   FormError,
 } from '@/components/ui/form';
 import { resolveTone } from '@/components/ui/statusTones';
+import { toE164IndianPhone } from '@civic/domain';
 
 /**
  * Create or edit a sub-admin.
@@ -65,7 +66,7 @@ export default function AdminForm({ admin, onDone, onCancel }) {
       return isEdit
         ? adminApi.updateAdmin(admin.id, payload).then((r) => r.data)
         : adminApi
-            .createAdmin({ ...payload, phone: `+91${values.phone}`, language: 'en' })
+            .createAdmin({ ...payload, phone: toE164IndianPhone(values.phone), language: 'en' })
             .then((r) => r.data);
     },
     onSuccess: (saved) => {

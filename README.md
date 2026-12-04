@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #34 | `feat/domain-labels-dates` | `@civic/domain` owns issue labels, `Intl` dates and +91 phone numbers; both `dateUtils.js` copies deleted |
 | #33 | `feat/mobile-query-flashlist` | Mobile TanStack Query (offline-aware, refetch on return) with ward health as the first query; FlashList for the feed and notifications |
 | #32 | `feat/mobile-foundations-ui` | Mobile motion on Reanimated from the tokens (reduce motion honoured); legacy `Animated` removed; photos on `expo-image` |
 | #31 | `feat/admin-base-ui-primitives` | Icon buttons get accessible tooltips from Base UI (hover and keyboard focus); Modal and Tabs stay our own tested ARIA implementations |

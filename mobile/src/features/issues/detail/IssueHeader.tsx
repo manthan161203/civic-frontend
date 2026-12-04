@@ -6,12 +6,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import AppImage from '../../../components/AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { formatDate, getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../../api/client';
 import { AIClassificationWidget, AIResolutionWidget } from '../../../components/AIInsightWidgets';
-import { formatDate } from '../../../utils/dateUtils';
 import IssueProgress from './IssueProgress';
 
 const STATUS_COLORS: Record<string, { background: string; text: string }> = {
@@ -35,7 +34,7 @@ export default function IssueHeader({ issue }: { issue: IssueResponse }) {
       <View style={styles.section}>
         <View style={styles.badges}>
           <View style={[styles.badge, { backgroundColor: status.background }]}>
-            <Text style={[styles.statusText, { color: status.text }]}>{issue.status.replace('_', ' ')}</Text>
+            <Text style={[styles.statusText, { color: status.text }]}>{getIssueStatusLabel(issue.status)}</Text>
           </View>
           <View style={styles.badge}>
             <Text style={styles.typeText}>{getIssueTypeLabel(issue.issue_type)}</Text>

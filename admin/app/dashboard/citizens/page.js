@@ -9,7 +9,7 @@ import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
-import { formatDate } from '@/lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 

@@ -7,7 +7,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useFocusEffect } from 'expo-router';
 import { announcementsApi } from '../../src/api/announcements';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { formatDate } from '../../src/utils/dateUtils';
+import { formatDate } from '@civic/domain';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';

@@ -1,5 +1,7 @@
 'use client';
 
+import { humanise } from '@civic/domain';
+
 /**
  * One registry for every status colour and label in the console.
  *
@@ -192,14 +194,5 @@ export function resolveTone(kind, value, fallbackLabel = '—') {
   return { tone: 'neutral', label: humanise(value) };
 }
 
-/**
- * `in_progress` → `In progress`. The transformation that was inlined, slightly
- * differently, at every badge in the app.
- *
- * @param {string} value
- * @returns {string}
- */
-export function humanise(value) {
-  const spaced = String(value).replace(/[_-]+/g, ' ').trim();
-  return spaced ? spaced[0].toUpperCase() + spaced.slice(1) : '';
-}
+// One implementation for both apps, in @civic/domain; re-exported for the badge callers.
+export { humanise };

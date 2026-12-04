@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
-import { formatDate } from '@/lib/dateUtils';
+import { formatDate } from '@civic/domain';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 

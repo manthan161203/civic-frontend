@@ -214,8 +214,13 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         notification lists. Each domain's screens move to queries in their P4 pull request
   - [ ] follow-up: after sign-in, expo-router logs a dev-only `ROUTE_NAMES_CHANGED` warning
         from the citizen tab layout, which the app shows as an error toast in development
-- [ ] `@civic/domain`: status and priority labels, `Intl` dates and relative time, phone
-      normalisation (finishes the P3 item for moved features)
+- [x] `@civic/domain`: status and priority labels and `humanise` (one implementation; the
+      issue screens in both apps use them instead of `.replace('_', ' ')`, which changed only the
+      first underscore); `formatDate`, `formatDateTime` and `formatRelativeTime` on `Intl`
+      (en-IN, ready for hi-IN and gu-IN) replace the two identical `dateUtils.js` files, and show
+      a dash instead of "Invalid Date"; `toE164IndianPhone` / `toLocalPhoneDigits` replace the
+      hand-built `+91` in both sign-in screens, forgot password, phone change, and the worker and
+      admin forms. Other screens switch when their domain moves
 - [x] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`, reused by its retries
       (the offline queue posts to the legacy `/sync`, which already deduplicates by `client_id`)
 - [ ] Maps: MapLibre with OpenFreeMap tiles in admin and on mobile web (pickable), geocoding

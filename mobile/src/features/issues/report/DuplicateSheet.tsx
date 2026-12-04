@@ -5,7 +5,7 @@
 
 import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { getIssueTypeLabel } from '@civic/domain';
+import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
 const SHOWN_DUPLICATES = 5;
@@ -43,7 +43,7 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
                 <View style={styles.itemRow}>
                   <Text style={styles.itemType}>{issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type)}</Text>
                   <View style={[styles.status, { backgroundColor: STATUS_BACKGROUNDS[issue.status] || '#e5e7eb' }]}>
-                    <Text style={styles.statusText}>{issue.status.replace('_', ' ')}</Text>
+                    <Text style={styles.statusText}>{getIssueStatusLabel(issue.status)}</Text>
                   </View>
                 </View>
                 <Text style={styles.itemDescription} numberOfLines={2}>

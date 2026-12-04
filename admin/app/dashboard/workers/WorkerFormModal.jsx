@@ -12,7 +12,7 @@ import { useWardOptions } from '@/hooks/useWardOptions';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { TextField, SelectField, FormError } from '@/components/ui/form';
-import { isValidEmail } from '@civic/domain';
+import { isValidEmail, toE164IndianPhone, toLocalPhoneDigits } from '@civic/domain';
 
 /**
  * Create or edit a worker.
@@ -32,11 +32,6 @@ import { isValidEmail } from '@civic/domain';
  * once at submit, and validating the result, keeps the paste working.
  */
 
-/** `+919876543210` → `9876543210`, and anything unexpected → itself. */
-function toLocalDigits(phone) {
-  const digits = String(phone ?? '').replace(/\D/g, '');
-  return digits.length > 10 ? digits.slice(-10) : digits;
-}
 
 const DEPARTMENTS = ['water', 'roads', 'electricity', 'sanitation', 'parks', 'other'].map((d) => ({
   value: d,
@@ -53,7 +48,7 @@ export default function WorkerFormModal({ open, worker, onClose }) {
   const form = useApiForm({
     defaultValues: {
       name: worker?.name ?? '',
-      phone: toLocalDigits(worker?.phone),
+      phone: toLocalPhoneDigits(worker?.phone) ?? '',
       email: worker?.email ?? '',
       ward_id: worker?.ward_id ?? '',
       department: worker?.department ?? '',
@@ -61,7 +56,7 @@ export default function WorkerFormModal({ open, worker, onClose }) {
     onSubmit: (values) => {
       const payload = {
         name: values.name.trim(),
-        phone: `+91${toLocalDigits(values.phone)}`,
+        phone: toE164IndianPhone(values.phone),
         // Empty string is not "unassigned" to the API — null is.
         ward_id: values.ward_id || null,
         department: values.department || null,
@@ -142,7 +137,7 @@ export default function WorkerFormModal({ open, worker, onClose }) {
               rules={{
                 required: 'Enter a phone number',
                 validate: (value) =>
-                  toLocalDigits(value).length === 10 || 'That is not a 10-digit Indian number',
+                  Boolean(toLocalPhoneDigits(value)) || 'That is not a 10-digit Indian mobile number',
               }}
             />
           </div>

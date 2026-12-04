@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
-import { formatDateTime } from '@/lib/dateUtils';
+import { formatDateTime, getIssueTypeLabel } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
@@ -105,7 +105,7 @@ export default function IssueDetailModal({ open, issue, workerName, onClose }) {
         <dl>
           <Row label="Ward">{issue.ward || '—'}</Row>
           <Row label="Type">
-            <span className="capitalize">{issue.issue_type?.replace(/_/g, ' ') || '—'}</span>
+            <span>{getIssueTypeLabel(issue.issue_type) || '—'}</span>
           </Row>
           <Row label="Department">
             <span className="capitalize">{issue.department || '—'}</span>

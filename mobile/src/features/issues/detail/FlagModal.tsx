@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 
 import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
+import { humanise } from '@civic/domain';
 
 const FLAG_REASONS = ['spam', 'duplicate', 'inappropriate', 'false_report', 'other'] as const;
 type FlagReason = (typeof FLAG_REASONS)[number];
@@ -44,7 +45,7 @@ export default function FlagModal({ isVisible, onClose, onSubmit }: FlagModalPro
         {FLAG_REASONS.map((option) => (
           <Choice
             key={option}
-            label={option.replace('_', ' ')}
+            label={humanise(option)}
             isSelected={reason === option}
             onPress={() => setReason(option)}
           />
