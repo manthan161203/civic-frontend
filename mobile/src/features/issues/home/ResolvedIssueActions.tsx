@@ -1,10 +1,10 @@
-/** Under a resolved issue in the citizen's own list: rate it, and close it. */
+/** Under a resolved issue in the citizen's own list: rate the fix, and close the issue. */
 
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueResponse } from '@civic/api-types';
 
-import { Colors, Radius, Spacing, Typography } from '../../../theme';
+import { useTheme } from '../../../theme';
 
 const STARS = [1, 2, 3, 4, 5];
 
@@ -15,28 +15,39 @@ interface ResolvedIssueActionsProps {
 }
 
 export default function ResolvedIssueActions({ issue, onRate, onClose }: ResolvedIssueActionsProps) {
+  const theme = useTheme();
   return (
     <View style={styles.row}>
-      {!issue.citizen_rating && (
-        <View style={styles.stars}>
+      {!issue.citizen_rating ? (
+        <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel="Rate the fix">
           {STARS.map((star) => (
-            <TouchableOpacity
+            <Pressable
               key={star}
               onPress={() => onRate(issue, star)}
               style={styles.star}
-              hitSlop={6}
-              accessibilityRole="button"
-              accessibilityLabel={`Rate ${star} of 5`}
+              accessibilityRole="radio"
+              accessibilityLabel={`${star} of 5 stars`}
             >
-              <Ionicons name="star" size={20} color={Colors.warning} />
-            </TouchableOpacity>
+              <Ionicons name="star-outline" size={22} color={theme.colors.warning} />
+            </Pressable>
           ))}
         </View>
+      ) : (
+        <View style={styles.flex} />
       )}
-      <TouchableOpacity style={styles.closeButton} onPress={() => onClose(issue)} accessibilityRole="button">
-        <Ionicons name="checkmark-circle" size={18} color={Colors.white} />
-        <Text style={styles.closeText}>Close</Text>
-      </TouchableOpacity>
+      <Pressable
+        style={({ pressed }) => [
+          styles.close,
+          { backgroundColor: theme.colors.success, borderRadius: theme.radius.md },
+          pressed && styles.pressed,
+        ]}
+        onPress={() => onClose(issue)}
+        accessibilityRole="button"
+        accessibilityLabel="Close this issue, it is fixed"
+      >
+        <Ionicons name="checkmark-circle" size={18} color={theme.colors['on-solid']} />
+        <Text style={[theme.type.label, { color: theme.colors['on-solid'] }]}>It is fixed</Text>
+      </Pressable>
     </View>
   );
 }
@@ -44,23 +55,15 @@ export default function ResolvedIssueActions({ issue, onRate, onClose }: Resolve
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    paddingHorizontal: Spacing.lg,
-    paddingVertical: 10,
-    gap: Spacing.sm,
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 8,
+    marginHorizontal: 16,
+    paddingTop: 6,
   },
-  stars: { flexDirection: 'row', gap: Spacing.xs },
-  star: { padding: Spacing.xs },
-  closeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.worker,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.sm,
-    borderRadius: Radius.xs,
-    minHeight: 36,
-  },
-  closeText: { color: Colors.white, fontSize: 13, fontWeight: Typography.semibold },
+  stars: { flexDirection: 'row' },
+  star: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
+  close: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: 14 },
+  pressed: { opacity: 0.8 },
 });

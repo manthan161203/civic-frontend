@@ -274,7 +274,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         the phone); every part and the duplicate sheet on the theme tokens. Also: reachability is
         probed against the API's `/health/live`, not Google, so a firewall no longer makes the
         app file reports offline
-  - [ ] home feed and the admin issues and SLA pages
+  - [x] citizen home feed: themed issue cards, the ward health ring with a written label, filters
+        in a sheet, a filtered empty list that offers to clear; ErrorState, EmptyState and the
+        skeletons on the theme tokens
+  - [ ] admin issues and SLA pages, issue detail as a side sheet
   - [ ] auth, profile, setup and the admin locations page; then mobile dark mode on
 - [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
       moderation badges, translation toggle, "upvote this one instead"
