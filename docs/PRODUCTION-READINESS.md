@@ -241,8 +241,13 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       the daily limit (429), no connection and an unavailable assistant, and "Send again";
       the old `/chat` callers (`src/api/chat.js`, the unused `workersApi.chat`) are gone.
       `useTheme()` stays light on every platform until `userInterfaceStyle` turns dark mode on
-- [ ] voice input recorded with `expo-audio` and transcribed by the backend (Gemini); remove
-      `@react-native-voice/voice`
+- [x] voice input recorded with `expo-audio` and transcribed by the backend (Gemini); remove
+      `@react-native-voice/voice`: `src/features/ai` (transcription API and `useVoiceNote`),
+      English, Hindi or Gujarati chosen per note, 60 s cap (sent, not dropped, when reached),
+      the text added to what is typed, plain messages for the daily limit, a note too short,
+      no connection and an unavailable service; works in Expo Go and on web. The archived
+      library and `src/utils/voiceToText.js` are gone; the microphone permission text is in
+      app.config.js
 - [ ] issue feedback, in two PRs: comments, votes, flags, bookmarks (optimistic, `user_bookmarked`
       instead of fetching 100 bookmarks); then disputes, surveys, custom types
 - [ ] Redesign the screens whose domain already moved: issue detail; report (steps, check answers,

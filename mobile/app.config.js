@@ -161,6 +161,7 @@ module.exports = () => ({
         },
       ],
       ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Civic to use your location.' }],
+      ['expo-audio', { microphonePermission: 'Allow Civic to record a voice note describing an issue.' }],
       ['expo-notifications', { icon: './assets/icon.png', color: '#1a56db' }],
     ],
     extra: {
