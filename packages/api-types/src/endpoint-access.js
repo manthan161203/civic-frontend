@@ -1222,11 +1222,35 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/location_routes"
   },
+  "GET /api/v1/locations/geocode": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/location_routes"
+  },
   "GET /api/v1/locations/nearby-ward": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
+    "router": "v1/location_routes"
+  },
+  "GET /api/v1/locations/reverse-geocode": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
     "router": "v1/location_routes"
   },
   "GET /api/v1/locations/suggest": {

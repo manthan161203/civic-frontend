@@ -4289,6 +4289,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/geocode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Places matching an address, best first; call on submit, not on every keystroke */
+        get: operations["geocode_address_api_v1_locations_geocode_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/reverse-geocode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The address at a point, or null when none is known */
+        get: operations["reverse_geocode_point_api_v1_locations_reverse_geocode_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/suggest": {
         parameters: {
             query?: never;
@@ -5061,6 +5095,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[Union[GeocodedPlace, NoneType]] */
+        ApiResponse_Union_GeocodedPlace__NoneType__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["GeocodedPlace"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[Union[NearestWardResponse, NoneType]] */
         ApiResponse_Union_NearestWardResponse__NoneType__: {
             /**
@@ -5182,6 +5234,25 @@ export interface components {
             success: boolean;
             /** Data */
             data?: components["schemas"]["DistrictTreeResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[GeocodedPlace]] */
+        ApiResponse_list_GeocodedPlace__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["GeocodedPlace"][] | null;
             /**
              * Message
              * @default
@@ -6141,6 +6212,26 @@ export interface components {
              * @example user@example.com
              */
             identifier: string;
+        };
+        /**
+         * GeocodedPlace
+         * @description An address and its coordinates, from the geocoding provider.
+         */
+        GeocodedPlace: {
+            /** Display Name */
+            display_name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Street */
+            street?: string | null;
+            /** Locality */
+            locality?: string | null;
+            /** District */
+            district?: string | null;
+            /** State */
+            state?: string | null;
         };
         /**
          * GeofenceListResponse
@@ -15195,6 +15286,108 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_list_DistrictTreeResponse__"];
                 };
+            };
+        };
+    };
+    geocode_address_api_v1_locations_geocode_get: {
+        parameters: {
+            query: {
+                q: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_GeocodedPlace__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The query is too short or the coordinates are out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many lookups this minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The address provider is unavailable or busy */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reverse_geocode_point_api_v1_locations_reverse_geocode_get: {
+        parameters: {
+            query: {
+                latitude: number;
+                longitude: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Union_GeocodedPlace__NoneType__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The query is too short or the coordinates are out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too many lookups this minute */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The address provider is unavailable or busy */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
