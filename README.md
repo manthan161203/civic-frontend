@@ -59,6 +59,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #19 | `chore/node24-ci-roadmap` | Node 24 for the toolchain and CI, CI actions on their Node 24 releases with Dependabot; docs renamed to UPPER-KEBAB-CASE; roadmap v2 recorded |
 | #18 | `fix/mobile-small` | Worker Rewards no longer renders a stray empty text node; custom-type issues show their label as the title |
 | #17 | `refactor/mobile-issue-screens` | Mobile issue, report and home screens split into `src/features/issues`; report on the shared pickers; fixes double loads, lost photos and duplicate reports |
 | #16 | `feat/v1-issues` | Issues on `/api/v1` in both apps; photos through `getImageUrl`; reports no longer fail on department-named types or custom types |
