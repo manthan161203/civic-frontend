@@ -8,6 +8,10 @@
     "mobile"
   ],
   "engines": {
-    "node": ">=20.19.4"
+    "node": ">=24.3.0"
+  },
+  "allowScripts": {
+    "core-js": false,
+    "sharp": false
   }
 }

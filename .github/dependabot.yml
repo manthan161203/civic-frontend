@@ -1,0 +1,15 @@
+# Keeps the GitHub Actions in .github/workflows on supported versions, so a runtime deprecation
+# (such as the Node 20 actions runtime) turns into a reviewed pull request instead of a CI warning.
+# npm dependencies are upgraded by hand (Expo pins its own versions), not by Dependabot.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: development
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
