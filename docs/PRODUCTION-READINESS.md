@@ -170,9 +170,9 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       location cascade.
 - [ ] CI and toolchain on Node 24, doc renames, this roadmap (`chore/node24-ci-roadmap`)
 - [ ] File renames for the domains that already moved (`refactor/file-names-moved-domains`)
-- [ ] Design brief: `docs/DESIGN-SYSTEM.md` (principles, tokens, motion spec, components, the empty,
+- [x] Design brief: `docs/DESIGN-SYSTEM.md` (principles, tokens, motion spec, components, the empty,
       loading and error state of every screen, accessibility, a screen-by-screen change list) and
-      three visual directions as a throwaway mock; one is chosen before any screen changes
+      three visual directions as a throwaway mock; direction A, Civic Clear, was chosen
 - [ ] Expo SDK 54 → 56 (expo-router and vector-icons codemods, React 19.2, `expo-av` removed,
       expo-doctor clean)
 - [ ] Expo SDK 56 → 58 (React 19.3 in both apps, RN 0.88, Next 16.5)

@@ -48,6 +48,9 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   reporting and changing issues; comments, votes and the rest follow) in `src/features/<domain>/` in each app.
 - Feature code is moving into `src/features/<domain>/` in each app, as TypeScript. Values both apps
   need (role and issue-type labels, location helpers, `getImageUrl`) live once in `@civic/domain`.
+- The UI is being redesigned screen by screen to one design system, **Civic Clear**:
+  [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) holds its tokens, motion rules, components and the
+  loading, empty and error state of every screen.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
 [docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md). The rules for working here,
@@ -59,6 +62,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #21 | `docs/design-system` | Design brief: direction Civic Clear chosen; tokens, motion rules, components and every screen's states in `docs/DESIGN-SYSTEM.md` |
 | #20 | `refactor/file-names-moved-domains` | Feature files named by role (`<domain>.api.ts`, `locations.queries.ts`, `*.styles.ts`, `*.utils.ts`); renames only |
 | #19 | `chore/node24-ci-roadmap` | Node 24 for the toolchain and CI, CI actions on their Node 24 releases with Dependabot; docs renamed to UPPER-KEBAB-CASE; roadmap v2 recorded |
 | #18 | `fix/mobile-small` | Worker Rewards no longer renders a stray empty text node; custom-type issues show their label as the title |
