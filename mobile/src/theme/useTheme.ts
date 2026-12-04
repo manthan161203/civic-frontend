@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
@@ -47,7 +48,13 @@ function buildTheme(scheme: ColorScheme): Theme {
 export const lightTheme = buildTheme('light');
 export const darkTheme = buildTheme('dark');
 
-/** The theme for the device's colour scheme. */
+// Dark mode follows app.config.js: while userInterfaceStyle is 'light', every platform stays
+// light. On native that setting already pins the colour scheme; on web the browser's own
+// preference would otherwise turn redesigned screens dark beside unconverted light ones.
+const IS_DARK_MODE_ENABLED = Constants.expoConfig?.userInterfaceStyle === 'automatic';
+
+/** The theme for the device's colour scheme, when the app has dark mode turned on. */
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? darkTheme : lightTheme;
+  const colorScheme = useColorScheme();
+  return IS_DARK_MODE_ENABLED && colorScheme === 'dark' ? darkTheme : lightTheme;
 }
