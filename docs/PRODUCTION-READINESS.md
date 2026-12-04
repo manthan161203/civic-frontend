@@ -268,7 +268,12 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         swipeable photos with a full-screen viewer (fade and scale; Reanimated's shared-element
         transitions are still behind a flag), "The fix" section, one primary action after a
         resolution and the rest in a sheet, a skeleton, every sheet on the theme tokens
-  - [ ] report (steps, check answers, a confirmation with a reference number)
+  - [x] report as four steps (photo, place, details, check answers) with "Step 2 of 4", each
+        step checked on Next with the message under the field, Change links on the check page,
+        and a confirmation with the reference number and what happens next (offline: waits on
+        the phone); every part and the duplicate sheet on the theme tokens. Also: reachability is
+        probed against the API's `/health/live`, not Google, so a firewall no longer makes the
+        app file reports offline
   - [ ] home feed and the admin issues and SLA pages
   - [ ] auth, profile, setup and the admin locations page; then mobile dark mode on
 - [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
