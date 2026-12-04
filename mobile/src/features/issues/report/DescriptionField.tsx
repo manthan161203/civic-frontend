@@ -16,15 +16,18 @@ import { haptics } from '../../../lib/haptics';
 import { SPOKEN_LANGUAGES, type SpokenLanguage } from '../../ai/transcription.api';
 import { MAX_VOICE_NOTE_SECONDS, useVoiceNote } from '../../ai/useVoiceNote';
 import { useTheme, type Theme } from '../../../theme';
-import { reportStyles } from './issueReport.styles';
+import { useReportStyles } from './reportForm.styles';
 
 interface DescriptionFieldProps {
   description: string;
   onChange: (description: string) => void;
+  /** Shown under the field, and the field outlined, until the text is filled in. */
+  error?: string;
 }
 
-export default function DescriptionField({ description, onChange }: DescriptionFieldProps) {
+export default function DescriptionField({ description, onChange, error }: DescriptionFieldProps) {
   const theme = useTheme();
+  const reportStyles = useReportStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const [language, setLanguage] = useState<SpokenLanguage>('en');
   const voiceNote = useVoiceNote({
@@ -50,7 +53,9 @@ export default function DescriptionField({ description, onChange }: DescriptionF
   return (
     <View style={reportStyles.section}>
       <View style={styles.header}>
-        <Text style={reportStyles.sectionTitle}>Description *</Text>
+        <Text style={reportStyles.question} nativeID="description-label">
+          What is wrong?
+        </Text>
         <Pressable
           onPress={toggle}
           disabled={isTranscribing}
@@ -106,14 +111,23 @@ export default function DescriptionField({ description, onChange }: DescriptionF
       </View>
 
       <TextInput
-        style={styles.textArea}
-        placeholder="Describe the issue in detail, or tap Speak…"
+        style={[styles.textArea, error ? reportStyles.inputInvalid : null]}
+        placeholder="Say what you see and how long it has been like this, or tap Speak…"
+        placeholderTextColor={theme.colors['ink-subtle']}
+        accessibilityLabel="What is wrong"
+        accessibilityLabelledBy="description-label"
         multiline
         numberOfLines={4}
         value={description}
         onChangeText={onChange}
         textAlignVertical="top"
+        maxLength={2000}
       />
+      {error ? (
+        <Text style={reportStyles.error} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -125,7 +139,7 @@ function createStyles({ colors, radius, space, type }: Theme) {
       flexDirection: 'row',
       alignItems: 'center',
       gap: space[1],
-      minHeight: 40,
+      minHeight: 48,
       paddingHorizontal: space[3],
       borderRadius: radius.full,
       borderWidth: 1,
@@ -137,7 +151,7 @@ function createStyles({ colors, radius, space, type }: Theme) {
     micTextActive: { color: colors['on-solid'] },
     languages: { flexDirection: 'row', gap: space[1], marginBottom: space[2] },
     language: {
-      minHeight: 32,
+      minHeight: 44,
       justifyContent: 'center',
       paddingHorizontal: space[3],
       borderRadius: radius.full,
@@ -150,8 +164,8 @@ function createStyles({ colors, radius, space, type }: Theme) {
     languageTextSelected: { color: colors['on-primary'] },
     textArea: {
       ...type.body,
-      borderWidth: 1.5,
-      borderColor: colors.border,
+      borderWidth: 1,
+      borderColor: colors['border-strong'],
       borderRadius: radius.md,
       padding: space[3],
       color: colors.ink,

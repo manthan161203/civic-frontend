@@ -8,28 +8,36 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 
 import AddressPicker from '../../locations/AddressPicker';
 import LocationCascadePicker from '../../locations/LocationCascadePicker';
-import { reportStyles } from './issueReport.styles';
+import { useTheme } from '../../../theme';
+import { useReportStyles } from './reportForm.styles';
 import type { useReportLocation } from './useReportLocation';
 
 interface ReportLocationProps {
   location: ReturnType<typeof useReportLocation>;
   landmark: string;
   onLandmarkChange: (landmark: string) => void;
+  /** Shown under the map until the pin is placed. */
+  error?: string;
 }
 
-export default function ReportLocation({ location, landmark, onLandmarkChange }: ReportLocationProps) {
+export default function ReportLocation({ location, landmark, onLandmarkChange, error }: ReportLocationProps) {
+  const theme = useTheme();
+  const reportStyles = useReportStyles();
   return (
     <>
       <View style={reportStyles.section}>
-        <Text style={reportStyles.sectionTitle}>Location *</Text>
+        <Text style={reportStyles.question}>Where is it?</Text>
+        <Text style={reportStyles.hint}>Use your location, search an address, or tap the map to move the pin.</Text>
         {location.isLocationDenied && (
-          <Text style={styles.denied}>Location access is off. Search an address or tap the map to place the pin.</Text>
+          <Text style={[theme.type.body, styles.notice, { color: theme.colors.warning }]}>
+            Location access is off, so the pin is not on you. Search an address or tap the map.
+          </Text>
         )}
         {/* The map reads its starting point once, so it waits for the first GPS attempt. */}
         {location.isLocating ? (
-          <View style={styles.locating}>
-            <ActivityIndicator color="#1a56db" />
-            <Text style={styles.locatingText}>Finding your location…</Text>
+          <View style={styles.locating} accessibilityRole="progressbar" accessibilityLabel="Finding your location">
+            <ActivityIndicator color={theme.colors.primary} />
+            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>Finding your location…</Text>
           </View>
         ) : (
           <AddressPicker
@@ -39,21 +47,28 @@ export default function ReportLocation({ location, landmark, onLandmarkChange }:
             onAddressChange={location.setAddress}
           />
         )}
-        <Text style={styles.fieldLabel}>Landmark or details (optional)</Text>
+        {error ? (
+          <Text style={reportStyles.error} accessibilityRole="alert">
+            {error}
+          </Text>
+        ) : null}
+        <Text style={reportStyles.label}>Landmark or details (optional)</Text>
         <TextInput
           style={reportStyles.input}
           value={landmark}
           onChangeText={onLandmarkChange}
           placeholder="Near the school gate, opposite the temple…"
+          placeholderTextColor={theme.colors['ink-subtle']}
+          accessibilityLabel="Landmark or details"
         />
       </View>
 
       <View style={reportStyles.section}>
-        <Text style={reportStyles.sectionTitle}>Ward (optional)</Text>
+        <Text style={reportStyles.question}>Ward (optional)</Text>
         {location.isWardFromPoint && (
-          <View style={styles.wardHint}>
-            <Ionicons name="location" size={14} color="#059669" />
-            <Text style={styles.wardHintText}>The ward nearest the pin</Text>
+          <View style={[styles.wardHint, { backgroundColor: theme.colors['success-soft'], borderRadius: theme.radius.md }]}>
+            <Ionicons name="location" size={14} color={theme.colors.success} />
+            <Text style={[theme.type.caption, { color: theme.colors.success }]}>The ward nearest the pin</Text>
           </View>
         )}
         <LocationCascadePicker selection={location.selection} onChange={location.setSelection} />
@@ -63,27 +78,7 @@ export default function ReportLocation({ location, landmark, onLandmarkChange }:
 }
 
 const styles = StyleSheet.create({
-  denied: { fontSize: 13, color: '#dc2626', marginBottom: 10 },
+  notice: { marginBottom: 10 },
   locating: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 24, justifyContent: 'center' },
-  locatingText: { fontSize: 13, color: '#6b7280' },
-  fieldLabel: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: '#6b7280',
-    textTransform: 'uppercase',
-    letterSpacing: 0.4,
-    marginTop: 12,
-    marginBottom: 4,
-  },
-  wardHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 8,
-    backgroundColor: '#ecfdf5',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  wardHintText: { fontSize: 12, color: '#059669', fontWeight: '500' },
+  wardHint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 10, paddingVertical: 6 },
 });
