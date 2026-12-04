@@ -16,7 +16,7 @@
 import axios from 'axios';
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
-import { unwrapBody } from './envelope';
+import { isVersionedUrl, unwrapBody } from './envelope';
 import { ApiError, toApiError } from './errors';
 
 type MaybePromise<T> = T | Promise<T>;
@@ -56,6 +56,8 @@ export interface ApiClientOptions {
   noRefreshPaths?: readonly string[];
   refreshPath?: string;
   hooks?: ApiClientHooks;
+  /** Makes the Idempotency-Key for an /api/v1 write; defaults to a random UUID. */
+  createIdempotencyKey?: () => string;
 }
 
 export interface RequestOptions extends Omit<AxiosRequestConfig, 'url' | 'method' | 'data'> {
@@ -93,6 +95,34 @@ function isRepeatable(method: string, headers: AxiosRequestConfig['headers']): b
   return Object.keys(headers).some((name) => name.toLowerCase() === IDEMPOTENCY_HEADER);
 }
 
+/*
+ * An /api/v1 write gets an Idempotency-Key, so the server answers a retry with the first
+ * response instead of doing the write again; that makes it safe to retry after a timeout.
+ * Legacy paths get none: their server code ignores the header, and a retry would repeat
+ * the write.
+ */
+function needsIdempotencyKey(method: string, url: string, headers: AxiosRequestConfig['headers']): boolean {
+  if (REPEATABLE_METHODS.has(method.toLowerCase()) || !isVersionedUrl(url)) return false;
+  return !headers || !Object.keys(headers).some((name) => name.toLowerCase() === IDEMPOTENCY_HEADER);
+}
+
+/** A random UUID v4, from `crypto.randomUUID` where the platform has it. */
+export function createRandomIdempotencyKey(): string {
+  const cryptoApi = (globalThis as { crypto?: Crypto }).crypto;
+  if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (cryptoApi?.getRandomValues) {
+    cryptoApi.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  // Version 4 and the RFC 4122 variant, so servers that validate UUIDs accept it.
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 const sleep = (delayMs: number) => new Promise<boolean>((resolve) => setTimeout(() => resolve(true), delayMs));
 
 interface RetryableConfig extends InternalAxiosRequestConfig {
@@ -108,6 +138,7 @@ export function createApiClient(options: ApiClientOptions) {
     maxAttempts: defaultMaxAttempts = DEFAULT_MAX_ATTEMPTS,
     baseDelayMs = DEFAULT_BASE_DELAY_MS,
     noRefreshPaths = DEFAULT_NO_REFRESH_PATHS,
+    createIdempotencyKey = createRandomIdempotencyKey,
     refreshPath = '/api/v1/auth/refresh',
     hooks = {},
   } = options;
@@ -275,6 +306,10 @@ export function createApiClient(options: ApiClientOptions) {
     requestOptions: RequestOptions = {},
   ): Promise<T> {
     const { maxAttempts, ...config } = requestOptions;
+    if (needsIdempotencyKey(method, url, config.headers)) {
+      // One key for the whole call: every retry below sends the same headers object.
+      config.headers = { ...config.headers, 'Idempotency-Key': createIdempotencyKey() };
+    }
     const attempts = isRepeatable(method, config.headers) ? (maxAttempts ?? defaultMaxAttempts) : 1;
     const attempt = (): Promise<AxiosResponse> =>
       method === 'get' || method === 'delete' ? http[method](url, config) : http[method](url, body, config);

@@ -64,6 +64,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #24 | `feat/idempotency-keys` | Every `/api/v1` write carries an `Idempotency-Key` and is retried with it after a timeout; legacy writes are still sent once |
 | #23 | `build/expo-sdk-58` | Expo SDK 56 → 58 (React Native 0.88), React 19.3.0 in both apps, Next 16.5; view transitions need no flag |
 | #22 | `build/expo-sdk-56` | Expo SDK 54 → 56 (React Native 0.85, React 19.2.3 in both apps); icons on `@react-native-vector-icons`; `expo-av` removed |
 | #21 | `docs/design-system` | Design brief: direction Civic Clear chosen; tokens, motion rules, components and every screen's states in `docs/DESIGN-SYSTEM.md` |

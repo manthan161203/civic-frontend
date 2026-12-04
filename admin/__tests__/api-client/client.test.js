@@ -144,6 +144,49 @@ describe('retries', () => {
     expect(requests).toHaveLength(3);
   });
 
+  const idempotencyKeyOf = (config) =>
+    Object.entries(config.headers || {}).find(([name]) => name.toLowerCase() === 'idempotency-key')?.[1];
+
+  it.each(['post', 'patch', 'del'])(
+    'gives an /api/v1 %s one Idempotency-Key and retries it with that key',
+    async (verb) => {
+      const { client, requests } = buildClient(failTwiceThenSucceed);
+      const url = '/api/v1/issues/1';
+      const call = verb === 'del' ? client.del(url) : client[verb](url, { a: 1 });
+
+      await expect(call).resolves.toEqual({ ok: true });
+      expect(requests).toHaveLength(3);
+      const keys = requests.map(idempotencyKeyOf);
+      expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+      expect(new Set(keys).size).toBe(1);
+    },
+  );
+
+  it('gives two separate /api/v1 writes different keys', async () => {
+    const { client, requests } = buildClient((config) => respond(config, 200, { ok: true }));
+
+    await client.post('/api/v1/issues', { a: 1 });
+    await client.post('/api/v1/issues', { a: 1 });
+
+    expect(idempotencyKeyOf(requests[0])).not.toBe(idempotencyKeyOf(requests[1]));
+  });
+
+  it('adds no key to a legacy write, which the server cannot deduplicate', async () => {
+    const { client, requests } = buildClient(failTwiceThenSucceed);
+
+    await expect(client.post('/issues', { a: 1 })).rejects.toMatchObject({ status: 503 });
+    expect(requests).toHaveLength(1);
+    expect(idempotencyKeyOf(requests[0])).toBeUndefined();
+  });
+
+  it('keeps an Idempotency-Key the caller chose', async () => {
+    const { client, requests } = buildClient((config) => respond(config, 200, { ok: true }));
+
+    await client.post('/api/v1/issues', {}, { headers: { 'Idempotency-Key': 'caller-key-1' } });
+
+    expect(idempotencyKeyOf(requests[0])).toBe('caller-key-1');
+  });
+
   it('does not retry a 4xx', async () => {
     const { client, requests } = buildClient((config) => respond(config, 400, { detail: 'bad' }));
 
