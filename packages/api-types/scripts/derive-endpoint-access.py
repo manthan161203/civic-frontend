@@ -53,16 +53,27 @@ def _route_modules(backend: str) -> list[tuple[str, str, str]]:
     return modules
 
 
-def collect_guard_aliases(modules: list[tuple[str, str, str]]) -> dict[str, str]:
-    """Module-level guards such as ``require_super_admin = require_role_async(UserRole.ADMIN)``.
+def _module_name(path: str) -> str:
+    """app/api/v1/routes/issues.py -> app.api.v1.routes.issues"""
+    relative = path.split(os.sep + "app" + os.sep, 1)[1]
+    return "app." + relative[: -len(".py")].replace(os.sep, ".")
 
-    Routes write ``Depends(require_super_admin)``; the alias resolves it to the
-    call that names the roles. Legacy adapters import the v1 guards, so the map
-    is shared across modules.
+
+def collect_guard_aliases(modules: list[tuple[str, str, str]]) -> dict[str, dict[str, str]]:
+    """Module-level guards per module, e.g. ``require_super_admin = require_role_async(UserRole.ADMIN)``.
+
+    Kept per module: two modules may use one name for different guards (a v1
+    module's ``require_any_admin`` alias must not replace the real
+    ``require_any_admin`` dependency other modules use). A module also sees the
+    guards it imports by name from another route module.
     """
-    aliases = {}
+    defined: dict[str, dict[str, str]] = {}
+    trees = {}
     for path, _, _ in modules:
-        for node in ast.parse(open(path).read()).body:
+        tree = ast.parse(open(path).read())
+        trees[path] = tree
+        aliases = {}
+        for node in tree.body:
             if (
                 isinstance(node, ast.Assign)
                 and isinstance(node.value, ast.Call)
@@ -71,7 +82,19 @@ def collect_guard_aliases(modules: list[tuple[str, str, str]]) -> dict[str, str]
                 for target in node.targets:
                     if isinstance(target, ast.Name):
                         aliases[target.id] = ast.unparse(node.value)
-    return aliases
+        defined[_module_name(path)] = aliases
+
+    visible: dict[str, dict[str, str]] = {}
+    for path, tree in trees.items():
+        module = _module_name(path)
+        aliases = dict(defined.get(module, {}))
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module in defined:
+                for imported in node.names:
+                    if imported.name in defined[node.module]:
+                        aliases[imported.asname or imported.name] = defined[node.module][imported.name]
+        visible[path] = aliases
+    return visible
 
 
 def parse_routes(backend: str) -> list[dict]:
@@ -81,6 +104,7 @@ def parse_routes(backend: str) -> list[dict]:
 
     found = []
     for module_path, path_prefix, label_prefix in modules:
+        module_aliases = aliases[module_path]
         fn = os.path.basename(module_path)
         tree = ast.parse(open(module_path).read())
 
@@ -123,7 +147,7 @@ def parse_routes(backend: str) -> list[dict]:
                     if "Depends(" in src:
                         m = re.search(r"Depends\(([^)]*)\)", src)
                         dep = m.group(1) if m else src
-                        dep = aliases.get(dep, dep)
+                        dep = module_aliases.get(dep, dep)
                         if dep not in SESSION_DEPENDENCIES:
                             deps.append(dep)
 
@@ -149,6 +173,9 @@ def roles_for(deps: list[str]) -> list[str] | None:
             # Both spellings: require_role("admin") and require_role_async(UserRole.ADMIN).
             out |= set(re.findall(r"'([a-z_]+)'", dep))
             out |= {member.lower() for member in re.findall(r"UserRole\.([A-Z_]+)", dep)}
+            # require_role_async(*ADMIN_ROLES): every admin role.
+            if re.search(r"\*\s*ADMIN_ROLE", dep):
+                out |= set(ADMIN_ROLES)
         else:  # get_current_user and anything custom: assume all roles
             out |= set(ALL_ROLES)
     return [r for r in ALL_ROLES if r in out]

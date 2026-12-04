@@ -677,13 +677,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Search Issues
-         * @description Full-text keyword search across issue descriptions and addresses.
-         *
-         *     Searches ``description`` and ``address`` fields (case-insensitive).
-         *     Results are ordered by upvote count (descending), then creation date.
-         *
-         *     **Roles**: any authenticated user.
+         * Legacy: use GET /api/v1/issues/search
+         * @description Keyword search over description, address and ward, within what the caller may list.
          */
         get: operations["search_issues_issues_search_get"];
         put?: never;
@@ -1175,49 +1170,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Issues
-         * @description List issues with optional filters and pagination.
-         *
-         *     Role-based visibility:
-         *     - **Citizens**: see only their own reported issues.
-         *     - **Workers**: see only their assigned issues.
-         *     - **Admins**: see all issues.
-         *
-         *     **Query params**: ``status``, ``issue_type``, ``ward``, ``priority``, ``sort``, ``page``, ``size``.
-         *
-         *     Returns:
-         *         ``IssueListResponse`` with items, total count, page, and size.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use GET /api/v1/issues */
         get: operations["list_issues_issues_get"];
         put?: never;
-        /**
-         * Create Issue
-         * @description Create a new civic issue report.
-         *
-         *     Automatically checks for duplicate issues within 50m in the last 48 hours.
-         *     If no duplicate is found, auto-assigns the nearest available worker.
-         *
-         *     **Roles**: citizen, admin.
-         *
-         *     **Rate Limit**: Citizens can report max 10 issues per calendar day.
-         *
-         *     Args:
-         *         body: Issue details (type, description, location, etc.)
-         *         current_user: Authenticated user (citizen or admin)
-         *         db: Database session
-         *
-         *     Returns:
-         *         IssueResponse: Created issue with full details
-         *
-         *     Raises:
-         *         ValidationError: If input validation fails or daily limit exceeded
-         *         ResourceNotFoundError: If referenced ward/custom type not found
-         *         ProcessingError: If issue creation fails unexpectedly
-         */
+        /** Legacy: use POST /api/v1/issues */
         post: operations["create_issue_issues_post"];
         delete?: never;
         options?: never;
@@ -1234,49 +1190,9 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upload Photos
-         * @description Upload before or after photos for an issue and trigger AI classification.
-         *
-         *     **Before photos**: Only the issue reporter can upload. AI classification runs automatically.
-         *     **After photos**: Only the assigned worker or admin can upload. Indicates work completion.
-         *
-         *     Args:
-         *         issue_id: UUID of the issue to upload photos for
-         *         photos: One or more image files (multipart/form-data)
-         *         photo_type: Type of photo - "before" or "after" (default: "before")
-         *         current_user: Authenticated user
-         *         db: Database session
-         *
-         *     Returns:
-         *         IssueResponse: Updated issue with new photo URLs
-         *
-         *     Raises:
-         *         ResourceNotFoundError: If issue not found
-         *         AuthorizationError: If user lacks permission to upload this photo type
-         *         ValidationError: If photo file is invalid (size, type, etc.)
-         *         ExternalServiceError: If photo upload or AI classification fails
-         *         ProcessingError: If database operation fails
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/photos */
         post: operations["upload_photos_issues__issue_id__photos_post"];
-        /**
-         * Delete Photo
-         * @description Remove a specific photo from an issue.
-         *
-         *     Pass the exact photo URL (as returned in ``before_photos`` / ``after_photos``)
-         *     to remove it from the list.
-         *
-         *     **Params**:
-         *         - ``url``: Exact URL of the photo to remove (query param).
-         *         - ``photo_type``: ``"before"`` or ``"after"`` (query param).
-         *
-         *     Returns:
-         *         Updated ``IssueResponse`` with the photo removed.
-         *
-         *     Raises:
-         *         403: User doesn't have permission to remove this photo type.
-         *         404: Issue not found, or photo URL not found in the list.
-         */
+        /** Legacy: use DELETE /api/v1/issues/{issue_id}/photos */
         delete: operations["delete_photo_issues__issue_id__photos_delete"];
         options?: never;
         head?: never;
@@ -1290,24 +1206,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Nearby Issues
-         * @description Get issues within a radius of given coordinates.
-         *
-         *     Returns all non-closed issues within ``radius_km`` of the provided lat/lng.
-         *     Uses Haversine formula for distance calculation.
-         *
-         *     **Params**:
-         *         - ``lat``, ``lng``: Center coordinates.
-         *         - ``radius_km``: Search radius in km (default 2.0, max 20.0).
-         *         - ``issue_type``: Optional filter (e.g. ``"pothole"``).
-         *
-         *     Returns:
-         *         List of ``IssueResponse`` objects within the radius.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use GET /api/v1/issues/nearby */
         get: operations["get_nearby_issues_issues_nearby_get"];
         put?: never;
         post?: never;
@@ -1324,10 +1223,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Following Issues
-         * @description Return issues the current user has upvoted (following).
-         */
+        /** Legacy: use GET /api/v1/issues/following */
         get: operations["list_following_issues_issues_following_get"];
         put?: never;
         post?: never;
@@ -1344,22 +1240,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Ward Health Score
-         * @description Compute a 0-100 health score for a ward.
-         *
-         *     The score is a weighted combination of:
-         *     - **50%** resolution rate (resolved / total issues).
-         *     - **30%** resolution speed (0h = perfect, 72h+ = zero).
-         *     - **20%** citizen satisfaction (average rating / 5).
-         *
-         *     Returns:
-         *         ``{"ward", "score", "total_issues", "open_issues", "resolved_issues",
-         *         "avg_resolution_hours", "avg_citizen_rating"}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use GET /api/v1/issues/ward-health */
         get: operations["ward_health_score_issues_ward_health_get"];
         put?: never;
         post?: never;
@@ -1378,23 +1259,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reopen Issue
-         * @description Reopen a resolved issue if the citizen is unsatisfied.
-         *
-         *     Clears the resolution, sets status back to ``open``, removes the worker assignment,
-         *     and attempts to auto-assign a new worker.
-         *
-         *     **Roles**: citizen (own issues only), admin (any issue). Workers cannot reopen.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse``.
-         *
-         *     Raises:
-         *         400: Issue is not in ``resolved`` status.
-         *         403: Workers cannot reopen; citizens can only reopen their own issues.
-         *         404: Issue not found.
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/reopen */
         post: operations["reopen_issue_issues__issue_id__reopen_post"];
         delete?: never;
         options?: never;
@@ -1409,19 +1274,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Issue Timeline
-         * @description Get a chronological timeline of status events for an issue.
-         *
-         *     Derived from stored timestamps — no separate event table.
-         *     Events include: reported, assigned, in_progress, escalated, blocked, resolved.
-         *
-         *     Returns:
-         *         List of ``{"event": str, "label": str, "at": datetime}`` sorted chronologically.
-         *
-         *     Raises:
-         *         404: Issue not found.
-         */
+        /** Legacy: use GET /api/v1/issues/{issue_id}/timeline */
         get: operations["get_issue_timeline_issues__issue_id__timeline_get"];
         put?: never;
         post?: never;
@@ -1438,45 +1291,14 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Issue
-         * @description Get a single issue by its UUID.
-         *
-         *     Citizens can view any issue. Workers can only view their assigned issues. Admins can view issues inside their jurisdiction.
-         *
-         *     Returns:
-         *         ``IssueResponse`` with all fields including AI analysis and photos.
-         *
-         *     Raises:
-         *         404: Issue not found.
-         */
+        /** Legacy: use GET /api/v1/issues/{issue_id} */
         get: operations["get_issue_issues__issue_id__get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Update Issue
-         * @description Update issue fields. Role-based restrictions apply.
-         *
-         *     - **Citizens**: can set ``citizen_rating`` on their own resolved issues.
-         *     - **Workers/Admins**: can update ``status`` and ``resolution_notes``.
-         *     - **Admins only**: can set ``assigned_worker_id`` (triggers reassignment to
-         *       ``assigned`` status), ``priority`` and ``department``.
-         *
-         *     Fields a caller is not entitled to set are ignored rather than rejected,
-         *     matching how ``assigned_worker_id`` has always behaved here.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse``.
-         *
-         *     Raises:
-         *         403: Citizen updating another user's issue; worker updating a task that
-         *              is not theirs; scoped admin acting outside their jurisdiction.
-         *         404: Issue not found.
-         *         422: Unknown ``priority`` or ``department`` value.
-         */
+        /** Legacy: use PATCH /api/v1/issues/{issue_id} */
         patch: operations["update_issue_issues__issue_id__patch"];
         trace?: never;
     };
@@ -1569,27 +1391,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Sla Dashboard
-         * @description SLA Dashboard: overview of issues violating or approaching SLA Thresholds.
-         *
-         *     Provides metrics on:
-         *     - Escalated issues count and details
-         *     - Issues approaching SLA breach
-         *     - SLA compliance rate by priority
-         *
-         *     **Roles**: admin only.
-         *
-         *     Returns:
-         *         {
-         *             "escalated_count": int,
-         *             "escalated_issues": [...],
-         *             "at_risk_count": int,
-         *             "at_risk_issues": [...],
-         *             "compliance_by_priority": {...},
-         *             "updated_at": ISO timestamp
-         *         }
-         */
+        /** Legacy: use GET /api/v1/issues/sla/dashboard */
         get: operations["sla_dashboard_issues_sla_dashboard_get"];
         put?: never;
         post?: never;
@@ -1606,32 +1408,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Issue Sla Status
-         * @description Get detailed SLA status for a specific issue.
-         *
-         *     Shows:
-         *     - SLA threshold based on priority
-         *     - Time spent vs. SLA
-         *     - Escalation history
-         *
-         *     **Roles**: admin only.
-         *
-         *     Returns:
-         *         {
-         *             "issue_id": str,
-         *             "priority": str,
-         *             "status": str,
-         *             "created_at": ISO timestamp,
-         *             "sla_hours": int,
-         *             "time_elapsed_hours": float,
-         *             "time_remaining_hours": float,
-         *             "sla_breach": bool,
-         *             "is_escalated": bool,
-         *             "escalated_at": ISO timestamp | null,
-         *             "escalation_reason": str
-         *         }
-         */
+        /** Legacy: use GET /api/v1/issues/sla/{issue_id} */
         get: operations["issue_sla_status_issues_sla__issue_id__get"];
         put?: never;
         post?: never;
@@ -4152,12 +3929,8 @@ export interface paths {
          * Ward Health Leaderboard
          * @description Public Ward Health Leaderboard.
          *
-         *     Ranks wards by a composite health score based on:
-         *     - Resolution rate  (40 %)
-         *     - Average resolution speed  (30 %)
-         *     - Average citizen rating  (30 %)
-         *
-         *     Higher is better. Score range: 0–100.
+         *     Ranks wards by the ward health score (``app/services/ward_health_service.py``,
+         *     the same formula as ``/issues/ward-health``). Higher is better, 0–100.
          *
          *     Returns:
          *         Sorted list of ward health entries (rank, ward, score breakdown).
@@ -4715,6 +4488,196 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues the caller may list: their own (citizen), assigned (worker), jurisdiction (admin) */
+        get: operations["list_issues_api_v1_issues_get"];
+        put?: never;
+        /** Report an issue; duplicates are linked, others are auto-assigned, an SOS alerts nearby citizens */
+        post: operations["report_issue_api_v1_issues_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/following": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues the caller upvoted, other than their own */
+        get: operations["list_following_issues_api_v1_issues_following_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search descriptions, addresses and wards among the issues the caller may list */
+        get: operations["search_issues_api_v1_issues_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/nearby": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues that are not closed within a radius of a point (the public map) */
+        get: operations["list_nearby_issues_api_v1_issues_nearby_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/ward-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ward health score (0-100) over the last days */
+        get: operations["get_ward_health_api_v1_issues_ward_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/sla/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Escalated and at-risk issues and SLA compliance, in the admin's jurisdiction */
+        get: operations["get_sla_dashboard_api_v1_issues_sla_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/sla/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One issue's SLA: deadline, time left, breach and escalation */
+        get: operations["get_issue_sla_api_v1_issues_sla__issue_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One issue */
+        get: operations["get_issue_api_v1_issues__issue_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change status, notes, rating, priority, department or worker, as the caller's role allows */
+        patch: operations["update_issue_api_v1_issues__issue_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** An issue's steps, oldest first */
+        get: operations["get_issue_timeline_api_v1_issues__issue_id__timeline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add photos: before (the reporter, AI-classified) or after (the assigned worker or super admin) */
+        post: operations["add_photos_api_v1_issues__issue_id__photos_post"];
+        /** Remove one photo by its URL */
+        delete: operations["remove_photo_api_v1_issues__issue_id__photos_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reopen a resolved issue (its reporter, or an admin in scope) and find a worker again */
+        post: operations["reopen_issue_api_v1_issues__issue_id__reopen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4887,6 +4850,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[IssueResponse] */
+        ApiResponse_IssueResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["IssueResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[IssueSlaResponse] */
+        ApiResponse_IssueSlaResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["IssueSlaResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[MyDataExport] */
         ApiResponse_MyDataExport_: {
             /**
@@ -4924,6 +4923,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[IssueResponse]] */
+        ApiResponse_PageResponse_IssueResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_IssueResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PhoneRegistrationResponse] */
         ApiResponse_PhoneRegistrationResponse_: {
             /**
@@ -4950,6 +4967,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["SendOTPResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SlaDashboardResponse] */
+        ApiResponse_SlaDashboardResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SlaDashboardResponse"] | null;
             /**
              * Message
              * @default
@@ -5032,6 +5067,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[WardHealthResponse] */
+        ApiResponse_WardHealthResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WardHealthResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[WardResponse] */
         ApiResponse_WardResponse_: {
             /**
@@ -5099,6 +5152,44 @@ export interface components {
             success: boolean;
             /** Data */
             data?: components["schemas"]["DistrictTreeResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[IssueResponse]] */
+        ApiResponse_list_IssueResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["IssueResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[IssueTimelineEvent]] */
+        ApiResponse_list_IssueTimelineEvent__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["IssueTimelineEvent"][] | null;
             /**
              * Message
              * @default
@@ -5242,6 +5333,11 @@ export interface components {
             icon: string;
             /** Earned At */
             earned_at: string;
+        };
+        /** Body_add_photos_api_v1_issues__issue_id__photos_post */
+        Body_add_photos_api_v1_issues__issue_id__photos_post: {
+            /** Photos */
+            photos: string[];
         };
         /** Body_resolve_task_workers_tasks__issue_id__resolve_post */
         Body_resolve_task_workers_tasks__issue_id__resolve_post: {
@@ -6564,6 +6660,12 @@ export interface components {
             pages: number;
         };
         /**
+         * IssuePriority
+         * @description Postgres ``issue_priority``.
+         * @enum {string}
+         */
+        IssuePriority: "urgent" | "high" | "medium" | "low";
+        /**
          * IssuePriorityEnum
          * @description Issue priority levels
          * @enum {string}
@@ -6810,12 +6912,61 @@ export interface components {
          * @enum {string}
          */
         IssueSeverityEnum: "low" | "medium" | "high";
+        /** IssueSlaResponse */
+        IssueSlaResponse: {
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** Priority */
+            priority: string;
+            /** Status */
+            status: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sla Hours */
+            sla_hours: number;
+            /** Time Elapsed Hours */
+            time_elapsed_hours: number;
+            /** Time Remaining Hours */
+            time_remaining_hours: number;
+            /** Sla Breach */
+            sla_breach: boolean;
+            /** Is Escalated */
+            is_escalated: boolean;
+            /** Escalated At */
+            escalated_at?: string | null;
+            /** Escalation Reason */
+            escalation_reason: string;
+        };
+        /**
+         * IssueStatus
+         * @description Postgres ``issue_status``. Escalated and blocked are flags, not statuses.
+         * @enum {string}
+         */
+        IssueStatus: "open" | "assigned" | "in_progress" | "resolved" | "closed";
         /**
          * IssueStatusEnum
          * @description Issue status lifecycle
          * @enum {string}
          */
         IssueStatusEnum: "open" | "assigned" | "in_progress" | "resolved" | "closed";
+        /**
+         * IssueTimelineEvent
+         * @description One step in an issue's history, derived from its timestamps.
+         */
+        IssueTimelineEvent: {
+            /** Event */
+            event: string;
+            /** Label */
+            label: string;
+            /** At */
+            at?: string | null;
+        };
         /**
          * IssueTypeEnum
          * @description Valid built-in issue types in the system
@@ -7030,6 +7181,17 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PageResponse[IssueResponse] */
+        PageResponse_IssueResponse_: {
+            /** Items */
+            items: components["schemas"]["IssueResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
         };
         /**
          * PasswordLoginRequest
@@ -7316,6 +7478,71 @@ export interface components {
              * @description HH:MM in 24h format
              */
             end_time: string;
+        };
+        /** SlaCompliance */
+        SlaCompliance: {
+            /** Total */
+            total: number;
+            /** Compliant */
+            compliant: number;
+            /** Violated */
+            violated: number;
+            /** Compliance Rate */
+            compliance_rate: number;
+        };
+        /**
+         * SlaDashboardResponse
+         * @description Open issues past or near their SLA, within the admin's scope.
+         */
+        SlaDashboardResponse: {
+            /** Escalated Count */
+            escalated_count: number;
+            /** Escalated Issues */
+            escalated_issues: components["schemas"]["SlaIssueSummary"][];
+            /** At Risk Count */
+            at_risk_count: number;
+            /** At Risk Issues */
+            at_risk_issues: components["schemas"]["SlaIssueSummary"][];
+            /** Compliance By Priority */
+            compliance_by_priority: {
+                [key: string]: components["schemas"]["SlaCompliance"];
+            };
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SlaIssueSummary */
+        SlaIssueSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Id Short */
+            id_short: string;
+            /** Issue Type */
+            issue_type: string;
+            /** Priority */
+            priority: string;
+            /** Status */
+            status: string;
+            /** Ward */
+            ward?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sla Hours */
+            sla_hours: number;
+            /** Hours Remaining */
+            hours_remaining: number;
+            /** Is Escalated */
+            is_escalated: boolean;
+            /** Escalated At */
+            escalated_at?: string | null;
         };
         /** SubscribeRequest */
         SubscribeRequest: {
@@ -7929,6 +8156,34 @@ export interface components {
             centroid_lat?: number | null;
             /** Centroid Lon */
             centroid_lon?: number | null;
+        };
+        /**
+         * WardHealthResponse
+         * @description The ward health score (``app/services/ward_health_service.py``) and its parts.
+         */
+        WardHealthResponse: {
+            /** Ward */
+            ward: string;
+            /** Window Days */
+            window_days: number;
+            /** Score */
+            score: number;
+            /** Resolution Rate */
+            resolution_rate: number;
+            /** Speed Score */
+            speed_score: number;
+            /** Rating Score */
+            rating_score: number;
+            /** Total Issues */
+            total_issues: number;
+            /** Open Issues */
+            open_issues: number;
+            /** Resolved Issues */
+            resolved_issues: number;
+            /** Avg Resolution Hours */
+            avg_resolution_hours?: number | null;
+            /** Avg Citizen Rating */
+            avg_citizen_rating?: number | null;
         };
         /** WardResponse */
         WardResponse: {
@@ -9009,7 +9264,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -9753,7 +10010,7 @@ export interface operations {
                 issue_type?: string | null;
                 /** @description Filter by ward */
                 ward?: string | null;
-                /** @description Filter by priority (critical, high, medium, low) */
+                /** @description Filter by priority (urgent, high, medium, low) */
                 priority?: string | null;
                 /** @description Sort order: newest (default), oldest, most_upvoted */
                 sort?: string | null;
@@ -9896,7 +10153,7 @@ export interface operations {
                 lat: number;
                 /** @description Longitude of the center point */
                 lng: number;
-                /** @description Search radius in kilometers (max 20) */
+                /** @description Search radius in km (max 20) */
                 radius_km?: number;
                 /** @description Filter by issue type */
                 issue_type?: string | null;
@@ -15581,6 +15838,687 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_issues_api_v1_issues_get: {
+        parameters: {
+            query?: {
+                sort?: "newest" | "oldest" | "most_upvoted";
+                /** @description Only issues with this status */
+                status?: components["schemas"]["IssueStatus"] | null;
+                /** @description Only issues with this priority */
+                priority?: components["schemas"]["IssuePriority"] | null;
+                issue_type?: string | null;
+                ward?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    report_issue_api_v1_issues_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only citizens and the super admin report */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_following_issues_api_v1_issues_following_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    search_issues_api_v1_issues_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Only issues with this status */
+                status?: components["schemas"]["IssueStatus"] | null;
+                /** @description Only issues with this priority */
+                priority?: components["schemas"]["IssuePriority"] | null;
+                issue_type?: string | null;
+                ward?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_nearby_issues_api_v1_issues_nearby_get: {
+        parameters: {
+            query: {
+                latitude: number;
+                longitude: number;
+                radius_km?: number;
+                issue_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_ward_health_api_v1_issues_ward_health_get: {
+        parameters: {
+            query: {
+                ward: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardHealthResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_sla_dashboard_api_v1_issues_sla_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SlaDashboardResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Admins only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_issue_sla_api_v1_issues_sla__issue_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueSlaResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Admins only */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue, or outside the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_issue_api_v1_issues__issue_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker opening an issue not assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue, or outside the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_issue_api_v1_issues__issue_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description An after-photo is needed to resolve this issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the caller's issue, or outside the admin's jurisdiction */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A status change the role may not make, or an invalid value */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_issue_timeline_api_v1_issues__issue_id__timeline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_IssueTimelineEvent__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker opening an issue not assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue, or outside the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_photos_api_v1_issues__issue_id__photos_post: {
+        parameters: {
+            query?: {
+                photo_type?: "before" | "after";
+            };
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_photos_api_v1_issues__issue_id__photos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not allowed to add this kind of photo */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an image, too large, or too many photos */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Photo storage is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    remove_photo_api_v1_issues__issue_id__photos_delete: {
+        parameters: {
+            query: {
+                /** @description The photo URL exactly as the issue lists it */
+                url: string;
+                photo_type?: "before" | "after";
+            };
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not allowed to remove this kind of photo */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue or photo */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reopen_issue_api_v1_issues__issue_id__reopen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description Only resolved issues can be reopened */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Workers cannot reopen; others only their own or in-scope issues */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

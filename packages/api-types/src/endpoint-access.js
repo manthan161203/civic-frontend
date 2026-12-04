@@ -961,6 +961,166 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/auth"
   },
+  "GET /api/v1/issues": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "POST /api/v1/issues": {
+    "roles": [
+      "citizen",
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/following": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/nearby": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/search": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/sla/dashboard": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/sla/{issue_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/ward-health": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/{issue_id}": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "PATCH /api/v1/issues/{issue_id}": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "DELETE /api/v1/issues/{issue_id}/photos": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "POST /api/v1/issues/{issue_id}/photos": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "POST /api/v1/issues/{issue_id}/reopen": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
+  "GET /api/v1/issues/{issue_id}/timeline": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issues"
+  },
   "GET /api/v1/locations/districts": {
     "roles": null,
     "surfaces": [
