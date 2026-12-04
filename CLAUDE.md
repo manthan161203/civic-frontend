@@ -121,6 +121,8 @@ server first.
   reduced motion honoured); toasts go through `addToast` (sonner underneath); page changes animate
   through `<ViewTransition default="page-content">` in the dashboard layout; skeletons wait 150 ms.
   The command palette (Ctrl/Cmd+K) lists the sidebar's pages, so a new page is found there too.
+  Popover, Menu, Select and Tooltip come from `@base-ui/react` (Tooltip in `ui/Tooltip.tsx`);
+  `ui/Modal.jsx` and `ui/Tabs.jsx` are our own, tested implementations of the ARIA patterns.
   Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
   Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports
