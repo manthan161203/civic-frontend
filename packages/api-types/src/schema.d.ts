@@ -4103,24 +4103,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Suggest Locations
-         * @description Return name suggestions from the DB for autocomplete fields.
-         *
-         *     Searches existing District, Taluka and/or Ward names matching the query
-         *     prefix (case-insensitive). Use ``type`` to restrict results to a specific
-         *     level. Use ``district_id``/``taluka_id`` to scope child suggestions.
-         *
-         *     **Public endpoint** — safe for use in registration and report flows.
-         *
-         *     Returns::
-         *
-         *         [
-         *             {"type": "district", "id": "...", "name": "Rajkot", "path": "Rajkot"},
-         *             {"type": "taluka",   "id": "...", "name": "Rajkot", "path": "Rajkot / Rajkot"},
-         *             {"type": "ward",     "id": "...", "name": "Ward 1", "path": "Rajkot / Rajkot / Ward 1"},
-         *         ]
-         */
+        /** Legacy: use GET /api/v1/locations/suggest */
         get: operations["suggest_locations_locations_suggest_get"];
         put?: never;
         post?: never;
@@ -4137,18 +4120,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Districts
-         * @description List all districts.
-         *
-         *     **Public endpoint** — used by registration and issue-creation screens.
-         */
+        /** Legacy: use GET /api/v1/locations/districts */
         get: operations["list_districts_locations_districts_get"];
         put?: never;
-        /**
-         * Create District
-         * @description Create a new district. **Super-admin only.**
-         */
+        /** Legacy: use POST /api/v1/locations/districts */
         post: operations["create_district_locations_districts_post"];
         delete?: never;
         options?: never;
@@ -4166,17 +4141,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete District
-         * @description Delete a district (cascades to talukas → wards). **Super-admin only.**
-         */
+        /** Legacy: use DELETE /api/v1/locations/districts/{district_id} */
         delete: operations["delete_district_locations_districts__district_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update District
-         * @description Update a district. **Super-admin only.**
-         */
+        /** Legacy: use PATCH /api/v1/locations/districts/{district_id} */
         patch: operations["update_district_locations_districts__district_id__patch"];
         trace?: never;
     };
@@ -4187,16 +4156,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Talukas
-         * @description List all talukas in a district. **Public.**
-         */
+        /** Legacy: use GET /api/v1/locations/districts/{district_id}/talukas */
         get: operations["list_talukas_locations_districts__district_id__talukas_get"];
         put?: never;
-        /**
-         * Create Taluka
-         * @description Create a taluka inside a district. **district_admin or super-admin.**
-         */
+        /** Legacy: use POST /api/v1/locations/districts/{district_id}/talukas */
         post: operations["create_taluka_locations_districts__district_id__talukas_post"];
         delete?: never;
         options?: never;
@@ -4214,17 +4177,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Taluka
-         * @description Delete a taluka (cascades to wards). **district_admin or super-admin.**
-         */
+        /** Legacy: use DELETE /api/v1/locations/talukas/{taluka_id} */
         delete: operations["delete_taluka_locations_talukas__taluka_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update Taluka
-         * @description Update a taluka. **district_admin or super-admin.**
-         */
+        /** Legacy: use PATCH /api/v1/locations/talukas/{taluka_id} */
         patch: operations["update_taluka_locations_talukas__taluka_id__patch"];
         trace?: never;
     };
@@ -4235,16 +4192,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Wards
-         * @description List all wards in a taluka. **Public.**
-         */
+        /** Legacy: use GET /api/v1/locations/talukas/{taluka_id}/wards */
         get: operations["list_wards_locations_talukas__taluka_id__wards_get"];
         put?: never;
-        /**
-         * Create Ward
-         * @description Create a ward inside a taluka. **taluka_admin or above.**
-         */
+        /** Legacy: use POST /api/v1/locations/talukas/{taluka_id}/wards */
         post: operations["create_ward_locations_talukas__taluka_id__wards_post"];
         delete?: never;
         options?: never;
@@ -4262,17 +4213,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Ward
-         * @description Delete a ward. **taluka_admin or above.**
-         */
+        /** Legacy: use DELETE /api/v1/locations/wards/{ward_id} */
         delete: operations["delete_ward_locations_wards__ward_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update Ward
-         * @description Update a ward. **taluka_admin or above.**
-         */
+        /** Legacy: use PATCH /api/v1/locations/wards/{ward_id} */
         patch: operations["update_ward_locations_wards__ward_id__patch"];
         trace?: never;
     };
@@ -4285,11 +4230,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Geocode Ward
-         * @description Look up and save centroid coordinates for an existing ward by name using OSM Nominatim.
-         *     **taluka_admin or above.**
-         */
+        /** Legacy: use POST /api/v1/locations/wards/{ward_id}/geocode */
         post: operations["geocode_ward_locations_wards__ward_id__geocode_post"];
         delete?: never;
         options?: never;
@@ -4304,14 +4245,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Full Tree
-         * @description Return the full State → District → Taluka → Ward tree. **Public.**
-         *
-         *     Useful for cascading dropdowns on the registration screen.
-         *
-         *     **Optimization**: Single joined query instead of N+1 cascading queries.
-         */
+        /** Legacy: use GET /api/v1/locations/tree */
         get: operations["get_full_tree_locations_tree_get"];
         put?: never;
         post?: never;
@@ -4328,20 +4262,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Nearby Ward
-         * @description Find the ward closest to given coordinates within a specified radius using Haversine distance. **Public.**
-         *
-         *     Only considers wards that have centroid coordinates set and are within the specified radius.
-         *
-         *     **Query params**:
-         *     - `latitude`: Required, GPS latitude.
-         *     - `longitude`: Required, GPS longitude.
-         *     - `radius_km`: Optional, search radius in km (default 10, max 50).
-         *
-         *     Returns: {"id": ward_id, "name": ward_name, "taluka_id": taluka_id, "distance_km": distance}
-         *              or null if no ward found within radius.
-         */
+        /** Legacy: use GET /api/v1/locations/nearby-ward */
         get: operations["get_nearby_ward_locations_nearby_ward_get"];
         put?: never;
         post?: never;
@@ -4560,6 +4481,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/locations/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every district with its talukas and wards, for cascading pickers */
+        get: operations["get_location_tree_api_v1_locations_tree_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Autocomplete location names, prefix matches first */
+        get: operations["suggest_locations_api_v1_locations_suggest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/nearby-ward": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The ward nearest to a point, or null when none is within the radius */
+        get: operations["get_nearest_ward_api_v1_locations_nearby_ward_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/districts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every district */
+        get: operations["list_districts_api_v1_locations_districts_get"];
+        put?: never;
+        /** Create a district; the centroid is geocoded when not given */
+        post: operations["create_district_api_v1_locations_districts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/districts/{district_id}/talukas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The talukas of one district */
+        get: operations["list_talukas_api_v1_locations_districts__district_id__talukas_get"];
+        put?: never;
+        /** Create a taluka in a district; the centroid is geocoded when not given */
+        post: operations["create_taluka_api_v1_locations_districts__district_id__talukas_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/talukas/{taluka_id}/wards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The wards of one taluka, by ward number */
+        get: operations["list_wards_api_v1_locations_talukas__taluka_id__wards_get"];
+        put?: never;
+        /** Create a ward in a taluka; the centroid is geocoded when not given */
+        post: operations["create_ward_api_v1_locations_talukas__taluka_id__wards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/locations/districts/{district_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a district with all its talukas and wards */
+        delete: operations["delete_district_api_v1_locations_districts__district_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update a district */
+        patch: operations["update_district_api_v1_locations_districts__district_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/locations/talukas/{taluka_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a taluka with all its wards */
+        delete: operations["delete_taluka_api_v1_locations_talukas__taluka_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update a taluka */
+        patch: operations["update_taluka_api_v1_locations_talukas__taluka_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/locations/wards/{ward_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a ward */
+        delete: operations["delete_ward_api_v1_locations_wards__ward_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update a ward */
+        patch: operations["update_ward_api_v1_locations_wards__ward_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/locations/wards/{ward_id}/geocode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Look up and save a ward's centroid from its name */
+        post: operations["geocode_ward_api_v1_locations_wards__ward_id__geocode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4678,6 +4775,97 @@ export interface components {
              */
             language: string;
         };
+        /** ApiResponse[DistrictResponse] */
+        ApiResponse_DistrictResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["DistrictResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[NoneType] */
+        ApiResponse_NoneType_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[TalukaResponse] */
+        ApiResponse_TalukaResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["TalukaResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[Union[NearestWardResponse, NoneType]] */
+        ApiResponse_Union_NearestWardResponse__NoneType__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["NearestWardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WardResponse] */
+        ApiResponse_WardResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[dict] */
         ApiResponse_dict_: {
             /**
@@ -4689,6 +4877,101 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[DistrictResponse]] */
+        ApiResponse_list_DistrictResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["DistrictResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[DistrictTreeResponse]] */
+        ApiResponse_list_DistrictTreeResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["DistrictTreeResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[LocationSuggestion]] */
+        ApiResponse_list_LocationSuggestion__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["LocationSuggestion"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[TalukaResponse]] */
+        ApiResponse_list_TalukaResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["TalukaResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[WardResponse]] */
+        ApiResponse_list_WardResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["WardResponse"][] | null;
             /**
              * Message
              * @default
@@ -5330,6 +5613,75 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** DistrictCreateRequest */
+        DistrictCreateRequest: {
+            /** Name */
+            name: string;
+            /**
+             * State Name
+             * @default Gujarat
+             */
+            state_name: string;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
+        };
+        /** DistrictResponse */
+        DistrictResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat: number | null;
+            /** Centroid Lon */
+            centroid_lon: number | null;
+            /** State Name */
+            state_name: string;
+            /**
+             * Geocoded
+             * @description True when the centroid is set, so distance-based routing works here.
+             */
+            readonly geocoded: boolean;
+        };
+        /** DistrictTreeResponse */
+        DistrictTreeResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat: number | null;
+            /** Centroid Lon */
+            centroid_lon: number | null;
+            /** State Name */
+            state_name: string;
+            /** Talukas */
+            talukas: components["schemas"]["TalukaTreeResponse"][];
+            /**
+             * Geocoded
+             * @description True when the centroid is set, so distance-based routing works here.
+             */
+            readonly geocoded: boolean;
+        };
+        /** DistrictUpdateRequest */
+        DistrictUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** State Name */
+            state_name?: string | null;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
         };
         /**
          * ErrorDetail
@@ -6265,6 +6617,38 @@ export interface components {
             avg_rating?: number | null;
         };
         /**
+         * LocationLevel
+         * @description One level of the district → taluka → ward hierarchy.
+         * @enum {string}
+         */
+        LocationLevel: "district" | "taluka" | "ward";
+        /**
+         * LocationSuggestion
+         * @description One autocomplete match, with its full path for display ("Rajkot / Rajkot / Ward 1").
+         */
+        LocationSuggestion: {
+            type: components["schemas"]["LocationLevel"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Path */
+            path: string;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** Ward Number */
+            ward_number?: number | null;
+        };
+        /**
          * LocationUpdate
          * @description Request body for ``PUT /workers/location``.
          *
@@ -6283,6 +6667,23 @@ export interface components {
              * @description GPS longitude
              */
             longitude: number;
+        };
+        /** NearestWardResponse */
+        NearestWardResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Taluka Id
+             * Format: uuid
+             */
+            taluka_id: string;
+            /** Distance Km */
+            distance_km: number;
         };
         /**
          * NotificationResponse
@@ -6742,6 +7143,74 @@ export interface components {
             /** Resource Id */
             resource_id?: string | null;
         };
+        /** TalukaCreateRequest */
+        TalukaCreateRequest: {
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
+        };
+        /** TalukaResponse */
+        TalukaResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat: number | null;
+            /** Centroid Lon */
+            centroid_lon: number | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /**
+             * Geocoded
+             * @description True when the centroid is set, so distance-based routing works here.
+             */
+            readonly geocoded: boolean;
+        };
+        /** TalukaTreeResponse */
+        TalukaTreeResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat: number | null;
+            /** Centroid Lon */
+            centroid_lon: number | null;
+            /**
+             * District Id
+             * Format: uuid
+             */
+            district_id: string;
+            /** Wards */
+            wards: components["schemas"]["WardResponse"][];
+            /**
+             * Geocoded
+             * @description True when the centroid is set, so distance-based routing works here.
+             */
+            readonly geocoded: boolean;
+        };
+        /** TalukaUpdateRequest */
+        TalukaUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
+        };
         /**
          * TaskAcceptReject
          * @description Request body for ``POST /workers/tasks/{id}/reject``.
@@ -7138,6 +7607,54 @@ export interface components {
              * @example 123456
              */
             code: string;
+        };
+        /** WardCreateRequest */
+        WardCreateRequest: {
+            /** Name */
+            name: string;
+            /** Ward Number */
+            ward_number: number;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
+        };
+        /** WardResponse */
+        WardResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Centroid Lat */
+            centroid_lat: number | null;
+            /** Centroid Lon */
+            centroid_lon: number | null;
+            /** Ward Number */
+            ward_number: number;
+            /**
+             * Taluka Id
+             * Format: uuid
+             */
+            taluka_id: string;
+            /**
+             * Geocoded
+             * @description True when the centroid is set, so distance-based routing works here.
+             */
+            readonly geocoded: boolean;
+        };
+        /** WardUpdateRequest */
+        WardUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Ward Number */
+            ward_number?: number | null;
+            /** Centroid Lat */
+            centroid_lat?: number | null;
+            /** Centroid Lon */
+            centroid_lon?: number | null;
         };
         /**
          * WorkerInvitationResult
@@ -12280,13 +12797,10 @@ export interface operations {
     suggest_locations_locations_suggest_get: {
         parameters: {
             query: {
-                /** @description Search prefix or substring */
                 q: string;
                 /** @description district | taluka | ward | all */
                 type?: string;
-                /** @description Scope taluka/ward suggestions to a district */
                 district_id?: string | null;
-                /** @description Scope ward suggestions to a taluka */
                 taluka_id?: string | null;
                 limit?: number;
             };
@@ -12302,7 +12816,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
             /** @description Validation Error */
@@ -12331,7 +12847,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
         };
@@ -12356,7 +12874,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12403,7 +12923,7 @@ export interface operations {
         parameters: {
             query: {
                 name: string;
-                state_name?: string;
+                state_name?: string | null;
                 centroid_lat?: number | null;
                 centroid_lon?: number | null;
             };
@@ -12421,7 +12941,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12452,7 +12974,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
             /** @description Validation Error */
@@ -12487,7 +13011,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12551,7 +13077,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12582,7 +13110,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
             /** @description Validation Error */
@@ -12618,7 +13148,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12665,7 +13197,7 @@ export interface operations {
         parameters: {
             query: {
                 name: string;
-                ward_number?: number;
+                ward_number?: number | null;
                 centroid_lat?: number | null;
                 centroid_lon?: number | null;
             };
@@ -12683,7 +13215,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12714,7 +13248,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -12743,7 +13279,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
                 };
             };
         };
@@ -12753,7 +13291,6 @@ export interface operations {
             query: {
                 latitude: number;
                 longitude: number;
-                /** @description Search radius in km (default 10, max 50) */
                 radius_km?: number;
             };
             header?: never;
@@ -12768,7 +13305,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    } | null;
                 };
             };
             /** @description Validation Error */
@@ -13034,6 +13573,752 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_dict_"];
                 };
+            };
+        };
+    };
+    get_location_tree_api_v1_locations_tree_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_DistrictTreeResponse__"];
+                };
+            };
+        };
+    };
+    suggest_locations_api_v1_locations_suggest_get: {
+        parameters: {
+            query: {
+                q: string;
+                /** @description Search one level; omit for all */
+                level?: components["schemas"]["LocationLevel"] | null;
+                /** @description Only talukas and wards in it */
+                district_id?: string | null;
+                /** @description Only wards in it */
+                taluka_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_LocationSuggestion__"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_nearest_ward_api_v1_locations_nearby_ward_get: {
+        parameters: {
+            query: {
+                latitude: number;
+                longitude: number;
+                radius_km?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_Union_NearestWardResponse__NoneType__"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_districts_api_v1_locations_districts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_DistrictResponse__"];
+                };
+            };
+        };
+    };
+    create_district_api_v1_locations_districts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DistrictCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DistrictResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_talukas_api_v1_locations_districts__district_id__talukas_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                district_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_TalukaResponse__"];
+                };
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_taluka_api_v1_locations_districts__district_id__talukas_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                district_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalukaCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TalukaResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_wards_api_v1_locations_talukas__taluka_id__wards_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taluka_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_WardResponse__"];
+                };
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_ward_api_v1_locations_talukas__taluka_id__wards_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taluka_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WardCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_district_api_v1_locations_districts__district_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                district_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_district_api_v1_locations_districts__district_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                district_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DistrictUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DistrictResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_taluka_api_v1_locations_talukas__taluka_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taluka_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_taluka_api_v1_locations_talukas__taluka_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                taluka_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TalukaUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TalukaResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_ward_api_v1_locations_wards__ward_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ward_api_v1_locations_wards__ward_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WardUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A location with that name or number already exists */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    geocode_ward_api_v1_locations_wards__ward_id__geocode_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the admin's scope does not allow this */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The location does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No coordinates match the name */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
