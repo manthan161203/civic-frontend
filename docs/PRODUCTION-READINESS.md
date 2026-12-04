@@ -223,8 +223,13 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       admin forms. Other screens switch when their domain moves
 - [x] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`, reused by its retries
       (the offline queue posts to the legacy `/sync`, which already deduplicates by `client_id`)
-- [ ] Maps: MapLibre with OpenFreeMap tiles in admin and on mobile web (pickable), geocoding
+- [ ] Maps, in two PRs: MapLibre with OpenFreeMap tiles in admin and on mobile web (pickable), geocoding
       through the backend; native keeps `react-native-maps`
+  - [x] admin: every map on MapLibre with OpenFreeMap tiles (`src/components/map/CivicMap.tsx`;
+        the style is `NEXT_PUBLIC_MAP_STYLE_URL`), Google Maps and its key gone; the locations
+        page looks names up through `/api/v1/locations/geocode` on "Find on map" instead of
+        Photon as the admin typed; map markers use the real issue types
+  - [ ] mobile web map (pickable) and mobile geocoding through the backend
 - [ ] chat on `/api/v1/chat` (Gemini), redesigned; citizens ask about their own issues
 - [ ] voice input recorded with `expo-audio` and transcribed by the backend (Gemini); remove
       `@react-native-voice/voice`
