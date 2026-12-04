@@ -285,11 +285,12 @@ export default function RewardsPage() {
           </View>
         </View>
 
-        {error && (
+        {/* A ternary, not `error && …`: an empty error string rendered as a bare text node in a View. */}
+        {error ? (
           <View style={styles.errorBox}>
             <Text style={styles.errorText}>{error}</Text>
           </View>
-        )}
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
