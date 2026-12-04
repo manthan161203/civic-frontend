@@ -1,237 +1,238 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { logger } from '../../../src/lib/logger';
-import { issuesApi } from '../../../src/features/issues/issues.api';
-import { getErrorMessage } from '../../../src/lib/apiError';
 
-export default function SLADashboardPage() {
-  const [slaData, setSLAData] = useState(null);
-  const [issueDetails, setIssueDetails] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [filterStatus, setFilterStatus] = useState('all');
-  const [page, setPage] = useState(1);
+/**
+ * SLA: the open issues past their SLA or close to it, and compliance by priority, within the
+ * admin's jurisdiction (`GET /api/v1/issues/sla/dashboard`, capped on the server).
+ *
+ * Rebuilt on TanStack Query and the console primitives. The old screen reloaded on every
+ * filter tap, and its "on track" count read a `total_open` field the API does not send, so
+ * it showed 0 whenever anything was at risk. Each row opens the issue in the issues console's
+ * side sheet (`?issue_id=`), so there is one issue detail view, not two.
+ */
 
-  const loadData = async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await issuesApi.getSlaDashboard();
-      setSLAData(data);
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
 
-      // Combine escalated and at_risk issues
-      let issues = [
-        ...(data.escalated_issues || []).map(i => ({ ...i, sla_status: 'breached' })),
-        ...(data.at_risk_issues || []).map(i => ({ ...i, sla_status: 'warning' }))
-      ];
-      
-      if (filterStatus === 'breached') {
-        issues = issues.filter((i) => i.sla_status === 'breached');
-      } else if (filterStatus === 'warning') {
-        issues = issues.filter((i) => i.sla_status === 'warning');
-      }
-      setIssueDetails(issues);
-      setPage(1);
-    } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load SLA metrics'));
-      logger.error('SLA', 'SLA Error', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+import { issuesApi } from '@/features/issues/issues.api';
+import { usePagedList } from '@/hooks/usePagedList';
+import PageHeader from '@/components/ui/PageHeader';
+import Card, { StatCard } from '@/components/ui/Card';
+import DataTable from '@/components/ui/DataTable';
+import EmptyState from '@/components/ui/EmptyState';
+import AsyncBoundary from '@/components/ui/AsyncBoundary';
+import { SkeletonText } from '@/components/ui/Skeleton';
+import { StatusBadge } from '@/components/ui/Badge';
 
-  useEffect(() => {
-    loadData();
-  }, [filterStatus]);
+const REFRESH_INTERVAL_MS = 60_000;
+const PRIORITY_ORDER = ['urgent', 'high', 'medium', 'low'];
+const VIEWS = [
+  { key: 'all', label: 'All' },
+  { key: 'breached', label: 'Past SLA' },
+  { key: 'at_risk', label: 'At risk' },
+];
 
-  if (loading) {
-    return (
-      <div className="space-y-4">
-        {[...Array(4)].map((_, i) => (
-          <div key={i} className="bg-surface rounded-lg shadow-sm p-4 animate-pulse">
-            <div className="h-20 bg-border rounded" />
-          </div>
-        ))}
-      </div>
-    );
-  }
+const HOURS_PER_DAY = 24;
+/** Past this many hours, time reads in days: "155 d over" rather than "3719 h over". */
+const HOURS_SHOWN_AS_HOURS = 48;
 
-  if (!slaData) {
-    return (
-      <div className="bg-surface rounded-lg shadow-sm border border-divider p-12 text-center">
-        <p className="text-ink-subtle font-medium">No SLA data available</p>
-      </div>
-    );
-  }
+/** "4 h left", "6 h over" or "12 d over". */
+function describeTimeLeft(hoursRemaining) {
+  const hours = Math.abs(hoursRemaining);
+  const amount =
+    hours >= HOURS_SHOWN_AS_HOURS ? `${Math.round(hours / HOURS_PER_DAY)} d` : `${Math.round(hours)} h`;
+  return hoursRemaining < 0 ? `${amount} over` : `${amount} left`;
+}
 
-  const breachedCount = slaData?.escalated_count || 0;
-  const warningCount = slaData?.at_risk_count || 0;
-  const ontrackCount = (slaData?.escalated_count || 0) + (slaData?.at_risk_count || 0) > 0 ? 0 : slaData?.total_open || 0;
-  const paginatedIssues = issueDetails.slice((page - 1) * 10, page * 10);
+export default function SlaPage() {
+  const [view, setView] = useState('all');
+  const paged = usePagedList({ initialPageSize: 20, resetOn: [view] });
+
+  const slaQuery = useQuery({
+    queryKey: ['admin', 'sla', 'dashboard'],
+    queryFn: ({ signal }) => issuesApi.getSlaDashboard({ signal }),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+  const sla = slaQuery.data;
+
+  const rows = useMemo(() => {
+    if (!sla) return [];
+    const breached = (sla.escalated_issues ?? []).map((issue) => ({ ...issue, slaState: 'breached' }));
+    const atRisk = (sla.at_risk_issues ?? []).map((issue) => ({ ...issue, slaState: 'at_risk' }));
+    if (view === 'breached') return breached;
+    if (view === 'at_risk') return atRisk;
+    return [...breached, ...atRisk];
+  }, [sla, view]);
+
+  const compliance = useMemo(() => {
+    const byPriority = sla?.compliance_by_priority ?? {};
+    const priorities = PRIORITY_ORDER.filter((priority) => byPriority[priority]);
+    const total = priorities.reduce((sum, priority) => sum + byPriority[priority].total, 0);
+    const compliant = priorities.reduce((sum, priority) => sum + byPriority[priority].compliant, 0);
+    return { byPriority, priorities, rate: total > 0 ? Math.round((compliant / total) * 100) : null };
+  }, [sla]);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: 'id_short',
+        header: 'Issue',
+        width: '7rem',
+        render: (issue) => (
+          <a href={`/dashboard/issues?issue_id=${issue.id}`} className="tabular font-medium text-primary hover:underline">
+            #{issue.id_short}
+          </a>
+        ),
+      },
+      {
+        key: 'issue_type',
+        header: 'Type',
+        render: (issue) => <span className="text-ink">{getIssueTypeLabel(issue.issue_type)}</span>,
+      },
+      {
+        key: 'priority',
+        header: 'Priority',
+        width: '7rem',
+        render: (issue) => <StatusBadge kind="priority" value={issue.priority} />,
+      },
+      {
+        key: 'ward',
+        header: 'Ward',
+        hideBelow: 'md',
+        render: (issue) => <span className="text-ink-muted">{issue.ward || '—'}</span>,
+      },
+      {
+        key: 'sla_hours',
+        header: 'SLA',
+        align: 'right',
+        hideBelow: 'md',
+        width: '5rem',
+        render: (issue) => <span className="tabular text-ink-muted">{issue.sla_hours} h</span>,
+      },
+      {
+        key: 'hours_remaining',
+        header: 'Time',
+        align: 'right',
+        width: '7rem',
+        render: (issue) => (
+          <span
+            className={`tabular font-semibold ${issue.slaState === 'breached' ? 'text-danger' : 'text-warning'}`}
+          >
+            {describeTimeLeft(issue.hours_remaining)}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-3">
-          <svg className="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-          </svg>
-          <h1 className="text-2xl font-bold text-ink">SLA Metrics Dashboard</h1>
-        </div>
-        <p className="text-sm text-ink-subtle mt-1">Monitor service level agreement compliance</p>
-      </div>
+    <div className="space-y-4">
+      <PageHeader
+        title="SLA"
+        count={slaQuery.isPending ? undefined : rows.length}
+        subtitle="Open issues past their SLA or close to it, in your area. Refreshes every minute."
+      />
 
-      <div className="grid grid-cols-3 gap-4">
-        <div className="bg-surface rounded-card border border-divider p-4">
-          <p className="text-xs font-semibold text-ink-muted uppercase">On Track</p>
-          <p className="text-2xl font-bold text-success mt-2">{ontrackCount}</p>
-        </div>
-        <div className="bg-surface rounded-card border border-divider p-4">
-          <p className="text-xs font-semibold text-ink-muted uppercase">Warning</p>
-          <p className="text-2xl font-bold text-warning mt-2">{warningCount}</p>
-        </div>
-        <div className="bg-surface rounded-card border border-divider p-4">
-          <p className="text-xs font-semibold text-ink-muted uppercase">Breached</p>
-          <p className="text-2xl font-bold text-danger mt-2">{breachedCount}</p>
-        </div>
-      </div>
-
-      <div>
-        <div className="flex gap-2 mb-4">
-          <button
-            onClick={() => setFilterStatus('all')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-              filterStatus === 'all'
-                ? 'bg-primary text-on-primary'
-                : 'bg-surface-alt text-ink-muted hover:bg-border'
-            }`}
-          >
-            All ({issueDetails.length})
-          </button>
-          <button
-            onClick={() => setFilterStatus('breached')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-              filterStatus === 'breached'
-                ? 'bg-danger text-on-primary'
-                : 'bg-surface-alt text-ink-muted hover:bg-border'
-            }`}
-          >
-            Breached ({breachedCount})
-          </button>
-          <button
-            onClick={() => setFilterStatus('warning')}
-            className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ${
-              filterStatus === 'warning'
-                ? 'bg-warning text-on-primary'
-                : 'bg-surface-alt text-ink-muted hover:bg-border'
-            }`}
-          >
-            Warning ({warningCount})
-          </button>
-        </div>
-
-        {paginatedIssues.length === 0 ? (
-          <div className="bg-surface rounded-lg shadow-sm border border-divider p-8 text-center">
-            <p className="text-ink-subtle font-medium">No issues found</p>
-          </div>
-        ) : (
+      <AsyncBoundary
+        loading={slaQuery.isPending}
+        error={slaQuery.error}
+        onRetry={slaQuery.refetch}
+        skeleton={<SkeletonText lines={6} />}
+      >
+        {sla && (
           <>
-            <div className="space-y-3">
-              {paginatedIssues.map((issue) => (
-                <div
-                  key={issue.id}
-                  className={`rounded-lg border p-4 ${
-                    issue.sla_status === 'breached'
-                      ? 'bg-danger-soft border-danger/30'
-                      : issue.sla_status === 'warning'
-                      ? 'bg-warning-soft border-warning/30'
-                      : 'bg-success-soft border-success/30'
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <StatCard
+                label="Past SLA"
+                value={sla.escalated_count.toLocaleString()}
+                tone={sla.escalated_count > 0 ? 'danger' : 'success'}
+              />
+              <StatCard
+                label="At risk"
+                value={sla.at_risk_count.toLocaleString()}
+                hint="Due within the warning window"
+                tone={sla.at_risk_count > 0 ? 'warning' : 'success'}
+              />
+              <StatCard
+                label="Resolved within SLA"
+                value={compliance.rate === null ? '—' : `${compliance.rate}%`}
+                hint="Across all priorities"
+                tone={compliance.rate !== null && compliance.rate < 80 ? 'warning' : 'success'}
+              />
+            </div>
+
+            {compliance.priorities.length > 0 && (
+              <Card title="Resolved within SLA, by priority">
+                <dl className="space-y-2">
+                  {compliance.priorities.map((priority) => {
+                    const { total, compliant, compliance_rate: rate } = compliance.byPriority[priority];
+                    const percent = Math.round(rate);
+                    return (
+                      <div key={priority} className="flex items-center gap-3">
+                        <dt className="w-20 shrink-0 text-xs text-ink-muted">{getIssuePriorityLabel(priority)}</dt>
+                        <dd className="flex flex-1 items-center gap-3">
+                          <div
+                            className="h-3 flex-1 overflow-hidden rounded-control bg-surface-alt"
+                            role="img"
+                            aria-label={`${getIssuePriorityLabel(priority)}: ${percent}% of ${total} resolved within SLA`}
+                          >
+                            <div
+                              className={`h-full rounded-control ${percent >= 80 ? 'bg-success' : percent >= 50 ? 'bg-warning' : 'bg-danger'}`}
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                          <span className="tabular w-28 shrink-0 text-right text-xs text-ink-muted">
+                            {percent}% · {compliant}/{total}
+                          </span>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </Card>
+            )}
+
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Which issues">
+              {VIEWS.map((candidate) => (
+                <button
+                  key={candidate.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === candidate.key}
+                  onClick={() => setView(candidate.key)}
+                  className={`rounded-control px-3 py-1.5 text-sm font-medium transition-colors ${
+                    view === candidate.key
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface-alt text-ink-muted hover:bg-border hover:text-ink'
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-ink">Issue #{issue.id_short}</h3>
-                      <p className="text-sm text-ink-muted mt-1">{issue.ward || 'Unknown Ward'}</p>
-                      <div className="flex gap-4 mt-2 text-xs text-ink-muted">
-                        <span className="flex items-center gap-1">
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z" />
-                          </svg>
-                          SLA: {issue.sla_hours}h
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z" />
-                          </svg>
-                          Remaining: {issue.hours_remaining}h
-                        </span>
-                      </div>
-                    </div>
-                    <span className={`px-2 py-1 rounded text-xs font-semibold flex items-center gap-1 ${
-                      issue.sla_status === 'breached' ? 'bg-danger-soft text-danger' :
-                      issue.sla_status === 'warning' ? 'bg-warning-soft text-warning' :
-                      'bg-success-soft text-success'
-                    }`}>
-                      {issue.sla_status === 'breached' ? (
-                        <>
-                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-                          </svg>
-                          Breached
-                        </>
-                      ) : issue.sla_status === 'warning' ? (
-                        <>
-                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M7.5 3H6.3C5.79 3 5.3 3.25 5 3.65L1.35 9.35C.96 9.98.96 10.99 1.35 11.62L5 17.35C5.3 17.75 5.8 18 6.3 18h1.2c.55 0 1-.45 1-1v-13c0-.55-.45-1-1-1zm13.48 9.35L17.98 3.65C17.68 3.25 17.19 3 16.7 3H15.5c-.55 0-1 .45-1 1v13c0 .55.45 1 1 1h1.2c.49 0 .98-.25 1.28-.65l3.15-5.62c.39-.63.39-1.64 0-2.27zM10.5 9c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" />
-                          </svg>
-                          Warning
-                        </>
-                      ) : (
-                        <>
-                          <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-                          </svg>
-                          On Track
-                        </>
-                      )}
-                    </span>
-                  </div>
-                </div>
+                  {candidate.label}
+                </button>
               ))}
             </div>
 
-            {issueDetails.length > 10 && (
-              <div className="flex items-center justify-between bg-surface rounded-lg shadow-sm border border-divider p-4 mt-4">
-                <p className="text-sm text-ink-muted">
-                  Page {page} of {Math.ceil(issueDetails.length / 10)}
-                </p>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="px-3 py-1.5 border border-border-strong rounded-lg text-sm font-semibold text-ink-muted disabled:opacity-50 hover:bg-surface-alt"
-                  >
-                    Previous
-                  </button>
-                  <button
-                    onClick={() => setPage((p) => Math.min(Math.ceil(issueDetails.length / 10), p + 1))}
-                    disabled={page === Math.ceil(issueDetails.length / 10)}
-                    className="px-3 py-1.5 border border-border-strong rounded-lg text-sm font-semibold text-ink-muted disabled:opacity-50 hover:bg-surface-alt"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
-            )}
+            <Card flush>
+              <DataTable
+                rows={rows}
+                columns={columns}
+                getRowId={(issue) => issue.id}
+                caption="Issues past or close to their SLA"
+                density="sm"
+                pagination={{ ...paged.paginationProps(rows.length), clientSide: true }}
+                empty={
+                  <EmptyState
+                    size="sm"
+                    icon="checkCircle"
+                    title={view === 'all' ? 'Nothing is late or close to it' : 'No issues in this view'}
+                    description="Issues appear here when they pass their SLA or are about to."
+                  />
+                }
+              />
+            </Card>
           </>
         )}
-      </div>
-
-      {error && (
-        <div className="bg-danger-soft border border-danger/30 rounded-lg p-4">
-          <p className="text-sm text-danger">{error}</p>
-        </div>
-      )}
+      </AsyncBoundary>
     </div>
   );
 }

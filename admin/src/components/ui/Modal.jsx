@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { m } from 'motion/react';
+import { duration, easing } from '@civic/ui-tokens';
 import IconButton from './IconButton';
 
 /**
@@ -25,6 +27,10 @@ import IconButton from './IconButton';
  * Rendered through a portal because the current modals are nested inside
  * `<main className="overflow-y-auto p-6">`, and a `fixed` element inside a
  * scroll container is a containing-block hazard.
+ *
+ * `placement="side"` turns it into a side sheet: full height on the right, sliding in with the
+ * emphasized-decelerate curve (and not moving at all under reduced motion, through the app's
+ * MotionConfig). Detail views use it, so the list behind stays in view.
  */
 
 /**
@@ -34,6 +40,7 @@ import IconButton from './IconButton';
  * @property {string} [title]
  * @property {string} [description]
  * @property {'sm'|'md'|'lg'|'xl'} [size='md']
+ * @property {'center'|'side'} [placement='center']
  * @property {React.ReactNode} [footer] pinned below a scrolling body
  * @property {boolean} [dismissible=true] set false while a mutation is in flight
  * @property {React.RefObject<HTMLElement>} [initialFocus]
@@ -58,6 +65,7 @@ export default function Modal({
   title,
   description,
   size = 'md',
+  placement = 'center',
   footer,
   dismissible = true,
   initialFocus,
@@ -161,9 +169,23 @@ export default function Modal({
 
   if (!open || !mounted) return null;
 
+  const isSide = placement === 'side';
+  const Panel = isSide ? m.div : 'div';
+  const panelMotion = isSide
+    ? {
+        initial: { x: '100%' },
+        animate: { x: 0 },
+        transition: { duration: duration.medium2 / 1000, ease: easing.emphasizedDecelerate },
+      }
+    : {};
+
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 sm:items-center"
+      className={
+        isSide
+          ? 'fixed inset-0 z-50 flex justify-end bg-ink/40'
+          : 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 sm:items-center'
+      }
       // Both halves of the gesture must land on the backdrop. Tracking only
       // the click is what lets a selection drag out of the panel destroy the
       // form — see the note at the top of this file.
@@ -175,7 +197,7 @@ export default function Modal({
         backdropMouseDown.current = false;
       }}
     >
-      <div
+      <Panel
         ref={panelRef}
         role="dialog"
         aria-modal="true"
@@ -183,8 +205,13 @@ export default function Modal({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         onKeyDown={onKeyDownTrap}
-        className={`my-auto flex w-full ${SIZES[size]} max-h-[calc(100vh-2rem)] flex-col
-          rounded-card border border-border bg-surface shadow-xl outline-none`}
+        {...panelMotion}
+        className={
+          isSide
+            ? `flex h-full w-full ${SIZES[size]} flex-col border-l border-border bg-surface shadow-xl outline-none`
+            : `my-auto flex w-full ${SIZES[size]} max-h-[calc(100vh-2rem)] flex-col
+          rounded-card border border-border bg-surface shadow-xl outline-none`
+        }
       >
         {(title || dismissible) && (
           <header className="flex items-start justify-between gap-4 border-b border-divider px-5 py-3.5">
@@ -216,7 +243,7 @@ export default function Modal({
             {footer}
           </footer>
         )}
-      </div>
+      </Panel>
     </div>,
     document.body,
   );

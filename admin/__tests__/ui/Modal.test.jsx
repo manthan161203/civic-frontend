@@ -192,4 +192,15 @@ describe('Modal', () => {
     expect(container).toBeEmptyDOMElement();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
+
+  it('keeps the dialog role, focus and Escape when placed as a side sheet', async () => {
+    const { onClose } = open({ placement: 'side' });
+    const dialog = screen.getByRole('dialog', { name: 'Assign worker' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    // Full height on the right, not a centred card.
+    expect(dialog.className).toContain('h-full');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
