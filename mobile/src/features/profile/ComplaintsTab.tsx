@@ -1,7 +1,7 @@
 /** The complaints the citizen filed about workers, with any admin reply. */
 
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 export interface Complaint {
   id: string;

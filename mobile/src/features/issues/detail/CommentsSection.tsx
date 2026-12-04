@@ -7,7 +7,7 @@
 
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import type { UserResponse } from '@civic/api-types';
 
 import { Colors } from '../../../theme';

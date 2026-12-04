@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   RefreshControl, ActivityIndicator, Modal, ScrollView, Linking,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import { formatDateTime } from '../../src/utils/dateUtils';

@@ -17,6 +17,14 @@ module.exports = defineConfig([
       // This rule only works because tsconfig.json sets `esModuleInterop: false`:
       // with it on, eslint-plugin-import pretends every module has a default export.
       'import/default': 'error',
+      // eslint-config-expo 56 adds the React Compiler rules. They fire only in legacy screens
+      // that later roadmap PRs rewrite, so they warn until then (docs/PRODUCTION-READINESS.md):
+      // `refs` until mobile foundations replace the old Animated components with Reanimated;
+      // the other three until the last screen moves to TanStack Query.
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
+      'react-hooks/preserve-manual-memoization': 'warn',
     },
   },
 ]);

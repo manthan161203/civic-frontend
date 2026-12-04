@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle, Text as SvgText, Rect } from 'react-native-svg';
 import { useNavigation, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/api/rewards';

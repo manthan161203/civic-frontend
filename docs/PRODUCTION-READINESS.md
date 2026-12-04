@@ -173,8 +173,9 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 - [x] Design brief: `docs/DESIGN-SYSTEM.md` (principles, tokens, motion spec, components, the empty,
       loading and error state of every screen, accessibility, a screen-by-screen change list) and
       three visual directions as a throwaway mock; direction A, Civic Clear, was chosen
-- [ ] Expo SDK 54 → 56 (expo-router and vector-icons codemods, React 19.2, `expo-av` removed,
-      expo-doctor clean)
+- [x] Expo SDK 54 → 56 (React 19.2.3 in both apps, React Native 0.85, icons on
+      `@react-native-vector-icons/ionicons`, `expo-av` removed, Metro on Expo's workspace defaults;
+      expo-doctor 20/22: the Hermes v1 regression waits for SDK 57, the voice library for the voice PR)
 - [ ] Expo SDK 56 → 58 (React 19.3 in both apps, RN 0.88, Next 16.5)
 - [ ] `packages/ui-tokens`: one token source (colours light and dark, spacing, radii, type,
       elevation, motion) for the admin Tailwind theme (generated, with a drift check) and mobile
@@ -208,6 +209,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.
+- [ ] Mobile lint: set `react-hooks/refs` back to `error` when the mobile foundations PR replaces
+      the old `Animated` components, and `set-state-in-effect`, `immutability` and
+      `preserve-manual-memoization` when the last mobile screen is on TanStack Query
+      (`mobile/eslint.config.js`).
 
 ## P5. Hardening
 
@@ -225,7 +230,9 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 
 ## P6. Cutover and cleanup
 
-- [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps.
+- [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps. With no
+      JavaScript left, drop `esModuleInterop: false`, `ignoreDeprecations` and the `import/default`
+      rule from mobile (TypeScript 7 removes the option; `tsc` then catches missing default exports).
 - [ ] Rename every file the P4 PRs did not reach to the CLAUDE.md section 7 names.
 - [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK-REFERENCE.md`, both
       `INTEGRATION-GUIDE.md` files, and the false "no `.env` was ever committed" claim in

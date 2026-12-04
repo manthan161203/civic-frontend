@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Text, Alert } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from '../../src/components/PlatformMap';
 import * as Location from 'expo-location';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { workersApi } from '../../src/api/workers';
 

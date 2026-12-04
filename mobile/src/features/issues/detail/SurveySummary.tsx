@@ -1,7 +1,7 @@
 /** What the reporter answered in the satisfaction survey. */
 
 import { StyleSheet, Text, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import type { SurveyResponse } from '@civic/api-types';
 
 import { detailStyles } from './issueDetail.styles';

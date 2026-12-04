@@ -1,7 +1,7 @@
 /** Upvote, bookmark, flag and share: the actions any reader has. */
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 interface ActionBarProps {
   upvoteCount: number;

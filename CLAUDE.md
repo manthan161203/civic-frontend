@@ -13,13 +13,13 @@ lockfile (`package-lock.json` at the root) and three packages:
 
 | Package | What | Stack |
 |---|---|---|
-| `admin/` | Web console for state, district, taluka and ward admins | Next.js 16 App Router, React 19.1, zustand, TanStack Query, Tailwind v4, Jest |
-| `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 54, expo-router, React Native + react-native-web, zustand, expo-secure-store |
+| `admin/` | Web console for state, district, taluka and ward admins | Next.js 16 App Router, React 19.2, zustand, TanStack Query, Tailwind v4, Jest |
+| `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 56, expo-router, React Native 0.85 + react-native-web, zustand, expo-secure-store |
 | `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP core both apps build their client from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, rules and formats both apps share | TypeScript |
 
-Both apps pin React to exactly 19.1.0, because React Native 0.81 needs that version and the
+Both apps pin React to exactly the version Expo's SDK needs (19.2.3 for SDK 56), and the
 workspace must hold a single React. Upgrade React only together with Expo.
 
 Both apps are plain JavaScript today and are moving to TypeScript. The roadmap and its checklist
@@ -200,6 +200,9 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 - Both ESLint configs turn on `no-undef` and `react/jsx-no-undef`; mobile also turns on
   `import/default`, which only works because `mobile/tsconfig.json` sets `esModuleInterop: false`.
   Admin cannot: Next forces `esModuleInterop: true`. Never switch these off to make lint pass.
+  TypeScript 6 deprecates `esModuleInterop: false`, so `mobile/tsconfig.json` also sets
+  `ignoreDeprecations: "6.0"`. TypeScript 7 removes the option; by then mobile is all TypeScript
+  (no `allowJs`), and `tsc` itself reports a default import of a module without one.
 - Every bug fix ships with a test or a lint rule that would have caught it.
 - Check UI changes in the browser before calling them done: admin at `:3000`, mobile web at `:8081`
   in Chrome device mode, with no console errors.
@@ -214,6 +217,10 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
   current; they are rewritten in roadmap P6. The README files are kept current (rule 10).
 
 ## 10. Rule history
+
+- 2026-12-04: Expo SDK 56 (React Native 0.85, React 19.2.3 in both apps); icons from
+  `@react-native-vector-icons/ionicons`; mobile lint warns (not errors) on four React Compiler
+  rules until the screens they flag are rewritten.
 
 - 2026-12-04: roadmap v2 approved by the user (Node 24, redesign, Gemini-only AI, file-naming table
   in section 7, UPPER-KEBAB-CASE doc names). The `is_internal` rule now names citizens, not mobile,

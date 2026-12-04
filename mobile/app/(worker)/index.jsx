@@ -3,7 +3,7 @@ import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity,
   Switch, RefreshControl, ActivityIndicator,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';

@@ -7,7 +7,7 @@ import {
 import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
 import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { workersApi } from '../../src/api/workers';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { issuesApi as legacyIssuesApi } from '../../src/api/issues';

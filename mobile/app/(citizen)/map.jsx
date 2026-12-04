@@ -3,7 +3,7 @@ import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Text, Alert, Pla
 import MapView, { Marker, Callout, PROVIDER_GOOGLE } from '../../src/components/PlatformMap';
 const WebMap = lazy(() => import('../../src/components/WebMap'));
 import * as Location from 'expo-location';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';

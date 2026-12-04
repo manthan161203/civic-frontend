@@ -1,6 +1,6 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { View, Text, AppState } from 'react-native';
 import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/authStore';

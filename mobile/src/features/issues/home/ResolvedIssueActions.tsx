@@ -1,7 +1,7 @@
 /** Under a resolved issue in the citizen's own list: rate it, and close it. */
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueResponse } from '@civic/api-types';
 
 import { Colors, Radius, Spacing, Typography } from '../../../theme';

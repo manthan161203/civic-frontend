@@ -4,7 +4,7 @@ import {
   ScrollView, TextInput, ActivityIndicator, Alert,
   KeyboardAvoidingView, Platform,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { findLocationSelection, isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
 import { useLocationTree } from '../features/locations/useLocationTree';

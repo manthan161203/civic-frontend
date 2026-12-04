@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { getImageUrl } from '@civic/domain';
 import { BASE_URL } from '../../api/client';
 import { Colors, StatusColors, PriorityColors, Typography, Radius, Spacing, Shadow } from '../../theme';

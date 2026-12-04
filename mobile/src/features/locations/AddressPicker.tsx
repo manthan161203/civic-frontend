@@ -8,7 +8,7 @@
 
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import * as Location from 'expo-location';
 
 import MapView, { Marker, PROVIDER_GOOGLE } from '../../components/PlatformMap';

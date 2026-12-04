@@ -4,7 +4,7 @@
  */
 
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 import AddressPicker from '../../locations/AddressPicker';
 import LocationCascadePicker from '../../locations/LocationCascadePicker';

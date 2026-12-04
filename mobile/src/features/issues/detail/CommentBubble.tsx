@@ -1,7 +1,7 @@
 /** One comment, or a reply to one: avatar, author and role, text, time, reply and delete. */
 
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueCommentResponse, UserResponse } from '@civic/api-types';
 
 import { formatDate } from '../../../utils/dateUtils';

@@ -2,7 +2,7 @@
 
 The app for citizens (report issues, follow them, announcements, rewards, the AI assistant) and
 workers (tasks, shifts, history, rewards). Admins who sign in are sent to a "use the web console"
-screen. Expo SDK 54 with expo-router; it runs on Android, iOS and in the browser.
+screen. Expo SDK 56 with expo-router; it runs on Android, iOS and in the browser.
 
 ## Run it
 
