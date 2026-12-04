@@ -5,7 +5,7 @@ const WebMap = lazy(() => import('../../src/components/WebMap'));
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { logger } from '../../src/utils/logger';
 import { getErrorMessage } from '@civic/api-client';
@@ -73,12 +73,12 @@ export default function MapScreen() {
       }
       const loc = { coords };
       setUserLocation(loc.coords);
-      const { data } = await issuesApi.nearby({
-        lat: loc.coords.latitude,
-        lng: loc.coords.longitude,
-        radius_km: 5,
+      const nearby = await issuesApi.listNearby({
+        latitude: loc.coords.latitude,
+        longitude: loc.coords.longitude,
+        radiusKm: 5,
       });
-      setIssues(data.items || data);
+      setIssues(nearby);
       // After loading, snap map to user location
       setTimeout(() => {
         mapRef.current?.animateToRegion({

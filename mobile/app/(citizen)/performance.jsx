@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/api/rewards';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -174,9 +174,9 @@ export default function CitizenPerformanceScreen() {
       ]);
       setRewards(rRes.data);
       setLeaderboard(lRes.data.items || lRes.data);
-      const total = allRes.data.total ?? (allRes.data.items || allRes.data).length;
-      const resolved = resolvedRes.data.total ?? (resolvedRes.data.items || resolvedRes.data).length;
-      const closed = closedRes.data.total ?? (closedRes.data.items || closedRes.data).length;
+      const total = allRes.total;
+      const resolved = resolvedRes.total;
+      const closed = closedRes.total;
       setIssueStats({ total, resolved: resolved + closed, open: total - resolved - closed });
     } catch (err) {
       setLoadError(err);

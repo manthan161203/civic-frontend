@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { chatApi } from '../../src/api/chat';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
 import { useAuthStore } from '../../src/store/authStore';
 
 // Pre-defined suggestion chips shown before any conversation starts
@@ -207,7 +207,7 @@ export default function ChatScreen() {
 
     setLoadingContext(true);
     issuesApi.get(issue_id)
-      .then(({ data }) => {
+      .then((data) => {
         setContextIssue(data);
         setSuggestions(ISSUE_SUGGESTIONS(data));
         setMessages([{

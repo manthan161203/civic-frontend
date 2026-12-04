@@ -9,32 +9,20 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi as legacyIssuesApi } from '../../src/api/issues';
 import { locationsApi } from '../../src/features/locations/api';
 import { reverseGeocode } from '../../src/utils/geocode';
 import MapView, { Marker } from '../../src/components/PlatformMap';
 import { compressImage } from '../../src/utils/imageUtils';
 import { enqueue, ACTIONS } from '../../src/api/offlineQueue';
 import { toApiError } from '@civic/api-client';
+import { ISSUE_TYPES, getIssueTypeLabel } from '@civic/domain';
 import { notify, notifyError } from '../../src/lib/notify';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { useVoiceToText, VOICE_LANGUAGES } from '../../src/utils/voiceToText';
 import haptics from '../../src/lib/haptics';
 import { logger } from '../../src/utils/logger';
-
-const BUILT_IN_TYPES = [
-  'roads', 'water', 'electricity', 'sanitation', 'parks', 'garbage', 'other',
-];
-
-const TYPE_LABELS = {
-  roads: 'Roads',
-  water: 'Water',
-  electricity: 'Electricity',
-  sanitation: 'Sanitation',
-  parks: 'Parks',
-  garbage: 'Garbage',
-  other: 'Other',
-};
 
 const PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 
@@ -43,7 +31,7 @@ export default function ReportScreen() {
   const { isOffline } = useNetworkStatus();
   const router = useRouter();
   const [description, setDescription] = useState('');
-  const [issueType, setIssueType] = useState('roads');
+  const [issueType, setIssueType] = useState('pothole');
   const [priority, setPriority] = useState('medium');
   const [photos, setPhotos] = useState([]);
   const [voiceLang, setVoiceLang] = useState('en-IN');
@@ -76,6 +64,10 @@ export default function ReportScreen() {
   const [locationDenied, setLocationDenied] = useState(false);
   const [customTypes, setCustomTypes] = useState([]);
   const [customLabel, setCustomLabel] = useState('');
+  // An approved custom type is reported as `other` with its label: the backend
+  // accepts only the built-in types, so sending the slug failed with 422.
+  const selectedCustomType =
+    issueType === 'other' ? customTypes.find((ct) => ct.label === customLabel) : undefined;
   // Structured address fields
   const [addrLine1, setAddrLine1] = useState('');
   const [addrLine2, setAddrLine2] = useState('');
@@ -87,7 +79,7 @@ export default function ReportScreen() {
     getLocation();
 
     // Load approved custom issue types
-    issuesApi.getApprovedCustomTypes()
+    legacyIssuesApi.getApprovedCustomTypes()
       .then(({ data }) => setCustomTypes(data || []))
       .catch(() => {});
 
@@ -242,12 +234,12 @@ export default function ReportScreen() {
 
     // --- Duplicate detection: check for nearby issues of the same type ---
     try {
-      const { data: nearbyData } = await issuesApi.nearby({
-        lat: location.latitude,
-        lng: location.longitude,
-        radius_km: 0.3,
+      const nearbyIssues = await issuesApi.listNearby({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm: 0.3,
       });
-      const nearby = (nearbyData.items || nearbyData || []).filter(
+      const nearby = nearbyIssues.filter(
         (i) => i.issue_type === issueType && i.status !== 'resolved'
       );
       if (nearby.length > 0) {
@@ -324,7 +316,7 @@ export default function ReportScreen() {
     }
 
     try {
-      const { data } = await issuesApi.create(issuePayload);
+      const created = await issuesApi.report(issuePayload);
 
       // Upload photos
       for (const photo of photos) {
@@ -334,7 +326,7 @@ export default function ReportScreen() {
           name: 'photo.jpg',
           type: 'image/jpeg',
         });
-        await issuesApi.uploadPhoto(data.id, form);
+        await issuesApi.addPhotos(created.id, form);
       }
 
       /*
@@ -351,7 +343,7 @@ export default function ReportScreen() {
        */
       notify.success('Reported. Thank you.');
       resetForm();
-      router.replace(`/issue/${data.id}`);
+      router.replace(`/issue/${created.id}`);
     } catch (err) {
       const apiError = toApiError(err);
 
@@ -421,7 +413,7 @@ export default function ReportScreen() {
               <Text style={styles.dupModalTitle}>Similar Issues Found</Text>
             </View>
             <Text style={styles.dupModalSubtitle}>
-              {duplicates.length} similar {issueType.replace('_', ' ')} issue{duplicates.length > 1 ? 's are' : ' is'} already reported within 300 m.
+              {duplicates.length} similar {getIssueTypeLabel(selectedCustomType?.label ?? issueType).toLowerCase()} issue{duplicates.length > 1 ? 's are' : ' is'} already reported within 300 m.
             </Text>
             <ScrollView style={styles.dupList} nestedScrollEnabled>
               {duplicates.slice(0, 5).map((issue) => (
@@ -431,7 +423,7 @@ export default function ReportScreen() {
                   onPress={async () => {
                     setShowDuplicateModal(false);
                     // Auto-follow (upvote) so it appears on their dashboard
-                    try { await issuesApi.upvote(issue.id); } catch (err) { logger.warn('Failed to upvote issue', err); }
+                    try { await legacyIssuesApi.upvote(issue.id); } catch (err) { logger.warn('Failed to upvote issue', err); }
                     router.push(`/issue/${issue.id}`);
                   }}
                 >
@@ -466,30 +458,36 @@ export default function ReportScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Issue Type</Text>
         <View style={styles.grid}>
-          {BUILT_IN_TYPES.map((t) => (
-            <TouchableOpacity
-              key={t}
-              style={[styles.typeBtn, issueType === t && styles.typeBtnActive]}
-              onPress={() => { setIssueType(t); if (t !== 'other') setCustomLabel(''); }}
-            >
-              <Text style={[styles.typeBtnText, issueType === t && styles.typeBtnTextActive]}>
-                {TYPE_LABELS[t] || t.replace('_', ' ')}
-              </Text>
-            </TouchableOpacity>
-          ))}
-          {customTypes.map((ct) => (
-            <TouchableOpacity
-              key={ct.slug}
-              style={[styles.typeBtn, issueType === ct.slug && styles.typeBtnCustomActive]}
-              onPress={() => { setIssueType(ct.slug); setCustomLabel(ct.label); }}
-            >
-              <Text style={[styles.typeBtnText, issueType === ct.slug && styles.typeBtnTextActive]}>
-                {ct.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
+          {ISSUE_TYPES.map((t) => {
+            const isSelected = issueType === t && !selectedCustomType;
+            return (
+              <TouchableOpacity
+                key={t}
+                style={[styles.typeBtn, isSelected && styles.typeBtnActive]}
+                onPress={() => { setIssueType(t); setCustomLabel(''); }}
+              >
+                <Text style={[styles.typeBtnText, isSelected && styles.typeBtnTextActive]}>
+                  {getIssueTypeLabel(t)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+          {customTypes.map((ct) => {
+            const isSelected = selectedCustomType?.slug === ct.slug;
+            return (
+              <TouchableOpacity
+                key={ct.slug}
+                style={[styles.typeBtn, isSelected && styles.typeBtnCustomActive]}
+                onPress={() => { setIssueType('other'); setCustomLabel(ct.label); }}
+              >
+                <Text style={[styles.typeBtnText, isSelected && styles.typeBtnTextActive]}>
+                  {ct.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
-        {issueType === 'other' && (
+        {issueType === 'other' && !selectedCustomType && (
           <TextInput
             style={[styles.addrInput, { marginTop: 10 }]}
             placeholder="Describe the issue type (e.g. Broken bench)"

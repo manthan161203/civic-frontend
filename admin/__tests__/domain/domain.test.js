@@ -3,7 +3,18 @@
  * suite because mobile has no test runner yet.
  */
 
-import { ROLE_LABELS, USER_ROLES, getImageUrl, getRoleLabel, isValidEmail } from '@civic/domain';
+import {
+  ISSUE_TYPES,
+  ISSUE_TYPE_LABELS,
+  ROLE_LABELS,
+  USER_ROLES,
+  getImageUrl,
+  getIssueTypeLabel,
+  getRoleLabel,
+  isValidEmail,
+} from '@civic/domain';
+
+import openapi from '../../../packages/api-types/openapi.json';
 
 describe('role labels', () => {
   it('labels every role the backend defines', () => {
@@ -14,6 +25,21 @@ describe('role labels', () => {
     expect(getRoleLabel('ward_admin')).toBe('Ward Admin');
     expect(getRoleLabel('auditor')).toBe('auditor');
     expect(getRoleLabel(undefined)).toBe('');
+  });
+});
+
+describe('issue types', () => {
+  // The report screen once offered department names (roads, electricity), which
+  // the backend refuses, so every report with the default choice failed with 422.
+  it('are exactly the types the backend accepts', () => {
+    expect([...ISSUE_TYPES].sort()).toEqual([...openapi.components.schemas.IssueTypeEnum.enum].sort());
+    expect(Object.keys(ISSUE_TYPE_LABELS).sort()).toEqual([...ISSUE_TYPES].sort());
+  });
+
+  it('label an unknown type readably', () => {
+    expect(getIssueTypeLabel('streetlight')).toBe('Streetlight');
+    expect(getIssueTypeLabel('broken_bench')).toBe('broken bench');
+    expect(getIssueTypeLabel(null)).toBe('');
   });
 });
 

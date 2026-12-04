@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { logger } from '../../../src/lib/logger';
-import { adminApi } from '../../../src/api/index';
+import { issuesApi } from '../../../src/features/issues/api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 
 export default function SLADashboardPage() {
@@ -16,7 +16,7 @@ export default function SLADashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await adminApi.getSLADashboard();
+      const data = await issuesApi.getSlaDashboard();
       setSLAData(data);
 
       // Combine escalated and at_risk issues

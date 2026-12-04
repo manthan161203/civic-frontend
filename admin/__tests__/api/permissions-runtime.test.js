@@ -18,7 +18,13 @@
  */
 
 import { ADMIN_ROLES, ENDPOINT_ACCESS } from '@civic/api-types';
-import { isAdminUser, canVisit, ALLOWED_ADMIN_ROLES } from '@/api/permissions';
+import {
+  isAdminUser,
+  canVisit,
+  can,
+  ALLOWED_ADMIN_ROLES,
+  CAPABILITY_ENDPOINTS,
+} from '@/api/permissions';
 
 describe('@civic/api-types resolves to runtime values', () => {
   it('ADMIN_ROLES is a populated array, not an erased type', () => {
@@ -67,5 +73,22 @@ describe('canVisit depends on the same imports', () => {
     expect(() => canVisit({ role: 'admin' }, '/dashboard')).not.toThrow();
     expect(canVisit({ role: 'admin' }, '/dashboard/admin-overrides')).toBe(true);
     expect(canVisit({ role: 'ward_admin' }, '/dashboard/admin-overrides')).toBe(false);
+  });
+});
+
+describe('capabilities', () => {
+  // `canCall` allows an endpoint it does not know, so a capability left on a
+  // path that moved (as the SLA dashboard did, onto /api/v1) would be granted
+  // to every role instead of the ones the server accepts.
+  it('every capability names an endpoint the access map knows', () => {
+    const unknown = Object.entries(CAPABILITY_ENDPOINTS).filter(
+      ([, endpoint]) => !(endpoint in ENDPOINT_ACCESS),
+    );
+    expect(unknown).toEqual([]);
+  });
+
+  it('the SLA dashboard is for admins only', () => {
+    expect(can({ role: 'ward_admin' }, 'viewSla')).toBe(true);
+    expect(can({ role: 'worker' }, 'viewSla')).toBe(false);
   });
 });
