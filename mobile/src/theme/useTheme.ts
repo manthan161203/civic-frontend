@@ -1,0 +1,53 @@
+import { useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
+
+import {
+  colorsByScheme,
+  elevation,
+  mobileTypeScale,
+  radius,
+  space,
+  type ColorPalette,
+  type ColorScheme,
+  type ElevationLevel,
+  type TypeRole,
+} from '@civic/ui-tokens';
+
+export interface Theme {
+  readonly scheme: ColorScheme;
+  readonly colors: ColorPalette;
+  readonly space: typeof space;
+  readonly radius: typeof radius;
+  /** Text styles by role: display, title, heading, body, label, caption. */
+  readonly type: Readonly<Record<TypeRole, TextStyle>>;
+  /** Shadows by level; in dark mode a lighter surface stands in, so these are empty. */
+  readonly elevation: Readonly<Record<ElevationLevel, ViewStyle>>;
+}
+
+const ELEVATION_LEVELS: readonly ElevationLevel[] = [0, 1, 2, 3];
+const TYPE_ROLES: readonly TypeRole[] = ['display', 'title', 'heading', 'body', 'label', 'caption'];
+
+function buildTheme(scheme: ColorScheme): Theme {
+  const type = Object.fromEntries(
+    TYPE_ROLES.map((role) => {
+      const { fontSize, lineHeight, fontWeight } = mobileTypeScale[role];
+      return [role, { fontSize, lineHeight, fontWeight }];
+    }),
+  ) as Record<TypeRole, TextStyle>;
+  const shadows = Object.fromEntries(
+    ELEVATION_LEVELS.map((level) => {
+      const shadow = elevation[level];
+      const hasShadow = scheme === 'light' && shadow.opacity > 0;
+      return [level, hasShadow ? { boxShadow: shadow.boxShadow } : {}];
+    }),
+  ) as Record<ElevationLevel, ViewStyle>;
+  return { scheme, colors: colorsByScheme[scheme], space, radius, type, elevation: shadows };
+}
+
+// Built once, so a component that reads the theme gets the same object on every render.
+export const lightTheme = buildTheme('light');
+export const darkTheme = buildTheme('dark');
+
+/** The theme for the device's colour scheme. */
+export function useTheme(): Theme {
+  return useColorScheme() === 'dark' ? darkTheme : lightTheme;
+}

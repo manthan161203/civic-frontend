@@ -21,7 +21,7 @@ define export_openapi_spec
 		"import json; from app.main import app; print(json.dumps(app.openapi()))" > $(OPENAPI_SPEC)
 endef
 
-.PHONY: help install lint typecheck test build-admin build-mobile-web api-types api-types-check \
+.PHONY: help install lint typecheck tokens tokens-check test build-admin build-mobile-web api-types api-types-check \
         check run-admin run-mobile run-mobile-web clean
 
 help: ## Show this list
@@ -43,6 +43,7 @@ typecheck: ## tsc --noEmit in both apps and in every package under packages/
 	$(LOW_PRIORITY) npm run typecheck --workspace mobile
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/api-types
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/domain
+	$(LOW_PRIORITY) npm run typecheck --workspace @civic/ui-tokens
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/api-client
 
 test: ## Admin Jest suite (the live suite needs RUN_LIVE_API_TESTS=1)
@@ -66,7 +67,13 @@ api-types-check: ## Fail if packages/api-types is stale against the backend chec
 	$(export_openapi_spec)
 	$(API_TYPES_GENERATOR) --from $(OPENAPI_SPEC) --check; status=$$?; rm -f $(OPENAPI_SPEC); exit $$status
 
-check: lint typecheck test build-admin build-mobile-web api-types-check ## Everything CI runs, one step at a time
+tokens: ## Regenerate admin/app/tokens.css from packages/ui-tokens
+	npm run tokens --workspace @civic/ui-tokens
+
+tokens-check: ## Fail if admin/app/tokens.css is stale against packages/ui-tokens
+	npm run tokens-check --workspace @civic/ui-tokens
+
+check: lint typecheck tokens-check test build-admin build-mobile-web api-types-check ## Everything CI runs, one step at a time
 
 # Run
 run-admin: ## Admin console with hot reload on http://localhost:3000 (needs admin/.env.local)

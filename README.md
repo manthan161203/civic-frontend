@@ -10,6 +10,7 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 | [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 58, expo-router, React Native 0.88, zustand |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP client both apps build from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, checks and location-tree helpers both apps share | TypeScript |
+| `packages/ui-tokens/` | `@civic/ui-tokens`: the design tokens both apps draw with (colours light and dark, type, space, radius, elevation, motion) | TypeScript |
 | `packages/api-types/` | `@civic/api-types`: types and a role map generated from the backend | openapi-typescript |
 
 ## Run it locally
@@ -33,6 +34,7 @@ make run-mobile                      # Expo Go on a phone on the same Wi-Fi
 | `make lint` / `make typecheck` / `make test` | ESLint, tsc, and the Jest suite |
 | `make check` | Everything CI runs, one step at a time |
 | `make api-types` | Regenerate `packages/api-types` after a backend API change |
+| `make tokens` | Regenerate `admin/app/tokens.css` after changing `packages/ui-tokens` |
 
 Dependencies live in one root `package-lock.json`. Both apps pin React to exactly the version the
 Expo SDK needs (19.3.0 for SDK 58); upgrade React only together with Expo. If the Expo Go in the
@@ -52,7 +54,8 @@ through TestFlight or `eas go` on iOS.
   need (role and issue-type labels, location helpers, `getImageUrl`) live once in `@civic/domain`.
 - The UI is being redesigned screen by screen to one design system, **Civic Clear**:
   [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) holds its tokens, motion rules, components and the
-  loading, empty and error state of every screen.
+  loading, empty and error state of every screen. The token values live once in
+  `@civic/ui-tokens`: admin reads them as Tailwind classes, mobile through `useTheme()`.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
 [docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md). The rules for working here,
@@ -64,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #25 | `feat/ui-tokens` | `@civic/ui-tokens`: one source for colours (light and dark), type, space, radius, elevation and motion; admin `tokens.css` generated and checked in CI; mobile `useTheme()` |
 | #26 | `chore/api-types-ai-routes` | `@civic/api-types` regenerated for the backend's `/api/v1/chat` and `/api/v1/ai/transcriptions` |
 | #24 | `feat/idempotency-keys` | Every `/api/v1` write carries an `Idempotency-Key` and is retried with it after a timeout; legacy writes are still sent once |
 | #23 | `build/expo-sdk-58` | Expo SDK 56 → 58 (React Native 0.88), React 19.3.0 in both apps, Next 16.5; view transitions need no flag |

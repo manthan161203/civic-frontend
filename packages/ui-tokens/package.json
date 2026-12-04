@@ -1,0 +1,14 @@
+{
+  "name": "@civic/ui-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Colours, type, space, radius, elevation and motion for both Civic apps, defined once.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-admin-css.ts",
+    "tokens-check": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/generate-admin-css.ts --check"
+  },
+  "sideEffects": false
+}
