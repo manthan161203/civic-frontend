@@ -2,11 +2,12 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../../src/store/authStore';
 import { useUiStore } from '../../../src/store/uiStore';
-import { authApi, locationsApi } from '../../../src/api/index';
+import { authApi } from '../../../src/api/index';
+import { useLocationTree } from '@/features/locations/hooks';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
-import { getRoleLabel } from '@civic/domain';
+import { findScopeName, getRoleLabel } from '@civic/domain';
 
 
 const ROLE_COLORS = {
@@ -24,51 +25,17 @@ function ProfileInfo() {
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
-  const [scope, setScope] = useState(null);
 
-  // Fetch location names to display correct scope
-  useEffect(() => {
-    if (!user) return;
-
-    if (user.role === 'admin') {
-      setScope('State-wide');
-      return;
-    }
-
-    locationsApi.getTree()
-      .then(({ data }) => {
-        let scopeText = 'State-wide';
-
-        if (data && data.length) {
-          // Find and display the correct location name
-          if (user.role === 'district_admin' && user.district_id) {
-            const district = data.find(d => d.id === user.district_id);
-            if (district) scopeText = district.name;
-          } else if (user.role === 'taluka_admin' && user.taluka_id) {
-            data.forEach((district) => {
-              (district.talukas || []).forEach((taluka) => {
-                if (taluka.id === user.taluka_id) {
-                  scopeText = taluka.name;
-                }
-              });
-            });
-          } else if (user.role === 'ward_admin' && user.ward_id) {
-            data.forEach((district) => {
-              (district.talukas || []).forEach((taluka) => {
-                (taluka.wards || []).forEach((ward) => {
-                  if (ward.id === user.ward_id) {
-                    scopeText = ward.name;
-                  }
-                });
-              });
-            });
-          }
-        }
-
-        setScope(scopeText);
-      })
-      .catch(() => setScope('State-wide'));
-  }, [user]);
+  // The admin's own district, taluka or ward, by name.
+  const isScopedAdmin = Boolean(user) && user.role !== 'admin';
+  const { tree, isPending: isTreePending } = useLocationTree({ enabled: isScopedAdmin });
+  const scope = !user
+    ? null
+    : !isScopedAdmin
+      ? 'State-wide'
+      : isTreePending
+        ? null
+        : (findScopeName(tree, user) ?? 'State-wide');
 
   const handleSave = async (e) => {
     e.preventDefault();

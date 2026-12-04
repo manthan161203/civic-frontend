@@ -5,10 +5,10 @@ import {
   KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { locationsApi } from '../api/locations';
+import { findTalukas, findWards, isValidEmail } from '@civic/domain';
+import { useLocationTree } from '../features/locations/useLocationTree';
 import { authApi } from '../api/auth';
 import LoadingButton from './LoadingButton';
-import { isValidEmail } from '@civic/domain';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -24,11 +24,11 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const [taluka, setTaluka] = useState(null);
   const [ward, setWard] = useState(null);
   
-  const [districts, setDistricts] = useState([]);
-  const [talukas, setTalukas] = useState([]);
-  const [wards, setWards] = useState([]);
-  
-  const [loading, setLoading] = useState(false);
+  // Every level comes from the one cached location tree.
+  const { tree: districts, isLoading: loading, error: treeError } = useLocationTree({ enabled: visible });
+  const talukas = findTalukas(districts, district?.id);
+  const wards = findWards(districts, taluka?.id);
+
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   
@@ -45,91 +45,20 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
     if (user.language) setLanguage(user.language);
   }, [visible, user?.id]);
 
-  // Load districts and pre-populate existing location on mount
+  // Pre-select the user's saved district, taluka and ward once the tree is in.
   useEffect(() => {
-    if (!visible) return;
-    const loadInitialData = async () => {
-      setLoading(true);
-      try {
-        const { data: districtsData } = await locationsApi.getDistricts();
-        setDistricts(districtsData || []);
-        
-        // If user has existing district_id, find and set it
-        if (user?.district_id && districtsData) {
-          const existingDistrict = districtsData.find(d => d.id === user.district_id);
-          if (existingDistrict) {
-            setDistrict(existingDistrict);
-            
-            // Load talukas for this district
-            const { data: talukasData } = await locationsApi.getTalukas(existingDistrict.id);
-            setTalukas(talukasData || []);
-            
-            // If user has taluka_id, find and set it
-            if (user?.taluka_id && talukasData) {
-              const existingTaluka = talukasData.find(t => t.id === user.taluka_id);
-              if (existingTaluka) {
-                setTaluka(existingTaluka);
-                
-                // Load wards for this taluka
-                const { data: wardsData } = await locationsApi.getWards(existingTaluka.id);
-                setWards(wardsData || []);
-                
-                // If user has ward_id, find and set it
-                if (user?.ward_id && wardsData) {
-                  const existingWard = wardsData.find(w => w.id === user.ward_id);
-                  if (existingWard) {
-                    setWard(existingWard);
-                  }
-                }
-              }
-            }
-          }
-        }
-      } catch (err) {
-        setError('Failed to load location data');
-      }
-      setLoading(false);
-    };
-    loadInitialData();
-  }, [visible, user?.id]);
+    if (!visible || !user?.district_id || !districts.length) return;
+    const savedDistrict = districts.find((candidate) => candidate.id === user.district_id) ?? null;
+    const savedTaluka = savedDistrict?.talukas.find((candidate) => candidate.id === user.taluka_id) ?? null;
+    const savedWard = savedTaluka?.wards.find((candidate) => candidate.id === user.ward_id) ?? null;
+    setDistrict(savedDistrict);
+    setTaluka(savedTaluka);
+    setWard(savedWard);
+  }, [visible, user?.id, districts]);
 
-  // Load talukas when district changes
   useEffect(() => {
-    if (!district) {
-      setTalukas([]);
-      setTaluka(null);
-      setWards([]);
-      setWard(null);
-      return;
-    }
-    const loadTalukas = async () => {
-      try {
-        const { data } = await locationsApi.getTalukas(district.id);
-        setTalukas(data || []);
-      } catch {
-        setTalukas([]);
-      }
-    };
-    loadTalukas();
-  }, [district]);
-
-  // Load wards when taluka changes
-  useEffect(() => {
-    if (!taluka) {
-      setWards([]);
-      setWard(null);
-      return;
-    }
-    const loadWards = async () => {
-      try {
-        const { data } = await locationsApi.getWards(taluka.id);
-        setWards(data || []);
-      } catch {
-        setWards([]);
-      }
-    };
-    loadWards();
-  }, [taluka]);
+    if (treeError) setError('Failed to load location data');
+  }, [treeError]);
 
   const validateEmail = (email) => {
     return isValidEmail(email);
@@ -293,6 +222,8 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
                           style={styles.dropdownItem}
                           onPress={() => {
                             setDistrict(d);
+                            setTaluka(null);
+                            setWard(null);
                             setShowDistrictPicker(false);
                           }}
                         >
@@ -326,6 +257,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
                           style={styles.dropdownItem}
                           onPress={() => {
                             setTaluka(t);
+                            setWard(null);
                             setShowTalukaPicker(false);
                           }}
                         >

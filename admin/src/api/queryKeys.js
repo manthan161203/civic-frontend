@@ -46,14 +46,11 @@ export const qk = {
 
   /**
    * Rarely changes, so screens can hold it with a long `staleTime` instead of
-   * re-fetching the whole hierarchy on every mount — `GET /locations/tree`
+   * re-fetching the whole hierarchy on every mount — `GET /api/v1/locations/tree`
    * joins the entire table set.
    */
   locations: {
     all: ['locations'],
-    districts: () => ['locations', 'districts'],
-    talukas: (districtId) => ['locations', 'talukas', districtId],
-    wards: (talukaId) => ['locations', 'wards', talukaId],
   },
 
   announcements: {

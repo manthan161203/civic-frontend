@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { FormProvider } from 'react-hook-form';
-import { useQuery } from '@tanstack/react-query';
 
-import { adminApi, locationsApi } from '@/api/index';
-import { qk } from '@/api/queryKeys';
-import { scopeFilter, creatableRoles, scopeFieldsFor } from '@/api/scopeFilter';
+import { adminApi } from '@/api/index';
+import { creatableRoles, scopeFieldsFor } from '@/api/scopeFilter';
+import { useLocationCascade } from '@/features/locations/hooks';
 import { useApiForm } from '@/hooks/useApiForm';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
@@ -82,61 +81,33 @@ export default function AdminForm({ admin, onDone, onCancel }) {
   const talukaId = form.watch('taluka_id');
   const needs = scopeFieldsFor(role);
 
-  /*
-   * Three chained effects become three declarative queries.
-   *
-   * `enabled` replaces the "if (!selectedDistrict) { clear; return; }" guards,
-   * and a failed fetch now surfaces on the control instead of being swallowed
-   * by `.catch(err => console.error(...))`, which rendered an empty dropdown
-   * with no explanation.
-   */
-  const districts = useQuery({
-    queryKey: qk.locations.districts(),
-    queryFn: ({ signal }) =>
-      locationsApi
-        .getDistricts({ signal })
-        .then(({ data }) => scopeFilter(data.items ?? data, me, 'district')),
-    staleTime: 10 * 60_000,
-  });
+  // Every level comes from the one cached location tree, narrowed to what this
+  // admin may pick.
+  const { districts, talukas, wards, isPending: isTreePending, error: treeError } =
+    useLocationCascade({ districtId, talukaId, scope: me });
 
-  const talukas = useQuery({
-    queryKey: qk.locations.talukas(districtId),
-    queryFn: ({ signal }) =>
-      locationsApi
-        .getTalukas(districtId, { signal })
-        .then(({ data }) => scopeFilter(data.items ?? data, me, 'taluka')),
-    enabled: Boolean(districtId) && needs.taluka,
-    staleTime: 10 * 60_000,
-  });
-
-  const wards = useQuery({
-    queryKey: qk.locations.wards(talukaId),
-    queryFn: ({ signal }) =>
-      locationsApi
-        .getWards(talukaId, { signal })
-        .then(({ data }) => scopeFilter(data.items ?? data, me, 'ward')),
-    enabled: Boolean(talukaId) && needs.ward,
-    staleTime: 10 * 60_000,
-  });
-
-  // Clearing children when a parent changes, in one place rather than scattered
-  // through the fetch effects where it was easy to miss a case.
+  // Clear the lower levels when a parent changes. Only on a change: on the first
+  // render these would wipe the taluka and ward of the admin being edited.
   const { setValue } = form;
+  const previousDistrictId = useRef(districtId);
+  const previousTalukaId = useRef(talukaId);
   useEffect(() => {
+    if (previousDistrictId.current === districtId) return;
+    previousDistrictId.current = districtId;
     setValue('taluka_id', '');
     setValue('ward_id', '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [districtId]);
+  }, [districtId, setValue]);
   useEffect(() => {
+    if (previousTalukaId.current === talukaId) return;
+    previousTalukaId.current = talukaId;
     setValue('ward_id', '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [talukaId]);
+  }, [talukaId, setValue]);
 
   // A scoped admin whose only option is pre-selected should not have to pick it.
   useEffect(() => {
-    const only = districts.data?.length === 1 ? districts.data[0].id : null;
+    const only = districts.length === 1 ? districts[0].id : null;
     if (only && !districtId) setValue('district_id', only);
-  }, [districts.data, districtId, setValue]);
+  }, [districts, districtId, setValue]);
 
   if (roles.length === 0) {
     return (
@@ -203,9 +174,9 @@ export default function AdminForm({ admin, onDone, onCancel }) {
               name="district_id"
               label="District"
               placeholder="Select a district"
-              loading={districts.isPending}
-              error={districts.error}
-              options={(districts.data ?? []).map((d) => ({ value: d.id, label: d.name }))}
+              loading={isTreePending}
+              error={treeError}
+              options={districts.map((d) => ({ value: d.id, label: d.name }))}
               rules={{ required: 'A district is required' }}
             />
           )}
@@ -216,9 +187,9 @@ export default function AdminForm({ admin, onDone, onCancel }) {
               label="Taluka"
               placeholder={districtId ? 'Select a taluka' : 'Pick a district first'}
               disabled={!districtId}
-              loading={talukas.isFetching}
-              error={talukas.error}
-              options={(talukas.data ?? []).map((t) => ({ value: t.id, label: t.name }))}
+              loading={isTreePending}
+              error={treeError}
+              options={talukas.map((t) => ({ value: t.id, label: t.name }))}
               rules={{ required: 'A taluka is required for this role' }}
             />
           )}
@@ -229,9 +200,9 @@ export default function AdminForm({ admin, onDone, onCancel }) {
               label="Ward"
               placeholder={talukaId ? 'Select a ward' : 'Pick a taluka first'}
               disabled={!talukaId}
-              loading={wards.isFetching}
-              error={wards.error}
-              options={(wards.data ?? []).map((w) => ({ value: w.id, label: w.name }))}
+              loading={isTreePending}
+              error={treeError}
+              options={wards.map((w) => ({ value: w.id, label: w.name }))}
               rules={{ required: 'A ward is required for this role' }}
             />
           )}

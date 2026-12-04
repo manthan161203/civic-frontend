@@ -157,7 +157,8 @@ def roles_for(deps: list[str]) -> list[str] | None:
 def collect_calls(app_dir: str) -> set[tuple[str, str]]:
     """Every (METHOD, path) an app calls, with template params normalised."""
     pat = re.compile(
-        r"""\b(?:api|axios)?\.?(get|post|put|patch|delete)\s*\(\s*(`[^`]*`|'[^']*'|"[^"]*")"""
+        # An optional TypeScript type argument (get<Issue[]>(...)), and `del` for DELETE.
+        r"""\b(?:api|axios)?\.?(get|post|put|patch|delete|del)\s*(?:<[^()]*>)?\s*\(\s*(`[^`]*`|'[^']*'|"[^"]*")"""
     )
     pat2 = re.compile(
         r"""\bapi(Get|Post|Put|Patch|Delete)\s*\(\s*(`[^`]*`|'[^']*'|"[^"]*")"""
@@ -175,9 +176,8 @@ def collect_calls(app_dir: str) -> set[tuple[str, str]]:
             for m in list(pat.finditer(src)) + list(pat2.finditer(src)):
                 url = m.group(2)[1:-1]
                 if url.startswith("/") and not url.startswith("//"):
-                    calls.add(
-                        (m.group(1).upper(), re.sub(r"\$\{[^}]*\}", "{}", url.split("?")[0]))
-                    )
+                    method = "DELETE" if m.group(1).upper() == "DEL" else m.group(1).upper()
+                    calls.add((method, re.sub(r"\$\{[^}]*\}", "{}", url.split("?")[0])))
             for m in fetch.finditer(src):
                 calls.add(("POST", m.group(1)))
     return calls

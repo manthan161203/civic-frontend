@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
-import { adminApi, locationsApi } from '../../../src/api/index';
+import { adminApi } from '../../../src/api/index';
+import { useLocationCascade } from '@/features/locations/hooks';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';
@@ -48,9 +49,6 @@ const SCOPE_SVGS = {
 // ── Create Modal ───────────────────────────────────────────────────────────────
 function CreateModal({ onClose, onCreated }) {
   const [form, setForm] = useState({ title: '', body: '', scope: 'state' });
-  const [districts, setDistricts] = useState([]);
-  const [talukas, setTalukas] = useState([]);
-  const [wards, setWards] = useState([]);
   const [selectedDistrict, setSelectedDistrict] = useState('');
   const [selectedTaluka, setSelectedTaluka] = useState('');
   const [selectedWard, setSelectedWard] = useState('');
@@ -58,41 +56,13 @@ function CreateModal({ onClose, onCreated }) {
   const [pin, setPin] = useState({ lat: 22.2587, lng: 71.1924 }); // default: Gujarat center
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [areaError, setAreaError] = useState('');
 
-  useEffect(() => {
-    locationsApi.getDistricts()
-      .then(({ data }) => { setDistricts(data.items || data); setAreaError(''); })
-      // An empty dropdown with no explanation is the failure mode here: the
-      // admin cannot pick a scope and has no idea why the list is blank.
-      .catch((e) => {
-        logger.error('Announcements', 'District list failed to load', e);
-        setAreaError('Could not load the area list. Reload to try again.');
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!selectedDistrict) { setTalukas([]); setSelectedTaluka(''); return; }
-    locationsApi.getTalukas(selectedDistrict)
-      .then(({ data }) => { setTalukas(data.items || data); setAreaError(''); })
-      .catch((e) => {
-        logger.error('Announcements', 'Taluka list failed to load', e);
-        setAreaError('Could not load talukas for that district.');
-      });
-    setSelectedTaluka('');
-    setSelectedWard('');
-  }, [selectedDistrict]);
-
-  useEffect(() => {
-    if (!selectedTaluka) { setWards([]); setSelectedWard(''); return; }
-    locationsApi.getWards(selectedTaluka)
-      .then(({ data }) => { setWards(data.items || data); setAreaError(''); })
-      .catch((e) => {
-        logger.error('Announcements', 'Ward list failed to load', e);
-        setAreaError('Could not load wards for that taluka.');
-      });
-    setSelectedWard('');
-  }, [selectedTaluka]);
+  // Every level comes from the one cached location tree.
+  const { districts, talukas, wards, error: areaLoadError } = useLocationCascade({
+    districtId: selectedDistrict,
+    talukaId: selectedTaluka,
+  });
+  const areaError = areaLoadError ? 'Could not load the area list. Reload to try again.' : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -187,7 +157,7 @@ function CreateModal({ onClose, onCreated }) {
                 <label className="block text-xs text-ink-muted mb-1">District</label>
                 <select
                   value={selectedDistrict}
-                  onChange={(e) => setSelectedDistrict(e.target.value)}
+                  onChange={(e) => { setSelectedDistrict(e.target.value); setSelectedTaluka(''); setSelectedWard(''); }}
                   className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-surface"
                 >
                   <option value="">— Select district —</option>
@@ -200,7 +170,7 @@ function CreateModal({ onClose, onCreated }) {
                   <label className="block text-xs text-ink-muted mb-1">Taluka</label>
                   <select
                     value={selectedTaluka}
-                    onChange={(e) => setSelectedTaluka(e.target.value)}
+                    onChange={(e) => { setSelectedTaluka(e.target.value); setSelectedWard(''); }}
                     disabled={!selectedDistrict}
                     className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-surface disabled:opacity-50"
                   >
@@ -310,9 +280,6 @@ function EditModal({ announcement, onClose, onSaved }) {
     body: announcement.body,
     scope: announcement.scope
   });
-  const [districts, setDistricts] = useState([]);
-  const [talukas, setTalukas] = useState([]);
-  const [wards, setWards] = useState([]);
   const [selectedDistrict, setSelectedDistrict] = useState(announcement.district_id || '');
   const [selectedTaluka, setSelectedTaluka] = useState(announcement.taluka_id || '');
   const [selectedWard, setSelectedWard] = useState(announcement.ward_id || '');
@@ -323,39 +290,13 @@ function EditModal({ announcement, onClose, onSaved }) {
   });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const [areaError, setAreaError] = useState('');
 
-  useEffect(() => {
-    locationsApi.getDistricts()
-      .then(({ data }) => { setDistricts(data.items || data); setAreaError(''); })
-      .catch((loadError) => {
-        logger.error('Announcements', 'Area list failed to load: districts', loadError);
-        setAreaError('Could not load the area list. Reload to try again.');
-      });
-  }, []);
-
-  useEffect(() => {
-    if (!selectedDistrict) { setTalukas([]); setSelectedTaluka(''); return; }
-    locationsApi.getTalukas(selectedDistrict)
-      .then(({ data }) => { setTalukas(data.items || data); setAreaError(''); })
-      .catch((loadError) => {
-        logger.error('Announcements', 'Area list failed to load: talukas', loadError);
-        setAreaError('Could not load talukas for that district.');
-      });
-    setSelectedTaluka('');
-    setSelectedWard('');
-  }, [selectedDistrict]);
-
-  useEffect(() => {
-    if (!selectedTaluka) { setWards([]); setSelectedWard(''); return; }
-    locationsApi.getWards(selectedTaluka)
-      .then(({ data }) => { setWards(data.items || data); setAreaError(''); })
-      .catch((loadError) => {
-        logger.error('Announcements', 'Area list failed to load: wards', loadError);
-        setAreaError('Could not load wards for that taluka.');
-      });
-    setSelectedWard('');
-  }, [selectedTaluka]);
+  // Every level comes from the one cached location tree.
+  const { districts, talukas, wards, error: areaLoadError } = useLocationCascade({
+    districtId: selectedDistrict,
+    talukaId: selectedTaluka,
+  });
+  const areaError = areaLoadError ? 'Could not load the area list. Reload to try again.' : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -481,7 +422,7 @@ function EditModal({ announcement, onClose, onSaved }) {
                 <label className="block text-xs text-ink-muted mb-1">District</label>
                 <select
                   value={selectedDistrict}
-                  onChange={(e) => setSelectedDistrict(e.target.value)}
+                  onChange={(e) => { setSelectedDistrict(e.target.value); setSelectedTaluka(''); setSelectedWard(''); }}
                   className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-surface"
                 >
                   <option value="">— Select district —</option>
@@ -494,7 +435,7 @@ function EditModal({ announcement, onClose, onSaved }) {
                   <label className="block text-xs text-ink-muted mb-1">Taluka</label>
                   <select
                     value={selectedTaluka}
-                    onChange={(e) => setSelectedTaluka(e.target.value)}
+                    onChange={(e) => { setSelectedTaluka(e.target.value); setSelectedWard(''); }}
                     disabled={!selectedDistrict}
                     className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary bg-surface disabled:opacity-50"
                   >

@@ -44,7 +44,7 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   refreshes tokens, retries only requests that are safe to repeat, unwraps the `/api/v1` response
   envelope and turns every failure into an `ApiError`.
 - The backend is moving domain by domain to `/api/v1`. When a domain moves, both apps switch to it
-  in a paired pull request. Moved so far: none on the frontend yet (locations is in progress).
+  in a paired pull request. Moved so far: **locations** (`src/features/locations/` in each app).
 - Feature code is moving into `src/features/<domain>/` in each app, as TypeScript.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
@@ -57,6 +57,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #10 | `feat/v1-locations` | Locations on `/api/v1` in both apps; one shared cascade; edit forms keep their taluka and ward |
 | #9 | `chore/api-types-v1-locations` | API types regenerated for `/api/v1/locations`; the role map now reads v1 routes |
 | #8 | `docs/readme` | Root, admin and mobile READMEs rewritten to match the code; CLAUDE.md rule 10 keeps them current |
 | #7 | `feat/api-client` | `@civic/api-client` replaces the two hand-copied HTTP clients and both `errors.js` |

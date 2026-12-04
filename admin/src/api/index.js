@@ -558,71 +558,7 @@ export const publicApi = {
   getLeaderboard: (params) => wrap(get('/public/leaderboard', { params })),
 };
 
-/* ══ Locations ══════════════════════════════════════════════════════════════ */
-
-/** Strip null/undefined so optional query params are omitted, not sent empty. */
-const defined = (obj) =>
-  Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== null && v !== undefined && v !== ''));
-
-export const locationsApi = {
-  getTree: (config) => wrap(get('/locations/tree', config)),
-  getDistricts: (config) => wrap(get('/locations/districts', config)),
-
-  /**
-   * @param {string} q
-   * @param {'all'|'district'|'taluka'|'ward'} [type]
-   * @param {string | null} [district_id]
-   * @param {string | null} [taluka_id]
-   */
-  suggest: (q, type = 'all', district_id = null, taluka_id = null) =>
-    wrap(get('/locations/suggest', { params: defined({ q, type, district_id, taluka_id, limit: 8 }) })),
-
-  /** @param {string} name */
-  createDistrict: (name, centroid_lat = null, centroid_lon = null) =>
-    wrap(post('/locations/districts', null, { params: defined({ name, centroid_lat, centroid_lon }) })),
-
-  updateDistrict: (id, name, state_name, centroid_lat = null, centroid_lon = null) =>
-    wrap(
-      patch(`/locations/districts/${id}`, null, {
-        params: defined({ name, state_name, centroid_lat, centroid_lon }),
-      }),
-    ),
-
-  /** @param {string} id */
-  deleteDistrict: (id) => wrap(del(`/locations/districts/${id}`)),
-
-  /** @param {string} district_id */
-  getTalukas: (district_id, config) => wrap(get(`/locations/districts/${district_id}/talukas`, config)),
-
-  createTaluka: (district_id, name, centroid_lat = null, centroid_lon = null) =>
-    wrap(
-      post(`/locations/districts/${district_id}/talukas`, null, {
-        params: defined({ name, centroid_lat, centroid_lon }),
-      }),
-    ),
-
-  updateTaluka: (id, name, centroid_lat = null, centroid_lon = null) =>
-    wrap(patch(`/locations/talukas/${id}`, null, { params: defined({ name, centroid_lat, centroid_lon }) })),
-
-  /** @param {string} id */
-  deleteTaluka: (id) => wrap(del(`/locations/talukas/${id}`)),
-
-  /** @param {string} taluka_id */
-  getWards: (taluka_id, config) => wrap(get(`/locations/talukas/${taluka_id}/wards`, config)),
-
-  createWard: (taluka_id, name, ward_number, centroid_lat = null, centroid_lon = null) =>
-    wrap(
-      post(`/locations/talukas/${taluka_id}/wards`, null, {
-        params: defined({ name, ward_number, centroid_lat, centroid_lon }),
-      }),
-    ),
-
-  updateWard: (id, name, ward_number, centroid_lat = null, centroid_lon = null) =>
-    wrap(patch(`/locations/wards/${id}`, null, { params: defined({ name, ward_number, centroid_lat, centroid_lon }) })),
-
-  /** @param {string} id */
-  deleteWard: (id) => wrap(del(`/locations/wards/${id}`)),
-};
+/* Locations moved to `@/features/locations` (on /api/v1). */
 
 /* ══ Re-exports so pages need only one import ═══════════════════════════════ */
 

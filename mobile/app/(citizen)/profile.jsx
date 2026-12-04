@@ -11,7 +11,7 @@ import { useAuthStore } from '../../src/store/authStore';
 import { rewardsApi } from '../../src/api/rewards';
 import { authApi } from '../../src/api/auth';
 import { issuesApi } from '../../src/api/issues';
-import { locationsApi } from '../../src/api/locations';
+import { locationsApi } from '../../src/features/locations/api';
 import { compressImage } from '../../src/utils/imageUtils';
 import { reverseGeocode, forwardGeocode } from '../../src/utils/geocode';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
@@ -124,8 +124,8 @@ export default function ProfileScreen() {
     loadRewards();
 
     // Preload districts for modals
-    locationsApi.getDistricts()
-      .then(({ data }) => setDistricts(data || []))
+    locationsApi.listDistricts()
+      .then((data) => setDistricts(data || []))
       .catch(() => {});
 
     // Update profile photo when user changes
@@ -395,13 +395,13 @@ export default function ProfileScreen() {
       if (d) {
         setLocationDistrict(d);
         try {
-          const { data: tData } = await locationsApi.getTalukas(d.id);
+          const tData = await locationsApi.listTalukas(d.id);
           setLocationTalukas(tData || []);
           if (user?.taluka_id) {
             const t = (tData || []).find(x => x.id === user.taluka_id);
             if (t) {
               setLocationTaluka(t);
-              const { data: wData } = await locationsApi.getWards(t.id);
+              const wData = await locationsApi.listWards(t.id);
               setLocationWards(wData || []);
               if (user?.ward_id) {
                 const w = (wData || []).find(x => x.id === user.ward_id);
@@ -638,7 +638,7 @@ export default function ProfileScreen() {
           
           // Load districts
           try {
-            const { data: districtsData } = await locationsApi.getDistricts();
+            const districtsData = await locationsApi.listDistricts();
             setDistricts(districtsData || []);
             
             // If user has existing district, load and set it
@@ -648,7 +648,7 @@ export default function ProfileScreen() {
                 setEditDistrict(existingDistrict);
                 
                 // Load talukas for this district
-                const { data: talukasData } = await locationsApi.getTalukas(existingDistrict.id);
+                const talukasData = await locationsApi.listTalukas(existingDistrict.id);
                 setTalukas(talukasData || []);
                 
                 // If user has taluka, find and set it
@@ -658,7 +658,7 @@ export default function ProfileScreen() {
                     setEditTaluka(existingTaluka);
                     
                     // Load wards for this taluka
-                    const { data: wardsData } = await locationsApi.getWards(existingTaluka.id);
+                    const wardsData = await locationsApi.listWards(existingTaluka.id);
                     setWards(wardsData || []);
                     
                     // If user has ward, find and set it
@@ -802,7 +802,7 @@ export default function ProfileScreen() {
                             setShowDistrictDropdown(false);
                             // Load talukas
                             try {
-                              const { data } = await locationsApi.getTalukas(d.id);
+                              const data = await locationsApi.listTalukas(d.id);
                               setTalukas(data || []);
                             } catch (err) {
                               logger.warn('Failed to load talukas', err);
@@ -845,7 +845,7 @@ export default function ProfileScreen() {
                             setShowTalukaDropdown(false);
                             // Load wards
                             try {
-                              const { data } = await locationsApi.getWards(t.id);
+                              const data = await locationsApi.listWards(t.id);
                               setWards(data || []);
                             } catch (err) {
                               logger.warn('Failed to load wards', err);
@@ -1027,7 +1027,7 @@ export default function ProfileScreen() {
                             setMandatoryWardObj(null);
                             setMandatoryShowDistrictDropdown(false);
                             try {
-                              const { data } = await locationsApi.getTalukas(d.id);
+                              const data = await locationsApi.listTalukas(d.id);
                               setMandatoryTalukas(data || []);
                             } catch (err) {
                               logger.warn('Failed to load mandatory talukas', err);
@@ -1066,7 +1066,7 @@ export default function ProfileScreen() {
                             setMandatoryWardObj(null);
                             setMandatoryShowTalukaDropdown(false);
                             try {
-                              const { data } = await locationsApi.getWards(t.id);
+                              const data = await locationsApi.listWards(t.id);
                               setMandatoryWards(data || []);
                             } catch (err) {
                               logger.warn('Failed to load mandatory wards', err);
@@ -1356,7 +1356,7 @@ export default function ProfileScreen() {
                             setLocationWardObj(null);
                             setLocationShowDistrictDropdown(false);
                             try {
-                              const { data } = await locationsApi.getTalukas(d.id);
+                              const data = await locationsApi.listTalukas(d.id);
                               setLocationTalukas(data || []);
                             } catch (err) {
                               logger.warn('Failed to load location talukas', err);
@@ -1395,7 +1395,7 @@ export default function ProfileScreen() {
                             setLocationWardObj(null);
                             setLocationShowTalukaDropdown(false);
                             try {
-                              const { data } = await locationsApi.getWards(t.id);
+                              const data = await locationsApi.listWards(t.id);
                               setLocationWards(data || []);
                             } catch (err) {
                               logger.warn('Failed to load location wards', err);

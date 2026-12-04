@@ -10,7 +10,7 @@ import * as Location from 'expo-location';
 import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
 import { issuesApi } from '../../src/api/issues';
-import { locationsApi } from '../../src/api/locations';
+import { locationsApi } from '../../src/features/locations/api';
 import { reverseGeocode } from '../../src/utils/geocode';
 import MapView, { Marker } from '../../src/components/PlatformMap';
 import { compressImage } from '../../src/utils/imageUtils';
@@ -92,10 +92,10 @@ export default function ReportScreen() {
       .catch(() => {});
 
     // Load all wards on component mount
-    locationsApi.getTree()
-      .then(({ data }) => {
+    locationsApi.listTree()
+      .then((tree) => {
         const allWards = [];
-        (data.districts || data).forEach((district) => {
+        tree.forEach((district) => {
           (district.talukas || []).forEach((taluka) => {
             (taluka.wards || []).forEach((ward) => {
               allWards.push({
@@ -128,7 +128,7 @@ export default function ReportScreen() {
     if (!location) return;
     setFetchingWard(true);
     try {
-      const { data: wardData } = await locationsApi.getNearbyWard(location.latitude, location.longitude, 10);
+      const wardData = await locationsApi.findNearestWard(location.latitude, location.longitude, 10);
       if (wardData?.id) {
         setCurrentWardId(wardData.id);
         setSelectedWard(wardData.id);
@@ -165,7 +165,7 @@ export default function ReportScreen() {
 
       // Find the current ward based on location
       try {
-        const { data } = await locationsApi.getNearbyWard(loc.coords.latitude, loc.coords.longitude);
+        const data = await locationsApi.findNearestWard(loc.coords.latitude, loc.coords.longitude);
         if (data?.id) {
           setCurrentWardId(data.id);
           setSelectedWard(data.id);
@@ -717,7 +717,7 @@ export default function ReportScreen() {
                       }
                       // Dynamically update ward suggestion based on new pin position
                       try {
-                        const { data: wardData } = await locationsApi.getNearbyWard(latitude, longitude);
+                        const wardData = await locationsApi.findNearestWard(latitude, longitude);
                         if (wardData?.id) {
                           setCurrentWardId(wardData.id);
                           setSelectedWard(wardData.id);

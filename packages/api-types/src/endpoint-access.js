@@ -97,7 +97,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "PATCH /admin/announcements/{announcement_id}": {
@@ -323,7 +325,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "PATCH /admin/geofences/{geofence_id}": {
@@ -449,7 +453,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/assign": {
@@ -687,7 +693,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "admin"
   },
   "PATCH /admin/users/{user_id}/role": {
@@ -859,33 +867,45 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/locations/districts": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/locations"
   },
   "POST /api/v1/locations/districts": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "DELETE /api/v1/locations/districts/{district_id}": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "PATCH /api/v1/locations/districts/{district_id}": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "GET /api/v1/locations/districts/{district_id}/talukas": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/locations"
   },
   "POST /api/v1/locations/districts/{district_id}/talukas": {
@@ -893,17 +913,23 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "district_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "GET /api/v1/locations/nearby-ward": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/locations"
   },
   "GET /api/v1/locations/suggest": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "DELETE /api/v1/locations/talukas/{taluka_id}": {
@@ -911,7 +937,9 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "district_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "PATCH /api/v1/locations/talukas/{taluka_id}": {
@@ -919,12 +947,17 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "district_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "GET /api/v1/locations/talukas/{taluka_id}/wards": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/locations"
   },
   "POST /api/v1/locations/talukas/{taluka_id}/wards": {
@@ -933,12 +966,17 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "GET /api/v1/locations/tree": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/locations"
   },
   "DELETE /api/v1/locations/wards/{ward_id}": {
@@ -947,7 +985,9 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "PATCH /api/v1/locations/wards/{ward_id}": {
@@ -956,7 +996,9 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/locations"
   },
   "POST /api/v1/locations/wards/{ward_id}/geocode": {
@@ -1653,19 +1695,14 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /locations/districts": {
     "roles": null,
-    "surfaces": [
-      "admin",
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "POST /locations/districts": {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "DELETE /locations/districts/{district_id}": {
@@ -1679,17 +1716,12 @@ export const ENDPOINT_ACCESS = {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "GET /locations/districts/{district_id}/talukas": {
     "roles": null,
-    "surfaces": [
-      "admin",
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "POST /locations/districts/{district_id}/talukas": {
@@ -1697,24 +1729,17 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "district_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "GET /locations/nearby-ward": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "GET /locations/suggest": {
     "roles": null,
-    "surfaces": [
-      "admin",
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "DELETE /locations/talukas/{taluka_id}": {
@@ -1730,17 +1755,12 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "district_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "GET /locations/talukas/{taluka_id}/wards": {
     "roles": null,
-    "surfaces": [
-      "admin",
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "POST /locations/talukas/{taluka_id}/wards": {
@@ -1749,17 +1769,12 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "GET /locations/tree": {
     "roles": null,
-    "surfaces": [
-      "admin",
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "DELETE /locations/wards/{ward_id}": {
@@ -1777,9 +1792,7 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "locations"
   },
   "POST /locations/wards/{ward_id}/geocode": {

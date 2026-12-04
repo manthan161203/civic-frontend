@@ -1,7 +1,10 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
-import { locationsApi } from '../../../src/api/index';
+import { useQueryClient } from '@tanstack/react-query';
+import { qk } from '@/api/queryKeys';
+import { locationsApi } from '@/features/locations/api';
+import { useLocationTree } from '@/features/locations/hooks';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -80,8 +83,8 @@ export default function LocationsPage() {
   const { user } = useAuthStore();
   const { addToast } = useUiStore();
   const confirm = useConfirm();
-  const [tree, setTree] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const { tree, isPending: loading } = useLocationTree();
   const [expanded, setExpanded] = useState({});
   const [adding, setAdding] = useState(null); // { type, parentId, parentName, grandparentName }
   const [editing, setEditing] = useState(null); // { type, id, currentName, currentWardNumber, talukaName, districtName }
@@ -95,21 +98,13 @@ export default function LocationsPage() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const geocodingRef = useRef(false);
 
-  useEffect(() => {
-    locationsApi.getTree()
-      .then(({ data }) => setTree(data.districts || data))
-      .catch(() => { })
-      .finally(() => setLoading(false));
-  }, []);
-
+  // Refetches the one shared tree, so every other screen sees the change too.
   const reloadTree = async () => {
     try {
-      const { data } = await locationsApi.getTree();
-      setTree(data.districts || data);
+      await queryClient.invalidateQueries({ queryKey: qk.locations.all });
     } catch (err) {
       logger.error('Locations', 'Failed to reload location tree', err);
       addToast('Could not reload locations. Try refreshing the page.', 'error');
-      logger.error('Locations', 'Reload failed', err);
     }
   };
 
@@ -226,8 +221,9 @@ export default function LocationsPage() {
       // Fire DB and Photon in parallel — use Gujarat bbox so Photon returns local
       // results even for short prefixes like "Kut" (Kutch)
       const [dbRes, photonFeatures] = await Promise.all([
-        locationsApi.suggest(newName.trim(), type, districtId, talukaId)
-          .then(({ data }) => data || []).catch(() => []),
+        locationsApi
+          .suggest({ searchText: newName.trim(), level: type, districtId, talukaId })
+          .catch(() => []),
         photonFetch(newName.trim(), biasLat, biasLon, 12, GUJARAT_BBOX).catch(() => []),
       ]);
       if (cancelled) return;
@@ -257,7 +253,7 @@ export default function LocationsPage() {
       setShowSuggestions(merged.length > 0);
     }, 400);
     return () => { cancelled = true; clearTimeout(t); };
-  }, [newName, adding, editing]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [newName, adding, editing]);
 
   const handleAdd = async (e) => {
     e.preventDefault();
@@ -266,11 +262,16 @@ export default function LocationsPage() {
     setSaving(true);
     try {
       if (adding.type === 'district') {
-        await locationsApi.createDistrict(newName.trim(), wardLat, wardLon);
+        await locationsApi.createDistrict({ name: newName.trim(), centroid_lat: wardLat, centroid_lon: wardLon });
       } else if (adding.type === 'taluka') {
-        await locationsApi.createTaluka(adding.parentId, newName.trim(), wardLat, wardLon);
+        await locationsApi.createTaluka(adding.parentId, { name: newName.trim(), centroid_lat: wardLat, centroid_lon: wardLon });
       } else if (adding.type === 'ward') {
-        await locationsApi.createWard(adding.parentId, newName.trim(), parseInt(newWardNumber), wardLat, wardLon);
+        await locationsApi.createWard(adding.parentId, {
+          name: newName.trim(),
+          ward_number: parseInt(newWardNumber, 10),
+          centroid_lat: wardLat,
+          centroid_lon: wardLon,
+        });
       }
       // Reload tree BEFORE closing modal to ensure state sync
       await reloadTree();
@@ -293,11 +294,16 @@ export default function LocationsPage() {
     setSaving(true);
     try {
       if (editing.type === 'district') {
-        await locationsApi.updateDistrict(editing.id, newName.trim(), null, wardLat, wardLon);
+        await locationsApi.updateDistrict(editing.id, { name: newName.trim(), centroid_lat: wardLat, centroid_lon: wardLon });
       } else if (editing.type === 'taluka') {
-        await locationsApi.updateTaluka(editing.id, newName.trim(), wardLat, wardLon);
+        await locationsApi.updateTaluka(editing.id, { name: newName.trim(), centroid_lat: wardLat, centroid_lon: wardLon });
       } else if (editing.type === 'ward') {
-        await locationsApi.updateWard(editing.id, newName.trim(), parseInt(newWardNumber), wardLat, wardLon);
+        await locationsApi.updateWard(editing.id, {
+          name: newName.trim(),
+          ward_number: parseInt(newWardNumber, 10),
+          centroid_lat: wardLat,
+          centroid_lon: wardLon,
+        });
       }
       // Reload tree BEFORE closing modal to ensure state sync
       await reloadTree();

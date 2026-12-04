@@ -103,9 +103,11 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 `/api/v1`. It also extracts the inline components, modals and hooks, replaces hex literals with
 tokens, and converts legacy `useEffect` pages to TanStack Query.
 
-- [ ] locations: one shared district → taluka → ward cascade and address picker. Today they are
-      copied in admin `AdminForm`, both announcement modals, mobile `profile` (×2), `setup` and
-      `CitizenProfileModal`.
+- [x] locations: one shared district → taluka → ward cascade (`useLocationCascade` in admin,
+      `useLocationTree` + `@civic/domain` helpers in mobile) on `/api/v1/locations`, used by admin
+      `AdminForm`, both announcement modals, mobile `setup` and `CitizenProfileModal`. Mobile
+      `profile.jsx` keeps its own pickers on the v1 API until the auth-and-profile split below.
+      Address picker: not started.
 - [ ] auth and profile: mobile `(citizen)/profile.jsx` (1683 lines) split into sections and modals.
 - [ ] issues core: mobile `issue/[id].jsx` (1172) into modals plus a `useIssueActions` hook;
       `report.jsx` (969), with a `KeyboardAvoidingView`; `(citizen)/index.jsx` (794) with a
