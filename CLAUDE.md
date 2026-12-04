@@ -70,6 +70,11 @@ server first.
 9. Work only the user can do (Google Cloud, Firebase, Expo/EAS, GitHub settings, keys) goes into a
    numbered task file in `~/civic-tasks-for-me/`. Never read secrets from email or type them into
    web forms. For browser checks use the Chrome profile `manthanlp3204@gmail.com`.
+10. **Every branch updates the README files** so a reader can understand the repo as it is after
+    the merge: the root `README.md` and `admin/README.md` / `mobile/README.md` for whatever the change
+    makes wrong (commands, settings, folders, which domains are on `/api/v1`), and one line for the
+    branch in the root README's "Status and recent changes" table (PR number, branch name, what
+    changed). A PR without its README line is not finished.
 
 ## 4. Architecture (current)
 
@@ -175,11 +180,13 @@ mobile/app/**                  thin expo-router files
 - Do not create new `.js` / `.jsx` files once a folder has moved to TypeScript.
 - Do not hardcode `localhost:8000` or other URLs; read them from env config.
 - Do not install `expo-cli` globally; use `npx expo`.
-- Do not trust `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md`, the `INTEGRATION_GUIDE.md` files or the
-  package READMEs as current; they are rewritten in roadmap P6.
+- Do not trust `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md` or the `INTEGRATION_GUIDE.md` files as
+  current; they are rewritten in roadmap P6. The README files are kept current (rule 10).
 
 ## 10. Rule history
 
+- 2026-12-04: rule 10 (every branch updates the README files), from the user. The root, admin and
+  mobile READMEs were rewritten to match the code.
 - 2026-12-03: roadmap P1 tooling: npm workspaces with one lockfile, React 19.1.0 in both apps,
   root `Makefile`, `tsconfig.json` (strict, `allowJs`) in both apps, mobile ESLint, CI.
 - 2026-12-03: file created from a full review of the codebase. Git rules (no attribution), naming

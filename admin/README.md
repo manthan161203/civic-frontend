@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Civic Admin Console
 
-## Getting Started
+The web console where state, district, taluka and ward admins manage issues, workers, citizens,
+sub-admins, announcements, geofences and the location hierarchy. Next.js 16 (App Router),
+React 19.1, TanStack Query, zustand and Tailwind v4.
 
-First, run the development server:
+## Run it
+
+From the repository root (see the [root README](../README.md) for installing):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp admin/.env.example admin/.env.local
+make run-admin            # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Setting (`admin/.env.local`) | Notes |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | The backend, e.g. `http://localhost:8000`. Required for a production build |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Maps on the issue, geofence and live-map pages; pages fall back to a message without it |
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Sign in with an admin account from the backend (its `RUN-LOCALLY.md` shows how to create one).
+Each admin only sees data inside their own district, taluka or ward; the backend enforces it, and
+the console hides what would be refused.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Where things are
 
-## Learn More
+```
+app/                    one folder per page (app/dashboard/<page>/page.js)
+src/api/http.js         the shared @civic/api-client with this app's URL and token storage
+src/api/index.js        older per-domain API objects (authApi, adminApi, ...), being replaced
+src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
+src/api/queryKeys.js    TanStack Query keys
+src/features/<domain>/  new feature code in TypeScript (moving here one domain at a time)
+src/components/         shared UI (ui/ holds the primitives)
+src/store/              zustand stores (auth, ui)
+__tests__/              Jest tests, including the shared packages' tests
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`make lint`, `make typecheck`, `make test` and `make build-admin` from the root; `make check`
+runs them all.

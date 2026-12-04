@@ -1,98 +1,54 @@
-# Civic Mobile — Run & Development Guide
+# Civic Mobile App
 
-This document explains how to run the mobile frontend in different ways (Android, iOS, Web, LAN, Tunnel) and how to build for production.
+The app for citizens (report issues, follow them, announcements, rewards, the AI assistant) and
+workers (tasks, shifts, history, rewards). Admins who sign in are sent to a "use the web console"
+screen. Expo SDK 54 with expo-router; it runs on Android, iOS and in the browser.
 
-Prerequisites
-- Node.js v18+ and `npm` (or `pnpm`)
-- Git
-- For native Android: Android Studio (or a physical Android device + USB debugging)
-- For native iOS: macOS with Xcode (or a physical iOS device)
-- Expo CLI (optional): `npm install -g expo-cli` or use `npx expo` commands
-- For tunnel mode (remote testing): Install ngrok globally
-  ```bash
-  sudo npm install -g @expo/ngrok@^4.1.0
-  ```
+## Run it
 
-Environment
-- Copy environment variables into a `.env` file at the `mobile/` folder root (example keys used by the app):
-  - `EXPO_PUBLIC_API_URL` (backend API base URL)
-  - `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` (for native Google Maps usage)
+From the repository root (see the [root README](../README.md) for installing). Always use
+`npx expo`, never a global `expo-cli`.
 
-Quick setup
-```
-cd civic-frontend/mobile
-npm install        # install dependencies
-# or, for CI: npm ci
+```bash
+cp mobile/.env.example mobile/.env
+make run-mobile-web       # in the browser on http://localhost:8081
+make run-mobile           # Expo Go on a phone on the same Wi-Fi (scan the QR code)
 ```
 
-Run in development (Expo)
-- Start the Expo dev server (opens Expo Dev Tools):
-```
-npx expo start
-# or use npm script
-# npm run start
-```
-- Controls in the terminal (press keys):
-  - `a` → open Android (emulator / device)
-  - `i` → open iOS simulator (macOS)
-  - `w` → open Web
-  - `s` → switch to development build
+| Setting (`mobile/.env`) | Notes |
+|---|---|
+| `APP_ENV` | `development`, `staging` or `production`; picks the config in `app.config.js` |
+| `EXPO_PUBLIC_API_URL` | The backend. On a phone use your computer's LAN address, not `localhost` |
+| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Native maps; the web build uses Leaflet and does not need it |
+| `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google sign-in |
 
-Run specific platforms
-- Android (emulator or connected device)
-```
-npx expo start --android
-```
-- iOS (macOS only)
-```
-npx expo start --ios
-```
-- Web (browser)
-```
-npx expo start --web
-# then open the URL printed by Expo (e.g. http://localhost:8084)
-```
+Release builds refuse an `http://` or local API address, so a debug URL cannot ship by mistake.
 
-Remote testing: LAN vs Tunnel
-- LAN (device on same Wi-Fi)
-```
-npx expo start --lan
-```
-- Tunnel (works across networks) — requires ngrok
-```
-npx expo start --tunnel
-# If prompted to install @expo/ngrok globally, run:
-# sudo npm install -g @expo/ngrok@^4.1.0
-```
-If global install fails, use LAN mode or manually install `@expo/ngrok` with appropriate permissions.
+With the backend's console SMS backend, the sign-in code is printed in the backend log (or returned
+in the response when `OTP_ECHO_IN_RESPONSE=true`).
 
-Notes for Web
-- The app uses a web-specific map component (react-leaflet) — make sure `react-leaflet` and `leaflet` are installed in `mobile/` (they are included in the current changes).
-- If you see an error about `react-native` internals when opening web, ensure `app.json` includes `"web"` in `platforms` and that you have the web map files present.
+## Builds
 
-Build / Production
-- Use EAS for production builds (recommended):
+EAS profiles are in `eas.json`: `development` (dev client), `staging` and `production`. Run
+`eas init` once in `mobile/` to link the project, then for example
+`npx eas-cli build -p android --profile staging`. Before a release, walk through
+[DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md) on a real device.
+
+## Where things are
+
 ```
-# install EAS CLI
-npm install -g eas-cli
-
-# configure and run
-eas build -p android
-eas build -p ios   # requires Apple credentials
+app/(auth)/             sign-in (phone code, password, Google, Aadhaar)
+app/(citizen)/          citizen tabs: home, report, map, announcements, profile, ...
+app/(worker)/           worker tabs: tasks, shifts, history, rewards, profile, ...
+app/issue/, app/task/   issue and task detail screens
+src/api/client.js       the shared @civic/api-client with SecureStore tokens and offline hooks
+src/api/<domain>.js     per-domain API modules
+src/api/offlineQueue.js writes made offline, sent when the connection returns
+src/store/              zustand stores (auth, notifications, ...)
+src/components/         shared UI
 ```
 
-Simple Troubleshooting
-- Port conflicts: If Expo says port 8081 is in use, allow Expo to use another port or stop the other process.
-- SecureStore on web: code includes a shim that uses `localStorage` in browsers. If you see SecureStore errors, reinstall dependencies and restart Expo.
-- Native-only packages on web (e.g., `react-native-maps`) will fail on web; the code uses a web-specific component for browser builds.
-- If `npx expo start --tunnel` fails installing ngrok automatically, run the global install command above or use `--lan`.
+## Checks
 
-Git & pushing
-```
-# commit local changes
-git add .
-git commit -m "docs(mobile): add README with run instructions"
-git push origin HEAD:development
-```
-
-If you'd like, I can commit & push this README for you. Want me to push it to `development` now?
+`make lint`, `make typecheck` and `make build-mobile-web` from the root. Mobile has no unit test
+runner yet; the shared packages are tested from the admin suite.
