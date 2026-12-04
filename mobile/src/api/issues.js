@@ -20,6 +20,10 @@ export const issuesApi = {
    * `is_internal` is worker/admin only. A citizen who sets it gets 201 and a
    * PUBLIC comment — the backend downgrades it silently — so do not expose the
    * control on citizen screens.
+   * @param {string} id
+   * @param {string} text
+   * @param {string | null} [parentId]
+   * @param {boolean} [isInternal]
    * @returns {Promise<{ data: IssueCommentResponse }>}
    */
   addComment: (id, text, parentId = null, isInternal = false) =>
