@@ -12,6 +12,7 @@ import Animated, {
 import Svg, { Circle } from 'react-native-svg';
 
 import { PRESSED_SCALE, springConfig } from '../lib/motion';
+import { useTheme } from '../theme';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 const SPINNER_TURN_MS = 1000;
@@ -22,7 +23,7 @@ const LoadingButton = ({
   isLoading = false,
   disabled = false,
   onPress,
-  style,
+  style = undefined,
   variant = 'primary',
   size = 'md',
   loadingText = 'Loading...',
@@ -49,28 +50,19 @@ const LoadingButton = ({
   }));
   // Pressed buttons shrink a little on a stiff spring (docs/DESIGN-SYSTEM.md, section 4).
   const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // Colours from the theme, so the button follows dark mode once a screen turns it on.
+  const { colors, radius } = useTheme();
   const variantStyles = {
-    primary: {
-      button: styles.primaryBtn,
-      text: styles.primaryText,
-    },
-    danger: {
-      button: styles.dangerBtn,
-      text: styles.dangerText,
-    },
-    success: {
-      button: styles.successBtn,
-      text: styles.successText,
-    },
-    secondary: {
-      button: styles.secondaryBtn,
-      text: styles.secondaryText,
-    },
+    primary: { button: { backgroundColor: colors.primary }, text: { color: colors['on-primary'] } },
+    danger: { button: { backgroundColor: colors.danger }, text: { color: colors['on-solid'] } },
+    success: { button: { backgroundColor: colors.success }, text: { color: colors['on-solid'] } },
+    secondary: { button: { backgroundColor: colors['neutral-soft'] }, text: { color: colors.ink } },
     outline: {
-      button: styles.outlineBtn,
-      text: styles.outlineText,
+      button: { backgroundColor: colors.surface, borderWidth: 1.5, borderColor: colors['border-strong'] },
+      text: { color: colors.ink },
     },
   };
+  const spinnerColor = variant === 'outline' || variant === 'secondary' ? colors.ink : colors['on-solid'];
 
   const sizeStyles = {
     sm: {
@@ -103,6 +95,7 @@ const LoadingButton = ({
       }}
       style={[
         styles.base,
+        { borderRadius: radius.lg },
         variantStyles[variant].button,
         sizeStyles[size].button,
         isDisabled && styles.disabledButton,
@@ -119,11 +112,7 @@ const LoadingButton = ({
                 cx="8"
                 cy="8"
                 r="6"
-                stroke={
-                  variant === 'outline' || variant === 'secondary'
-                    ? '#374151'
-                    : '#ffffff'
-                }
+                stroke={spinnerColor}
                 strokeWidth="2"
                 fill="none"
                 strokeDasharray="20"
@@ -134,6 +123,7 @@ const LoadingButton = ({
         )}
         <Text
           style={[
+            styles.label,
             variantStyles[variant].text,
             sizeStyles[size].text,
             isDisabled && styles.disabledText,
@@ -155,7 +145,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   base: {
-    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -164,46 +153,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  // Variants
-  primaryBtn: {
-    backgroundColor: '#2563eb',
-  },
-  primaryText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  dangerBtn: {
-    backgroundColor: '#dc2626',
-  },
-  dangerText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  successBtn: {
-    backgroundColor: '#16a34a',
-  },
-  successText: {
-    color: '#fff',
-    fontWeight: '600',
-  },
-  secondaryBtn: {
-    backgroundColor: '#e5e7eb',
-  },
-  secondaryText: {
-    color: '#111827',
-    fontWeight: '600',
-  },
-  outlineBtn: {
-    backgroundColor: '#fff',
-    borderWidth: 2,
-    borderColor: '#d1d5db',
-  },
-  outlineText: {
-    color: '#374151',
-    fontWeight: '600',
-  },
+  label: { fontWeight: '700' },
   // Sizes
   smButton: {
+    minHeight: 36,
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
@@ -211,6 +164,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   mdButton: {
+    minHeight: 48,
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
@@ -218,6 +172,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   lgButton: {
+    minHeight: 52,
     paddingHorizontal: 24,
     paddingVertical: 12,
   },
