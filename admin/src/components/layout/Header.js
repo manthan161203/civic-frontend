@@ -42,14 +42,23 @@ const TITLES = {
   '/dashboard/ai-insights': { title: 'AI Insights', sub: 'Trends, movement and anomalies' },
 };
 
+const FALLBACK_TITLE = { title: 'Admin', sub: '' };
+
+/** The title for ``pathname``: the longest path it starts with, so a page beats its parent. */
+export function findPageTitle(pathname) {
+  const key = Object.keys(TITLES)
+    .filter((path) =>
+      path === '/dashboard' ? pathname === path : pathname === path || pathname.startsWith(`${path}/`),
+    )
+    .sort((first, second) => second.length - first.length)[0];
+  return key ? TITLES[key] : FALLBACK_TITLE;
+}
+
 export default function Header() {
   const pathname = usePathname();
   const { user } = useAuthStore();
 
-  const match = Object.entries(TITLES).find(
-    ([k]) => pathname === k || pathname.startsWith(k + '/')
-  );
-  const page = match?.[1] || { title: 'Admin', sub: '' };
+  const page = findPageTitle(pathname);
   // The sidebar group this page sits in, shown before its title, so the category is visible
   // here as well as in the sidebar.
   const groupLabel = findGroup(findActiveHref(pathname, NAV_GROUPS), NAV_GROUPS)?.label;
