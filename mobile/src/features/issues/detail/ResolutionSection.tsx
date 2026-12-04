@@ -1,0 +1,43 @@
+/** The fix: the worker's after photos and note, once there is something to show. */
+
+import { StyleSheet, Text, View } from 'react-native';
+import { getImageUrl } from '@civic/domain';
+import type { IssueResponse } from '@civic/api-types';
+
+import { BASE_URL } from '../../../api/client';
+import { useTheme } from '../../../theme';
+import DetailSection from './DetailSection';
+import IssuePhotos from './IssuePhotos';
+
+/** A reopened issue keeps its old note behind this prefix (backend REOPENED_NOTE_PREFIX); it is not the fix. */
+const REOPENED_NOTE_PREFIX = '[REOPENED]';
+
+export default function ResolutionSection({ issue }: { issue: IssueResponse }) {
+  const theme = useTheme();
+  const photoUrls = (issue.after_photos ?? [])
+    .map((path) => getImageUrl(path, BASE_URL))
+    .filter((url): url is string => Boolean(url));
+  const note = issue.resolution_notes?.startsWith(REOPENED_NOTE_PREFIX) ? null : issue.resolution_notes;
+  if (photoUrls.length === 0 && !note) return null;
+
+  return (
+    <DetailSection title="The fix">
+      {photoUrls.length > 0 && (
+        <View style={[styles.photos, { borderRadius: theme.radius.lg }]}>
+          <IssuePhotos urls={photoUrls} description="Photo after the fix" />
+        </View>
+      )}
+      {note ? (
+        <Text style={[theme.type.body, styles.note, { color: theme.colors.ink }]}>
+          <Text style={{ color: theme.colors['ink-muted'] }}>Worker&apos;s note: </Text>
+          {note}
+        </Text>
+      ) : null}
+    </DetailSection>
+  );
+}
+
+const styles = StyleSheet.create({
+  photos: { overflow: 'hidden', marginHorizontal: -16 },
+  note: { marginTop: 10 },
+});

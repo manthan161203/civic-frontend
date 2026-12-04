@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SurveyCreateRequest } from '@civic/api-types';
 
-import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
+import ActionSheet, { Choice, useSheetStyles } from './ActionSheet';
 
 /** Labels for `speed_rating` 1, 2 and 3. */
 export const SPEED_LABELS = ['Too Slow', 'Acceptable', 'Fast'] as const;
@@ -17,6 +17,7 @@ interface SurveyModalProps {
 }
 
 export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModalProps) {
+  const sheetStyles = useSheetStyles();
   const [isFullyResolved, setIsFullyResolved] = useState(true);
   const [speedRating, setSpeedRating] = useState(2);
   const [wouldReportAgain, setWouldReportAgain] = useState(true);
@@ -41,7 +42,6 @@ export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModa
       isVisible={isVisible}
       isSubmitting={isSubmitting}
       submitLabel="Submit Survey"
-      submitColor="#059669"
       onClose={onClose}
       onSubmit={submit}
     >

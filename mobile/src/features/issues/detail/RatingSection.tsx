@@ -1,14 +1,16 @@
 /**
- * The reporter rates a resolved issue from one to five stars, once. A
- * one-star rating reopens the issue (see `useIssueDetail.rate`).
+ * The reporter rates a resolved issue from one to five stars, once. A one-star rating
+ * reopens the issue (see `useIssueDetail.rate`), and the hint says so before the tap.
  */
 
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 
-import { detailStyles } from './issueDetail.styles';
+import { useTheme } from '../../../theme';
+import DetailSection from './DetailSection';
 
 const STARS = [1, 2, 3, 4, 5];
+const STAR_TARGET_SIZE = 48;
 
 interface RatingSectionProps {
   rating: number | null | undefined;
@@ -17,54 +19,56 @@ interface RatingSectionProps {
 }
 
 export default function RatingSection({ rating, isSubmitting, onRate }: RatingSectionProps) {
+  const theme = useTheme();
+  const starColor = theme.colors.warning;
+
   if (rating) {
     return (
-      <View style={detailStyles.section}>
-        <View style={styles.thanks}>
-          <Ionicons name="checkmark-circle" size={40} color="#059669" />
-          <Text style={styles.thanksTitle}>Thank you for your feedback!</Text>
-          <Text style={styles.thanksText}>Your rating helps us improve our service</Text>
-          <View style={styles.starsShown}>
-            {STARS.map((star) => (
-              <Ionicons
-                key={star}
-                name={rating >= star ? 'star' : 'star-outline'}
-                size={24}
-                color={rating >= star ? '#f59e0b' : '#d1d5db'}
-              />
-            ))}
-          </View>
+      <DetailSection title="Your rating">
+        <View style={styles.row} accessible accessibilityLabel={`You rated the fix ${rating} out of 5`}>
+          {STARS.map((star) => (
+            <Ionicons
+              key={star}
+              name={rating >= star ? 'star' : 'star-outline'}
+              size={24}
+              color={rating >= star ? starColor : theme.colors['border-strong']}
+            />
+          ))}
         </View>
-      </View>
+        <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
+          Thank you. Ratings show officials which fixes hold up.
+        </Text>
+      </DetailSection>
     );
   }
 
   return (
-    <View style={detailStyles.section}>
-      <Text style={detailStyles.sectionTitle}>Rate Resolution</Text>
-      <View style={styles.starsToTap}>
+    <DetailSection title="Rate the fix">
+      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Rate the fix from 1 to 5 stars">
         {STARS.map((star) => (
-          <TouchableOpacity
+          <Pressable
             key={star}
             onPress={() => onRate(star)}
             disabled={isSubmitting}
-            accessibilityRole="button"
+            style={({ pressed }) => [styles.star, pressed && styles.pressed]}
+            accessibilityRole="radio"
             accessibilityLabel={`${star} star${star === 1 ? '' : 's'}`}
+            accessibilityState={{ disabled: isSubmitting }}
           >
-            <Ionicons name="star-outline" size={32} color="#f59e0b" />
-          </TouchableOpacity>
+            <Ionicons name="star-outline" size={30} color={starColor} />
+          </Pressable>
         ))}
       </View>
-      <Text style={styles.hint}>Tap a star to rate the resolution</Text>
-    </View>
+      <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
+        One star means it is not fixed, and sends the issue back for review.
+      </Text>
+    </DetailSection>
   );
 }
 
 const styles = StyleSheet.create({
-  thanks: { alignItems: 'center', paddingVertical: 24, backgroundColor: '#f0fdf4', borderRadius: 12, padding: 16 },
-  thanksTitle: { fontSize: 16, fontWeight: '700', color: '#059669', marginTop: 12 },
-  thanksText: { fontSize: 13, color: '#6b7280', marginTop: 4 },
-  starsShown: { flexDirection: 'row', gap: 8, marginTop: 16, justifyContent: 'center' },
-  starsToTap: { flexDirection: 'row', gap: 8, justifyContent: 'center', paddingVertical: 8 },
-  hint: { fontSize: 12, color: '#9ca3af', textAlign: 'center', marginTop: 4 },
+  row: { flexDirection: 'row', justifyContent: 'center', gap: 4 },
+  star: { width: STAR_TARGET_SIZE, height: STAR_TARGET_SIZE, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.6 },
+  hint: { textAlign: 'center', marginTop: 8 },
 });

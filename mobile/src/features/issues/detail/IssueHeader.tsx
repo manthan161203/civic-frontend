@@ -1,90 +1,61 @@
 /**
- * The top of the issue screen: the photo, status and type badges, the
- * description and address, the AI results, and where the issue is in its life.
+ * What was reported: the photos, the type and priority, the description and place, the
+ * AI results, and when it was reported.
  */
 
 import { StyleSheet, Text, View } from 'react-native';
-import AppImage from '../../../components/AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { formatDate, getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
+import { formatDate, getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../../api/client';
 import { AIClassificationWidget, AIResolutionWidget } from '../../../components/AIInsightWidgets';
-import IssueProgress from './IssueProgress';
-
-const STATUS_COLORS: Record<string, { background: string; text: string }> = {
-  open: { background: '#fef3c7', text: '#92400e' },
-  assigned: { background: '#ede9fe', text: '#5b21b6' },
-  in_progress: { background: '#dbeafe', text: '#1e40af' },
-  resolved: { background: '#d1fae5', text: '#065f46' },
-  closed: { background: '#f3f4f6', text: '#6b7280' },
-};
-
-const PRIORITIES_SHOWN_AS_URGENT = ['high', 'urgent'];
+import Pill, { PriorityPill } from '../../../components/ui/Pill';
+import { useTheme } from '../../../theme';
+import IssuePhotos from './IssuePhotos';
 
 export default function IssueHeader({ issue }: { issue: IssueResponse }) {
-  const photoUrl = getImageUrl(issue.before_photos?.[0], BASE_URL);
-  const status = STATUS_COLORS[issue.status] || STATUS_COLORS.open;
-  const isUrgent = PRIORITIES_SHOWN_AS_URGENT.includes(issue.priority);
+  const theme = useTheme();
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const photoUrls = (issue.before_photos ?? [])
+    .map((path) => getImageUrl(path, BASE_URL))
+    .filter((url): url is string => Boolean(url));
 
   return (
     <>
-      {photoUrl && <AppImage source={{ uri: photoUrl }} style={styles.photo} />}
-      <View style={styles.section}>
-        <View style={styles.badges}>
-          <View style={[styles.badge, { backgroundColor: status.background }]}>
-            <Text style={[styles.statusText, { color: status.text }]}>{getIssueStatusLabel(issue.status)}</Text>
-          </View>
-          <View style={styles.badge}>
-            <Text style={styles.typeText}>{getIssueTypeLabel(issue.issue_type)}</Text>
-          </View>
-          {issue.custom_issue_type_label && (
-            <View style={[styles.badge, styles.customTypeBadge]}>
-              <Text style={[styles.typeText, styles.customTypeText]}>{issue.custom_issue_type_label}</Text>
-            </View>
-          )}
-          <View style={[styles.badge, isUrgent && styles.urgentBadge]}>
-            <Text style={[styles.priorityText, isUrgent && styles.urgentText]}>{issue.priority}</Text>
-          </View>
-          {issue.escalation_level > 0 && (
-            <View style={[styles.badge, styles.urgentBadge]}>
-              <Text style={[styles.escalationText, styles.urgentText]}>Escalation L{issue.escalation_level}</Text>
-            </View>
-          )}
+      <IssuePhotos urls={photoUrls} description={`${typeLabel} photo`} />
+      <View style={[styles.section, { backgroundColor: theme.colors.surface, padding: theme.space[4] }]}>
+        <View style={[styles.pills, { gap: theme.space[2] }]}>
+          <Pill label={typeLabel} tone="primary" accessibilityLabel={`Type: ${typeLabel}`} />
+          <PriorityPill priority={issue.priority} />
         </View>
-        <Text style={styles.description}>{issue.description}</Text>
-        {issue.address && (
-          <View style={styles.locationRow}>
-            <Ionicons name="location-outline" size={14} color="#9ca3af" />
-            <Text style={styles.locationText}>{issue.address}</Text>
+        <Text style={[theme.type.title, styles.description, { color: theme.colors.ink }]}>
+          {issue.description}
+        </Text>
+        {(issue.address || issue.ward) && (
+          <View style={[styles.row, { gap: theme.space[1] }]}>
+            <Ionicons name="location-outline" size={16} color={theme.colors['ink-muted']} />
+            <Text style={[theme.type.body, styles.flex, { color: theme.colors['ink-muted'] }]}>
+              {[issue.address, issue.ward].filter(Boolean).join(' · ')}
+            </Text>
           </View>
         )}
+        <Text style={[theme.type.caption, styles.date, { color: theme.colors['ink-subtle'] }]}>
+          Reported {formatDate(issue.created_at, 'en-IN')}
+        </Text>
         {/* Both widgets render nothing when the issue has no AI results. */}
         <AIClassificationWidget issue={issue} />
         <AIResolutionWidget issue={issue} />
-        <Text style={styles.date}>Reported {formatDate(issue.created_at, 'en-IN')}</Text>
-        <IssueProgress status={issue.status} />
       </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  photo: { width: '100%', height: 220 },
-  section: { backgroundColor: '#fff', padding: 16 },
-  badges: { flexDirection: 'row', gap: 8, marginBottom: 10, flexWrap: 'wrap' },
-  badge: { backgroundColor: '#f3f4f6', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
-  statusText: { fontSize: 12, fontWeight: '700', textTransform: 'capitalize' },
-  typeText: { fontSize: 12, color: '#6b7280', textTransform: 'capitalize' },
-  customTypeBadge: { backgroundColor: '#ede9fe' },
-  customTypeText: { color: '#7c3aed' },
-  priorityText: { fontSize: 12, color: '#6b7280', fontWeight: '600' },
-  escalationText: { fontSize: 11, fontWeight: '700' },
-  urgentBadge: { backgroundColor: '#fee2e2' },
-  urgentText: { color: '#991b1b' },
-  description: { fontSize: 16, color: '#111827', lineHeight: 24, marginBottom: 8 },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 4 },
-  locationText: { fontSize: 13, color: '#9ca3af' },
-  date: { fontSize: 12, color: '#9ca3af' },
+  section: {},
+  pills: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
+  description: { marginBottom: 10 },
+  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  flex: { flex: 1 },
+  date: { marginTop: 8 },
 });
