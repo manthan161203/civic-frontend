@@ -282,7 +282,13 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         notes marked) and an Assign action; the SLA page rebuilt on Query and the console
         primitives (its "on track" count read a field the API does not send), rows open the
         issue in the sheet
-  - [ ] auth, profile, setup and the admin locations page; then mobile dark mode on
+  - [x] mobile sign-in: login, OTP (six boxes, paste and autofill, refocus after a wrong
+        code, resend countdown), register and Aadhaar in a shared `AuthLayout`, mistakes under
+        their fields; `TextField`, `OtpInput` and a themed `LoadingButton`
+  - [ ] mobile account: forgot, reset and change password, setup, profile and its sheets
+  - [ ] admin login, profile and the locations page
+  - [ ] mobile dark mode on, once every mobile screen is on the theme (the worker screens move
+        in the workers wave; until then redesigned screens would turn dark beside light ones)
 - [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
       moderation badges, translation toggle, "upvote this one instead"
 - [ ] workers and tasks: `(worker)/tasks`, `task/[id]`, `shifts`, and one GPS ping instead of two.
