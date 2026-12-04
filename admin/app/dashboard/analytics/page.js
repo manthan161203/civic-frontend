@@ -10,7 +10,7 @@
  */
 import { useState, useEffect } from 'react';
 import { adminApi } from '../../../src/api/index';
-import { useLocationTree } from '@/features/locations/hooks';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { useAuthStore } from '../../../src/store/authStore';
 import AdminScopeHeader from '../../../src/components/AdminScopeHeader';

@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/api/rewards';
-import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';

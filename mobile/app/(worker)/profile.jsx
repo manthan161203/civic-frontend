@@ -9,7 +9,7 @@ import { useUiStore } from '../../src/store/uiStore';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/api/workers';
 import { rewardsApi } from '../../src/api/rewards';
-import { profileApi } from '../../src/features/profile/api';
+import { profileApi } from '../../src/features/profile/profile.api';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
 import { notify, notifyError, confirm } from '../../src/lib/notify';

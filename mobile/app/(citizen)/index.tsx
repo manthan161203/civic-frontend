@@ -32,7 +32,7 @@ import ResolvedIssueActions from '../../src/features/issues/home/ResolvedIssueAc
 import { useHomeFeed } from '../../src/features/issues/home/useHomeFeed';
 import { useSosReport } from '../../src/features/issues/home/useSosReport';
 import WardHealthBanner from '../../src/features/issues/home/WardHealthBanner';
-import { profileApi } from '../../src/features/profile/api';
+import { profileApi } from '../../src/features/profile/profile.api';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
 import { useAuthStore } from '../../src/store/authStore';

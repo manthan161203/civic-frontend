@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
-import { useLocationTree } from '@/features/locations/hooks';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';

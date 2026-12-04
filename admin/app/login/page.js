@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { isAdminUser, getErrorMessage } from '../../src/api/index';
-import { authApi } from '@/features/auth/api';
+import { authApi } from '@/features/auth/auth.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/ui/CivicLogo';

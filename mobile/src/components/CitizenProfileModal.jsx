@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { findLocationSelection, isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
 import { useLocationTree } from '../features/locations/useLocationTree';
-import { profileApi } from '../features/profile/api';
+import { profileApi } from '../features/profile/profile.api';
 import LoadingButton from './LoadingButton';
 import { getErrorMessage } from '@civic/api-client';
 

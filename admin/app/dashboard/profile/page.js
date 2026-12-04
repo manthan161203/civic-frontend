@@ -2,8 +2,8 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../../src/store/authStore';
 import { useUiStore } from '../../../src/store/uiStore';
-import { profileApi } from '@/features/profile/api';
-import { useLocationTree } from '@/features/locations/hooks';
+import { profileApi } from '@/features/profile/profile.api';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';
 import LoadingButton from '../../../src/components/ui/LoadingButton';

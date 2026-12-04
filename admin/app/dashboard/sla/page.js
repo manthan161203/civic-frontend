@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { logger } from '../../../src/lib/logger';
-import { issuesApi } from '../../../src/features/issues/api';
+import { issuesApi } from '../../../src/features/issues/issues.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 
 export default function SLADashboardPage() {

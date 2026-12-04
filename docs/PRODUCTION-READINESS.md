@@ -163,7 +163,7 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       `AddressPicker` (profile and setup; `report.jsx` keeps its own until the issues PR).
 - [x] auth and profile: both apps on `/api/v1/auth` and `/api/v1/me`; mobile `(citizen)/profile.jsx`
       (1683 lines) split into `src/features/profile` sheets and tabs (368 lines left).
-- [x] issues core: both apps on `/api/v1/issues` (`src/features/issues/api.ts`; the admin SLA page).
+- [x] issues core: both apps on `/api/v1/issues` (`src/features/issues/issues.api.ts`; the admin SLA page).
       Mobile `issue/[id]` (1189), `report` (967) and `(citizen)/index` (794) are TypeScript screens
       over `src/features/issues/{detail,report,home}`, with `useIssueDetail`, `useReportLocation`,
       `useReportSubmission` and `useHomeFeed`; the report screen uses the shared `AddressPicker` and

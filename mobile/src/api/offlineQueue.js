@@ -191,8 +191,8 @@ async function uploadDeferredPhotos(queue, results) {
     const result = byClientId.get(entry.client_id);
     if (!result?.resource_id) continue;
 
-    const { issuesApi } = await import('../features/issues/api');
-    const { buildPhotoForm } = await import('../features/issues/photoForm');
+    const { issuesApi } = await import('../features/issues/issues.api');
+    const { buildPhotoForm } = await import('../features/issues/photoForm.utils');
 
     for (const photo of photos) {
       try {

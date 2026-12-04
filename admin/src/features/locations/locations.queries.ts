@@ -21,7 +21,7 @@ import {
 import type { DistrictTreeResponse } from '@civic/api-types';
 
 import { qk } from '@/api/queryKeys';
-import { locationsApi } from './api';
+import { locationsApi } from './locations.api';
 
 const LOCATION_TREE_STALE_MS = 10 * 60_000;
 

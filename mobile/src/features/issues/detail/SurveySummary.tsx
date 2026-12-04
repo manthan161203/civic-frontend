@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import type { SurveyResponse } from '@civic/api-types';
 
-import { detailStyles } from './detailStyles';
+import { detailStyles } from './issueDetail.styles';
 import { SPEED_LABELS } from './SurveyModal';
 
 export default function SurveySummary({ survey }: { survey: SurveyResponse }) {

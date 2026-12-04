@@ -7,7 +7,7 @@ import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
 import { useAuthStore } from '../../src/store/authStore';
 import { getErrorMessage } from '@civic/api-client';
-import { authApi } from '../../src/features/auth/api';
+import { authApi } from '../../src/features/auth/auth.api';
 
 export default function ResetPasswordScreen() {
   const { phone, code } = useLocalSearchParams();

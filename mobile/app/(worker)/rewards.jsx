@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Polyline, Polygon } from 'react-native-svg';
 import { workersApi } from '../../src/api/workers';
-import { profileApi } from '../../src/features/profile/api';
+import { profileApi } from '../../src/features/profile/profile.api';
 import { logger } from '../../src/utils/logger';
 
 const COLORS = {

@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { notify, notifyError } from '../../lib/notify';
-import { profileApi } from './api';
+import { profileApi } from './profile.api';
 import ProfileSheet, { fieldStyles } from './ProfileSheet';
 
 const INDIA_PREFIX = '+91';

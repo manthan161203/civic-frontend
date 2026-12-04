@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { formatWardLabel } from '@civic/domain';
 
-import { useLocationTree } from '@/features/locations/hooks';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { useAuthStore } from '@/store/authStore';
 
 /**

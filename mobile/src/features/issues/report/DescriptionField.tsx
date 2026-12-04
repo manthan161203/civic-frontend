@@ -13,7 +13,7 @@ import Svg, { Line, Path } from 'react-native-svg';
 
 import { notify } from '../../../lib/notify';
 import { VOICE_LANGUAGES, useVoiceToText } from '../../../utils/voiceToText';
-import { reportStyles } from './reportStyles';
+import { reportStyles } from './issueReport.styles';
 
 const DEFAULT_VOICE_LANGUAGE = 'en-IN';
 

@@ -13,7 +13,7 @@ import { findLocationSelection, type LocationSelection } from '@civic/domain';
 
 import { logger } from '../../../utils/logger';
 import { reverseGeocode } from '../../../utils/geocode';
-import { locationsApi } from '../../locations/api';
+import { locationsApi } from '../../locations/locations.api';
 import { EMPTY_LOCATION_SELECTION } from '../../locations/LocationCascadePicker';
 import type { PickedPoint } from '../../locations/AddressPicker';
 import { useLocationTree } from '../../locations/useLocationTree';

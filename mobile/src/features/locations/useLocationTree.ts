@@ -8,7 +8,7 @@
 import { useEffect, useState } from 'react';
 import type { DistrictNode } from '@civic/domain';
 
-import { locationsApi } from './api';
+import { locationsApi } from './locations.api';
 
 let cachedTree: DistrictNode[] | null = null;
 let treeRequest: Promise<DistrictNode[]> | null = null;

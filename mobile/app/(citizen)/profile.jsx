@@ -7,7 +7,7 @@ import { getImageUrl } from '@civic/domain';
 import { BASE_URL } from '../../src/api/client';
 import { issuesApi } from '../../src/api/issues';
 import { rewardsApi } from '../../src/api/rewards';
-import { profileApi } from '../../src/features/profile/api';
+import { profileApi } from '../../src/features/profile/profile.api';
 import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
 import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
 import EditProfileModal from '../../src/features/profile/EditProfileModal';

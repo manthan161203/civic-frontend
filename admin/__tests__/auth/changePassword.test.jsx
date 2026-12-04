@@ -10,7 +10,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import ChangePasswordPage from '../../app/change-password/page';
-import { authApi } from '@/features/auth/api';
+import { authApi } from '@/features/auth/auth.api';
 import { useAuthStore } from '@/store/authStore';
 
 const NEW_PASSWORD = 'N3w-Passw0rd!'; // pragma: allowlist secret

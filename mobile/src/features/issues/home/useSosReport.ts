@@ -13,7 +13,7 @@ import type { UserResponse } from '@civic/api-types';
 import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
-import { issuesApi } from '../api';
+import { issuesApi } from '../issues.api';
 
 const SOS_DESCRIPTION = 'EMERGENCY SOS — Citizen reported an immediate hazard at this location.';
 

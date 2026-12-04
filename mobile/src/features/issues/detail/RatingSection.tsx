@@ -6,7 +6,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { detailStyles } from './detailStyles';
+import { detailStyles } from './issueDetail.styles';
 
 const STARS = [1, 2, 3, 4, 5];
 

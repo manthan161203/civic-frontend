@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
-import { authApi } from '../../src/features/auth/api';
+import { authApi } from '../../src/features/auth/auth.api';
 
 export default function ForgotPasswordScreen() {
   const [step, setStep] = useState('input'); // 'input' or 'otp'

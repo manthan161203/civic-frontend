@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { IssueTimelineEvent } from '@civic/api-types';
 
 import { formatDateTime } from '../../../utils/dateUtils';
-import { detailStyles } from './detailStyles';
+import { detailStyles } from './issueDetail.styles';
 
 export default function IssueTimeline({ events }: { events: IssueTimelineEvent[] }) {
   if (events.length === 0) return null;
