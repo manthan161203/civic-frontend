@@ -113,6 +113,8 @@ server first.
   it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
   `useTheme()` from `mobile/src/theme/`; the old constants in `mobile/src/theme/legacy.ts` go away
   screen by screen as each is redesigned.
+  Mobile motion is Reanimated only, through `src/lib/motion.ts` (write shared values with
+  `.set()`); photos render through `src/components/AppImage.tsx` (expo-image), never RN `Image`.
   Admin has light, dark and system themes (`src/lib/theme.ts`, the switch in the sidebar): text on a
   solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
   `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
