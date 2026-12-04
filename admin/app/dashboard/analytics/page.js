@@ -22,8 +22,8 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useUiStore } from '@/store/uiStore';
 import Spinner from '@/components/ui/Spinner';
+import { CHART_GRID_COLOR, priorityColor, seriesColor, statusColor } from '@/lib/chartColors';
 
-const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 const COMPONENT_NAME = 'AnalyticsPage';
 
 export default function AnalyticsPage() {
@@ -228,7 +228,7 @@ export default function AnalyticsPage() {
       <div className="bg-danger-soft rounded-xl p-6 border border-danger/30">
         <h2 className="text-lg font-bold text-danger mb-2">Error Loading Analytics</h2>
         <p className="text-danger mb-4">{error}</p>
-        <button onClick={fetchAnalyticsData} className="px-4 py-2 rounded-lg bg-danger text-white font-semibold hover:bg-danger">
+        <button onClick={fetchAnalyticsData} className="px-4 py-2 rounded-lg bg-danger text-on-solid font-semibold hover:bg-danger">
           Try Again
         </button>
       </div>
@@ -247,7 +247,7 @@ export default function AnalyticsPage() {
             <button
               key={d}
               onClick={() => setDays(d)}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${days === d ? 'bg-primary text-white' : 'bg-surface text-ink-muted border border-border hover:bg-surface-alt'}`}
+              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${days === d ? 'bg-primary text-on-primary' : 'bg-surface text-ink-muted border border-border hover:bg-surface-alt'}`}
             >
               {d}d
             </button>
@@ -256,7 +256,7 @@ export default function AnalyticsPage() {
         <button
           onClick={handleExportPDF}
           disabled={exporting || !data}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${exporting || !data ? 'bg-border text-ink-subtle cursor-not-allowed' : 'bg-success text-white hover:bg-success-strong'}`}
+          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${exporting || !data ? 'bg-border text-ink-subtle cursor-not-allowed' : 'bg-success text-on-solid hover:bg-success-strong'}`}
         >
           {exporting ? (
             <>
@@ -284,11 +284,11 @@ export default function AnalyticsPage() {
             <h2 className="text-sm font-bold text-ink-muted mb-4">Daily Issue Volume — Last {days} days</h2>
             <ResponsiveContainer width="100%" height={250}>
               <LineChart data={daily}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
                 <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
                 <Tooltip />
-                <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} dot={{ r: 3 }} name="Issues" />
+                <Line type="monotone" dataKey="count" stroke={seriesColor(0)} strokeWidth={2} dot={{ r: 3 }} name="Issues" />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -299,11 +299,11 @@ export default function AnalyticsPage() {
               <h2 className="text-sm font-bold text-ink-muted mb-4">By Issue Type</h2>
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={byType} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
                   <XAxis type="number" tick={{ fontSize: 11 }} />
                   <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} width={90} />
                   <Tooltip />
-                  <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="value" fill={seriesColor(0)} radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -314,8 +314,8 @@ export default function AnalyticsPage() {
               <ResponsiveContainer width="100%" height={220}>
                 <PieChart>
                   <Pie data={byStatus} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                    {byStatus.map((_, i) => (
-                      <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                    {byStatus.map((entry) => (
+                      <Cell key={entry.name} fill={statusColor(entry.name)} />
                     ))}
                   </Pie>
                   <Tooltip />
@@ -330,15 +330,14 @@ export default function AnalyticsPage() {
               <h2 className="text-sm font-bold text-ink-muted mb-4">By Priority</h2>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={byPriority}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
                   <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} />
                   <Tooltip />
                   <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {byPriority.map((entry, i) => {
-                      const c = { low: '#10b981', medium: '#f59e0b', high: '#ef4444', critical: '#7c3aed' };
-                      return <Cell key={i} fill={c[entry.name] || '#3b82f6'} />;
-                    })}
+                    {byPriority.map((entry) => (
+                      <Cell key={entry.name} fill={priorityColor(entry.name)} />
+                    ))}
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

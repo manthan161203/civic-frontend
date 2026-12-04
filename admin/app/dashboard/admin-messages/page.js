@@ -138,7 +138,7 @@ function SendMessageModal({ onClose, onSent }) {
 
           <div className="flex gap-2 pt-4 border-t border-border">
             <button type="button" onClick={onClose} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-alt">Cancel</button>
-            <LoadingButton type="submit" loading={saving} className="flex-1 px-3 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover">Send</LoadingButton>
+            <LoadingButton type="submit" loading={saving} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Send</LoadingButton>
           </div>
         </form>
       </div>
@@ -214,7 +214,7 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
         </div>
 
         <div className="p-6 border-t border-border flex gap-2">
-          {isReceiver && <button onClick={() => { onReply?.(message.from?.id); onClose(); }} className="flex-1 px-3 py-2 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover">Reply</button>}
+          {isReceiver && <button onClick={() => { onReply?.(message.from?.id); onClose(); }} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Reply</button>}
           <button onClick={onClose} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-alt">Close</button>
         </div>
       </div>
@@ -279,7 +279,7 @@ export default function AdminMessagesPage() {
           <h1 className="text-xl font-bold text-ink">Messages</h1>
           <p className="text-sm text-ink-subtle mt-0.5">Send and receive messages with other admins</p>
         </div>
-        <button onClick={() => setShowSendModal(true)} className="px-4 py-2 bg-primary text-white rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors">
+        <button onClick={() => setShowSendModal(true)} className="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors">
           New Message
         </button>
       </div>

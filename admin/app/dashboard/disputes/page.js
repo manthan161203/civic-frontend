@@ -63,11 +63,11 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="sticky top-0 bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 border-b">
+        <div className="sticky top-0 bg-primary text-on-primary p-6 border-b">
           <div className="flex items-start justify-between">
             <div>
               <h2 className="text-2xl font-bold mb-1">Dispute Details</h2>
-              <p className="text-white/75">ID: {String(dispute.id).slice(0, 8)}</p>
+              <p className="text-on-primary/80">ID: {String(dispute.id).slice(0, 8)}</p>
             </div>
             <button
               onClick={onClose}
@@ -293,7 +293,7 @@ export default function DisputesPage() {
             onClick={() => setFilterStatus(status === filterStatus ? '' : status)}
             className={`px-4 py-2 rounded-lg text-sm font-semibold capitalize transition-colors ${
               filterStatus === status
-                ? 'bg-primary text-white'
+                ? 'bg-primary text-on-primary'
                 : 'bg-surface-alt text-ink-muted hover:bg-border'
             }`}
           >
@@ -304,7 +304,7 @@ export default function DisputesPage() {
           onClick={() => setFilterStatus('')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors ml-auto ${
             filterStatus === ''
-              ? 'bg-primary text-white'
+              ? 'bg-primary text-on-primary'
               : 'bg-surface-alt text-ink-muted hover:bg-border'
           }`}
         >

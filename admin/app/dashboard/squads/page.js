@@ -114,7 +114,7 @@ export default function SquadsPage() {
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50 transition-colors"
+            className="px-5 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50 transition-colors"
           >
             {loading ? 'Creating...' : 'Create Squad'}
           </button>

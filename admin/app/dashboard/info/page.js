@@ -190,14 +190,14 @@ export default function InfoPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       {/* Hero */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-6 text-white">
+      <div className="bg-primary rounded-2xl p-6 text-on-primary">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-xl bg-surface/20 flex items-center justify-center flex-shrink-0 text-white">
+          <div className="w-14 h-14 rounded-xl bg-on-primary/15 flex items-center justify-center flex-shrink-0 text-on-primary">
             <IcoBuilding size={28} />
           </div>
           <div>
             <h1 className="text-xl font-black mb-1">Civic Admin — System Guide</h1>
-            <p className="text-white/75 text-sm leading-relaxed">
+            <p className="text-on-primary/80 text-sm leading-relaxed">
               Everything you need to know about managing the Civic issue resolution platform. This page explains roles, workflows, and how to use each section of the admin panel.
             </p>
           </div>

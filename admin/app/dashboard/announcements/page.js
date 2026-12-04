@@ -129,7 +129,7 @@ function CreateModal({ onClose, onCreated }) {
                   type="button"
                   onClick={() => { setForm((f) => ({ ...f, scope: s })); setSelectedDistrict(''); setSelectedTaluka(''); setSelectedWard(''); }}
                   className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
-                    form.scope === s ? 'bg-primary text-white border-primary' : 'bg-surface text-ink-muted border-border hover:bg-surface-alt'
+                    form.scope === s ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-ink-muted border-border hover:bg-surface-alt'
                   }`}
                 >
                   <span>{SCOPE_SVGS[s]}</span>
@@ -216,7 +216,7 @@ function CreateModal({ onClose, onCreated }) {
 
             {attachLocation && (
               <div className="mt-3 space-y-2">
-                <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+                <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--color-border)' }}>
                   <Map
                     defaultCenter={pin}
                     defaultZoom={12}
@@ -394,7 +394,7 @@ function EditModal({ announcement, onClose, onSaved }) {
                   type="button"
                   onClick={() => { setForm((f) => ({ ...f, scope: s })); setSelectedDistrict(''); setSelectedTaluka(''); setSelectedWard(''); }}
                   className={`flex flex-col items-center gap-1 py-2.5 rounded-xl border text-xs font-semibold transition-colors ${
-                    form.scope === s ? 'bg-primary text-white border-primary' : 'bg-surface text-ink-muted border-border hover:bg-surface-alt'
+                    form.scope === s ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-ink-muted border-border hover:bg-surface-alt'
                   }`}
                 >
                   <span>{SCOPE_SVGS[s]}</span>
@@ -481,7 +481,7 @@ function EditModal({ announcement, onClose, onSaved }) {
 
             {attachLocation && (
               <div className="mt-3 space-y-2">
-                <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid #e5e7eb' }}>
+                <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--color-border)' }}>
                   <Map
                     defaultCenter={pin}
                     defaultZoom={12}
@@ -612,7 +612,7 @@ export default function AnnouncementsPage() {
         <div className="flex-1" />
         <button
           onClick={() => setShowCreate(true)}
-          className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors"
+          className="px-4 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover transition-colors"
         >
           + New Announcement
         </button>

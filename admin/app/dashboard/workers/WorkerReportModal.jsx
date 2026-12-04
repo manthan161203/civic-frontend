@@ -96,7 +96,7 @@ export default function WorkerReportModal({ worker, onClose }) {
               onClick={() => setDays(d)}
               className={`tabular flex-1 rounded-control px-2 py-1 text-xs font-medium transition-colors ${
                 days === d
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-on-primary'
                   : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
               }`}
             >

@@ -46,20 +46,6 @@
 }
 
 /*
- * Light until the admin foundations add the theme switch. The dark values are
- * already in ./tokens.css under [data-theme="dark"], which nothing sets yet.
- *
- * `color-scheme` fixes the actual problem the old
- * `input, textarea, select { color: #111827 }` rule was patching: on a machine
- * in OS dark mode the browser recolours native controls. Declaring the scheme
- * fixes that at the source — controls, scrollbars, autofill and all — instead
- * of overriding one symptom.
- */
-:root {
-  color-scheme: light;
-}
-
-/*
  * Numerals line up in columns.
  *
  * Proportional digits make a column of ids, ages and counts ripple, which is

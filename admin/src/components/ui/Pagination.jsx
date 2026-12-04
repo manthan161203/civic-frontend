@@ -131,7 +131,7 @@ export default function Pagination({
                   onClick={() => onPageChange(entry)}
                   className={`tabular h-7 min-w-7 rounded-control px-1.5 text-xs transition-colors ${
                     entry === page
-                      ? 'bg-primary text-white font-semibold'
+                      ? 'bg-primary text-on-primary font-semibold'
                       : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
                   }`}
                 >

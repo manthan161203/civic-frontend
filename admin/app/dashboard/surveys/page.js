@@ -226,7 +226,7 @@ export default function SurveysPage() {
                   onClick={() => setDays(d)}
                   className={`tabular rounded-control px-2.5 py-1 text-xs font-medium transition-colors ${
                     days === d
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary text-on-primary'
                       : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
                   }`}
                 >

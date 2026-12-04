@@ -10,6 +10,7 @@ import { adminApi } from '../../api/index';
 import { logger } from '../../lib/logger';
 import { useAuthStore } from '../../store/authStore';
 import NavIcon from './NavIcon';
+import ThemeSwitch from './ThemeSwitch';
 import { buildVisibleNavGroups, findActiveHref, findGroup } from './navigation.utils';
 import { useCollapsedGroups } from './useCollapsedGroups';
 
@@ -57,7 +58,7 @@ export default function Sidebar() {
       <div className="border-b border-chrome-border px-5 py-5">
         <div className="flex items-center gap-3">
           <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary">
-            <span className="text-base font-black leading-none text-white">C</span>
+            <span className="text-base font-black leading-none text-on-primary">C</span>
           </div>
           <div>
             <div className="text-sm font-bold leading-tight tracking-wide text-white">Civic</div>
@@ -104,7 +105,7 @@ export default function Sidebar() {
                           aria-current={isActive ? 'page' : undefined}
                           className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-[var(--duration-short-2)] ${
                             isActive
-                              ? 'bg-primary text-white shadow-sm'
+                              ? 'bg-primary text-on-primary shadow-sm'
                               : 'text-chrome-ink hover:bg-chrome-hover hover:text-white'
                           }`}
                         >
@@ -127,7 +128,7 @@ export default function Sidebar() {
           className="group mb-3 flex items-center gap-3 rounded-control px-1 py-1 transition-colors hover:bg-chrome-hover"
         >
           <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-hover">
-            <span className="text-sm font-bold text-white">
+            <span className="text-sm font-bold text-on-primary">
               {user?.name?.charAt(0)?.toUpperCase() || 'A'}
             </span>
           </div>
@@ -154,6 +155,7 @@ export default function Sidebar() {
             )}
           </div>
         </Link>
+        <ThemeSwitch />
         <button
           type="button"
           onClick={handleLogout}

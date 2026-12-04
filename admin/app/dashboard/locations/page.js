@@ -407,7 +407,7 @@ export default function LocationsPage() {
         {user?.role === 'admin' && (
           <button
             onClick={() => openAdd('district', null, null)}
-            className="px-4 py-2 bg-primary text-white text-sm font-semibold rounded-lg hover:bg-primary-hover"
+            className="px-4 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover"
           >
             + Add District
           </button>

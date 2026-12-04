@@ -68,7 +68,7 @@ function ProfileInfo() {
       {/* Avatar + role */}
       <div className="flex items-center gap-4 mb-6 pb-6 border-b border-divider">
         <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-          <span className="text-white text-2xl font-black">
+          <span className="text-on-primary text-2xl font-black">
             {user?.name?.charAt(0)?.toUpperCase() || 'A'}
           </span>
         </div>
@@ -212,7 +212,7 @@ function ChangePhone() {
           <button
             type="submit"
             disabled={loading}
-            className="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
+            className="px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
           >
             {loading ? 'Sending OTP…' : 'Send OTP'}
           </button>
@@ -243,7 +243,7 @@ function ChangePhone() {
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 bg-primary text-white text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
+              className="px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
             >
               {loading ? 'Verifying…' : 'Verify & Save'}
             </button>

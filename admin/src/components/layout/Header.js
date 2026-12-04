@@ -85,7 +85,7 @@ export default function Header() {
         {user && (
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-              <span className="text-white text-xs font-bold">{user.name?.charAt(0)?.toUpperCase() || 'A'}</span>
+              <span className="text-on-primary text-xs font-bold">{user.name?.charAt(0)?.toUpperCase() || 'A'}</span>
             </div>
             <span className="text-xs font-medium text-ink-muted hidden lg:block truncate max-w-28">{user.name}</span>
           </div>
