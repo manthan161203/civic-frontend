@@ -27,7 +27,7 @@ import { workersApi } from '../../../api/workers';
 import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
-import { issuesApi } from '../api';
+import { issuesApi } from '../issues.api';
 
 export type CommentThread = IssueCommentResponse & { replies?: IssueCommentResponse[] };
 export type CommentsLoadError = 'forbidden' | 'failed';

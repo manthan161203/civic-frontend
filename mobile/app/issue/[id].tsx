@@ -25,7 +25,7 @@ import ErrorState from '../../src/components/ErrorState';
 import ActionBar from '../../src/features/issues/detail/ActionBar';
 import CommentsSection from '../../src/features/issues/detail/CommentsSection';
 import ComplaintModal from '../../src/features/issues/detail/ComplaintModal';
-import { detailStyles } from '../../src/features/issues/detail/detailStyles';
+import { detailStyles } from '../../src/features/issues/detail/issueDetail.styles';
 import DisputeModal from '../../src/features/issues/detail/DisputeModal';
 import FlagModal from '../../src/features/issues/detail/FlagModal';
 import IssueHeader from '../../src/features/issues/detail/IssueHeader';

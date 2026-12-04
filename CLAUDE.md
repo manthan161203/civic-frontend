@@ -124,10 +124,10 @@ package.json               npm workspaces: admin, mobile, packages/*  (one lockf
 packages/api-types/        generated types (unchanged role)
 packages/api-client/       TS: axios core, pluggable token storage, envelope unwrap, refresh, ApiError
 packages/domain/           TS: status/priority/role labels and colors, phone + email validation, dates
-admin/src/features/<domain>/   api.ts, queries.ts (query keys), components/, hooks/
+admin/src/features/<domain>/   <domain>.api.ts, <domain>.queries.ts (query keys + hooks), components/, hooks/
 admin/src/shared/              ui primitives, lib
 admin/app/**/page.tsx          thin: renders a feature screen
-mobile/src/features/<domain>/  api.ts, hooks/, components/
+mobile/src/features/<domain>/  <domain>.api.ts, hooks/, components/
 mobile/app/**                  thin expo-router files
 ```
 

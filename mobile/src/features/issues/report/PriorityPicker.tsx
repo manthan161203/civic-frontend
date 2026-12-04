@@ -3,7 +3,7 @@
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { IssuePriority } from '@civic/api-types';
 
-import { reportStyles } from './reportStyles';
+import { reportStyles } from './issueReport.styles';
 
 const PRIORITIES: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
 

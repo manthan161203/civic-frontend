@@ -6,7 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from 'expo-router';
 import { announcementsApi } from '../../src/api/announcements';
-import { locationsApi } from '../../src/features/locations/api';
+import { locationsApi } from '../../src/features/locations/locations.api';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';

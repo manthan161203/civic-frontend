@@ -4,7 +4,7 @@ import {
   StyleSheet, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { authApi } from '../../src/features/auth/api';
+import { authApi } from '../../src/features/auth/auth.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';

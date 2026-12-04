@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormProvider } from 'react-hook-form';
 
-import { authApi } from '@/features/auth/api';
+import { authApi } from '@/features/auth/auth.api';
 import { useApiForm } from '@/hooks/useApiForm';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';

@@ -5,7 +5,7 @@ import { FormProvider } from 'react-hook-form';
 
 import { adminApi } from '@/api/index';
 import { creatableRoles, scopeFieldsFor } from '@/api/scopeFilter';
-import { useLocationCascade } from '@/features/locations/hooks';
+import { useLocationCascade } from '@/features/locations/locations.queries';
 import { useApiForm } from '@/hooks/useApiForm';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';

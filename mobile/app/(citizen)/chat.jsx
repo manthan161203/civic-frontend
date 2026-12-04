@@ -7,7 +7,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { chatApi } from '../../src/api/chat';
-import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 
 // Pre-defined suggestion chips shown before any conversation starts

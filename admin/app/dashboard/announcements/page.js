@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { adminApi } from '../../../src/api/index';
-import { useLocationCascade } from '@/features/locations/hooks';
+import { useLocationCascade } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';

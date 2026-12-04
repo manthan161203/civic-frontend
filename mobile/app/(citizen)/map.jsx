@@ -5,7 +5,7 @@ const WebMap = lazy(() => import('../../src/components/WebMap'));
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { logger } from '../../src/utils/logger';
 import { getErrorMessage } from '@civic/api-client';

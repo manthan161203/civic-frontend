@@ -18,7 +18,7 @@ import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
 import { useLocationTree } from '../locations/useLocationTree';
-import { profileApi } from './api';
+import { profileApi } from './profile.api';
 import ProfileSheet, { fieldStyles } from './ProfileSheet';
 
 const LANGUAGE_OPTIONS = [

@@ -8,7 +8,7 @@
  * @jest-environment jsdom
  */
 
-import { profileApi } from '@/features/profile/api';
+import { profileApi } from '@/features/profile/profile.api';
 import { tokens } from '@/api/http';
 import { useAuthStore } from '@/store/authStore';
 

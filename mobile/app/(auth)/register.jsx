@@ -9,7 +9,7 @@ import LoadingButton from '../../src/components/LoadingButton';
 import CivicLogo from '../../src/components/CivicLogo';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
-import { authApi } from '../../src/features/auth/api';
+import { authApi } from '../../src/features/auth/auth.api';
 import { isValidEmail } from '@civic/domain';
 import { getErrorMessage } from '@civic/api-client';
 

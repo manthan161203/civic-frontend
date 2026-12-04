@@ -12,7 +12,7 @@ import { notify, notifyError } from '../../lib/notify';
 import AddressPicker, { type PickedPoint } from '../locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
 import { useLocationTree } from '../locations/useLocationTree';
-import { profileApi } from './api';
+import { profileApi } from './profile.api';
 import ProfileSheet, { fieldStyles } from './ProfileSheet';
 
 interface HomeLocationModalProps {

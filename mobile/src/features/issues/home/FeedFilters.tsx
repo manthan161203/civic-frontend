@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { IssuePriority, IssueStatus } from '@civic/api-types';
 
 import { Colors, Radius, Spacing, Typography } from '../../../theme';
-import type { IssueSort } from '../api';
+import type { IssueSort } from '../issues.api';
 import type { FeedFilters as Filters } from './useHomeFeed';
 
 const STATUS_OPTIONS: { value: IssueStatus | null; label: string }[] = [

@@ -10,7 +10,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { ISSUE_TYPES, getIssueTypeLabel, type IssueType } from '@civic/domain';
 import type { CustomIssueTypeResponse } from '@civic/api-types';
 
-import { reportStyles } from './reportStyles';
+import { reportStyles } from './issueReport.styles';
 
 export interface IssueTypeChoice {
   issueType: IssueType;

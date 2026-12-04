@@ -8,7 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import AddressPicker from '../../locations/AddressPicker';
 import LocationCascadePicker from '../../locations/LocationCascadePicker';
-import { reportStyles } from './reportStyles';
+import { reportStyles } from './issueReport.styles';
 import type { useReportLocation } from './useReportLocation';
 
 interface ReportLocationProps {

@@ -15,7 +15,7 @@ import type { IssuePriority, IssueResponse, IssueStatus, WardHealthResponse } fr
 import { haptics } from '../../../lib/haptics';
 import { notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
-import { issuesApi, type IssueSort } from '../api';
+import { issuesApi, type IssueSort } from '../issues.api';
 
 export interface FeedFilters {
   status: IssueStatus | null;

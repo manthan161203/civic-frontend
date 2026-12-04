@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
-import { profileApi } from '../../src/features/profile/api';
+import { profileApi } from '../../src/features/profile/profile.api';
 import { isValidEmail } from '@civic/domain';
 import AddressPicker from '../../src/features/locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../../src/features/locations/LocationCascadePicker';

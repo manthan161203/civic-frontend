@@ -15,8 +15,8 @@ import type { IssueCreate, IssueResponse } from '@civic/api-types';
 import { ACTIONS, enqueue } from '../../../api/offlineQueue';
 import { notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
-import { issuesApi } from '../api';
-import { buildPhotoForm, type LocalPhoto } from '../photoForm';
+import { issuesApi } from '../issues.api';
+import { buildPhotoForm, type LocalPhoto } from '../photoForm.utils';
 
 const DUPLICATE_RADIUS_KM = 0.3;
 

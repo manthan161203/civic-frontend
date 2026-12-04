@@ -1,7 +1,7 @@
 'use client';
 import { create } from 'zustand';
-import { authApi } from '../features/auth/api';
-import { profileApi } from '../features/profile/api';
+import { authApi } from '../features/auth/auth.api';
+import { profileApi } from '../features/profile/profile.api';
 import { tokens } from '../api/http';
 import { toApiError } from '@civic/api-client';
 import { isAdminUser } from '../api/permissions';

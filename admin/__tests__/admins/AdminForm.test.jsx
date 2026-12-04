@@ -13,7 +13,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import AdminForm from '../../app/dashboard/admins/AdminForm';
 import { qk } from '@/api/queryKeys';
-import { locationsApi } from '@/features/locations/api';
+import { locationsApi } from '@/features/locations/locations.api';
 import { useAuthStore } from '@/store/authStore';
 
 const TREE = [

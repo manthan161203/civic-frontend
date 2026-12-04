@@ -6,7 +6,7 @@ import Svg, { Circle, Line, Path, Polyline, Rect } from 'react-native-svg';
 
 import { notify, notifyError } from '../../../lib/notify';
 import { compressImage } from '../../../utils/imageUtils';
-import { reportStyles } from './reportStyles';
+import { reportStyles } from './issueReport.styles';
 
 export const MAX_REPORT_PHOTOS = 3;
 
