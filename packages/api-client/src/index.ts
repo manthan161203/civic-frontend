@@ -1,4 +1,4 @@
-export { createApiClient } from './client';
+export { createApiClient, createRandomIdempotencyKey } from './client';
 export type { ApiClient, ApiClientHooks, ApiClientOptions, RequestOptions, TokenStorage } from './client';
 export { API_V1_PREFIX, isEnvelope, isVersionedUrl, unwrapBody } from './envelope';
 export type { Envelope, EnvelopeErrorDetail, Page } from './envelope';

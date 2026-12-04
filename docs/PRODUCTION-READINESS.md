@@ -186,8 +186,8 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       `expo-image`, dark mode, stack transitions; then TanStack Query and `FlashList`
 - [ ] `@civic/domain`: status and priority labels, `Intl` dates and relative time, phone
       normalisation (finishes the P3 item for moved features)
-- [ ] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`; the offline queue uses
-      its `client_id`
+- [x] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`, reused by its retries
+      (the offline queue posts to the legacy `/sync`, which already deduplicates by `client_id`)
 - [ ] Maps: MapLibre with OpenFreeMap tiles in admin and on mobile web (pickable), geocoding
       through the backend; native keeps `react-native-maps`
 - [ ] chat on `/api/v1/chat` (Gemini), redesigned; citizens ask about their own issues
