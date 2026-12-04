@@ -183,7 +183,7 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       `make tokens`, checked by `make tokens-check` in CI) and mobile (`useTheme()` in
       `mobile/src/theme/`). A Jest test holds every text pair to WCAG AA in both themes. Screens
       keep their colours until each is redesigned; admin dark values wait for its theme switch
-- [ ] Admin foundations, in three PRs:
+- [ ] Admin foundations, in four PRs:
   - [x] grouped, role-aware sidebar (asked for by the owner, 2026-12-04): seven groups, each
         tier sees only pages `canVisit` allows; `ROUTE_ROLES` aligned with the backend (SLA and
         Squads open to ward admins; the admin guide to every admin); the header names the group
@@ -191,8 +191,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         validated six-colour chart palette in ui-tokens; 43 `text-white` on fills and the
         decorative gradients moved to tokens; chart, toast and border hex replaced (left: the
         Google map styles, replaced by MapLibre, and the logo's brand colours)
-  - [ ] Motion, Base UI primitives, sonner, a cmdk command palette, skeletons, route
-        transitions, `next/image`
+  - [x] Motion (`LazyMotion`, reduced motion honoured), sonner toasts behind `addToast`, a cmdk
+        command palette (pages the admin may open, issue search), skeletons that wait 150 ms,
+        route transitions with React `<ViewTransition>`, `next/image` remote patterns
+  - [ ] Base UI under Dialog, Popover, Menu, Select, Tabs and Tooltip
 - [ ] Mobile foundations, in two PRs: Reanimated primitives, bottom sheets, haptics policy,
       `expo-image`, dark mode, stack transitions; then TanStack Query and `FlashList`
 - [ ] `@civic/domain`: status and priority labels, `Intl` dates and relative time, phone
