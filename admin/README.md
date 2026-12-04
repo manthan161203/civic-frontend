@@ -2,7 +2,7 @@
 
 The web console where state, district, taluka and ward admins manage issues, workers, citizens,
 sub-admins, announcements, geofences and the location hierarchy. Next.js 16 (App Router),
-React 19.2, TanStack Query, zustand and Tailwind v4.
+React 19.3, TanStack Query, zustand and Tailwind v4.
 
 ## Run it
 

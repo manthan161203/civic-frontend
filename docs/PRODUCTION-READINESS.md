@@ -176,7 +176,8 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 - [x] Expo SDK 54 → 56 (React 19.2.3 in both apps, React Native 0.85, icons on
       `@react-native-vector-icons/ionicons`, `expo-av` removed, Metro on Expo's workspace defaults;
       expo-doctor 20/22: the Hermes v1 regression waits for SDK 57, the voice library for the voice PR)
-- [ ] Expo SDK 56 → 58 (React 19.3 in both apps, RN 0.88, Next 16.5)
+- [x] Expo SDK 56 → 58 (React 19.3.0 in both apps, React Native 0.88, Next 16.5; SDK 57 fixed the
+      Hermes v1 memory regression; expo-doctor 19/20, the voice library waits for the voice PR)
 - [ ] `packages/ui-tokens`: one token source (colours light and dark, spacing, radii, type,
       elevation, motion) for the admin Tailwind theme (generated, with a drift check) and mobile
 - [ ] Admin foundations: Motion, Base UI primitives, sonner, a cmdk command palette, dark mode,

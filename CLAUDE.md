@@ -13,13 +13,13 @@ lockfile (`package-lock.json` at the root) and three packages:
 
 | Package | What | Stack |
 |---|---|---|
-| `admin/` | Web console for state, district, taluka and ward admins | Next.js 16 App Router, React 19.2, zustand, TanStack Query, Tailwind v4, Jest |
-| `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 56, expo-router, React Native 0.85 + react-native-web, zustand, expo-secure-store |
+| `admin/` | Web console for state, district, taluka and ward admins | Next.js 16.5 App Router, React 19.3, zustand, TanStack Query, Tailwind v4, Jest |
+| `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 58, expo-router, React Native 0.88 + react-native-web, zustand, expo-secure-store |
 | `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP core both apps build their client from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, rules and formats both apps share | TypeScript |
 
-Both apps pin React to exactly the version Expo's SDK needs (19.2.3 for SDK 56), and the
+Both apps pin React to exactly the version Expo's SDK needs (19.3.0 for SDK 58), and the
 workspace must hold a single React. Upgrade React only together with Expo.
 
 Both apps are plain JavaScript today and are moving to TypeScript. The roadmap and its checklist
@@ -217,6 +217,10 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
   current; they are rewritten in roadmap P6. The README files are kept current (rule 10).
 
 ## 10. Rule history
+
+- 2026-12-04: Expo SDK 58 (React Native 0.88, React 19.3.0 in both apps), Next 16.5. React's
+  `<ViewTransition>` is stable and Next 16.3+ needs no flag for it; Next's bundled docs moved to
+  `node_modules/next/dist/docs/app/` (no numbered folders).
 
 - 2026-12-04: Expo SDK 56 (React Native 0.85, React 19.2.3 in both apps); icons from
   `@react-native-vector-icons/ionicons`; mobile lint warns (not errors) on four React Compiler
