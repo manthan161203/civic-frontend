@@ -117,6 +117,9 @@ server first.
   `.set()`); photos render through `src/components/AppImage.tsx` (expo-image), never RN `Image`.
   Server data goes through TanStack Query (`src/lib/queryClient.ts`, hooks in
   `<domain>.queries.ts`); long lists use `src/components/AppList.tsx` (FlashList v2).
+  Maps: admin `src/components/map/CivicMap.tsx`, mobile `src/components/PlatformMap` (MapLibre on
+  web, react-native-maps on native); both load MapLibre's worker from `/maplibre/`, copied there
+  by `scripts/copy-maplibre-worker.mjs`. Geocoding only through `/api/v1/locations/geocode`.
   Admin has light, dark and system themes (`src/lib/theme.ts`, the switch in the sidebar): text on a
   solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
   `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
