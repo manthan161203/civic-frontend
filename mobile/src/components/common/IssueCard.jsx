@@ -1,15 +1,15 @@
 import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { getImageUrl } from '@civic/domain';
+import { BASE_URL } from '../../api/client';
 import { Colors, StatusColors, PriorityColors, Typography, Radius, Spacing, Shadow } from '../../theme';
 
 export default function IssueCard({ issue, onPress }) {
   const status = StatusColors[issue.status] || StatusColors.open;
   const priority = PriorityColors[issue.priority] || PriorityColors.medium;
-  let photo = issue.before_photos?.[0] ?? null;
-  if (photo && !photo.startsWith('http')) {
-    const baseUrl = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
-    photo = `${baseUrl}${photo.startsWith('/') ? '' : '/'}${photo}`;
-  }
+  // The configured API URL, not EXPO_PUBLIC_API_URL read raw: that skipped
+  // the per-environment fallback, so a local photo pointed at localhost on a phone.
+  const photo = getImageUrl(issue.before_photos?.[0], BASE_URL);
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.7}>

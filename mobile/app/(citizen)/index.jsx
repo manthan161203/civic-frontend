@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
 import { profileApi } from '../../src/features/profile/api';
 import { toApiError } from '@civic/api-client';
 import { useAuthStore } from '../../src/store/authStore';
@@ -119,8 +119,7 @@ export default function HomeScreen() {
   const fetchWardHealth = useCallback(async () => {
     if (!user?.ward) return;
     try {
-      const { data } = await issuesApi.wardHealth(user.ward);
-      setWardHealth(data);
+      setWardHealth(await issuesApi.getWardHealth(user.ward));
     } catch {
       // Genuinely non-essential: the banner is supplementary and its absence
       // is not worth an error state over the whole feed.
@@ -137,8 +136,7 @@ export default function HomeScreen() {
         if (priority !== 'all') params.priority = priority;
         if (sort !== 'newest') params.sort = sort;
 
-        const { data } = await issuesApi.list(params);
-        const items = data.items || data;
+        const { items } = await issuesApi.list(params);
 
         setIssues((prev) => (reset ? items : [...prev, ...items]));
         setPage(reset ? 2 : p + 1);
@@ -157,8 +155,8 @@ export default function HomeScreen() {
 
   const fetchFollowing = useCallback(async () => {
     try {
-      const { data } = await issuesApi.following({ page: 1, size: 50 });
-      setFollowing(data.items || data);
+      const { items } = await issuesApi.listFollowing({ page: 1, size: 50 });
+      setFollowing(items);
     } catch (err) {
       logger.warn('HomeScreen', `Following list failed: ${toApiError(err).message}`);
     }
@@ -205,8 +203,8 @@ export default function HomeScreen() {
       return;
     }
     try {
-      const { data } = await issuesApi.search({ q: search, page: 1, size: 20 });
-      setIssues(data.items || data);
+      const { items } = await issuesApi.search(search.trim(), { page: 1, size: 20 });
+      setIssues(items);
       setHasMore(false);
       setError(null);
     } catch (err) {
@@ -241,7 +239,7 @@ export default function HomeScreen() {
         longitude = loc.coords.longitude;
       }
 
-      const { data } = await issuesApi.create({
+      const created = await issuesApi.report({
         issue_type: 'other',
         description: 'EMERGENCY SOS — Citizen reported an immediate hazard at this location.',
         latitude,
@@ -251,7 +249,7 @@ export default function HomeScreen() {
         is_sos: true,
       });
 
-      logger.info('SOS', `SOS issue created: ${data?.id}`);
+      logger.info('SOS', `SOS issue created: ${created.id}`);
       haptics.success();
       addToast('Emergency reported. Nearby citizens and admins have been alerted.', 'success', 5000);
       loadAll();

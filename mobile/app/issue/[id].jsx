@@ -6,9 +6,11 @@ import {
 } from 'react-native';
 import { useLocalSearchParams, useNavigation, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi as legacyIssuesApi } from '../../src/api/issues';
 import { workersApi } from '../../src/api/workers';
 import { BASE_URL } from '../../src/api/client';
+import { getImageUrl } from '@civic/domain';
 import { useAuthStore } from '../../src/store/authStore';
 import { formatDate, formatDateTime } from '../../src/utils/dateUtils';
 import { logger } from '../../src/utils/logger';
@@ -461,19 +463,18 @@ export default function IssueDetailScreen() {
 
   const load = async () => {
     try {
-      const [issueRes, timelineRes] = await Promise.all([
+      const [issueData, timelineEvents] = await Promise.all([
         issuesApi.get(id),
         issuesApi.getTimeline(id),
       ]);
-      const issueData = issueRes.data;
       setIssue(issueData);
       setUpvoted(issueData.user_upvoted ?? false);
-      setTimeline(timelineRes.data.items || timelineRes.data);
+      setTimeline(timelineEvents);
       navigation.setOptions({ title: issueData.issue_type?.replace('_', ' ') || 'Issue Details' });
 
       // Check bookmark status
       try {
-        const { data: bookmarks } = await issuesApi.getBookmarks({ page: 1, size: 100 });
+        const { data: bookmarks } = await legacyIssuesApi.getBookmarks({ page: 1, size: 100 });
         const list = bookmarks.items || bookmarks;
         setBookmarked(list.some((b) => b.issue_id === id));
       } catch { setBookmarked(false); }
@@ -481,14 +482,14 @@ export default function IssueDetailScreen() {
       // Check if survey already submitted (for resolved issues)
       if (['resolved', 'closed'].includes(issueData.status)) {
         try {
-          const { data: survey } = await issuesApi.getSurvey(id);
+          const { data: survey } = await legacyIssuesApi.getSurvey(id);
           setSurveyData(survey);
         } catch { setSurveyData(null); }
       }
 
       // Comments
       try {
-        const commentsRes = await issuesApi.getComments(id);
+        const commentsRes = await legacyIssuesApi.getComments(id);
         setComments(commentsRes.data.items || commentsRes.data);
         setCommentsError(null);
       } catch (commentsLoadError) {
@@ -506,10 +507,10 @@ export default function IssueDetailScreen() {
   const handleUpvote = async () => {
     try {
       if (upvoted) {
-        await issuesApi.removeUpvote(id);
+        await legacyIssuesApi.removeUpvote(id);
         setIssue((prev) => ({ ...prev, upvote_count: (prev.upvote_count || 1) - 1 }));
       } else {
-        await issuesApi.upvote(id);
+        await legacyIssuesApi.upvote(id);
         setIssue((prev) => ({ ...prev, upvote_count: (prev.upvote_count || 0) + 1 }));
       }
       setUpvoted(!upvoted);
@@ -522,10 +523,10 @@ export default function IssueDetailScreen() {
     setBookmarkLoading(true);
     try {
       if (bookmarked) {
-        await issuesApi.removeBookmark(id);
+        await legacyIssuesApi.removeBookmark(id);
         setBookmarked(false);
       } else {
-        await issuesApi.bookmark(id);
+        await legacyIssuesApi.bookmark(id);
         setBookmarked(true);
       }
     } catch (err) {
@@ -538,7 +539,7 @@ export default function IssueDetailScreen() {
     if (!comment.trim()) return;
     setPosting(true);
     try {
-      const { data } = await issuesApi.addComment(id, comment.trim(), replyingTo?.id ?? null);
+      const { data } = await legacyIssuesApi.addComment(id, comment.trim(), replyingTo?.id ?? null);
       if (replyingTo) {
         setComments((prev) =>
           prev.map((c) =>
@@ -564,7 +565,7 @@ export default function IssueDetailScreen() {
 
   const handleFlag = async (reason, details) => {
     try {
-      await issuesApi.flag(id, reason, details);
+      await legacyIssuesApi.flag(id, reason, details);
       notify.success('Reported. Our team will review it.');
     } catch (err) {
       notifyError(err, 'Could not submit that report.');
@@ -585,7 +586,7 @@ export default function IssueDetailScreen() {
 
   const handleDispute = async (reason) => {
     try {
-      await issuesApi.createDispute(id, reason);
+      await legacyIssuesApi.createDispute(id, reason);
       notify.success('Dispute filed. The issue is reopened for review.', 5000);
       await load();
     } catch (err) {
@@ -595,7 +596,7 @@ export default function IssueDetailScreen() {
 
   const handleSurvey = async (data) => {
     try {
-      const { data: survey } = await issuesApi.submitSurvey(id, data);
+      const { data: survey } = await legacyIssuesApi.submitSurvey(id, data);
       setSurveyData(survey);
       notify.success('Thanks — your feedback helps.');
     } catch (err) {
@@ -626,7 +627,7 @@ export default function IssueDetailScreen() {
     if (!ok) return;
 
     try {
-      await issuesApi.deleteComment(id, commentId);
+      await legacyIssuesApi.deleteComment(id, commentId);
       setComments((prev) => {
         const withoutTop = prev.filter((c) => c.id !== commentId);
         return withoutTop.map((c) => ({
@@ -643,8 +644,8 @@ export default function IssueDetailScreen() {
   const handleRate = async (rating) => {
     setRatingSubmitting(true);
     try {
-      const { data } = await issuesApi.update(id, { citizen_rating: rating });
-      setIssue((prev) => ({ ...prev, citizen_rating: data.citizen_rating ?? rating }));
+      const updated = await issuesApi.update(id, { citizen_rating: rating });
+      setIssue((prev) => ({ ...prev, citizen_rating: updated.citizen_rating ?? rating }));
 
       if (rating === 1) {
         await issuesApi.reopen(id);
@@ -681,15 +682,8 @@ export default function IssueDetailScreen() {
   }
 
   const status = STATUS_COLORS[issue.status] || STATUS_COLORS.open;
-  let beforePhoto = issue.before_photos?.[0] ?? null;
-  let afterPhoto = issue.after_photos?.[0] ?? null;
-
-  if (beforePhoto && !beforePhoto.startsWith('http')) {
-    beforePhoto = `${BASE_URL}${beforePhoto.startsWith('/') ? '' : '/'}${beforePhoto}`;
-  }
-  if (afterPhoto && !afterPhoto.startsWith('http')) {
-    afterPhoto = `${BASE_URL}${afterPhoto.startsWith('/') ? '' : '/'}${afterPhoto}`;
-  }
+  const beforePhoto = getImageUrl(issue.before_photos?.[0], BASE_URL);
+  const afterPhoto = getImageUrl(issue.after_photos?.[0], BASE_URL);
 
   const isReporter = user?.id === issue.reporter_id;
   const isResolved = issue.status === 'resolved' || issue.status === 'closed';

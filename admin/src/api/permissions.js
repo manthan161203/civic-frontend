@@ -83,7 +83,7 @@ export function canCall(user, endpoint) {
  * 403 for a worker outside their ward, because jurisdiction scoping happens
  * inside the handler and cannot be predicted from here.
  */
-const CAPABILITY_ENDPOINTS = {
+export const CAPABILITY_ENDPOINTS = {
   manageAdmins: 'POST /admin/admins',
   changeUserRole: 'PATCH /admin/users/{user_id}/role',
   deleteUser: 'DELETE /admin/users/{user_id}',
@@ -98,7 +98,7 @@ const CAPABILITY_ENDPOINTS = {
   manageDistricts: 'POST /locations/districts',
   manageTalukas: 'POST /locations/districts/{district_id}/talukas',
   manageWards: 'POST /locations/talukas/{taluka_id}/wards',
-  viewSla: 'GET /issues/sla/dashboard',
+  viewSla: 'GET /api/v1/issues/sla/dashboard',
   viewIntegrity: 'GET /health/integrity',
 };
 

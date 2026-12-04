@@ -382,13 +382,6 @@ export const adminApi = {
   /** @param {string} issueId */
   getSquad: (issueId) => wrap(get(`/admin/squads/${issueId}`)),
 
-  /* ── SLA ─────────────────────────────────────────────────────────────── */
-
-  getSLADashboard: () => wrap(get('/issues/sla/dashboard')),
-
-  /** @param {string} id */
-  getSLAIssueDetail: (id) => wrap(get(`/issues/sla/${id}`)),
-
   /* ── Notifications ───────────────────────────────────────────────────── */
 
   /**

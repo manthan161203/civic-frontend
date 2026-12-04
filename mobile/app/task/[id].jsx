@@ -9,8 +9,10 @@ import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
 import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { workersApi } from '../../src/api/workers';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
+import { issuesApi as legacyIssuesApi } from '../../src/api/issues';
 import { BASE_URL } from '../../src/api/client';
+import { getImageUrl } from '@civic/domain';
 import { formatDateTime } from '../../src/utils/dateUtils';
 import { compressImage } from '../../src/utils/imageUtils';
 import { ListSkeleton } from '../../src/components/Skeleton';
@@ -44,15 +46,15 @@ export default function TaskDetailScreen() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [issueRes, commentsRes] = await Promise.all([
+      const [loadedIssue, commentsRes] = await Promise.all([
         issuesApi.get(id),
-        issuesApi.getComments(id),
+        legacyIssuesApi.getComments(id),
       ]);
       const allComments = commentsRes.data.items || commentsRes.data;
-      setIssue(issueRes.data);
+      setIssue(loadedIssue);
       setNotes(allComments.filter((c) => c.is_internal));
       setLoadError(null);
-      navigation.setOptions({ title: issueRes.data.issue_type?.replace('_', ' ') || 'Task' });
+      navigation.setOptions({ title: loadedIssue.issue_type?.replace('_', ' ') || 'Task' });
     } catch (err) {
       // Kept in state rather than announced and forgotten: a worker standing at
       // the site needs the retry button, not a dismissed alert.
@@ -62,7 +64,7 @@ export default function TaskDetailScreen() {
 
   const loadNotes = useCallback(async () => {
     try {
-      const { data } = await issuesApi.getComments(id);
+      const { data } = await legacyIssuesApi.getComments(id);
       const all = data.items || data;
       setNotes(all.filter((c) => c.is_internal));
     } catch {}
@@ -153,7 +155,7 @@ export default function TaskDetailScreen() {
     setNotesLoading(true);
     try {
       const { queued } = await runOrQueue(
-        () => issuesApi.addComment(id, body, null, true), // is_internal=true
+        () => legacyIssuesApi.addComment(id, body, null, true), // is_internal=true
         ACTIONS.ADD_NOTE,
         // The backend's _sync_add_note reads `payload["notes"]` (plural) and
         // 400s on anything else. Note the replay is NOT equivalent to the
@@ -225,10 +227,7 @@ export default function TaskDetailScreen() {
     );
   }
 
-  const photo = issue.before_photos?.[0] ?? null;
-  const photoUri = photo
-    ? (photo.startsWith('http') ? photo : `${BASE_URL}${photo.startsWith('/') ? '' : '/'}${photo}`)
-    : null;
+  const photoUri = getImageUrl(issue.before_photos?.[0], BASE_URL);
   const priorityColor = PRIORITY_COLOR[issue.priority] || '#9ca3af';
   const isActive = ['assigned', 'in_progress'].includes(issue.status);
 

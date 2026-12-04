@@ -9,7 +9,7 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import Svg, { Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
 import { useRouter } from 'expo-router';
-import { issuesApi } from '../../src/api/issues';
+import { issuesApi } from '../../src/features/issues/api';
 import { locationsApi } from '../../src/features/locations/api';
 import { reverseGeocode } from '../../src/utils/geocode';
 import MapView, { Marker } from '../../src/components/PlatformMap';
@@ -242,12 +242,12 @@ export default function ReportScreen() {
 
     // --- Duplicate detection: check for nearby issues of the same type ---
     try {
-      const { data: nearbyData } = await issuesApi.nearby({
-        lat: location.latitude,
-        lng: location.longitude,
-        radius_km: 0.3,
+      const nearbyIssues = await issuesApi.listNearby({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm: 0.3,
       });
-      const nearby = (nearbyData.items || nearbyData || []).filter(
+      const nearby = nearbyIssues.filter(
         (i) => i.issue_type === issueType && i.status !== 'resolved'
       );
       if (nearby.length > 0) {
@@ -324,7 +324,7 @@ export default function ReportScreen() {
     }
 
     try {
-      const { data } = await issuesApi.create(issuePayload);
+      const created = await issuesApi.report(issuePayload);
 
       // Upload photos
       for (const photo of photos) {
@@ -334,7 +334,7 @@ export default function ReportScreen() {
           name: 'photo.jpg',
           type: 'image/jpeg',
         });
-        await issuesApi.uploadPhoto(data.id, form);
+        await issuesApi.addPhotos(created.id, form);
       }
 
       /*
@@ -351,7 +351,7 @@ export default function ReportScreen() {
        */
       notify.success('Reported. Thank you.');
       resetForm();
-      router.replace(`/issue/${data.id}`);
+      router.replace(`/issue/${created.id}`);
     } catch (err) {
       const apiError = toApiError(err);
 

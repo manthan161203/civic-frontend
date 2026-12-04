@@ -1,10 +1,8 @@
 /**
- * Issue endpoints.
+ * Issue comments, upvotes, flags, bookmarks, disputes and surveys: the legacy
+ * paths, until their roadmap items move them. Reporting, reading and changing
+ * issues is in `src/features/issues/api.ts` on `/api/v1/issues`.
  *
- * @typedef {import('@civic/api-types').IssueCreate} IssueCreate
- * @typedef {import('@civic/api-types').IssueUpdate} IssueUpdate
- * @typedef {import('@civic/api-types').IssueResponse} IssueResponse
- * @typedef {import('@civic/api-types').IssueListResponse} IssueListResponse
  * @typedef {import('@civic/api-types').IssueCommentCreate} IssueCommentCreate
  * @typedef {import('@civic/api-types').IssueCommentResponse} IssueCommentResponse
  * @typedef {import('@civic/api-types').SurveyCreate} SurveyCreate
@@ -16,36 +14,6 @@
 import api from './client';
 
 export const issuesApi = {
-  /** @param {IssueCreate} data @returns {Promise<{ data: IssueResponse }>} */
-  create: (data) => api.post('/issues', data),
-  /**
-   * @param {{ page?: number, size?: number, status?: string, issue_type?: string,
-   *           ward?: string, priority?: string, sort?: string }} [params]
-   * @returns {Promise<{ data: IssueListResponse }>}
-   */
-  list: (params) => api.get('/issues', { params }),
-  following: (params) => api.get('/issues/following', { params }),
-  /** @param {string} id @returns {Promise<{ data: IssueResponse }>} */
-  get: (id) => api.get(`/issues/${id}`),
-  /**
-   * Citizens may only set `citizen_rating`, and only on their own resolved
-   * issue. `status`/`resolution_notes` need worker or admin; anything else a
-   * citizen sends is ignored without an error.
-   * @param {string} id @param {IssueUpdate} data
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  update: (id, data) => api.patch(`/issues/${id}`, data),
-  nearby: (params) => api.get('/issues/nearby', { params }),
-  search: (params) => api.get('/issues/search', { params }),
-  getTimeline: (id) => api.get(`/issues/${id}/timeline`),
-  reopen: (id) => api.post(`/issues/${id}/reopen`),
-  // Photos — multipart
-  uploadPhoto: (id, formData, photoType = 'before') =>
-    api.post(`/issues/${id}/photos?photo_type=${photoType}`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    }),
-  deletePhoto: (id, url, photo_type) =>
-    api.delete(`/issues/${id}/photos`, { params: { url, photo_type } }),
   // Comments
   getComments: (id) => api.get(`/issues/${id}/comments`),
   /**

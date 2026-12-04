@@ -970,7 +970,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "POST /api/v1/issues": {
@@ -978,7 +980,9 @@ export const ENDPOINT_ACCESS = {
       "citizen",
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/following": {
@@ -990,7 +994,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/nearby": {
@@ -1002,7 +1008,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/search": {
@@ -1014,7 +1022,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/sla/dashboard": {
@@ -1024,7 +1034,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/sla/{issue_id}": {
@@ -1046,7 +1058,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/{issue_id}": {
@@ -1058,7 +1072,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "PATCH /api/v1/issues/{issue_id}": {
@@ -1070,7 +1086,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "DELETE /api/v1/issues/{issue_id}/photos": {
@@ -1082,7 +1100,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "POST /api/v1/issues/{issue_id}/photos": {
@@ -1094,7 +1114,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "POST /api/v1/issues/{issue_id}/reopen": {
@@ -1106,7 +1128,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/{issue_id}/timeline": {
@@ -1118,7 +1142,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/issues"
   },
   "GET /api/v1/locations/districts": {
@@ -1612,9 +1638,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "POST /issues": {
@@ -1622,9 +1646,7 @@ export const ENDPOINT_ACCESS = {
       "citizen",
       "admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "GET /issues/custom-types": {
@@ -1650,9 +1672,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "GET /issues/nearby": {
@@ -1664,9 +1684,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "GET /issues/search": {
@@ -1678,9 +1696,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "GET /issues/sla/dashboard": {
@@ -1690,9 +1706,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "GET /issues/sla/{issue_id}": {
@@ -1702,9 +1716,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "POST /issues/transcribe": {
@@ -1742,9 +1754,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "PATCH /issues/{issue_id}": {
@@ -1756,9 +1766,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "DELETE /issues/{issue_id}/bookmark": {
@@ -1888,9 +1896,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "POST /issues/{issue_id}/photos": {
@@ -1902,9 +1908,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "POST /issues/{issue_id}/reopen": {
@@ -1916,9 +1920,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "GET /issues/{issue_id}/survey": {
@@ -1954,9 +1956,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "issues"
   },
   "DELETE /issues/{issue_id}/upvote": {
