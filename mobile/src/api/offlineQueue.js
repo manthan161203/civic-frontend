@@ -192,16 +192,11 @@ async function uploadDeferredPhotos(queue, results) {
     if (!result?.resource_id) continue;
 
     const { issuesApi } = await import('../features/issues/api');
+    const { buildPhotoForm } = await import('../features/issues/photoForm');
 
     for (const photo of photos) {
       try {
-        const form = new FormData();
-        form.append('photos', {
-          uri: photo.uri,
-          name: photo.name ?? 'photo.jpg',
-          type: photo.type ?? 'image/jpeg',
-        });
-        await issuesApi.addPhotos(result.resource_id, form, 'before');
+        await issuesApi.addPhotos(result.resource_id, await buildPhotoForm([photo]), 'before');
         uploaded += 1;
       } catch (error) {
         // The local file may be gone — the OS clears the camera cache freely,

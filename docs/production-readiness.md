@@ -111,11 +111,11 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
       `AddressPicker` (profile and setup; `report.jsx` keeps its own until the issues PR).
 - [x] auth and profile: both apps on `/api/v1/auth` and `/api/v1/me`; mobile `(citizen)/profile.jsx`
       (1683 lines) split into `src/features/profile` sheets and tabs (368 lines left).
-- [ ] issues core: both apps on `/api/v1/issues` (done: `src/features/issues/api.ts`; mobile home,
-      map, report, issue, task, chat and the offline queue; the admin SLA page). Still to do:
-      mobile `issue/[id].jsx` (1172) into modals plus a `useIssueActions` hook;
-      `report.jsx` (969), with a `KeyboardAvoidingView`; `(citizen)/index.jsx` (794) with a
-      `useHomeFeed` hook.
+- [x] issues core: both apps on `/api/v1/issues` (`src/features/issues/api.ts`; the admin SLA page).
+      Mobile `issue/[id]` (1189), `report` (967) and `(citizen)/index` (794) are TypeScript screens
+      over `src/features/issues/{detail,report,home}`, with `useIssueDetail`, `useReportLocation`,
+      `useReportSubmission` and `useHomeFeed`; the report screen uses the shared `AddressPicker` and
+      location cascade.
 - [ ] issue feedback: votes, flags, disputes, surveys, bookmarks, custom types.
 - [ ] workers and tasks: `(worker)/tasks`, `task/[id]`, `shifts`, and one GPS ping instead of two.
 - [ ] notifications, announcements, rewards: share `performance` between citizen and worker (today
