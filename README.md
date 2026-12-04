@@ -59,6 +59,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #16 | `feat/v1-issues` | Issues on `/api/v1` in both apps; photos through `getImageUrl`; reports no longer fail on department-named types or custom types |
 | #15 | `chore/api-types-issues` | API types regenerated for `/api/v1/issues` (reads and writes) |
 | #14 | `fix/mobile-phone-change` | The phone number changes only through a code sent to the new number |
 | #13 | `feat/v1-auth` | Auth and profile on `/api/v1`; mobile profile split into sheets; shared cascade and address pickers; four bug fixes |
