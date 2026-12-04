@@ -235,7 +235,12 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         the Leaflet web map and `leaflet`/`react-leaflet` are gone; address search and reverse
         lookups go through the backend instead of Google's API with the public key; native
         keeps react-native-maps. The worker copy script now lives at the repository root
-- [ ] chat on `/api/v1/chat` (Gemini), redesigned; citizens ask about their own issues
+- [x] chat on `/api/v1/chat` (Gemini), redesigned; citizens ask about their own issues:
+      `src/features/chat` (TypeScript) on the Civic Clear tokens, suggestion chips, an issue
+      context bar, a typing indicator that holds still under reduced motion, plain messages for
+      the daily limit (429), no connection and an unavailable assistant, and "Send again";
+      the old `/chat` callers (`src/api/chat.js`, the unused `workersApi.chat`) are gone.
+      `useTheme()` stays light on every platform until `userInterfaceStyle` turns dark mode on
 - [ ] voice input recorded with `expo-audio` and transcribed by the backend (Gemini); remove
       `@react-native-voice/voice`
 - [ ] issue feedback, in two PRs: comments, votes, flags, bookmarks (optimistic, `user_bookmarked`
