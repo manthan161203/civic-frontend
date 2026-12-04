@@ -137,6 +137,220 @@
         "title": "AdminSetupRequest",
         "type": "object"
       },
+      "ApiResponse_DistrictResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DistrictResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[DistrictResponse]",
+        "type": "object"
+      },
+      "ApiResponse_NoneType_": {
+        "properties": {
+          "data": {
+            "title": "Data",
+            "type": "null"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[NoneType]",
+        "type": "object"
+      },
+      "ApiResponse_TalukaResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TalukaResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[TalukaResponse]",
+        "type": "object"
+      },
+      "ApiResponse_Union_NearestWardResponse__NoneType__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NearestWardResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[Union[NearestWardResponse, NoneType]]",
+        "type": "object"
+      },
+      "ApiResponse_WardResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WardResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WardResponse]",
+        "type": "object"
+      },
       "ApiResponse_dict_": {
         "properties": {
           "data": {
@@ -181,6 +395,246 @@
           }
         },
         "title": "ApiResponse[dict]",
+        "type": "object"
+      },
+      "ApiResponse_list_DistrictResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DistrictResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[DistrictResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_DistrictTreeResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DistrictTreeResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[DistrictTreeResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_LocationSuggestion__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LocationSuggestion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[LocationSuggestion]]",
+        "type": "object"
+      },
+      "ApiResponse_list_TalukaResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/TalukaResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[TalukaResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_WardResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WardResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[WardResponse]]",
         "type": "object"
       },
       "AssignWorker": {
@@ -1363,6 +1817,230 @@
           "updated_at"
         ],
         "title": "DisputeResponse",
+        "type": "object"
+      },
+      "DistrictCreateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "state_name": {
+            "default": "Gujarat",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "State Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "DistrictCreateRequest",
+        "type": "object"
+      },
+      "DistrictResponse": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "geocoded": {
+            "description": "True when the centroid is set, so distance-based routing works here.",
+            "readOnly": true,
+            "title": "Geocoded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state_name": {
+            "title": "State Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "centroid_lat",
+          "centroid_lon",
+          "state_name",
+          "geocoded"
+        ],
+        "title": "DistrictResponse",
+        "type": "object"
+      },
+      "DistrictTreeResponse": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "geocoded": {
+            "description": "True when the centroid is set, so distance-based routing works here.",
+            "readOnly": true,
+            "title": "Geocoded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "state_name": {
+            "title": "State Name",
+            "type": "string"
+          },
+          "talukas": {
+            "items": {
+              "$ref": "#/components/schemas/TalukaTreeResponse"
+            },
+            "title": "Talukas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "centroid_lat",
+          "centroid_lon",
+          "state_name",
+          "talukas",
+          "geocoded"
+        ],
+        "title": "DistrictTreeResponse",
+        "type": "object"
+      },
+      "DistrictUpdateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "state_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "State Name"
+          }
+        },
+        "title": "DistrictUpdateRequest",
         "type": "object"
       },
       "ErrorDetail": {
@@ -3207,6 +3885,102 @@
         "title": "LeaderboardEntry",
         "type": "object"
       },
+      "LocationLevel": {
+        "description": "One level of the district → taluka → ward hierarchy.",
+        "enum": [
+          "district",
+          "taluka",
+          "ward"
+        ],
+        "title": "LocationLevel",
+        "type": "string"
+      },
+      "LocationSuggestion": {
+        "description": "One autocomplete match, with its full path for display (\"Rajkot / Rajkot / Ward 1\").",
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/LocationLevel"
+          },
+          "ward_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Number"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "path"
+        ],
+        "title": "LocationSuggestion",
+        "type": "object"
+      },
       "LocationUpdate": {
         "description": "Request body for ``PUT /workers/location``.\n\nAttributes:\n    latitude: GPS latitude (-90 to +90).\n    longitude: GPS longitude (-180 to +180).",
         "properties": {
@@ -3230,6 +4004,36 @@
           "longitude"
         ],
         "title": "LocationUpdate",
+        "type": "object"
+      },
+      "NearestWardResponse": {
+        "properties": {
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "taluka_id": {
+            "format": "uuid",
+            "title": "Taluka Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "taluka_id",
+          "distance_km"
+        ],
+        "title": "NearestWardResponse",
         "type": "object"
       },
       "NotificationResponse": {
@@ -3952,6 +4756,212 @@
           "success"
         ],
         "title": "SyncResult",
+        "type": "object"
+      },
+      "TalukaCreateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "TalukaCreateRequest",
+        "type": "object"
+      },
+      "TalukaResponse": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "geocoded": {
+            "description": "True when the centroid is set, so distance-based routing works here.",
+            "readOnly": true,
+            "title": "Geocoded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "centroid_lat",
+          "centroid_lon",
+          "district_id",
+          "geocoded"
+        ],
+        "title": "TalukaResponse",
+        "type": "object"
+      },
+      "TalukaTreeResponse": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "district_id": {
+            "format": "uuid",
+            "title": "District Id",
+            "type": "string"
+          },
+          "geocoded": {
+            "description": "True when the centroid is set, so distance-based routing works here.",
+            "readOnly": true,
+            "title": "Geocoded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "wards": {
+            "items": {
+              "$ref": "#/components/schemas/WardResponse"
+            },
+            "title": "Wards",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "centroid_lat",
+          "centroid_lon",
+          "district_id",
+          "wards",
+          "geocoded"
+        ],
+        "title": "TalukaTreeResponse",
+        "type": "object"
+      },
+      "TalukaUpdateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "TalukaUpdateRequest",
         "type": "object"
       },
       "TaskAcceptReject": {
@@ -4741,6 +5751,171 @@
           "code"
         ],
         "title": "VerifyOTPRequest",
+        "type": "object"
+      },
+      "WardCreateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "ward_number": {
+            "minimum": 1,
+            "title": "Ward Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "ward_number"
+        ],
+        "title": "WardCreateRequest",
+        "type": "object"
+      },
+      "WardResponse": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "geocoded": {
+            "description": "True when the centroid is set, so distance-based routing works here.",
+            "readOnly": true,
+            "title": "Geocoded",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "taluka_id": {
+            "format": "uuid",
+            "title": "Taluka Id",
+            "type": "string"
+          },
+          "ward_number": {
+            "title": "Ward Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "centroid_lat",
+          "centroid_lon",
+          "ward_number",
+          "taluka_id",
+          "geocoded"
+        ],
+        "title": "WardResponse",
+        "type": "object"
+      },
+      "WardUpdateRequest": {
+        "properties": {
+          "centroid_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lat"
+          },
+          "centroid_lon": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Centroid Lon"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "ward_number": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Number"
+          }
+        },
+        "title": "WardUpdateRequest",
         "type": "object"
       },
       "WorkerInvitationResult": {
@@ -9520,6 +10695,877 @@
         ]
       }
     },
+    "/api/v1/locations/districts": {
+      "get": {
+        "operationId": "list_districts_api_v1_locations_districts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_DistrictResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every district",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "post": {
+        "operationId": "create_district_api_v1_locations_districts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistrictCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DistrictResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create a district; the centroid is geocoded when not given",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/districts/{district_id}": {
+      "delete": {
+        "operationId": "delete_district_api_v1_locations_districts__district_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a district with all its talukas and wards",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_district_api_v1_locations_districts__district_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DistrictUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DistrictResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update a district",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/districts/{district_id}/talukas": {
+      "get": {
+        "operationId": "list_talukas_api_v1_locations_districts__district_id__talukas_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_TalukaResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The talukas of one district",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "post": {
+        "operationId": "create_taluka_api_v1_locations_districts__district_id__talukas_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "district_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "District Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TalukaCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TalukaResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create a taluka in a district; the centroid is geocoded when not given",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/nearby-ward": {
+      "get": {
+        "operationId": "get_nearest_ward_api_v1_locations_nearby_ward_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "latitude",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Latitude",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "longitude",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Longitude",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_km",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 50,
+              "minimum": 1,
+              "title": "Radius Km",
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_Union_NearestWardResponse__NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "summary": "The ward nearest to a point, or null when none is within the radius",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/suggest": {
+      "get": {
+        "operationId": "suggest_locations_api_v1_locations_suggest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search one level; omit for all",
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/LocationLevel"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Search one level; omit for all",
+              "title": "Level"
+            }
+          },
+          {
+            "description": "Only talukas and wards in it",
+            "in": "query",
+            "name": "district_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only talukas and wards in it",
+              "title": "District Id"
+            }
+          },
+          {
+            "description": "Only wards in it",
+            "in": "query",
+            "name": "taluka_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only wards in it",
+              "title": "Taluka Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_LocationSuggestion__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "summary": "Autocomplete location names, prefix matches first",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/talukas/{taluka_id}": {
+      "delete": {
+        "operationId": "delete_taluka_api_v1_locations_talukas__taluka_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taluka_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Taluka Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a taluka with all its wards",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_taluka_api_v1_locations_talukas__taluka_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taluka_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Taluka Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TalukaUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TalukaResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update a taluka",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/talukas/{taluka_id}/wards": {
+      "get": {
+        "operationId": "list_wards_api_v1_locations_talukas__taluka_id__wards_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taluka_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Taluka Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_WardResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "The wards of one taluka, by ward number",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "post": {
+        "operationId": "create_ward_api_v1_locations_talukas__taluka_id__wards_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "taluka_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Taluka Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WardCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create a ward in a taluka; the centroid is geocoded when not given",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/tree": {
+      "get": {
+        "operationId": "get_location_tree_api_v1_locations_tree_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_DistrictTreeResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Every district with its talukas and wards, for cascading pickers",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/wards/{ward_id}": {
+      "delete": {
+        "operationId": "delete_ward_api_v1_locations_wards__ward_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a ward",
+        "tags": [
+          "Locations"
+        ]
+      },
+      "patch": {
+        "operationId": "update_ward_api_v1_locations_wards__ward_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WardUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "409": {
+            "description": "A location with that name or number already exists"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Update a ward",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
+    "/api/v1/locations/wards/{ward_id}/geocode": {
+      "post": {
+        "operationId": "geocode_ward_api_v1_locations_wards__ward_id__geocode_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the admin's scope does not allow this"
+          },
+          "404": {
+            "description": "The location does not exist"
+          },
+          "422": {
+            "description": "No coordinates match the name"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Look up and save a ward's centroid from its name",
+        "tags": [
+          "Locations"
+        ]
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "operationId": "get_api_meta_api_v1_meta_get",
@@ -12551,25 +14597,30 @@
     },
     "/locations/districts": {
       "get": {
-        "description": "List all districts.\n\n**Public endpoint** — used by registration and issue-creation screens.",
         "operationId": "list_districts_locations_districts_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Districts Locations Districts Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "List Districts",
+        "summary": "Legacy: use GET /api/v1/locations/districts",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "post": {
-        "description": "Create a new district. **Super-admin only.**",
         "operationId": "create_district_locations_districts_post",
         "parameters": [
           {
@@ -12636,7 +14687,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create District Locations Districts Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -12657,15 +14712,14 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create District",
+        "summary": "Legacy: use POST /api/v1/locations/districts",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/districts/{district_id}": {
       "delete": {
-        "description": "Delete a district (cascades to talukas → wards). **Super-admin only.**",
         "operationId": "delete_district_locations_districts__district_id__delete",
         "parameters": [
           {
@@ -12699,13 +14753,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete District",
+        "summary": "Legacy: use DELETE /api/v1/locations/districts/{district_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "patch": {
-        "description": "Update a district. **Super-admin only.**",
         "operationId": "update_district_locations_districts__district_id__patch",
         "parameters": [
           {
@@ -12734,10 +14787,17 @@
             "name": "state_name",
             "required": false,
             "schema": {
-              "maxLength": 100,
-              "minLength": 1,
-              "title": "State Name",
-              "type": "string"
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State Name"
             }
           },
           {
@@ -12781,7 +14841,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update District Locations Districts  District Id  Patch",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -12802,15 +14866,14 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update District",
+        "summary": "Legacy: use PATCH /api/v1/locations/districts/{district_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/districts/{district_id}/talukas": {
       "get": {
-        "description": "List all talukas in a district. **Public.**",
         "operationId": "list_talukas_locations_districts__district_id__talukas_get",
         "parameters": [
           {
@@ -12828,7 +14891,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Talukas Locations Districts  District Id  Talukas Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -12844,13 +14914,12 @@
             "description": "Validation Error"
           }
         },
-        "summary": "List Talukas",
+        "summary": "Legacy: use GET /api/v1/locations/districts/{district_id}/talukas",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "post": {
-        "description": "Create a taluka inside a district. **district_admin or super-admin.**",
         "operationId": "create_taluka_locations_districts__district_id__talukas_post",
         "parameters": [
           {
@@ -12915,7 +14984,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Taluka Locations Districts  District Id  Talukas Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -12936,15 +15009,14 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Taluka",
+        "summary": "Legacy: use POST /api/v1/locations/districts/{district_id}/talukas",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/nearby-ward": {
       "get": {
-        "description": "Find the ward closest to given coordinates within a specified radius using Haversine distance. **Public.**\n\nOnly considers wards that have centroid coordinates set and are within the specified radius.\n\n**Query params**:\n- `latitude`: Required, GPS latitude.\n- `longitude`: Required, GPS longitude.\n- `radius_km`: Optional, search radius in km (default 10, max 50).\n\nReturns: {\"id\": ward_id, \"name\": ward_name, \"taluka_id\": taluka_id, \"distance_km\": distance}\n         or null if no ward found within radius.",
         "operationId": "get_nearby_ward_locations_nearby_ward_get",
         "parameters": [
           {
@@ -12966,13 +15038,11 @@
             }
           },
           {
-            "description": "Search radius in km (default 10, max 50)",
             "in": "query",
             "name": "radius_km",
             "required": false,
             "schema": {
               "default": 10,
-              "description": "Search radius in km (default 10, max 50)",
               "maximum": 50,
               "minimum": 1,
               "title": "Radius Km",
@@ -12984,7 +15054,18 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "anyOf": [
+                    {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Get Nearby Ward Locations Nearby Ward Get"
+                }
               }
             },
             "description": "Successful Response"
@@ -13000,24 +15081,21 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Get Nearby Ward",
+        "summary": "Legacy: use GET /api/v1/locations/nearby-ward",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/suggest": {
       "get": {
-        "description": "Return name suggestions from the DB for autocomplete fields.\n\nSearches existing District, Taluka and/or Ward names matching the query\nprefix (case-insensitive). Use ``type`` to restrict results to a specific\nlevel. Use ``district_id``/``taluka_id`` to scope child suggestions.\n\n**Public endpoint** — safe for use in registration and report flows.\n\nReturns::\n\n    [\n        {\"type\": \"district\", \"id\": \"...\", \"name\": \"Rajkot\", \"path\": \"Rajkot\"},\n        {\"type\": \"taluka\",   \"id\": \"...\", \"name\": \"Rajkot\", \"path\": \"Rajkot / Rajkot\"},\n        {\"type\": \"ward\",     \"id\": \"...\", \"name\": \"Ward 1\", \"path\": \"Rajkot / Rajkot / Ward 1\"},\n    ]",
         "operationId": "suggest_locations_locations_suggest_get",
         "parameters": [
           {
-            "description": "Search prefix or substring",
             "in": "query",
             "name": "q",
             "required": true,
             "schema": {
-              "description": "Search prefix or substring",
               "maxLength": 100,
               "minLength": 1,
               "title": "Q",
@@ -13037,7 +15115,6 @@
             }
           },
           {
-            "description": "Scope taluka/ward suggestions to a district",
             "in": "query",
             "name": "district_id",
             "required": false,
@@ -13051,12 +15128,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Scope taluka/ward suggestions to a district",
               "title": "District Id"
             }
           },
           {
-            "description": "Scope ward suggestions to a taluka",
             "in": "query",
             "name": "taluka_id",
             "required": false,
@@ -13070,7 +15145,6 @@
                   "type": "null"
                 }
               ],
-              "description": "Scope ward suggestions to a taluka",
               "title": "Taluka Id"
             }
           },
@@ -13091,7 +15165,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Suggest Locations Locations Suggest Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -13107,15 +15188,14 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Suggest Locations",
+        "summary": "Legacy: use GET /api/v1/locations/suggest",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/talukas/{taluka_id}": {
       "delete": {
-        "description": "Delete a taluka (cascades to wards). **district_admin or super-admin.**",
         "operationId": "delete_taluka_locations_talukas__taluka_id__delete",
         "parameters": [
           {
@@ -13149,13 +15229,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Taluka",
+        "summary": "Legacy: use DELETE /api/v1/locations/talukas/{taluka_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "patch": {
-        "description": "Update a taluka. **district_admin or super-admin.**",
         "operationId": "update_taluka_locations_talukas__taluka_id__patch",
         "parameters": [
           {
@@ -13220,7 +15299,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Taluka Locations Talukas  Taluka Id  Patch",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13241,15 +15324,14 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Taluka",
+        "summary": "Legacy: use PATCH /api/v1/locations/talukas/{taluka_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/talukas/{taluka_id}/wards": {
       "get": {
-        "description": "List all wards in a taluka. **Public.**",
         "operationId": "list_wards_locations_talukas__taluka_id__wards_get",
         "parameters": [
           {
@@ -13267,7 +15349,14 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response List Wards Locations Talukas  Taluka Id  Wards Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -13283,13 +15372,12 @@
             "description": "Validation Error"
           }
         },
-        "summary": "List Wards",
+        "summary": "Legacy: use GET /api/v1/locations/talukas/{taluka_id}/wards",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "post": {
-        "description": "Create a ward inside a taluka. **taluka_admin or above.**",
         "operationId": "create_ward_locations_talukas__taluka_id__wards_post",
         "parameters": [
           {
@@ -13364,7 +15452,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Ward Locations Talukas  Taluka Id  Wards Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13385,35 +15477,40 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Ward",
+        "summary": "Legacy: use POST /api/v1/locations/talukas/{taluka_id}/wards",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/tree": {
       "get": {
-        "description": "Return the full State → District → Taluka → Ward tree. **Public.**\n\nUseful for cascading dropdowns on the registration screen.\n\n**Optimization**: Single joined query instead of N+1 cascading queries.",
         "operationId": "get_full_tree_locations_tree_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Get Full Tree Locations Tree Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Get Full Tree",
+        "summary": "Legacy: use GET /api/v1/locations/tree",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/wards/{ward_id}": {
       "delete": {
-        "description": "Delete a ward. **taluka_admin or above.**",
         "operationId": "delete_ward_locations_wards__ward_id__delete",
         "parameters": [
           {
@@ -13447,13 +15544,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Ward",
+        "summary": "Legacy: use DELETE /api/v1/locations/wards/{ward_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       },
       "patch": {
-        "description": "Update a ward. **taluka_admin or above.**",
         "operationId": "update_ward_locations_wards__ward_id__patch",
         "parameters": [
           {
@@ -13482,9 +15578,16 @@
             "name": "ward_number",
             "required": false,
             "schema": {
-              "minimum": 1,
-              "title": "Ward Number",
-              "type": "integer"
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Number"
             }
           },
           {
@@ -13528,7 +15631,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Ward Locations Wards  Ward Id  Patch",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13549,15 +15656,14 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Ward",
+        "summary": "Legacy: use PATCH /api/v1/locations/wards/{ward_id}",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
     "/locations/wards/{ward_id}/geocode": {
       "post": {
-        "description": "Look up and save centroid coordinates for an existing ward by name using OSM Nominatim.\n**taluka_admin or above.**",
         "operationId": "geocode_ward_locations_wards__ward_id__geocode_post",
         "parameters": [
           {
@@ -13575,7 +15681,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Geocode Ward Locations Wards  Ward Id  Geocode Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13596,9 +15706,9 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Geocode Ward",
+        "summary": "Legacy: use POST /api/v1/locations/wards/{ward_id}/geocode",
         "tags": [
-          "Locations"
+          "Locations (legacy)"
         ]
       }
     },
