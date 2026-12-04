@@ -857,6 +857,117 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "features"
   },
+  "GET /api/v1/locations/districts": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "POST /api/v1/locations/districts": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "DELETE /api/v1/locations/districts/{district_id}": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "PATCH /api/v1/locations/districts/{district_id}": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "GET /api/v1/locations/districts/{district_id}/talukas": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "POST /api/v1/locations/districts/{district_id}/talukas": {
+    "roles": [
+      "admin",
+      "district_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "GET /api/v1/locations/nearby-ward": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "GET /api/v1/locations/suggest": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "DELETE /api/v1/locations/talukas/{taluka_id}": {
+    "roles": [
+      "admin",
+      "district_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "PATCH /api/v1/locations/talukas/{taluka_id}": {
+    "roles": [
+      "admin",
+      "district_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "GET /api/v1/locations/talukas/{taluka_id}/wards": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "POST /api/v1/locations/talukas/{taluka_id}/wards": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "GET /api/v1/locations/tree": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "DELETE /api/v1/locations/wards/{ward_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "PATCH /api/v1/locations/wards/{ward_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
+  "POST /api/v1/locations/wards/{ward_id}/geocode": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/locations"
+  },
   "POST /auth/aadhar/send-otp": {
     "roles": null,
     "surfaces": [

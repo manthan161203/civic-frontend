@@ -31,17 +31,58 @@ PKG = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FRONTEND = os.path.dirname(os.path.dirname(PKG))
 
 
-def parse_routes(backend: str) -> list[dict]:
-    """Walk app/routes/*.py and pull out (method, path, dependencies)."""
-    routes_dir = os.path.join(backend, "app", "routes")
-    if not os.path.isdir(routes_dir):
+# Route modules: the legacy unversioned routers, and the /api/v1 domain routers.
+ROUTE_DIRECTORIES = [("app/routes", "", ""), ("app/api/v1/routes", "/api/v1", "v1/")]
+
+# Dependencies that open a database session; they say nothing about who may call.
+SESSION_DEPENDENCIES = ("get_db", "get_async_session", "")
+
+
+def _route_modules(backend: str) -> list[tuple[str, str, str]]:
+    """(file path, path prefix, router label prefix) for every route module."""
+    if not os.path.isdir(os.path.join(backend, "app", "routes")):
         sys.exit(f"not a backend checkout: {backend} (no app/routes)")
+    modules = []
+    for directory, path_prefix, label_prefix in ROUTE_DIRECTORIES:
+        routes_dir = os.path.join(backend, directory)
+        if not os.path.isdir(routes_dir):
+            continue
+        for fn in sorted(os.listdir(routes_dir)):
+            if fn.endswith(".py") and fn != "__init__.py":
+                modules.append((os.path.join(routes_dir, fn), path_prefix, label_prefix))
+    return modules
+
+
+def collect_guard_aliases(modules: list[tuple[str, str, str]]) -> dict[str, str]:
+    """Module-level guards such as ``require_super_admin = require_role_async(UserRole.ADMIN)``.
+
+    Routes write ``Depends(require_super_admin)``; the alias resolves it to the
+    call that names the roles. Legacy adapters import the v1 guards, so the map
+    is shared across modules.
+    """
+    aliases = {}
+    for path, _, _ in modules:
+        for node in ast.parse(open(path).read()).body:
+            if (
+                isinstance(node, ast.Assign)
+                and isinstance(node.value, ast.Call)
+                and ast.unparse(node.value.func).startswith("require_")
+            ):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        aliases[target.id] = ast.unparse(node.value)
+    return aliases
+
+
+def parse_routes(backend: str) -> list[dict]:
+    """Walk every route module and pull out (method, path, dependencies)."""
+    modules = _route_modules(backend)
+    aliases = collect_guard_aliases(modules)
 
     found = []
-    for fn in sorted(os.listdir(routes_dir)):
-        if not fn.endswith(".py") or fn == "__init__.py":
-            continue
-        tree = ast.parse(open(os.path.join(routes_dir, fn)).read())
+    for module_path, path_prefix, label_prefix in modules:
+        fn = os.path.basename(module_path)
+        tree = ast.parse(open(module_path).read())
 
         prefix = ""
         for node in ast.walk(tree):
@@ -82,15 +123,16 @@ def parse_routes(backend: str) -> list[dict]:
                     if "Depends(" in src:
                         m = re.search(r"Depends\(([^)]*)\)", src)
                         dep = m.group(1) if m else src
-                        if dep not in ("get_db", ""):
+                        dep = aliases.get(dep, dep)
+                        if dep not in SESSION_DEPENDENCIES:
                             deps.append(dep)
 
                 found.append(
                     {
                         "method": method,
-                        "path": prefix + ast.literal_eval(dec.args[0]),
+                        "path": path_prefix + prefix + ast.literal_eval(dec.args[0]),
                         "deps": deps,
-                        "router": fn[:-3],
+                        "router": label_prefix + fn[:-3],
                     }
                 )
     return found
@@ -104,7 +146,9 @@ def roles_for(deps: list[str]) -> list[str] | None:
         if dep == "require_any_admin":
             out |= set(ADMIN_ROLES)
         elif dep.startswith("require_role"):
+            # Both spellings: require_role("admin") and require_role_async(UserRole.ADMIN).
             out |= set(re.findall(r"'([a-z_]+)'", dep))
+            out |= {member.lower() for member in re.findall(r"UserRole\.([A-Z_]+)", dep)}
         else:  # get_current_user and anything custom: assume all roles
             out |= set(ALL_ROLES)
     return [r for r in ALL_ROLES if r in out]
@@ -125,7 +169,7 @@ def collect_calls(app_dir: str) -> set[tuple[str, str]]:
         if "node_modules" in dirpath or "__tests__" in dirpath:
             continue
         for f in files:
-            if not f.endswith((".js", ".jsx")) or "example" in f:
+            if not f.endswith((".js", ".jsx", ".ts", ".tsx")) or "example" in f:
                 continue
             src = open(os.path.join(dirpath, f), errors="ignore").read()
             for m in list(pat.finditer(src)) + list(pat2.finditer(src)):
