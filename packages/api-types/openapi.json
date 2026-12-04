@@ -225,6 +225,50 @@
         "title": "ApiResponse[AuthProvidersResponse]",
         "type": "object"
       },
+      "ApiResponse_ChatResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[ChatResponse]",
+        "type": "object"
+      },
       "ApiResponse_DistrictResponse_": {
         "properties": {
           "data": {
@@ -701,6 +745,50 @@
           }
         },
         "title": "ApiResponse[TokenResponse]",
+        "type": "object"
+      },
+      "ApiResponse_TranscriptionResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TranscriptionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[TranscriptionResponse]",
         "type": "object"
       },
       "ApiResponse_Union_NearestWardResponse__NoneType__": {
@@ -1417,6 +1505,32 @@
         "title": "Body_add_photos_api_v1_issues__issue_id__photos_post",
         "type": "object"
       },
+      "Body_create_transcription_api_v1_ai_transcriptions_post": {
+        "properties": {
+          "audio": {
+            "contentMediaType": "application/octet-stream",
+            "description": "The voice note: WAV, MP3, M4A, AAC, OGG, FLAC or WebM",
+            "title": "Audio",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The language spoken; the user's own language when left out"
+          }
+        },
+        "required": [
+          "audio"
+        ],
+        "title": "Body_create_transcription_api_v1_ai_transcriptions_post",
+        "type": "object"
+      },
       "Body_resolve_task_workers_tasks__issue_id__resolve_post": {
         "properties": {
           "after_photo": {
@@ -1446,7 +1560,7 @@
         "properties": {
           "audio": {
             "contentMediaType": "application/octet-stream",
-            "description": "Audio file (.m4a, .wav, .mp3, .ogg)",
+            "description": "WAV, MP3, M4A, AAC, OGG, FLAC or WebM audio",
             "title": "Audio",
             "type": "string"
           }
@@ -1695,7 +1809,6 @@
         "type": "object"
       },
       "ChatRequest": {
-        "description": "Request body for ``POST /chat``.\n\nAttributes:\n    message:  User's message in any supported language (English, Hindi, Gujarati).\n    issue_id: Optional issue UUID to give the AI context about a specific complaint.\n              The AI will know the issue type, status, ward, and resolution notes.",
         "properties": {
           "issue_id": {
             "anyOf": [
@@ -1707,11 +1820,11 @@
                 "type": "null"
               }
             ],
-            "description": "Optional issue UUID for context",
+            "description": "An issue the question is about; used only if the user may see it",
             "title": "Issue Id"
           },
           "message": {
-            "description": "User's message text",
+            "description": "The user's question, in English, Hindi or Gujarati",
             "maxLength": 2000,
             "minLength": 1,
             "title": "Message",
@@ -1725,9 +1838,9 @@
         "type": "object"
       },
       "ChatResponse": {
-        "description": "Response from the civic assistant.\n\nAttributes:\n    reply: AI-generated response in the same language as the user's message.",
         "properties": {
           "reply": {
+            "description": "The assistant's answer, in the language of the question",
             "title": "Reply",
             "type": "string"
           }
@@ -4987,6 +5100,16 @@
         "title": "IssueUpdate",
         "type": "object"
       },
+      "Language": {
+        "description": "Postgres ``user_language``.",
+        "enum": [
+          "en",
+          "hi",
+          "gu"
+        ],
+        "title": "Language",
+        "type": "string"
+      },
       "LeaderboardEntry": {
         "description": "Single row in a leaderboard response.\n\nReturned by ``GET /leaderboard/citizens`` and ``GET /leaderboard/workers``.",
         "properties": {
@@ -6446,6 +6569,25 @@
           "user"
         ],
         "title": "TokenResponse",
+        "type": "object"
+      },
+      "TranscriptionResponse": {
+        "properties": {
+          "language": {
+            "$ref": "#/components/schemas/Language",
+            "description": "The language the audio was transcribed as"
+          },
+          "text": {
+            "description": "The words spoken; empty when there was no speech",
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "language"
+        ],
+        "title": "TranscriptionResponse",
         "type": "object"
       },
       "UpdateAnnouncementRequest": {
@@ -12195,6 +12337,57 @@
         ]
       }
     },
+    "/api/v1/ai/transcriptions": {
+      "post": {
+        "operationId": "create_transcription_api_v1_ai_transcriptions_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_transcription_api_v1_ai_transcriptions_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TranscriptionResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "413": {
+            "description": "The audio is larger than the request size limit"
+          },
+          "422": {
+            "description": "The language is not en, hi or gu, or the file is not accepted audio"
+          },
+          "429": {
+            "description": "Today's transcriptions are used up"
+          },
+          "503": {
+            "description": "Transcription is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Turn a voice note into text for an issue description",
+        "tags": [
+          "AI"
+        ]
+      }
+    },
     "/api/v1/auth/aadhaar/send-otp": {
       "post": {
         "operationId": "send_aadhaar_code_api_v1_auth_aadhaar_send_otp_post",
@@ -12754,6 +12947,54 @@
         "summary": "Sign in with a phone code; the first sign-in creates a citizen account",
         "tags": [
           "Auth"
+        ]
+      }
+    },
+    "/api/v1/chat": {
+      "post": {
+        "operationId": "send_chat_message_api_v1_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ChatResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The message is empty or too long"
+          },
+          "429": {
+            "description": "Today's chat turns are used up"
+          },
+          "503": {
+            "description": "The assistant is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ask the civic assistant; it may look up the signed-in user's own data",
+        "tags": [
+          "Chat"
         ]
       }
     },
@@ -15880,7 +16121,6 @@
     },
     "/chat": {
       "post": {
-        "description": "Chat with the multilingual civic assistant.\n\nThe AI responds in the same language the user writes in (English / Hindi / Gujarati).\nOptionally pass ``issue_id`` to ground the conversation around a specific complaint.\n\nThe AI can answer questions about:\n- Issue status, timeline, and next steps\n- How to report issues or track existing ones\n- Civic information and responsibilities\n- Rewards and gamification features\n- Ward, taluka, and district information\n\nRole-based issue access:\n- **Citizens**: can only reference their own issues.\n- **Workers**: can only reference their assigned issues.\n- **Admins**: can reference issues inside their jurisdiction.\n\nReturns:\n    ``ChatResponse`` with the AI's reply.\n\nRaises:\n    401: Not authenticated.\n    500: AI service unavailable.",
         "operationId": "civic_chat_chat_post",
         "requestBody": {
           "content": {
@@ -15903,15 +16143,14 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Not signed in"
+          },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "The message is empty or too long"
+          },
+          "429": {
+            "description": "Today's chat turns are used up"
           }
         },
         "security": [
@@ -15919,7 +16158,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Civic Chat",
+        "summary": "Legacy: use POST /api/v1/chat",
         "tags": [
           "Chat"
         ]
@@ -16651,19 +16890,17 @@
     },
     "/issues/transcribe": {
       "post": {
-        "description": "Transcribe an audio file to text using OpenAI Whisper (or fallback).\n\nSupports multilingual voice reporting — citizens can speak in their\nlocal language and the audio is transcribed to text for issue creation.\n\n**Roles**: any authenticated user.\n\nArgs:\n    audio: Uploaded audio file.\n    language: BCP-47 language hint for the transcription model.\n\nReturns:\n    ``{ \"text\": \"transcribed content\", \"language\": \"hi\", \"duration_seconds\": 12.5 }``",
         "operationId": "transcribe_audio_issues_transcribe_post",
         "parameters": [
           {
-            "description": "Language code (e.g. hi, mr, en, gu, ta)",
+            "description": "The language spoken: en, hi or gu",
             "in": "query",
             "name": "language",
             "required": false,
             "schema": {
+              "$ref": "#/components/schemas/Language",
               "default": "hi",
-              "description": "Language code (e.g. hi, mr, en, gu, ta)",
-              "title": "Language",
-              "type": "string"
+              "description": "The language spoken: en, hi or gu"
             }
           }
         ],
@@ -16690,15 +16927,20 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "description": "Not signed in"
+          },
+          "413": {
+            "description": "The audio is larger than the request size limit"
+          },
           "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+            "description": "The language is not en, hi or gu, or the file is not accepted audio"
+          },
+          "429": {
+            "description": "Today's transcriptions are used up"
+          },
+          "503": {
+            "description": "Transcription is unavailable"
           }
         },
         "security": [
@@ -16706,7 +16948,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Transcribe Audio",
+        "summary": "Legacy: use POST /api/v1/ai/transcriptions",
         "tags": [
           "Issues"
         ]

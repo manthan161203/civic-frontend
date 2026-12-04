@@ -1427,22 +1427,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Transcribe Audio
-         * @description Transcribe an audio file to text using OpenAI Whisper (or fallback).
-         *
-         *     Supports multilingual voice reporting — citizens can speak in their
-         *     local language and the audio is transcribed to text for issue creation.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Args:
-         *         audio: Uploaded audio file.
-         *         language: BCP-47 language hint for the transcription model.
-         *
-         *     Returns:
-         *         ``{ "text": "transcribed content", "language": "hi", "duration_seconds": 12.5 }``
-         */
+        /** Legacy: use POST /api/v1/ai/transcriptions */
         post: operations["transcribe_audio_issues_transcribe_post"];
         delete?: never;
         options?: never;
@@ -3573,32 +3558,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Civic Chat
-         * @description Chat with the multilingual civic assistant.
-         *
-         *     The AI responds in the same language the user writes in (English / Hindi / Gujarati).
-         *     Optionally pass ``issue_id`` to ground the conversation around a specific complaint.
-         *
-         *     The AI can answer questions about:
-         *     - Issue status, timeline, and next steps
-         *     - How to report issues or track existing ones
-         *     - Civic information and responsibilities
-         *     - Rewards and gamification features
-         *     - Ward, taluka, and district information
-         *
-         *     Role-based issue access:
-         *     - **Citizens**: can only reference their own issues.
-         *     - **Workers**: can only reference their assigned issues.
-         *     - **Admins**: can reference issues inside their jurisdiction.
-         *
-         *     Returns:
-         *         ``ChatResponse`` with the AI's reply.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         500: AI service unavailable.
-         */
+        /** Legacy: use POST /api/v1/chat */
         post: operations["civic_chat_chat_post"];
         delete?: never;
         options?: never;
@@ -4678,6 +4638,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the civic assistant; it may look up the signed-in user's own data */
+        post: operations["send_chat_message_api_v1_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ai/transcriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn a voice note into text for an issue description */
+        post: operations["create_transcription_api_v1_ai_transcriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4822,6 +4816,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AuthProvidersResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[ChatResponse] */
+        ApiResponse_ChatResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["ChatResponse"] | null;
             /**
              * Message
              * @default
@@ -5021,6 +5033,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["TokenResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[TranscriptionResponse] */
+        ApiResponse_TranscriptionResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["TranscriptionResponse"] | null;
             /**
              * Message
              * @default
@@ -5339,6 +5369,16 @@ export interface components {
             /** Photos */
             photos: string[];
         };
+        /** Body_create_transcription_api_v1_ai_transcriptions_post */
+        Body_create_transcription_api_v1_ai_transcriptions_post: {
+            /**
+             * Audio
+             * @description The voice note: WAV, MP3, M4A, AAC, OGG, FLAC or WebM
+             */
+            audio: string;
+            /** @description The language spoken; the user's own language when left out */
+            language?: components["schemas"]["Language"] | null;
+        };
         /** Body_resolve_task_workers_tasks__issue_id__resolve_post */
         Body_resolve_task_workers_tasks__issue_id__resolve_post: {
             /** After Photo */
@@ -5350,7 +5390,7 @@ export interface components {
         Body_transcribe_audio_issues_transcribe_post: {
             /**
              * Audio
-             * @description Audio file (.m4a, .wav, .mp3, .ogg)
+             * @description WAV, MP3, M4A, AAC, OGG, FLAC or WebM audio
              */
             audio: string;
         };
@@ -5500,36 +5540,25 @@ export interface components {
              */
             code: string;
         };
-        /**
-         * ChatRequest
-         * @description Request body for ``POST /chat``.
-         *
-         *     Attributes:
-         *         message:  User's message in any supported language (English, Hindi, Gujarati).
-         *         issue_id: Optional issue UUID to give the AI context about a specific complaint.
-         *                   The AI will know the issue type, status, ward, and resolution notes.
-         */
+        /** ChatRequest */
         ChatRequest: {
             /**
              * Message
-             * @description User's message text
+             * @description The user's question, in English, Hindi or Gujarati
              */
             message: string;
             /**
              * Issue Id
-             * @description Optional issue UUID for context
+             * @description An issue the question is about; used only if the user may see it
              */
             issue_id?: string | null;
         };
-        /**
-         * ChatResponse
-         * @description Response from the civic assistant.
-         *
-         *     Attributes:
-         *         reply: AI-generated response in the same language as the user's message.
-         */
+        /** ChatResponse */
         ChatResponse: {
-            /** Reply */
+            /**
+             * Reply
+             * @description The assistant's answer, in the language of the question
+             */
             reply: string;
         };
         /** ComplaintCreate */
@@ -7020,6 +7049,12 @@ export interface components {
             department?: components["schemas"]["DepartmentEnum"] | null;
         };
         /**
+         * Language
+         * @description Postgres ``user_language``.
+         * @enum {string}
+         */
+        Language: "en" | "hi" | "gu";
+        /**
          * LeaderboardEntry
          * @description Single row in a leaderboard response.
          *
@@ -7799,6 +7834,16 @@ export interface components {
              * @default false
              */
             must_change_password: boolean;
+        };
+        /** TranscriptionResponse */
+        TranscriptionResponse: {
+            /**
+             * Text
+             * @description The words spoken; empty when there was no speech
+             */
+            text: string;
+            /** @description The language the audio was transcribed as */
+            language: components["schemas"]["Language"];
         };
         /**
          * UpdateAnnouncementRequest
@@ -10537,8 +10582,8 @@ export interface operations {
     transcribe_audio_issues_transcribe_post: {
         parameters: {
             query?: {
-                /** @description Language code (e.g. hi, mr, en, gu, ta) */
-                language?: string;
+                /** @description The language spoken: en, hi or gu */
+                language?: components["schemas"]["Language"];
             };
             header?: never;
             path?: never;
@@ -10561,14 +10606,40 @@ export interface operations {
                     };
                 };
             };
-            /** @description Validation Error */
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The audio is larger than the request size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The language is not en, hi or gu, or the file is not accepted audio */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                content?: never;
+            };
+            /** @description Today's transcriptions are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
+            };
+            /** @description Transcription is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -13367,14 +13438,26 @@ export interface operations {
                     "application/json": components["schemas"]["ChatResponse"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message is empty or too long */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                content?: never;
+            };
+            /** @description Today's chat turns are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
     };
@@ -16519,6 +16602,117 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    send_chat_message_api_v1_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The message is empty or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Today's chat turns are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The assistant is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_transcription_api_v1_ai_transcriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_transcription_api_v1_ai_transcriptions_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TranscriptionResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The audio is larger than the request size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The language is not en, hi or gu, or the file is not accepted audio */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Today's transcriptions are used up */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Transcription is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
