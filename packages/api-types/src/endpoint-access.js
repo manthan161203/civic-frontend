@@ -1174,7 +1174,8 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin"
+      "admin",
+      "mobile"
     ],
     "router": "v1/me"
   },
@@ -1188,7 +1189,8 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin"
+      "admin",
+      "mobile"
     ],
     "router": "v1/me"
   },
@@ -1220,16 +1222,12 @@ export const ENDPOINT_ACCESS = {
   },
   "POST /auth/aadhar/send-otp": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/aadhar/verify": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "DELETE /auth/account": {
@@ -1241,9 +1239,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/change-password": {
@@ -1255,9 +1251,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "GET /auth/check-phone": {
@@ -1267,30 +1261,22 @@ export const ENDPOINT_ACCESS = {
   },
   "POST /auth/forgot-password": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/google": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/login": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/logout": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "GET /auth/me": {
@@ -1302,9 +1288,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "GET /auth/me/export": {
@@ -1316,9 +1300,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/phone/change/send-otp": {
@@ -1330,9 +1312,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/phone/change/verify": {
@@ -1344,9 +1324,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "PUT /auth/profile": {
@@ -1358,9 +1336,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/profile/photo": {
@@ -1372,9 +1348,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "GET /auth/providers": {
@@ -1386,44 +1360,32 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/refresh": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/register": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/reset-password": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/send-otp": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "POST /auth/verify-otp": {
     "roles": null,
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "auth"
   },
   "GET /badges": {

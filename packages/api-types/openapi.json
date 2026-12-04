@@ -5937,7 +5937,7 @@
         "type": "object"
       },
       "UpdateProfileRequest": {
-        "description": "Request body for ``PUT /auth/profile``.\n\nAll fields are optional — only provided fields are updated.\n\nAttributes:\n    name:         New display name.\n    email:        Email address.\n    language:     Preferred language — ``\"en\"`` (English), ``\"hi\"`` (Hindi), ``\"gu\"`` (Gujarati).\n    ward_id:      Home ward UUID. **Citizens only** — for any other role this\n                  column is what determines administrative jurisdiction, so\n                  the endpoint rejects it with 403. Admin scope is assigned\n                  through ``POST``/``PUT /admin/admins``.\n    fcm_token:    Firebase Cloud Messaging token for push notifications.\n    phone:        Phone number (allows social-auth users to add phone later).\n    ward:         Ward/area name (deprecated, use ward_id).\n\nNote:\n    ``taluka_id`` and ``district_id`` are deliberately absent. They were\n    previously accepted here and written straight onto the caller, which let\n    any admin reassign themselves to any jurisdiction in the state with a\n    single request.",
+        "description": "Request body for ``PUT /auth/profile``.\n\nAll fields are optional — only provided fields are updated.\n\nAttributes:\n    name:         New display name.\n    email:        Email address.\n    language:     Preferred language — ``\"en\"`` (English), ``\"hi\"`` (Hindi), ``\"gu\"`` (Gujarati).\n    ward_id:      Home ward UUID. **Citizens only** — for any other role this\n                  column is what determines administrative jurisdiction, so\n                  the endpoint rejects it with 403. Admin scope is assigned\n                  through ``POST``/``PUT /admin/admins``.\n    fcm_token:    Firebase Cloud Messaging token for push notifications.\n    phone:        Only the current number; a new one is verified with a code.\n    ward:         Ward/area name (deprecated, use ward_id).\n\nNote:\n    ``taluka_id`` and ``district_id`` are deliberately absent. They were\n    previously accepted here and written straight onto the caller, which let\n    any admin reassign themselves to any jurisdiction in the state with a\n    single request.",
         "properties": {
           "email": {
             "anyOf": [
@@ -6024,7 +6024,7 @@
                 "type": "null"
               }
             ],
-            "description": "Phone number (for social-auth users to add phone later)",
+            "description": "Accepted only when equal to the current number; a new number goes through POST /api/v1/me/phone/send-otp and /verify",
             "title": "Phone"
           },
           "ward": {
