@@ -58,11 +58,8 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').BulkIssueRequest} BulkIssueRequest
  * @typedef {import('@civic/api-types').SendMessageRequest} SendMessageRequest
  * @typedef {import('@civic/api-types').GrantOverrideRequest} GrantOverrideRequest
- * @typedef {import('@civic/api-types').DisputeResolve} DisputeResolve
- * @typedef {import('@civic/api-types').DisputeResponse} DisputeResponse
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
  * @typedef {import('@civic/api-types').ComplaintResponse} ComplaintResponse
- * @typedef {import('@civic/api-types').CustomIssueTypeResponse} CustomIssueTypeResponse
  */
 
 /**
@@ -399,20 +396,6 @@ export const adminApi = {
       }),
     ),
 
-  /* ── Disputes ────────────────────────────────────────────────────────── */
-
-  /** @param {{ status?: string, page?: number, size?: number }} [params] */
-  getDisputes: (params) => wrap(get('/admin/disputes', { params })),
-
-  /**
-   * @param {string} id
-   * @param {DisputeResolve['outcome']} outcome
-   * @param {string} admin_notes
-   * @returns {Promise<{ data: DisputeResponse }>}
-   */
-  resolveDispute: (id, outcome, admin_notes) =>
-    wrap(post(`/admin/disputes/${id}/resolve`, { outcome, admin_notes })),
-
   /* ── Worker complaints ───────────────────────────────────────────────── */
 
   /** @param {{ status?: string, worker_id?: string, page?: number, size?: number }} [params]
@@ -427,21 +410,6 @@ export const adminApi = {
    */
   resolveComplaint: (id, status, admin_notes) =>
     wrap(post(`/admin/complaints/${id}/resolve`, { status, admin_notes })),
-
-  /* ── Surveys ─────────────────────────────────────────────────────────── */
-
-  /** @param {number} [days] @param {object} [config] */
-  getSurveyStats: (days = 30, config) =>
-    wrap(get('/admin/surveys/stats', { params: { days }, ...config })),
-
-  /* ── Custom issue types ──────────────────────────────────────────────── */
-
-  /** @param {{ status?: string, approved_only?: boolean }} [params]
-   *  @returns {Promise<{ data: CustomIssueTypeResponse[] }>} */
-  getCustomIssueTypes: (params) => wrap(get('/admin/custom-issue-types', { params })),
-
-  /** @param {string} id @returns {Promise<{ data: CustomIssueTypeResponse }>} */
-  approveCustomIssueType: (id) => wrap(post(`/admin/custom-issue-types/${id}/approve`)),
 
   /* ── Geofences ───────────────────────────────────────────────────────── */
 
