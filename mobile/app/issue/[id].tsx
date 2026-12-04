@@ -53,7 +53,11 @@ export default function IssueDetailScreen() {
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
 
   useEffect(() => {
-    if (issue) navigation.setOptions({ title: getIssueTypeLabel(issue.issue_type) || 'Issue Details' });
+    if (!issue) return;
+    // A custom type is filed as `other`; its own label says more than "Other".
+    navigation.setOptions({
+      title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type) || 'Issue Details',
+    });
   }, [navigation, issue]);
 
   const hasIssue = !!issue;
