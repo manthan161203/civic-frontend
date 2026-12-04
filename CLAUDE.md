@@ -117,7 +117,8 @@ server first.
   from `admin/app/tokens.css`, which `make tokens` generates (never edit it; `make check` fails when
   it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
   `useTheme()` from `mobile/src/theme/`; the old constants in `mobile/src/theme/legacy.ts` go away
-  screen by screen as each is redesigned.
+  screen by screen as each is redesigned. Shared mobile primitives live in `mobile/src/components/ui/`
+  (`Pill`, `StatusPill`, `PriorityPill`); a redesigned screen uses no hex literals.
   Mobile motion is Reanimated only, through `src/lib/motion.ts` (write shared values with
   `.set()`); photos render through `src/components/AppImage.tsx` (expo-image), never RN `Image`.
   Server data goes through TanStack Query (`src/lib/queryClient.ts`, hooks in
