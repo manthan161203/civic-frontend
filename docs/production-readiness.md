@@ -138,8 +138,8 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
 
 - [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps.
 - [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md`, both
-      `INTEGRATION_GUIDE.md` files, `admin/README.md` (create-next-app boilerplate),
-      `mobile/README.md`, the root README (recommends the global `expo-cli`), and the false
-      "no `.env` was ever committed" claim in `docs/SECURITY.md`.
+      `INTEGRATION_GUIDE.md` files, and the false "no `.env` was ever committed" claim in
+      `docs/SECURITY.md`. (The three README files were rewritten early, on `docs/readme`, and every
+      branch keeps them current: CLAUDE.md rule 10.)
 - [ ] Replace the "current architecture" section of `CLAUDE.md` with the target architecture.
 - [ ] Out of scope until asked: i18n of UI strings (en, hi, gu).

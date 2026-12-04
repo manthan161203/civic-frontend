@@ -1,61 +1,73 @@
-# Civic — Frontend
+# Civic Frontend
 
-Mobile and web frontend for the Civic Issue Management Platform.
+The two clients of the Civic issue platform, plus the packages they share. Citizens report local
+problems, workers resolve them, and admins (state, district, taluka, ward) manage both. The API is
+[civic-backend](https://github.com/manthan161203/civic-backend).
 
-> This repository is under active development.
+| Folder | What it is | Stack |
+|---|---|---|
+| [admin/](admin/README.md) | Web console for admins | Next.js 16, React 19.1, TanStack Query, zustand, Tailwind v4, Jest |
+| [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 54, expo-router, React Native, zustand |
+| `packages/api-client/` | `@civic/api-client`: the one HTTP client both apps build from | TypeScript, axios |
+| `packages/domain/` | `@civic/domain`: labels, checks and location-tree helpers both apps share | TypeScript |
+| `packages/api-types/` | `@civic/api-types`: types and a role map generated from the backend | openapi-typescript |
 
-## Overview
+## Run it locally
 
-Civic is a citizen-facing platform for reporting, tracking, and resolving local infrastructure issues (potholes, streetlights, garbage, etc.) with real-time status updates, multilingual support (English / Hindi / Gujarati), and AI-powered classification.
+You need Node.js 20.19.4 or newer (see `.nvmrc`), `make`, and the backend running on
+http://localhost:8000 (see its README). Use `npx expo`; never install a global `expo-cli`.
 
-## Getting Started
-
-Prerequisites:
-- Node.js 20.19.4 or newer (`.nvmrc`); use `npx expo`, never a global `expo-cli`
-- Git and `make`
-
-The repo is one npm workspace (`admin`, `mobile`, `packages/*`) with one lockfile at the root.
-Install and run everything from the root:
-
-```
-make install          # npm ci for every package
-make run-admin        # admin console on http://localhost:3000
-make run-mobile-web   # mobile app in the browser on http://localhost:8081
-make run-mobile       # Expo Go on a phone on the same Wi-Fi
-make check            # lint, types, tests and build smoke tests
-make help             # every target
-```
-
-## Environment
-
-Set any required API base URLs or keys before running (examples):
-- For Next.js: `NEXT_PUBLIC_API_URL` (in `.env.local`)
-- For mobile: update the config or `.env` used by the app
-
-## Git: push to `development`
-
-Recommended: create a feature branch and open a Pull Request targeting `development`.
-
-```
-# create feature branch
-git checkout -b feature/your-short-description
-git add .
-git commit -m "feat: short description"
-git push -u origin feature/your-short-description
-# Create a PR on GitHub to merge into 'development'
+```bash
+make install                         # npm ci for every workspace, from the one root lockfile
+cp admin/.env.example admin/.env.local
+cp mobile/.env.example mobile/.env
+make run-admin                       # admin console on http://localhost:3000
+make run-mobile-web                  # mobile app in the browser on http://localhost:8081
+make run-mobile                      # Expo Go on a phone on the same Wi-Fi
 ```
 
-If you must push directly to `development` (not recommended without review):
+`make help` lists every target. The ones used daily:
 
-```
-git checkout development
-git pull origin development
-git merge --no-ff feature/your-short-description
-git push origin development
-```
+| Command | What it does |
+|---|---|
+| `make lint` / `make typecheck` / `make test` | ESLint, tsc, and the Jest suite |
+| `make check` | Everything CI runs, one step at a time |
+| `make api-types` | Regenerate `packages/api-types` after a backend API change |
 
-Note: some repositories use `develop` instead of `development` — adjust commands accordingly.
+Dependencies live in one root `package-lock.json`. Both apps pin React to exactly 19.1.0 because
+React Native 0.81 needs it; upgrade React only together with Expo.
 
-## Related
+## How the code fits together
 
-- Backend API: `../civic-backend`
+- Both apps talk to the backend only through `@civic/api-client`, configured in
+  `admin/src/api/http.js` and `mobile/src/api/client.js` (base URL and where tokens are kept). It
+  refreshes tokens, retries only requests that are safe to repeat, unwraps the `/api/v1` response
+  envelope and turns every failure into an `ApiError`.
+- The backend is moving domain by domain to `/api/v1`. When a domain moves, both apps switch to it
+  in a paired pull request. Moved so far: none on the frontend yet (locations is in progress).
+- Feature code is moving into `src/features/<domain>/` in each app, as TypeScript.
+
+The plan and its checklist (P1 tooling → P6 cutover) are in
+[docs/production-readiness.md](docs/production-readiness.md). The rules for working here,
+including for AI assistants, are in [CLAUDE.md](CLAUDE.md).
+
+## Status and recent changes
+
+Every branch adds one line here when it merges, newest first.
+
+| PR | Branch | What changed |
+|---|---|---|
+| #8 | `docs/readme` | Root, admin and mobile READMEs rewritten to match the code; CLAUDE.md rule 10 keeps them current |
+| #7 | `feat/api-client` | `@civic/api-client` replaces the two hand-copied HTTP clients and both `errors.js` |
+| #6 | `feat/domain-package` | `@civic/domain` with role labels and the email check |
+| #5 | `fix/browser-check-findings` | Fixes from checking every screen in a browser; phone and code no longer in the URL |
+| #4 | `fix/mobile-release-config` | Release builds get their own config and refuse a local API address |
+| #3 | `fix/client-safety` | Writes are not re-sent on timeout; error screens; offline start keeps the session |
+| #2 | `fix/crash-bugs` | Seven runtime crashes fixed; lint clean enough to gate CI |
+| #1 | `build/workspaces-tooling` | npm workspaces, one lockfile, the Makefile, TypeScript config and CI |
+
+## Contributing
+
+- Branch off `development`; one small pull request per change, Conventional Commit subjects
+  (`feat:`, `fix:`, `refactor:`, `docs:`, ...). `make check` must pass before a PR is opened.
+- Every branch updates the README files for what it changes and adds its line to the table above.
