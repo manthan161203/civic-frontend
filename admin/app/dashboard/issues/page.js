@@ -87,7 +87,13 @@ export default function IssuesPage() {
   const confirm = useConfirm();
   const queryClient = useQueryClient();
 
-  const [filters, setFilters] = useState({ status: '', priority: '', flag: '', search: '' });
+  // `?search=` comes from the command palette and the SOS banner's links.
+  const [filters, setFilters] = useState(() => ({
+    status: '',
+    priority: '',
+    flag: '',
+    search: searchParams.get('search') ?? '',
+  }));
   const [selectedIds, setSelectedIds] = useState([]);
   const [assignIssue, setAssignIssue] = useState(null);
   const [detailIssue, setDetailIssue] = useState(null);

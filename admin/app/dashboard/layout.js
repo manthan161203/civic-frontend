@@ -1,7 +1,8 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ViewTransition } from 'react';
 import Sidebar from '../../src/components/layout/Sidebar';
 import Header from '../../src/components/layout/Header.js';
+import CommandPalette from '../../src/components/layout/CommandPalette';
 import GoogleMapProvider from '../../src/components/ui/GoogleMapProvider.js';
 import { adminApi } from '../../src/api/index';
 import { logger } from '../../src/lib/logger';
@@ -72,11 +73,12 @@ export default function DashboardLayout({ children }) {
           <div className="flex-1 flex flex-col overflow-hidden">
             <Header />
             <main className="flex-1 overflow-y-auto p-6">
-              {children}
+              <ViewTransition default="page-content">{children}</ViewTransition>
             </main>
           </div>
         </div>
       </div>
+      <CommandPalette />
     </GoogleMapProvider>
   );
 }

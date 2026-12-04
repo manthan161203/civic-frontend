@@ -4,6 +4,7 @@ import { useAuthStore } from '../../store/authStore';
 import { formatDate } from '../../lib/dateUtils';
 import { NAV_GROUPS } from './navigation.constants';
 import { findActiveHref, findGroup } from './navigation.utils';
+import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
 
 const TITLES = {
   '/dashboard': { title: 'Dashboard', sub: 'Overview and live statistics' },
@@ -61,7 +62,9 @@ export default function Header() {
   const page = findPageTitle(pathname);
   // The sidebar group this page sits in, shown before its title, so the category is visible
   // here as well as in the sidebar.
-  const groupLabel = findGroup(findActiveHref(pathname, NAV_GROUPS), NAV_GROUPS)?.label;
+  const foundGroupLabel = findGroup(findActiveHref(pathname, NAV_GROUPS), NAV_GROUPS)?.label;
+  // "Issues / Issues" says nothing twice; the group is shown only when it adds something.
+  const groupLabel = foundGroupLabel === page.title ? undefined : foundGroupLabel;
 
   return (
     <header className="h-14 bg-surface border-b border-divider flex items-center px-6 gap-4 flex-shrink-0 shadow-sm">
@@ -79,6 +82,18 @@ export default function Header() {
       </div>
 
       <div className="flex items-center gap-3 flex-shrink-0">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
+          className="hidden sm:flex items-center gap-2 rounded-control border border-border px-3 py-1.5 text-xs text-ink-muted hover:border-border-strong hover:text-ink transition-colors"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true" className="size-3.5">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          Search
+          <kbd className="rounded-tag border border-border px-1 font-sans text-[11px] text-ink-subtle">Ctrl K</kbd>
+        </button>
         <span className="text-xs text-ink-subtle hidden md:block">
           {formatDate(new Date().toISOString(), 'en-IN', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' })}
         </span>

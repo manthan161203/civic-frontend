@@ -3,7 +3,12 @@
  * "Dashboard" on every page, because "/dashboard" is a prefix of them all.
  */
 
-import { findPageTitle } from '@/components/layout/Header';
+import { render, screen } from '@testing-library/react';
+
+import Header, { findPageTitle } from '@/components/layout/Header';
+
+jest.mock('next/navigation', () => ({ usePathname: () => '/dashboard/issues' }));
+jest.mock('@/store/authStore', () => ({ useAuthStore: () => ({ user: null }) }));
 
 describe('findPageTitle', () => {
   it('names the page, not the dashboard home it sits under', () => {
@@ -17,5 +22,13 @@ describe('findPageTitle', () => {
 
   it('falls back to a generic title for an unknown page', () => {
     expect(findPageTitle('/dashboard/unknown-page').title).toBe('Admin');
+  });
+});
+
+describe('Header', () => {
+  it('leaves out the group when it repeats the page title', () => {
+    render(<Header />);
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Issues$/);
   });
 });

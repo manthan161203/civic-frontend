@@ -5,6 +5,8 @@
 
 import { create } from 'zustand';
 
+import { TOAST_DURATION_MS, showToast } from '../lib/toast';
+
 export const useUiStore = create((set) => ({
   // Global loading state
   isLoading: false,
@@ -20,23 +22,9 @@ export const useUiStore = create((set) => ({
   })),
   clearErrors: () => set({ errors: [] }),
 
-  // Toast notifications
-  toasts: [],
-  addToast: (message, type = 'info', duration = 3000) => {
-    const id = Date.now();
-    set((state) => ({
-      toasts: [...state.toasts, { id, message, type, duration }],
-    }));
-    if (duration > 0) {
-      setTimeout(() => set((state) => ({
-        toasts: state.toasts.filter((t) => t.id !== id),
-      })), duration);
-    }
-    return id;
-  },
-  removeToast: (id) => set((state) => ({
-    toasts: state.toasts.filter((t) => t.id !== id),
-  })),
+  // Toast notifications. Shown by sonner (src/components/ui/AppToaster.tsx); kept here so
+  // every existing addToast(message, type, duration) call works unchanged.
+  addToast: (message, type = 'info', duration = TOAST_DURATION_MS) => showToast(message, type, duration),
 
   // Modal states
   modals: {},

@@ -1,5 +1,9 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
+import { SKELETON_DELAY_MS } from '@civic/ui-tokens';
+
 /**
  * Loading placeholders shaped like the content that is coming.
  *
@@ -11,8 +15,20 @@
  * thing to expect.
  *
  * The shimmer respects `prefers-reduced-motion` via the global rule in
- * globals.css.
+ * globals.css. A skeleton appears only after SKELETON_DELAY_MS, so a fast load
+ * shows no flash; until then it holds its space, empty.
  */
+
+/** False until ``delayMs`` has passed since mount. */
+export function useDelayedVisibility(delayMs = SKELETON_DELAY_MS) {
+  const [isVisible, setIsVisible] = useState(delayMs <= 0);
+  useEffect(() => {
+    if (delayMs <= 0) return undefined;
+    const timer = setTimeout(() => setIsVisible(true), delayMs);
+    return () => clearTimeout(timer);
+  }, [delayMs]);
+  return isVisible;
+}
 
 /**
  * @typedef {object} SkeletonProps
@@ -20,6 +36,7 @@
  * @property {number|string} [height=16]
  * @property {'control'|'card'|'full'} [rounded='control']
  * @property {string} [className]
+ * @property {number} [delayMs] how long to stay empty first; 0 shows it at once
  */
 
 /** @param {SkeletonProps} props */
@@ -28,7 +45,9 @@ export default function Skeleton({
   height = 16,
   rounded = 'control',
   className = '',
+  delayMs = SKELETON_DELAY_MS,
 }) {
+  const isVisible = useDelayedVisibility(delayMs);
   const radius = {
     control: 'rounded-control',
     card: 'rounded-card',
@@ -38,21 +57,27 @@ export default function Skeleton({
   return (
     <span
       aria-hidden="true"
-      className={`block bg-divider ${radius} ${className}`}
+      data-visible={isVisible}
+      className={`block ${isVisible ? 'bg-divider' : ''} ${radius} ${className}`}
       style={{
         width,
         height,
-        // A moving highlight rather than a pulse: at 32px row height a pulsing
-        // block reads as flicker, while a sweep reads as progress.
-        backgroundImage:
-          'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.75) 50%, transparent 100%)',
-        backgroundSize: '800px 100%',
-        backgroundRepeat: 'no-repeat',
-        animation: 'civic-shimmer 1.4s ease-in-out infinite',
+        ...(isVisible ? SHIMMER_STYLE : {}),
       }}
     />
   );
 }
+
+const SHIMMER_STYLE = {
+  // A moving highlight rather than a pulse: at 32px row height a pulsing block reads as
+  // flicker, while a sweep reads as progress. The highlight is the surface colour, so it
+  // stays subtle in dark mode too.
+  backgroundImage:
+    'linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--color-surface) 75%, transparent) 50%, transparent 100%)',
+  backgroundSize: '800px 100%',
+  backgroundRepeat: 'no-repeat',
+  animation: 'civic-shimmer 1.2s linear infinite',
+};
 
 /**
  * A block of text lines, the last one short so it reads as a paragraph rather
