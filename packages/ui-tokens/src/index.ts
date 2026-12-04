@@ -1,8 +1,11 @@
 export {
+  CHART_SERIES_COUNT,
   COLOR_ROLES,
   ISSUE_STATUS_TONES,
   colorsByScheme,
+  darkChartColors,
   darkColors,
+  lightChartColors,
   lightColors,
 } from './colors';
 export type { ColorPalette, ColorRole, ColorScheme, Tone } from './colors';

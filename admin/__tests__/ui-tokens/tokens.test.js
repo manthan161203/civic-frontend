@@ -8,7 +8,10 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import {
+  CHART_SERIES_COUNT,
   COLOR_ROLES,
+  darkChartColors,
+  lightChartColors,
   ISSUE_STATUS_TONES,
   MIN_FONT_SIZE,
   darkColors,
@@ -48,6 +51,7 @@ const TEXT_PAIRS = [
   ['primary', 'primary-soft'],
   ['primary-strong', 'primary-soft'],
   ['on-primary', 'primary'],
+  ...['danger', 'warning', 'success', 'info', 'accent', 'neutral'].map((tone) => ['on-solid', tone]),
   ['chrome-ink', 'chrome'],
   ...['danger', 'warning', 'success', 'info', 'accent', 'neutral'].flatMap((tone) => [
     [tone, `${tone}-soft`],
@@ -72,6 +76,14 @@ describe.each([
     expect(contrast(palette['border-strong'], palette.surface)).toBeGreaterThanOrEqual(
       CONTROL_EDGE_CONTRAST,
     );
+  });
+});
+
+describe('chart colours', () => {
+  it('have one light and one dark step per series', () => {
+    expect(lightChartColors).toHaveLength(CHART_SERIES_COUNT);
+    expect(darkChartColors).toHaveLength(CHART_SERIES_COUNT);
+    expect(new Set(lightChartColors).size).toBe(CHART_SERIES_COUNT);
   });
 });
 
@@ -101,6 +113,16 @@ describe('springs', () => {
 
 describe('admin/app/tokens.css', () => {
   const css = readFileSync(path.join(__dirname, '../../app/tokens.css'), 'utf8');
+
+  it('carries every chart series colour in light and dark', () => {
+    for (let series = 1; series <= CHART_SERIES_COUNT; series += 1) {
+      expect(css.match(new RegExp(`--color-chart-${series}:`, 'g'))).toHaveLength(2);
+    }
+  });
+
+  it('starts light and lets the dark block override it', () => {
+    expect(css.indexOf('color-scheme: light')).toBeLessThan(css.indexOf('color-scheme: dark'));
+  });
 
   it.each(COLOR_ROLES)('carries --color-%s in light and dark', (role) => {
     expect(css.match(new RegExp(`--color-${role}:`, 'g'))).toHaveLength(2);
