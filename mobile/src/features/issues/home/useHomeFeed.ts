@@ -10,12 +10,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { toApiError, type ApiError } from '@civic/api-client';
-import type { IssuePriority, IssueResponse, IssueStatus, WardHealthResponse } from '@civic/api-types';
+import type { IssuePriority, IssueResponse, IssueStatus } from '@civic/api-types';
 
 import { haptics } from '../../../lib/haptics';
 import { notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
 import { issuesApi, type IssueSort } from '../issues.api';
+import { useWardHealth } from '../issues.queries';
 
 export interface FeedFilters {
   status: IssueStatus | null;
@@ -46,7 +47,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
   const [nextPage, setNextPage] = useState(2);
   const [isSearchResult, setIsSearchResult] = useState(false);
   const [following, setFollowing] = useState<IssueResponse[]>([]);
-  const [wardHealth, setWardHealth] = useState<WardHealthResponse | null>(null);
+  const wardHealthQuery = useWardHealth(wardName);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -80,17 +81,9 @@ export function useHomeFeed(wardName: string | null | undefined) {
       .then((page) => isLatest() && setFollowing(page.items))
       .catch((loadError: unknown) => logger.warn('HomeFeed', `Following list failed: ${toApiError(loadError).message}`));
 
-    // The banner is supplementary; without it the feed still works.
-    const loadWardHealth = wardName
-      ? issuesApi
-          .getWardHealth(wardName)
-          .then((health) => isLatest() && setWardHealth(health))
-          .catch(() => isLatest() && setWardHealth(null))
-      : Promise.resolve();
-
-    await Promise.all([loadIssues, loadFollowing, loadWardHealth]);
+    await Promise.all([loadIssues, loadFollowing]);
     if (isLatest()) setIsLoading(false);
-  }, [filters, wardName]);
+  }, [filters]);
 
   useFocusEffect(
     useCallback(() => {
@@ -107,7 +100,9 @@ export function useHomeFeed(wardName: string | null | undefined) {
   const refresh = async () => {
     haptics.tap();
     setIsRefreshing(true);
-    await loadAll();
+    // The ward health banner is supplementary: it refreshes alongside, and a failure leaves
+    // the feed working without it.
+    await Promise.all([loadAll(), wardHealthQuery.refetch()]);
     setIsRefreshing(false);
   };
 
@@ -189,7 +184,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
     filters,
     issues,
     following,
-    wardHealth,
+    wardHealth: wardHealthQuery.data ?? null,
     isLoading,
     isRefreshing,
     isLoadingMore,

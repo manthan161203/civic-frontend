@@ -10,7 +10,6 @@
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
   StyleSheet,
   Text,
@@ -18,6 +17,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import AppList from '../../src/components/AppList';
 import { useRouter } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -92,7 +92,7 @@ export default function HomeScreen() {
     if (feed.error && isMine) return <ErrorState error={feed.error} onRetry={feed.retry} />;
 
     return (
-      <FlatList
+      <AppList
         data={isMine ? feed.issues : feed.following}
         keyExtractor={(issue) => issue.id}
         renderItem={renderIssue}
@@ -121,7 +121,8 @@ export default function HomeScreen() {
         }
         ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={Colors.citizen} /> : undefined}
         // Clears the buttons and the home indicator.
-        contentContainerStyle={{ paddingBottom: 96 + insets.bottom, flexGrow: 1 }}
+        // FlashList takes only padding here, not flexGrow.
+        contentContainerStyle={{ paddingBottom: 96 + insets.bottom }}
         keyboardShouldPersistTaps="handled"
       />
     );
