@@ -25,13 +25,15 @@ the console hides what would be refused.
 ## Where things are
 
 ```
-app/                    one folder per page (app/dashboard/<page>/page.js)
+app/                    one folder per page (app/dashboard/<page>/page.js); a new page also
+                        goes into a group in src/components/layout/navigation.constants.ts
 src/api/http.js         the shared @civic/api-client with this app's URL and token storage
 src/api/index.js        older per-domain API objects (authApi, adminApi, ...), being replaced
 src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
 src/api/queryKeys.js    TanStack Query keys
 src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
 src/components/         shared UI (ui/ holds the primitives)
+src/components/layout/  the sidebar and header; navigation.constants.ts holds the page groups
 src/store/              zustand stores (auth, ui)
 __tests__/              Jest tests, including the shared packages' tests
 ```
