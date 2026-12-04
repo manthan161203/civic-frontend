@@ -3,7 +3,7 @@
  * `make check` fails when this file is out of date.
  */
 
-@theme {
+@theme static {
   /* Colour roles, light. [data-theme="dark"] below swaps them. */
   --color-canvas: #f8fafc;
   --color-surface: #ffffff;

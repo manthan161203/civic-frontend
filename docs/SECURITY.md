@@ -47,7 +47,7 @@ Files like `.env`, `.env.local`, and credential files are in `.gitignore` and sh
    ```bash
    # .env.local file
    NEXT_PUBLIC_API_URL=http://localhost:8000
-   NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=AIzaSy...  # Get from Google Cloud Console
+   # Maps need no key: MapLibre with OpenFreeMap tiles (admin/README.md).
    ```
 
 3. **Run the dashboard:**
@@ -66,7 +66,6 @@ Files like `.env`, `.env.local`, and credential files are in `.gitignore` and sh
 3. Enable these APIs:
    - Maps SDK for Android
    - Maps SDK for iOS
-   - Maps JavaScript API
 4. Go to Credentials → Create API Key
 5. Restrict the key to your app bundle IDs and packages
 6. Copy the key to `.env` or `.env.local`

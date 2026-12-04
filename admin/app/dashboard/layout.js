@@ -3,7 +3,6 @@ import { useEffect, useState, ViewTransition } from 'react';
 import Sidebar from '../../src/components/layout/Sidebar';
 import Header from '../../src/components/layout/Header.js';
 import CommandPalette from '../../src/components/layout/CommandPalette';
-import GoogleMapProvider from '../../src/components/ui/GoogleMapProvider.js';
 import { adminApi } from '../../src/api/index';
 import { logger } from '../../src/lib/logger';
 
@@ -65,7 +64,7 @@ function SOSBanner() {
 
 export default function DashboardLayout({ children }) {
   return (
-    <GoogleMapProvider>
+    <>
       <div className="flex flex-col h-full">
         <SOSBanner />
         <div className="flex flex-1 min-h-0">
@@ -79,6 +78,6 @@ export default function DashboardLayout({ children }) {
         </div>
       </div>
       <CommandPalette />
-    </GoogleMapProvider>
+    </>
   );
 }

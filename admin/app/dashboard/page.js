@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
-import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { adminApi } from '../../src/api/index';
 import { DashboardSkeleton } from '../../src/components/ui/SkeletonLoaders';
 import { logger } from '../../src/lib/logger';
@@ -93,31 +93,26 @@ function DashboardMap({ points }) {
     <div className="bg-surface rounded-card border border-divider p-5">
       <h2 className="text-sm font-bold text-ink-muted mb-3">Issue Heatmap</h2>
       <div className="rounded-xl overflow-hidden border border-divider" style={{ height: 320 }}>
-        <Map
+        <CivicMap
           defaultCenter={{ lat: 22.2587, lng: 71.1924 }}
           defaultZoom={7}
-          mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-          gestureHandling="cooperative"
-          disableDefaultUI
-          zoomControl
-          style={{ width: '100%', height: '100%' }}
         >
           {points.map((p, i) => {
             const color = issueTypeColor(p.issue_type);
             const scale = p.weight === 3 ? 1.3 : p.weight === 2 ? 1.0 : 0.8;
             return (
-              <AdvancedMarker key={`hp-${i}`} position={{ lat: p.lat, lng: p.lng }}>
+              <MapMarker key={`hp-${i}`} position={{ lat: p.lat, lng: p.lng }}>
                 <div
                   style={{
                     width: 12 * scale, height: 12 * scale, borderRadius: '50%',
-                    backgroundColor: color, border: '1.5px solid #fff',
+                    backgroundColor: color, border: '1.5px solid var(--color-surface)',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
                   }}
                 />
-              </AdvancedMarker>
+              </MapMarker>
             );
           })}
-        </Map>
+        </CivicMap>
       </div>
     </div>
   );

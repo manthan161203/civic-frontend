@@ -16,7 +16,7 @@ make run-admin            # http://localhost:3000
 | Setting (`admin/.env.local`) | Notes |
 |---|---|
 | `NEXT_PUBLIC_API_URL` | The backend, e.g. `http://localhost:8000`. Required for a production build |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Maps on the issue, geofence and live-map pages; pages fall back to a message without it |
+| `NEXT_PUBLIC_MAP_STYLE_URL` | Optional. The MapLibre style for every map; defaults to OpenFreeMap (no key, attribution shown). Set a paid or self-hosted style for production |
 
 Sign in with an admin account from the backend (its `RUN-LOCALLY.md` shows how to create one).
 Each admin only sees data inside their own district, taluka or ward; the backend enforces it, and

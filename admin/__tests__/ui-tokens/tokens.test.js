@@ -120,6 +120,12 @@ describe('admin/app/tokens.css', () => {
     }
   });
 
+  it('emits every variable, including those only var() reads', () => {
+    // Without `static`, Tailwind v4 drops theme variables no utility class uses, and the
+    // chart and map colours read through var() came out empty.
+    expect(css).toContain('@theme static {');
+  });
+
   it('starts light and lets the dark block override it', () => {
     expect(css.indexOf('color-scheme: light')).toBeLessThan(css.indexOf('color-scheme: dark'));
   });

@@ -10,6 +10,7 @@ import type {
   DistrictResponse,
   DistrictTreeResponse,
   DistrictUpdateRequest,
+  GeocodedPlace,
   LocationLevel,
   LocationSuggestion,
   TalukaCreateRequest,
@@ -47,6 +48,16 @@ export const locationsApi = {
 
   listWards: (talukaId: string, { signal }: RequestConfig = {}) =>
     get<WardResponse[]>(`/api/v1/locations/talukas/${talukaId}/wards`, { signal }),
+
+  /** Places matching an address, through the backend's cached geocoder; call on demand, never per keystroke. */
+  geocode: (query: string, { signal }: RequestConfig = {}) =>
+    get<GeocodedPlace[]>(`/api/v1/locations/geocode`, { params: { q: query }, signal }),
+
+  reverseGeocode: (latitude: number, longitude: number, { signal }: RequestConfig = {}) =>
+    get<GeocodedPlace | null>(`/api/v1/locations/reverse-geocode`, {
+      params: { latitude, longitude },
+      signal,
+    }),
 
   suggest: ({ searchText, level, districtId, talukaId, limit = 8 }: SuggestLocationsParams) =>
     get<LocationSuggestion[]>(`/api/v1/locations/suggest`, {

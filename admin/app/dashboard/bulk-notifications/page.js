@@ -5,7 +5,7 @@
  */
 
 import { useState } from 'react';
-import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { adminApi } from '../../../src/api/index';
 import { useUiStore } from '../../../src/store/uiStore';
 import { logger } from '../../../src/lib/logger';
@@ -88,20 +88,10 @@ export default function BulkNotificationsPage() {
     }
   };
 
-  const handleMapClick = (event) => {
-    try {
-      // Handle Google Maps click event - coordinates are in event.detail.latLng
-      const latLng = event.detail?.latLng || event.latLng;
-      if (latLng) {
-        const lat = typeof latLng.lat === 'function' ? latLng.lat() : latLng.lat;
-        const lng = typeof latLng.lng === 'function' ? latLng.lng() : latLng.lng;
-        setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
-        setMapCenter({ lat, lng });
-        logger.debug(COMPONENT_NAME, `Location set: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
-      }
-    } catch (err) {
-      logger.error(COMPONENT_NAME, 'Error handling map click', err);
-    }
+  const handleMapClick = ({ lat, lng }) => {
+    setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
+    setMapCenter({ lat, lng });
+    logger.debug(COMPONENT_NAME, `Location set: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
   };
 
   const handleSendNotification = async () => {
@@ -256,25 +246,23 @@ export default function BulkNotificationsPage() {
               </p>
             </div>
 
-            <Map
-              mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
+            <div style={{ width: '100%', height: '400px' }}>
+            <CivicMap
               defaultCenter={{ lat: mapCenter.lat, lng: mapCenter.lng }}
               defaultZoom={13}
               onClick={handleMapClick}
-              gestureHandling="greedy"
-              disableDefaultUI={false}
-              style={{ width: '100%', height: '400px' }}
             >
               {/* Center Marker */}
-              <AdvancedMarker position={{ lat: formData.latitude, lng: formData.longitude }}>
+              <MapMarker position={{ lat: formData.latitude, lng: formData.longitude }}>
                 <div className="flex items-center justify-center">
                   <div className="relative">
                     <div className="absolute inset-0 bg-danger rounded-full animate-pulse opacity-75" style={{ width: 24, height: 24 }} />
-                    <div className="w-6 h-6 bg-danger rounded-full border-2 border-white shadow-lg" />
+                    <div className="w-6 h-6 bg-danger rounded-full border-2 border-surface shadow-lg" />
                   </div>
                 </div>
-              </AdvancedMarker>
-            </Map>
+              </MapMarker>
+            </CivicMap>
+            </div>
 
             {/* Geofence Info + Manual Input */}
             <div className="px-5 py-4 bg-surface-alt border-t border-divider space-y-3">

@@ -48,7 +48,9 @@ function buildCss(): string {
     ' * `make check` fails when this file is out of date.',
     ' */',
     '',
-    '@theme {',
+    // `static`: Tailwind otherwise emits only the variables some utility class uses, and the
+    // charts and map markers read --color-chart-* and friends through var() alone.
+    '@theme static {',
     '  /* Colour roles, light. [data-theme="dark"] below swaps them. */',
   ];
   for (const role of COLOR_ROLES) {

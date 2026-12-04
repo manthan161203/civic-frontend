@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Map, AdvancedMarker, InfoWindow, useMap } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
 import { useQuery } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
@@ -27,17 +27,14 @@ const DEFAULT_CENTER = { lat: 22.2587, lng: 71.1924 };
  * positions themselves.
  */
 function FitBounds({ positions }) {
-  const map = useMap();
+  const map = useCivicMap();
   const previousCount = useRef(0);
 
   useEffect(() => {
-    if (!map || !positions.length) return;
+    if (!map.isReady || !positions.length) return;
     if (positions.length === previousCount.current) return;
     previousCount.current = positions.length;
-
-    const bounds = new google.maps.LatLngBounds();
-    positions.forEach((p) => bounds.extend(p));
-    map.fitBounds(bounds, { top: 50, right: 50, bottom: 50, left: 50 });
+    map.fitToPoints(positions, 50);
   }, [map, positions]);
 
   return null;
@@ -136,15 +133,9 @@ export default function WorkerMapTab() {
           className="overflow-hidden rounded-card border border-border"
           style={{ height: 'calc(100vh - 15rem)' }}
         >
-          <Map
-            defaultCenter={DEFAULT_CENTER}
-            defaultZoom={7}
-            mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-            gestureHandling="greedy"
-            style={{ width: '100%', height: '100%' }}
-          >
+          <CivicMap defaultCenter={DEFAULT_CENTER} defaultZoom={7}>
             {workers.map((w) => (
-              <AdvancedMarker
+              <MapMarker
                 key={w.id ?? `${w.latitude},${w.longitude}`}
                 position={{ lat: w.latitude, lng: w.longitude }}
                 onClick={() => setSelected(w)}
@@ -157,13 +148,13 @@ export default function WorkerMapTab() {
                       : 'border-ink-subtle bg-ink-subtle'
                   }`}
                 />
-              </AdvancedMarker>
+              </MapMarker>
             ))}
 
             {selected && (
-              <InfoWindow
+              <MapPopup
                 position={{ lat: selected.latitude, lng: selected.longitude }}
-                onCloseClick={() => setSelected(null)}
+                onClose={() => setSelected(null)}
               >
                 <div className="min-w-40 space-y-1 p-0.5">
                   <p className="text-sm font-semibold text-ink">{selected.name}</p>
@@ -179,11 +170,11 @@ export default function WorkerMapTab() {
                     </p>
                   )}
                 </div>
-              </InfoWindow>
+              </MapPopup>
             )}
 
             <FitBounds positions={positions} />
-          </Map>
+          </CivicMap>
         </div>
       )}
     </div>
