@@ -1,23 +1,26 @@
 /**
- * Everything the issue screen shows and does: the issue, its timeline,
- * comments, bookmark and survey, and each action a reader can take.
+ * Everything the issue screen shows and does: the issue, its timeline, comments and
+ * survey, and each action a reader can take.
  *
- * It loads when the screen gains focus (which includes opening it), so
- * changes made elsewhere show on return. It used to load on mount as well,
- * which fetched everything twice every time the screen opened.
+ * The issue, timeline and comments are TanStack queries, so the screen shows what is
+ * cached at once and every part refreshes when the screen gains focus again. Upvote
+ * and bookmark change the cached issue before the server answers and put it back if
+ * the request fails (`issueFeedback.queries.ts`); whether the reader has bookmarked the
+ * issue comes with the issue (`user_bookmarked`), not from a list of bookmarks.
  *
- * Actions that a sheet submits resolve to whether they succeeded, so the sheet
- * stays open with what was typed when they fail.
+ * Actions that a sheet submits resolve to whether they succeeded, so the sheet stays
+ * open with what was typed when they fail.
  */
 
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { toApiError, type ApiError } from '@civic/api-client';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { toApiError } from '@civic/api-client';
 import type {
   ComplaintCreate,
+  FlagReason,
   IssueCommentResponse,
   IssueResponse,
-  IssueTimelineEvent,
   SurveyCreate,
   SurveyResponse,
 } from '@civic/api-types';
@@ -28,152 +31,126 @@ import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
 import { issuesApi } from '../issues.api';
+import { issueKeys, useIssue, useIssueTimeline } from '../issues.queries';
+import {
+  issueFeedbackKeys,
+  useBookmarkToggle,
+  useDeleteComment,
+  useFlag,
+  useIssueComments,
+  usePostComment,
+  useUpvoteToggle,
+} from '../feedback/issueFeedback.queries';
 
-export type CommentThread = IssueCommentResponse & { replies?: IssueCommentResponse[] };
+export type CommentThread = IssueCommentResponse;
 export type CommentsLoadError = 'forbidden' | 'failed';
 
-const FINISHED_STATUSES = ['resolved', 'closed'];
-const REOPENING_RATING = 1;
-const BOOKMARK_PAGE = { page: 1, size: 100 };
+/** What a report is about: the issue itself, or one of its comments. */
+export type FlagTarget = { kind: 'issue' } | { kind: 'comment'; commentId: string };
 
-function listItems<T>(payload: { items?: T[] } | T[]): T[] {
-  return Array.isArray(payload) ? payload : payload.items ?? [];
-}
+const FINISHED_STATUSES = ['resolved', 'closed'];
+
+const surveyKeyFor = (issueId: string) => ['issues', 'survey', issueId] as const;
+const REOPENING_RATING = 1;
 
 export function useIssueDetail(issueId: string) {
-  const [issue, setIssue] = useState<IssueResponse | null>(null);
-  const [timeline, setTimeline] = useState<IssueTimelineEvent[]>([]);
-  const [threads, setThreads] = useState<CommentThread[]>([]);
-  const [commentsLoadError, setCommentsLoadError] = useState<CommentsLoadError | null>(null);
-  const [survey, setSurvey] = useState<SurveyResponse | null>(null);
-  const [isUpvoted, setIsUpvoted] = useState(false);
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [isBookmarkBusy, setIsBookmarkBusy] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState<ApiError | null>(null);
+  const queryClient = useQueryClient();
+  const issueQuery = useIssue(issueId);
+  const timelineQuery = useIssueTimeline(issueId);
+  const commentsQuery = useIssueComments(issueId);
+  const upvote = useUpvoteToggle(issueId);
+  const bookmark = useBookmarkToggle(issueId);
+  const postCommentMutation = usePostComment(issueId);
+  const deleteCommentMutation = useDeleteComment(issueId);
+  const flagMutation = useFlag(issueId);
+
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isReopening, setIsReopening] = useState(false);
   const [isRating, setIsRating] = useState(false);
 
-  // A response for an issue the screen has since moved away from is dropped.
-  const latestIssueId = useRef(issueId);
-  latestIssueId.current = issueId;
+  const issue = issueQuery.data ?? null;
+  const status = issue?.status;
 
-  const loadComments = useCallback(async () => {
-    try {
-      const response = await legacyIssuesApi.getComments(issueId);
-      setThreads(listItems<CommentThread>(response.data));
-      setCommentsLoadError(null);
-    } catch (error) {
-      // A 403 used to render as "No comments yet. Be the first!", inviting a
-      // reply the server would refuse.
-      const apiError = toApiError(error);
-      logger.warn('IssueDetail', 'Comments failed to load', apiError);
-      setThreads([]);
-      setCommentsLoadError(apiError.isForbidden ? 'forbidden' : 'failed');
-    }
-  }, [issueId]);
+  // The survey is still on the legacy path; it is asked for once the issue is finished.
+  const isFinished = !!status && FINISHED_STATUSES.includes(status);
+  const surveyKey = surveyKeyFor(issueId);
+  const surveyQuery = useQuery({
+    queryKey: surveyKey,
+    queryFn: (): Promise<SurveyResponse | null> =>
+      legacyIssuesApi
+        .getSurvey(issueId)
+        .then((response: { data?: SurveyResponse | null }) => response.data ?? null)
+        .catch(() => null),
+    enabled: isFinished,
+  });
+  const survey = isFinished ? (surveyQuery.data ?? null) : null;
 
-  const loadBookmark = useCallback(async () => {
-    try {
-      const response = await legacyIssuesApi.getBookmarks(BOOKMARK_PAGE);
-      const bookmarks = listItems<{ issue_id: string }>(response.data);
-      setIsBookmarked(bookmarks.some((bookmark) => bookmark.issue_id === issueId));
-    } catch {
-      setIsBookmarked(false);
-    }
-  }, [issueId]);
-
-  const loadSurvey = useCallback(
-    async (loaded: IssueResponse) => {
-      if (!FINISHED_STATUSES.includes(loaded.status)) {
-        setSurvey(null);
-        return;
-      }
-      try {
-        const response = await legacyIssuesApi.getSurvey(issueId);
-        setSurvey(response.data ?? null);
-      } catch {
-        setSurvey(null);
-      }
-    },
-    [issueId],
+  // Invalidating by key refetches only the queries in use, so the survey is asked for only
+  // once the issue is finished. Depending on the query objects instead would give a new
+  // callback every render, and the focus effect below would refetch in a loop.
+  const refetchAll = useCallback(
+    () =>
+      Promise.all(
+        [issueKeys.detail(issueId), issueKeys.timeline(issueId), issueFeedbackKeys.comments(issueId), surveyKeyFor(issueId)].map(
+          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
+    [queryClient, issueId],
   );
 
-  const load = useCallback(async () => {
-    const requestedIssueId = issueId;
-    try {
-      const [loaded, events] = await Promise.all([issuesApi.get(issueId), issuesApi.getTimeline(issueId)]);
-      if (latestIssueId.current !== requestedIssueId) return;
-      setIssue(loaded);
-      setTimeline(events);
-      setIsUpvoted(loaded.user_upvoted ?? false);
-      setLoadError(null);
-      await Promise.all([loadComments(), loadBookmark(), loadSurvey(loaded)]);
-    } catch (error) {
-      // Was `catch {}`, so a dropped connection showed "Issue not found".
-      if (latestIssueId.current !== requestedIssueId) return;
-      setLoadError(toApiError(error));
-    } finally {
-      if (latestIssueId.current === requestedIssueId) setIsLoading(false);
-    }
-  }, [issueId, loadComments, loadBookmark, loadSurvey]);
-
+  // Opening the screen fetches through the queries; returning to it refreshes them, so
+  // changes made elsewhere show.
+  const hasFocusedBefore = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      load();
-    }, [load]),
+      if (hasFocusedBefore.current) refetchAll();
+      hasFocusedBefore.current = true;
+    }, [refetchAll]),
   );
 
   const refresh = async () => {
     setIsRefreshing(true);
-    await load();
+    await refetchAll();
     setIsRefreshing(false);
   };
 
   const retry = async () => {
-    setIsLoading(true);
-    setLoadError(null);
-    await load();
+    await refetchAll();
   };
 
-  const toggleUpvote = async () => {
-    try {
-      if (isUpvoted) await legacyIssuesApi.removeUpvote(issueId);
-      else await legacyIssuesApi.upvote(issueId);
-      const change = isUpvoted ? -1 : 1;
-      setIssue((current) =>
-        current ? { ...current, upvote_count: Math.max(0, (current.upvote_count || 0) + change) } : current,
-      );
-      setIsUpvoted(!isUpvoted);
-    } catch (error) {
-      notifyError(error, isUpvoted ? 'Could not remove your upvote.' : 'Could not add your upvote.');
-    }
+  const commentsError = commentsQuery.error ? toApiError(commentsQuery.error) : null;
+  useEffect(() => {
+    if (commentsQuery.error) logger.warn('IssueDetail', 'Comments failed to load', toApiError(commentsQuery.error));
+  }, [commentsQuery.error]);
+  const commentsLoadError: CommentsLoadError | null = commentsError
+    ? commentsError.isForbidden
+      ? 'forbidden'
+      : 'failed'
+    : null;
+
+  const toggleUpvote = () => {
+    if (!issue) return;
+    const shouldUpvote = !issue.user_upvoted;
+    haptics.tap();
+    upvote.mutate(shouldUpvote, {
+      onError: (error) =>
+        notifyError(error, shouldUpvote ? 'Could not add your upvote.' : 'Could not remove your upvote.'),
+    });
   };
 
-  const toggleBookmark = async () => {
-    setIsBookmarkBusy(true);
-    try {
-      if (isBookmarked) await legacyIssuesApi.removeBookmark(issueId);
-      else await legacyIssuesApi.bookmark(issueId);
-      setIsBookmarked(!isBookmarked);
-    } catch (error) {
-      notifyError(error, isBookmarked ? 'Could not remove the bookmark.' : 'Could not bookmark this.');
-    }
-    setIsBookmarkBusy(false);
+  const toggleBookmark = () => {
+    if (!issue) return;
+    const shouldBookmark = !issue.user_bookmarked;
+    haptics.tap();
+    bookmark.mutate(shouldBookmark, {
+      onError: (error) =>
+        notifyError(error, shouldBookmark ? 'Could not save this.' : 'Could not remove it from saved.'),
+    });
   };
 
   const postComment = async (text: string, parentId: string | null): Promise<boolean> => {
     try {
-      const response = await legacyIssuesApi.addComment(issueId, text, parentId);
-      const posted: IssueCommentResponse = response.data;
-      setThreads((current) =>
-        parentId
-          ? current.map((thread) =>
-              thread.id === parentId ? { ...thread, replies: [...(thread.replies || []), posted] } : thread,
-            )
-          : [...current, { ...posted, replies: [] }],
-      );
+      await postCommentMutation.mutateAsync({ body: text, parent_id: parentId, is_internal: false });
       haptics.success();
       return true;
     } catch (error) {
@@ -192,24 +169,27 @@ export function useIssueDetail(issueId: string) {
     });
     if (!isConfirmed) return;
     try {
-      await legacyIssuesApi.deleteComment(issueId, commentId);
-      setThreads((current) =>
-        current
-          .filter((thread) => thread.id !== commentId)
-          .map((thread) => ({ ...thread, replies: (thread.replies || []).filter((reply) => reply.id !== commentId) })),
-      );
+      await deleteCommentMutation.mutateAsync(commentId);
       notify.success('Comment deleted.');
     } catch (error) {
       notifyError(error, 'Could not delete that comment.');
     }
   };
 
-  const flag = async (reason: string, details: string): Promise<boolean> => {
+  const flag = async (target: FlagTarget, reason: FlagReason, details: string): Promise<boolean> => {
     try {
-      await legacyIssuesApi.flag(issueId, reason, details);
+      await flagMutation.mutateAsync({
+        reason,
+        details: details || null,
+        comment_id: target.kind === 'comment' ? target.commentId : null,
+      });
       notify.success('Reported. Our team will review it.');
       return true;
     } catch (error) {
+      if (toApiError(error).status === 409) {
+        notify.info('You have already reported this. Our team will review it.');
+        return true;
+      }
       notifyError(error, 'Could not submit that report.');
       return false;
     }
@@ -219,7 +199,7 @@ export function useIssueDetail(issueId: string) {
     setIsReopening(true);
     try {
       await issuesApi.reopen(issueId);
-      await load();
+      await refetchAll();
       notify.success('Reopened. It is back in the queue.');
     } catch (error) {
       notifyError(error, 'Could not reopen this issue.');
@@ -231,7 +211,7 @@ export function useIssueDetail(issueId: string) {
     try {
       await legacyIssuesApi.createDispute(issueId, reason);
       notify.success('Dispute filed. The issue is reopened for review.', 5000);
-      await load();
+      await refetchAll();
       return true;
     } catch (error) {
       notifyError(error, 'Could not file that dispute.');
@@ -242,7 +222,7 @@ export function useIssueDetail(issueId: string) {
   const submitSurvey = async (answers: SurveyCreate): Promise<boolean> => {
     try {
       const response = await legacyIssuesApi.submitSurvey(issueId, answers);
-      setSurvey(response.data);
+      queryClient.setQueryData(surveyKey, response.data);
       notify.success('Thanks — your feedback helps.');
       return true;
     } catch (error) {
@@ -268,10 +248,12 @@ export function useIssueDetail(issueId: string) {
     setIsRating(true);
     try {
       const updated = await issuesApi.update(issueId, { citizen_rating: rating });
-      setIssue((current) => (current ? { ...current, citizen_rating: updated.citizen_rating ?? rating } : current));
+      queryClient.setQueryData<IssueResponse>(issueKeys.detail(issueId), (current) =>
+        current ? { ...current, citizen_rating: updated.citizen_rating ?? rating } : current,
+      );
       if (rating === REOPENING_RATING) {
         await issuesApi.reopen(issueId);
-        await load();
+        await refetchAll();
         notify.info('Thanks — a one-star rating reopens the issue for review.', 5000);
       } else {
         haptics.success();
@@ -284,15 +266,15 @@ export function useIssueDetail(issueId: string) {
 
   return {
     issue,
-    timeline,
-    threads,
+    timeline: timelineQuery.data ?? [],
+    threads: commentsQuery.data ?? [],
+    isCommentsLoading: commentsQuery.isPending,
     commentsLoadError,
     survey,
-    isUpvoted,
-    isBookmarked,
-    isBookmarkBusy,
-    isLoading,
-    loadError,
+    isUpvoted: issue?.user_upvoted ?? false,
+    isBookmarked: issue?.user_bookmarked ?? false,
+    isLoading: issueQuery.isPending,
+    loadError: issueQuery.error ? toApiError(issueQuery.error) : null,
     isRefreshing,
     isReopening,
     isRating,

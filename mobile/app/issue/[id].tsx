@@ -34,10 +34,12 @@ import RatingSection from '../../src/features/issues/detail/RatingSection';
 import ResolvedActions from '../../src/features/issues/detail/ResolvedActions';
 import SurveyModal from '../../src/features/issues/detail/SurveyModal';
 import SurveySummary from '../../src/features/issues/detail/SurveySummary';
-import { useIssueDetail } from '../../src/features/issues/detail/useIssueDetail';
+import { useIssueDetail, type FlagTarget } from '../../src/features/issues/detail/useIssueDetail';
 import { useAuthStore } from '../../src/store/authStore';
 
 type OpenSheet = 'flag' | 'dispute' | 'survey' | 'complaint' | null;
+
+const ISSUE_FLAG: FlagTarget = { kind: 'issue' };
 
 /** Notifications deep-link here with `?action=` to open one of the sheets. */
 const SHEETS_FROM_LINKS: readonly OpenSheet[] = ['flag', 'dispute', 'survey', 'complaint'];
@@ -51,6 +53,7 @@ export default function IssueDetailScreen() {
   const detail = useIssueDetail(id);
   const { issue } = detail;
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
+  const [flagTarget, setFlagTarget] = useState<FlagTarget | null>(null);
 
   useEffect(() => {
     if (!issue) return;
@@ -63,7 +66,9 @@ export default function IssueDetailScreen() {
   const hasIssue = !!issue;
   useEffect(() => {
     const linkedSheet = SHEETS_FROM_LINKS.find((sheet) => sheet === action);
-    if (linkedSheet && hasIssue) setOpenSheet(linkedSheet);
+    if (!linkedSheet || !hasIssue) return;
+    if (linkedSheet === 'flag') setFlagTarget(ISSUE_FLAG);
+    else setOpenSheet(linkedSheet);
   }, [action, hasIssue]);
 
   if (detail.isLoading) {
@@ -107,10 +112,9 @@ export default function IssueDetailScreen() {
           upvoteCount={issue.upvote_count || 0}
           isUpvoted={detail.isUpvoted}
           isBookmarked={detail.isBookmarked}
-          isBookmarkBusy={detail.isBookmarkBusy}
           onUpvote={detail.toggleUpvote}
           onBookmark={detail.toggleBookmark}
-          onFlag={() => setOpenSheet('flag')}
+          onFlag={() => setFlagTarget(ISSUE_FLAG)}
           onShare={share}
         />
 
@@ -145,16 +149,18 @@ export default function IssueDetailScreen() {
 
         <CommentsSection
           threads={detail.threads}
+          isLoading={detail.isCommentsLoading}
           loadError={detail.commentsLoadError}
           user={user}
           onPost={detail.postComment}
+          onReport={(commentId) => setFlagTarget({ kind: 'comment', commentId })}
           onDelete={detail.deleteComment}
         />
 
         <View style={styles.bottomSpace} />
       </ScrollView>
 
-      <FlagModal isVisible={openSheet === 'flag'} onClose={closeSheet} onSubmit={detail.flag} />
+      <FlagModal target={flagTarget} onClose={() => setFlagTarget(null)} onSubmit={detail.flag} />
       <DisputeModal isVisible={openSheet === 'dispute'} onClose={closeSheet} onSubmit={detail.dispute} />
       <SurveyModal isVisible={openSheet === 'survey'} onClose={closeSheet} onSubmit={detail.submitSurvey} />
       {workerId && (

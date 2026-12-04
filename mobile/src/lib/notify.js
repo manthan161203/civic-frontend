@@ -1,4 +1,4 @@
-import { Alert } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { useUiStore } from '../store/uiStore';
 import { getErrorMessage } from '@civic/api-client';
@@ -83,6 +83,10 @@ export function notifyError(error, fallback) {
  *
  * @param {{ title: string, message?: string, confirmLabel?: string,
  *           cancelLabel?: string, destructive?: boolean }} options
+ * On web, React Native Web's `Alert.alert` does nothing, so the promise never settled
+ * and every confirmed action (deleting a comment) silently did nothing; the browser's
+ * own dialog asks instead.
+ *
  * @returns {Promise<boolean>}
  */
 export function confirm({
@@ -104,6 +108,11 @@ export function confirm({
     };
 
     if (destructive) haptics.warning();
+
+    if (Platform.OS === 'web') {
+      settle(window.confirm(message ? `${title}\n\n${message}` : title));
+      return;
+    }
 
     Alert.alert(
       title,

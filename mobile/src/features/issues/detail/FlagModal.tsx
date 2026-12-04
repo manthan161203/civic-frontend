@@ -1,29 +1,34 @@
-/** Report an issue as spam, a duplicate, inappropriate or false. */
+/** Report an issue, or one of its comments, as spam, a duplicate, inappropriate or false. */
 
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-
-import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
+import type { FlagReason } from '@civic/api-types';
 import { humanise } from '@civic/domain';
 
-const FLAG_REASONS = ['spam', 'duplicate', 'inappropriate', 'false_report', 'other'] as const;
-type FlagReason = (typeof FLAG_REASONS)[number];
+import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
+import type { FlagTarget } from './useIssueDetail';
+
+const FLAG_REASONS: readonly FlagReason[] = ['spam', 'duplicate', 'inappropriate', 'false_report', 'other'];
+const MAX_DETAILS_LENGTH = 1000;
 
 interface FlagModalProps {
-  isVisible: boolean;
+  /** What is being reported; the sheet is hidden while this is null. */
+  target: FlagTarget | null;
   onClose: () => void;
-  /** Resolves true when the flag was recorded. */
-  onSubmit: (reason: FlagReason, details: string) => Promise<boolean>;
+  /** Resolves true when the report was recorded (or had been already). */
+  onSubmit: (target: FlagTarget, reason: FlagReason, details: string) => Promise<boolean>;
 }
 
-export default function FlagModal({ isVisible, onClose, onSubmit }: FlagModalProps) {
+export default function FlagModal({ target, onClose, onSubmit }: FlagModalProps) {
   const [reason, setReason] = useState<FlagReason>('spam');
   const [details, setDetails] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const isComment = target?.kind === 'comment';
 
   const submit = async () => {
+    if (!target) return;
     setIsSubmitting(true);
-    const isRecorded = await onSubmit(reason, details.trim());
+    const isRecorded = await onSubmit(target, reason, details.trim());
     setIsSubmitting(false);
     if (!isRecorded) return;
     setReason('spam');
@@ -33,30 +38,27 @@ export default function FlagModal({ isVisible, onClose, onSubmit }: FlagModalPro
 
   return (
     <ActionSheet
-      title="Report Issue"
-      isVisible={isVisible}
+      title={isComment ? 'Report comment' : 'Report issue'}
+      isVisible={target !== null}
       isSubmitting={isSubmitting}
-      submitLabel="Submit Report"
+      submitLabel="Send report"
       onClose={onClose}
       onSubmit={submit}
     >
-      <Text style={sheetStyles.label}>Reason</Text>
-      <View style={sheetStyles.choices}>
+      <Text style={sheetStyles.label}>Why are you reporting {isComment ? 'this comment' : 'this issue'}?</Text>
+      <View style={sheetStyles.choices} accessibilityRole="radiogroup">
         {FLAG_REASONS.map((option) => (
-          <Choice
-            key={option}
-            label={humanise(option)}
-            isSelected={reason === option}
-            onPress={() => setReason(option)}
-          />
+          <Choice key={option} label={humanise(option)} isSelected={reason === option} onPress={() => setReason(option)} />
         ))}
       </View>
-      <Text style={sheetStyles.label}>Additional Details (optional)</Text>
+      <Text style={sheetStyles.label}>Anything else the moderators should know? (optional)</Text>
       <TextInput
         style={sheetStyles.textArea}
         value={details}
         onChangeText={setDetails}
-        placeholder="Describe the issue..."
+        placeholder="What is wrong with it"
+        accessibilityLabel="Details for the moderators"
+        maxLength={MAX_DETAILS_LENGTH}
         multiline
         numberOfLines={3}
       />

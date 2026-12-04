@@ -225,6 +225,50 @@
         "title": "ApiResponse[AuthProvidersResponse]",
         "type": "object"
       },
+      "ApiResponse_BookmarkStateResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BookmarkStateResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[BookmarkStateResponse]",
+        "type": "object"
+      },
       "ApiResponse_ChatResponse_": {
         "properties": {
           "data": {
@@ -311,6 +355,94 @@
           }
         },
         "title": "ApiResponse[DistrictResponse]",
+        "type": "object"
+      },
+      "ApiResponse_FlagResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FlagResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[FlagResponse]",
+        "type": "object"
+      },
+      "ApiResponse_IssueCommentResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueCommentResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IssueCommentResponse]",
         "type": "object"
       },
       "ApiResponse_IssueResponse_": {
@@ -879,6 +1011,50 @@
         "title": "ApiResponse[Union[NearestWardResponse, NoneType]]",
         "type": "object"
       },
+      "ApiResponse_UpvoteStateResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UpvoteStateResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[UpvoteStateResponse]",
+        "type": "object"
+      },
       "ApiResponse_UserResponse_": {
         "properties": {
           "data": {
@@ -1199,6 +1375,54 @@
           }
         },
         "title": "ApiResponse[list[GeocodedPlace]]",
+        "type": "object"
+      },
+      "ApiResponse_list_IssueCommentResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/IssueCommentResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[IssueCommentResponse]]",
         "type": "object"
       },
       "ApiResponse_list_IssueResponse__": {
@@ -1766,6 +1990,26 @@
           "created_at"
         ],
         "title": "BookmarkResponse",
+        "type": "object"
+      },
+      "BookmarkStateResponse": {
+        "description": "Whether the caller has bookmarked the issue.",
+        "properties": {
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "user_bookmarked": {
+            "title": "User Bookmarked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "issue_id",
+          "user_bookmarked"
+        ],
+        "title": "BookmarkStateResponse",
         "type": "object"
       },
       "BulkIssueRequest": {
@@ -3331,6 +3575,56 @@
         "title": "ExportedRewardTransaction",
         "type": "object"
       },
+      "FlagCreateRequest": {
+        "description": "Report an issue, or one of its comments, for moderation.",
+        "properties": {
+          "comment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set to report this comment of the issue instead of the issue",
+            "title": "Comment Id"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/FlagReason"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "FlagCreateRequest",
+        "type": "object"
+      },
+      "FlagReason": {
+        "description": "Postgres ``flag_reason``: why a reader reported an issue or a comment.",
+        "enum": [
+          "spam",
+          "inappropriate",
+          "duplicate",
+          "false_report",
+          "other"
+        ],
+        "title": "FlagReason",
+        "type": "string"
+      },
       "FlagRequest": {
         "description": "Request body for flagging an issue or comment.",
         "properties": {
@@ -3370,6 +3664,79 @@
           "reason"
         ],
         "title": "FlagRequest",
+        "type": "object"
+      },
+      "FlagResponse": {
+        "properties": {
+          "comment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/FlagReason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlagStatus"
+          }
+        },
+        "required": [
+          "id",
+          "issue_id",
+          "reason",
+          "status"
+        ],
+        "title": "FlagResponse",
+        "type": "object"
+      },
+      "FlagStatus": {
+        "description": "Postgres ``flag_status``.",
+        "enum": [
+          "pending",
+          "reviewed",
+          "dismissed"
+        ],
+        "title": "FlagStatus",
+        "type": "string"
+      },
+      "FlagSubmittedResponse": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "message"
+        ],
+        "title": "FlagSubmittedResponse",
         "type": "object"
       },
       "ForgotPasswordRequest": {
@@ -4117,6 +4484,11 @@
             "default": 0,
             "title": "Upvote Count",
             "type": "integer"
+          },
+          "user_bookmarked": {
+            "default": false,
+            "title": "User Bookmarked",
+            "type": "boolean"
           },
           "user_upvoted": {
             "default": false,
@@ -4981,6 +5353,11 @@
             "default": 0,
             "title": "Upvote Count",
             "type": "integer"
+          },
+          "user_bookmarked": {
+            "default": false,
+            "title": "User Bookmarked",
+            "type": "boolean"
           },
           "user_upvoted": {
             "default": false,
@@ -7163,6 +7540,49 @@
           }
         },
         "title": "UpdateWorker",
+        "type": "object"
+      },
+      "UpvoteCountResponse": {
+        "properties": {
+          "issue_id": {
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "upvote_count": {
+            "title": "Upvote Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issue_id",
+          "upvote_count"
+        ],
+        "title": "UpvoteCountResponse",
+        "type": "object"
+      },
+      "UpvoteStateResponse": {
+        "description": "The issue's upvote count and whether the caller has upvoted it.",
+        "properties": {
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "upvote_count": {
+            "title": "Upvote Count",
+            "type": "integer"
+          },
+          "user_upvoted": {
+            "title": "User Upvoted",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "issue_id",
+          "upvote_count",
+          "user_upvoted"
+        ],
+        "title": "UpvoteStateResponse",
         "type": "object"
       },
       "UserResponse": {
@@ -13899,6 +14319,362 @@
         ]
       }
     },
+    "/api/v1/issues/{issue_id}/bookmark": {
+      "delete": {
+        "operationId": "remove_issue_bookmark_api_v1_issues__issue_id__bookmark_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookmarkStateResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove a bookmark; nothing to remove changes nothing",
+        "tags": [
+          "Issue feedback"
+        ]
+      },
+      "put": {
+        "operationId": "bookmark_issue_api_v1_issues__issue_id__bookmark_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BookmarkStateResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Bookmark an issue; a repeat changes nothing",
+        "tags": [
+          "Issue feedback"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/comments": {
+      "get": {
+        "operationId": "list_issue_comments_api_v1_issues__issue_id__comments_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_IssueCommentResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issue's comments, with replies nested; internal notes only for staff",
+        "tags": [
+          "Issue comments"
+        ]
+      },
+      "post": {
+        "operationId": "add_issue_comment_api_v1_issues__issue_id__comments_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCommentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueCommentResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "description": "The text is empty or the reply nests too deeply"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Comment on an issue anyone may open; only staff may mark a note internal",
+        "tags": [
+          "Issue comments"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/comments/{comment_id}": {
+      "delete": {
+        "operationId": "delete_issue_comment_api_v1_issues__issue_id__comments__comment_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "comment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Comment Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the author and not an admin"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a comment: its author, or an admin who may open the issue",
+        "tags": [
+          "Issue comments"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/flags": {
+      "post": {
+        "operationId": "flag_issue_api_v1_issues__issue_id__flags_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_FlagResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue, or the comment on it, is not one the caller can see"
+          },
+          "409": {
+            "description": "The caller already reported this issue or comment"
+          },
+          "422": {
+            "description": "Unknown reason or details too long"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report an issue, or one of its comments, for moderation",
+        "tags": [
+          "Issue feedback"
+        ]
+      }
+    },
     "/api/v1/issues/{issue_id}/photos": {
       "delete": {
         "operationId": "remove_photo_api_v1_issues__issue_id__photos_delete",
@@ -14170,6 +14946,118 @@
         "summary": "An issue's steps, oldest first",
         "tags": [
           "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/upvote": {
+      "delete": {
+        "operationId": "remove_issue_upvote_api_v1_issues__issue_id__upvote_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UpvoteStateResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Take back an upvote; nothing to take back changes nothing",
+        "tags": [
+          "Issue feedback"
+        ]
+      },
+      "put": {
+        "operationId": "upvote_issue_api_v1_issues__issue_id__upvote_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UpvoteStateResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker may open only the issues assigned to them"
+          },
+          "404": {
+            "description": "The issue does not exist, is deleted, or is outside the admin's scope"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upvote an issue; a repeat changes nothing",
+        "tags": [
+          "Issue feedback"
         ]
       }
     },
@@ -17396,7 +18284,6 @@
     },
     "/issues/{issue_id}/bookmark": {
       "delete": {
-        "description": "Remove a bookmark from an issue.",
         "operationId": "remove_bookmark_issues__issue_id__bookmark_delete",
         "parameters": [
           {
@@ -17423,6 +18310,9 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "Bookmark not found"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -17439,13 +18329,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Remove Bookmark",
+        "summary": "Legacy: use DELETE /api/v1/issues/{issue_id}/bookmark",
         "tags": [
           "Citizen Features"
         ]
       },
       "post": {
-        "description": "Bookmark an issue to receive status updates.",
         "operationId": "bookmark_issue_issues__issue_id__bookmark_post",
         "parameters": [
           {
@@ -17470,6 +18359,12 @@
             },
             "description": "Successful Response"
           },
+          "404": {
+            "description": "Issue not found"
+          },
+          "409": {
+            "description": "Already bookmarked"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -17486,7 +18381,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bookmark Issue",
+        "summary": "Legacy: use PUT /api/v1/issues/{issue_id}/bookmark",
         "tags": [
           "Citizen Features"
         ]
@@ -17494,7 +18389,6 @@
     },
     "/issues/{issue_id}/comments": {
       "get": {
-        "description": "List comments on an issue in chronological order.\n\nAccess control:\n- **Citizens**: own issues only, and only public comments.\n- **Workers**: assigned issues only.\n- **Admins**: issues within their jurisdiction.\n\nBounded by ``limit``. This was an unbounded ``.all()`` that then built the\nfull reply tree in memory, so one heavily-discussed issue could return an\narbitrarily large response.\n\nReturns:\n    List of ``IssueCommentResponse`` objects.\n\nRaises:\n    403: User doesn't have access to this issue.\n    404: Issue not found.",
         "operationId": "list_comments_issues__issue_id__comments_get",
         "parameters": [
           {
@@ -17508,13 +18402,11 @@
             }
           },
           {
-            "description": "Maximum comments to return",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 200,
-              "description": "Maximum comments to return",
               "maximum": 500,
               "minimum": 1,
               "title": "Limit",
@@ -17553,13 +18445,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Comments",
+        "summary": "Legacy: use GET /api/v1/issues/{issue_id}/comments",
         "tags": [
           "Issues"
         ]
       },
       "post": {
-        "description": "Post a comment/update on an issue.\n\nAccess control:\n- **Citizens**: own issues only.\n- **Workers**: assigned issues only.\n- **Admins**: any issue.\n\nReturns:\n    ``IssueCommentResponse`` with comment details and author info.\n\nRaises:\n    403: User doesn't have access to this issue.\n    404: Issue not found.\n    400: Comment nesting exceeds maximum depth (prevents DoS via deep replies).",
         "operationId": "add_comment_issues__issue_id__comments_post",
         "parameters": [
           {
@@ -17610,7 +18501,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Add Comment",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/comments",
         "tags": [
           "Issues"
         ]
@@ -17618,7 +18509,6 @@
     },
     "/issues/{issue_id}/comments/{comment_id}": {
       "delete": {
-        "description": "Delete a comment from an issue.\n\nPermission rules:\n- A user can always delete their **own** comment.\n- Admins can delete **any** comment on any issue.\n- Citizens and workers cannot delete others' comments.\n\nRaises:\n    403: Not the author and not an admin.\n    404: Issue or comment not found.",
         "operationId": "delete_comment_issues__issue_id__comments__comment_id__delete",
         "parameters": [
           {
@@ -17662,7 +18552,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Comment",
+        "summary": "Legacy: use DELETE /api/v1/issues/{issue_id}/comments/{comment_id}",
         "tags": [
           "Issues"
         ]
@@ -17841,7 +18731,6 @@
     },
     "/issues/{issue_id}/flag": {
       "post": {
-        "description": "Flag an issue or one of its comments for admin review.\n\n**Roles**: any authenticated user.\n\nRaises:\n    404: Issue not found.\n    400: Invalid reason.",
         "operationId": "flag_issue_issues__issue_id__flag_post",
         "parameters": [
           {
@@ -17869,10 +18758,21 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/FlagSubmittedResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "description": "Unknown reason"
+          },
+          "404": {
+            "description": "Issue or comment not found"
+          },
+          "409": {
+            "description": "Already reported"
           },
           "422": {
             "content": {
@@ -17890,7 +18790,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Flag Issue",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/flags",
         "tags": [
           "Features"
         ]
@@ -18242,7 +19142,6 @@
     },
     "/issues/{issue_id}/upvote": {
       "delete": {
-        "description": "Remove your upvote from an issue.\n\n**Roles**: any authenticated user.\n\nRaises:\n    404: Issue not found or not voted.",
         "operationId": "remove_upvote_issues__issue_id__upvote_delete",
         "parameters": [
           {
@@ -18260,10 +19159,15 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UpvoteCountResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Issue or vote not found"
           },
           "422": {
             "content": {
@@ -18281,13 +19185,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Remove Upvote",
+        "summary": "Legacy: use DELETE /api/v1/issues/{issue_id}/upvote",
         "tags": [
           "Features"
         ]
       },
       "post": {
-        "description": "Upvote/endorse an issue.\n\nIncrements the issue's ``upvote_count``. Each user can only vote once per issue.\n\n**Roles**: any authenticated user.\n\nRaises:\n    404: Issue not found.\n    409: Already voted.",
         "operationId": "upvote_issue_issues__issue_id__upvote_post",
         "parameters": [
           {
@@ -18305,10 +19208,18 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/UpvoteCountResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "description": "Issue not found"
+          },
+          "409": {
+            "description": "Already upvoted"
           },
           "422": {
             "content": {
@@ -18326,7 +19237,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upvote Issue",
+        "summary": "Legacy: use PUT /api/v1/issues/{issue_id}/upvote",
         "tags": [
           "Features"
         ]

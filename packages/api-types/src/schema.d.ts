@@ -615,28 +615,9 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upvote Issue
-         * @description Upvote/endorse an issue.
-         *
-         *     Increments the issue's ``upvote_count``. Each user can only vote once per issue.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Raises:
-         *         404: Issue not found.
-         *         409: Already voted.
-         */
+        /** Legacy: use PUT /api/v1/issues/{issue_id}/upvote */
         post: operations["upvote_issue_issues__issue_id__upvote_post"];
-        /**
-         * Remove Upvote
-         * @description Remove your upvote from an issue.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Raises:
-         *         404: Issue not found or not voted.
-         */
+        /** Legacy: use DELETE /api/v1/issues/{issue_id}/upvote */
         delete: operations["remove_upvote_issues__issue_id__upvote_delete"];
         options?: never;
         head?: never;
@@ -652,16 +633,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Flag Issue
-         * @description Flag an issue or one of its comments for admin review.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Raises:
-         *         404: Issue not found.
-         *         400: Invalid reason.
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/flags */
         post: operations["flag_issue_issues__issue_id__flag_post"];
         delete?: never;
         options?: never;
@@ -1060,15 +1032,9 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Bookmark Issue
-         * @description Bookmark an issue to receive status updates.
-         */
+        /** Legacy: use PUT /api/v1/issues/{issue_id}/bookmark */
         post: operations["bookmark_issue_issues__issue_id__bookmark_post"];
-        /**
-         * Remove Bookmark
-         * @description Remove a bookmark from an issue.
-         */
+        /** Legacy: use DELETE /api/v1/issues/{issue_id}/bookmark */
         delete: operations["remove_bookmark_issues__issue_id__bookmark_delete"];
         options?: never;
         head?: never;
@@ -1309,45 +1275,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Comments
-         * @description List comments on an issue in chronological order.
-         *
-         *     Access control:
-         *     - **Citizens**: own issues only, and only public comments.
-         *     - **Workers**: assigned issues only.
-         *     - **Admins**: issues within their jurisdiction.
-         *
-         *     Bounded by ``limit``. This was an unbounded ``.all()`` that then built the
-         *     full reply tree in memory, so one heavily-discussed issue could return an
-         *     arbitrarily large response.
-         *
-         *     Returns:
-         *         List of ``IssueCommentResponse`` objects.
-         *
-         *     Raises:
-         *         403: User doesn't have access to this issue.
-         *         404: Issue not found.
-         */
+        /** Legacy: use GET /api/v1/issues/{issue_id}/comments */
         get: operations["list_comments_issues__issue_id__comments_get"];
         put?: never;
-        /**
-         * Add Comment
-         * @description Post a comment/update on an issue.
-         *
-         *     Access control:
-         *     - **Citizens**: own issues only.
-         *     - **Workers**: assigned issues only.
-         *     - **Admins**: any issue.
-         *
-         *     Returns:
-         *         ``IssueCommentResponse`` with comment details and author info.
-         *
-         *     Raises:
-         *         403: User doesn't have access to this issue.
-         *         404: Issue not found.
-         *         400: Comment nesting exceeds maximum depth (prevents DoS via deep replies).
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/comments */
         post: operations["add_comment_issues__issue_id__comments_post"];
         delete?: never;
         options?: never;
@@ -1365,19 +1296,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Comment
-         * @description Delete a comment from an issue.
-         *
-         *     Permission rules:
-         *     - A user can always delete their **own** comment.
-         *     - Admins can delete **any** comment on any issue.
-         *     - Citizens and workers cannot delete others' comments.
-         *
-         *     Raises:
-         *         403: Not the author and not an admin.
-         *         404: Issue or comment not found.
-         */
+        /** Legacy: use DELETE /api/v1/issues/{issue_id}/comments/{comment_id} */
         delete: operations["delete_comment_issues__issue_id__comments__comment_id__delete"];
         options?: never;
         head?: never;
@@ -4672,6 +4591,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{issue_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's comments, with replies nested; internal notes only for staff */
+        get: operations["list_issue_comments_api_v1_issues__issue_id__comments_get"];
+        put?: never;
+        /** Comment on an issue anyone may open; only staff may mark a note internal */
+        post: operations["add_issue_comment_api_v1_issues__issue_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a comment: its author, or an admin who may open the issue */
+        delete: operations["delete_issue_comment_api_v1_issues__issue_id__comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/upvote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upvote an issue; a repeat changes nothing */
+        put: operations["upvote_issue_api_v1_issues__issue_id__upvote_put"];
+        post?: never;
+        /** Take back an upvote; nothing to take back changes nothing */
+        delete: operations["remove_issue_upvote_api_v1_issues__issue_id__upvote_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/bookmark": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Bookmark an issue; a repeat changes nothing */
+        put: operations["bookmark_issue_api_v1_issues__issue_id__bookmark_put"];
+        post?: never;
+        /** Remove a bookmark; nothing to remove changes nothing */
+        delete: operations["remove_issue_bookmark_api_v1_issues__issue_id__bookmark_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Report an issue, or one of its comments, for moderation */
+        post: operations["flag_issue_api_v1_issues__issue_id__flags_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat": {
         parameters: {
             query?: never;
@@ -4860,6 +4867,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[BookmarkStateResponse] */
+        ApiResponse_BookmarkStateResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["BookmarkStateResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[ChatResponse] */
         ApiResponse_ChatResponse_: {
             /**
@@ -4886,6 +4911,42 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["DistrictResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[FlagResponse] */
+        ApiResponse_FlagResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["FlagResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[IssueCommentResponse] */
+        ApiResponse_IssueCommentResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["IssueCommentResponse"] | null;
             /**
              * Message
              * @default
@@ -5131,6 +5192,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[UpvoteStateResponse] */
+        ApiResponse_UpvoteStateResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["UpvoteStateResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[UserResponse] */
         ApiResponse_UserResponse_: {
             /**
@@ -5253,6 +5332,25 @@ export interface components {
             success: boolean;
             /** Data */
             data?: components["schemas"]["GeocodedPlace"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[IssueCommentResponse]] */
+        ApiResponse_list_IssueCommentResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["IssueCommentResponse"][] | null;
             /**
              * Message
              * @default
@@ -5507,6 +5605,19 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * BookmarkStateResponse
+         * @description Whether the caller has bookmarked the issue.
+         */
+        BookmarkStateResponse: {
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** User Bookmarked */
+            user_bookmarked: boolean;
         };
         /**
          * BulkIssueRequest
@@ -6175,6 +6286,26 @@ export interface components {
             earned_at: string | null;
         };
         /**
+         * FlagCreateRequest
+         * @description Report an issue, or one of its comments, for moderation.
+         */
+        FlagCreateRequest: {
+            reason: components["schemas"]["FlagReason"];
+            /** Details */
+            details?: string | null;
+            /**
+             * Comment Id
+             * @description Set to report this comment of the issue instead of the issue
+             */
+            comment_id?: string | null;
+        };
+        /**
+         * FlagReason
+         * @description Postgres ``flag_reason``: why a reader reported an issue or a comment.
+         * @enum {string}
+         */
+        FlagReason: "spam" | "inappropriate" | "duplicate" | "false_report" | "other";
+        /**
          * FlagRequest
          * @description Request body for flagging an issue or comment.
          */
@@ -6194,6 +6325,38 @@ export interface components {
              * @description Set to flag a comment instead of the issue
              */
             comment_id?: string | null;
+        };
+        /** FlagResponse */
+        FlagResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** Comment Id */
+            comment_id?: string | null;
+            reason: components["schemas"]["FlagReason"];
+            status: components["schemas"]["FlagStatus"];
+        };
+        /**
+         * FlagStatus
+         * @description Postgres ``flag_status``.
+         * @enum {string}
+         */
+        FlagStatus: "pending" | "reviewed" | "dismissed";
+        /** FlagSubmittedResponse */
+        FlagSubmittedResponse: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Message */
+            message: string;
         };
         /**
          * ForgotPasswordRequest
@@ -6474,6 +6637,11 @@ export interface components {
              * @default false
              */
             user_upvoted: boolean;
+            /**
+             * User Bookmarked
+             * @default false
+             */
+            user_bookmarked: boolean;
             /** Ai Issue Type */
             ai_issue_type?: string | null;
             /** Ai Severity */
@@ -6943,6 +7111,11 @@ export interface components {
              * @default false
              */
             user_upvoted: boolean;
+            /**
+             * User Bookmarked
+             * @default false
+             */
+            user_bookmarked: boolean;
             /** Ai Issue Type */
             ai_issue_type?: string | null;
             /** Ai Severity */
@@ -8141,6 +8314,28 @@ export interface components {
              */
             is_active?: boolean | null;
         };
+        /** UpvoteCountResponse */
+        UpvoteCountResponse: {
+            /** Issue Id */
+            issue_id: string;
+            /** Upvote Count */
+            upvote_count: number;
+        };
+        /**
+         * UpvoteStateResponse
+         * @description The issue's upvote count and whether the caller has upvoted it.
+         */
+        UpvoteStateResponse: {
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** Upvote Count */
+            upvote_count: number;
+            /** User Upvoted */
+            user_upvoted: boolean;
+        };
         /**
          * UserResponse
          * @description User profile returned in auth responses and profile endpoints.
@@ -9296,8 +9491,22 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["UpvoteCountResponse"];
                 };
+            };
+            /** @description Issue not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already upvoted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9327,8 +9536,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["UpvoteCountResponse"];
                 };
+            };
+            /** @description Issue or vote not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9362,8 +9578,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["FlagSubmittedResponse"];
                 };
+            };
+            /** @description Unknown reason */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Issue or comment not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already reported */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -9974,6 +10211,20 @@ export interface operations {
                     "application/json": components["schemas"]["BookmarkResponse"];
                 };
             };
+            /** @description Issue not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already bookmarked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Validation Error */
             422: {
                 headers: {
@@ -10006,6 +10257,13 @@ export interface operations {
                         [key: string]: unknown;
                     };
                 };
+            };
+            /** @description Bookmark not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -10519,7 +10777,6 @@ export interface operations {
     list_comments_issues__issue_id__comments_get: {
         parameters: {
             query?: {
-                /** @description Maximum comments to return */
                 limit?: number;
             };
             header?: never;
@@ -16795,6 +17052,420 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_issue_comments_api_v1_issues__issue_id__comments_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_IssueCommentResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_issue_comment_api_v1_issues__issue_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueCommentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueCommentResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The text is empty or the reply nests too deeply */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_issue_comment_api_v1_issues__issue_id__comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the author and not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upvote_issue_api_v1_issues__issue_id__upvote_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UpvoteStateResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_issue_upvote_api_v1_issues__issue_id__upvote_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UpvoteStateResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bookmark_issue_api_v1_issues__issue_id__bookmark_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BookmarkStateResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist, is deleted, or is outside the admin's scope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_issue_bookmark_api_v1_issues__issue_id__bookmark_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BookmarkStateResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    flag_issue_api_v1_issues__issue_id__flags_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_FlagResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker may open only the issues assigned to them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue, or the comment on it, is not one the caller can see */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The caller already reported this issue or comment */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown reason or details too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

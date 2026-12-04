@@ -137,7 +137,7 @@ Found by reading `development` at `a5c5135` and by running `npx expo install --c
 
 | Finding | Where | Fixed in |
 |---|---|---|
-| The issue screen learns whether an issue is bookmarked by fetching 100 bookmarks | `mobile/src/features/issues/detail/useIssueDetail.ts:37,77-85` | issue feedback |
+| The issue screen learns whether an issue is bookmarked by fetching 100 bookmarks | `mobile/src/features/issues/detail/useIssueDetail.ts:37,77-85` | issue feedback (fixed) |
 | Worker points come from two different sources (`/me/rewards` vs the `/workers/leaderboard` `is_me` row); "completed" differs per screen | `(worker)/profile.jsx`, `tasks.jsx`, `performance.jsx`, `rewards.jsx` | rewards |
 | The API client honours `Idempotency-Key` on retries but never sends one | `packages/api-client/src/client.ts:83-93` | idempotency keys |
 | Mobile web geocodes by calling Google directly with the public key; admin calls Photon from the browser | `mobile/src/utils/geocode.js`, `admin/app/dashboard/locations/page.js:151` | maps |
@@ -248,8 +248,16 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       no connection and an unavailable service; works in Expo Go and on web. The archived
       library and `src/utils/voiceToText.js` are gone; the microphone permission text is in
       app.config.js
-- [ ] issue feedback, in two PRs: comments, votes, flags, bookmarks (optimistic, `user_bookmarked`
-      instead of fetching 100 bookmarks); then disputes, surveys, custom types
+- [ ] issue feedback, in two PRs:
+  - [x] comments, upvotes, bookmarks and flags on `/api/v1` (`src/features/issues/feedback/`):
+        the issue, timeline, comments and survey are TanStack queries; upvote and save change at
+        once and roll back on error; whether an issue is saved comes with the issue
+        (`user_bookmarked`) instead of fetching 100 bookmarks; a comment can be reported; a repeat
+        report says it was already sent; worker task notes read and post internal comments on
+        v1; `ActionBar`, `CommentsSection`, `CommentBubble` and `FlagModal` redesigned on the theme
+        tokens with 48 dp targets and labels; `confirm()` works on web (it never settled there, so
+        deleting a comment did nothing); the moved legacy methods are deleted
+  - [ ] disputes, surveys, custom types
 - [ ] Redesign the screens whose domain already moved: issue detail; report (steps, check answers,
       a confirmation with a reference number); home feed and the admin issues and SLA pages; auth,
       profile, setup and the admin locations page
