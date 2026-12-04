@@ -277,7 +277,11 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
   - [x] citizen home feed: themed issue cards, the ward health ring with a written label, filters
         in a sheet, a filtered empty list that offers to clear; ErrorState, EmptyState and the
         skeletons on the theme tokens
-  - [ ] admin issues and SLA pages, issue detail as a side sheet
+  - [x] admin issue detail as a side sheet (`Modal placement="side"`: same focus trap, Escape
+        and scroll lock) with photos, map, facts, the timeline and the latest comments (internal
+        notes marked) and an Assign action; the SLA page rebuilt on Query and the console
+        primitives (its "on track" count read a field the API does not send), rows open the
+        issue in the sheet
   - [ ] auth, profile, setup and the admin locations page; then mobile dark mode on
 - [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
       moderation badges, translation toggle, "upvote this one instead"

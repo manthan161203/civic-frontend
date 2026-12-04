@@ -26,7 +26,7 @@ import { useConfirm } from '@/components/ui/ConfirmDialog';
 import SvgIcon from '@/components/ui/SvgIcon';
 
 import AssignModal from './AssignModal';
-import IssueDetailModal from './IssueDetailModal';
+import IssueDetailSheet from './IssueDetailSheet';
 import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
 /**
@@ -490,11 +490,15 @@ export default function IssuesPage() {
         onAssigned={invalidate}
       />
 
-      <IssueDetailModal
+      <IssueDetailSheet
         open={Boolean(detailIssue)}
         issue={detailIssue}
         workerName={detailIssue?.assigned_worker_name ?? undefined}
         onClose={() => setDetailIssue(null)}
+        onAssign={(issue) => {
+          setDetailIssue(null);
+          setAssignIssue(issue);
+        }}
       />
     </div>
   );
