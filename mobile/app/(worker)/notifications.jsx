@@ -1,7 +1,13 @@
 import { useEffect, useCallback, useState } from 'react';
 import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet,
-  RefreshControl, ActivityIndicator, } from 'react-native';
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  RefreshControl,
+  ActivityIndicator,
+} from 'react-native';
+import AppList from '../../src/components/AppList';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useNotificationStore } from '../../src/store/notificationStore';
@@ -109,7 +115,7 @@ export default function WorkerNotificationsScreen() {
       {isLoading ? (
         <ActivityIndicator style={{ marginTop: 40 }} color="#059669" />
       ) : (
-        <FlatList
+        <AppList
           data={notifications}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderItem}

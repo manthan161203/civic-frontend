@@ -14,7 +14,9 @@ import { assertConfig } from '../src/config/env';
 // backend's own role declarations — so this cannot drift from what the server
 // actually enforces.
 import { ADMIN_ROLES } from '@civic/api-types';
+import { QueryClientProvider } from '@tanstack/react-query';
 import Toast from '../src/components/Toast';
+import { queryClient, wireQueryLifecycle } from '../src/lib/queryClient';
 import { logger } from '../src/utils/logger';
 import { Colors } from '../src/theme';
 
@@ -79,6 +81,9 @@ export default function RootLayout() {
   const notifListenerRef = useRef(null);
   const notifResponseListenerRef = useRef(null);
   const appStateRef = useRef(AppState.currentState);
+
+  // Queries pause offline and refetch when the app returns to the foreground.
+  useEffect(() => wireQueryLifecycle(), []);
 
   useEffect(() => {
     initSession();
@@ -269,6 +274,7 @@ export default function RootLayout() {
      * context to inset its own header and tab bar.
      */
     <SafeAreaProvider>
+    <QueryClientProvider client={queryClient}>
     <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
@@ -281,6 +287,7 @@ export default function RootLayout() {
       </Stack>
       <Toast />
     </GestureHandlerRootView>
+    </QueryClientProvider>
     </SafeAreaProvider>
   );
 }
