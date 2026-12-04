@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #27 | `feat/admin-grouped-nav` | Admin sidebar in seven groups with their pages beneath; each admin tier sees only the pages it may open; route roles aligned with the backend |
 | #25 | `feat/ui-tokens` | `@civic/ui-tokens`: one source for colours (light and dark), type, space, radius, elevation and motion; admin `tokens.css` generated and checked in CI; mobile `useTheme()` |
 | #26 | `chore/api-types-ai-routes` | `@civic/api-types` regenerated for the backend's `/api/v1/chat` and `/api/v1/ai/transcriptions` |
 | #24 | `feat/idempotency-keys` | Every `/api/v1` write carries an `Idempotency-Key` and is retried with it after a timeout; legacy writes are still sent once |

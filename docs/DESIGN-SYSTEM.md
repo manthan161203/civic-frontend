@@ -262,6 +262,21 @@ ErrorState with retry, unless noted.
 
 ### Admin
 
+**Navigation.** The sidebar groups the pages; each admin tier sees only the pages it may open
+(`canVisit`), and a group with none is left out. Groups are disclosure buttons, remembered per
+browser, and the open page's group is always expanded. The header shows the group before the
+page title.
+
+| Group | Pages |
+|---|---|
+| Overview | Dashboard, Live map, Admin guide |
+| Issues | All issues, SLA monitor, Blocked tasks, Squads |
+| Moderation | Flags, Disputes, Worker complaints, Issue types |
+| People | Workers, Citizens, Admins |
+| Communication | Announcements, Bulk notifications, Messages |
+| Insights | Analytics, AI insights, Surveys, Leaderboard |
+| Settings | Locations, Geofences, Overrides |
+
 | Page | Loading | Empty | Changes | PR |
 |---|---|---|---|---|
 | `login`, `change-password` | n/a | n/a | centred card; error summary | auth redesign |

@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Sidebar from '../../src/components/layout/Sidebar.js';
+import Sidebar from '../../src/components/layout/Sidebar';
 import Header from '../../src/components/layout/Header.js';
 import GoogleMapProvider from '../../src/components/ui/GoogleMapProvider.js';
 import { adminApi } from '../../src/api/index';
