@@ -24,7 +24,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SKELETON_DELAY_MS, SKELETON_SHIMMER_MS } from '@civic/ui-tokens';
-import { Colors, Radius, Spacing } from '../theme';
+import { useTheme } from '../theme';
 import { timingConfig } from '../lib/motion';
 
 const DIM_OPACITY = 0.35;
@@ -51,6 +51,7 @@ export function SkeletonBlock({
   style,
   delayMs = SKELETON_DELAY_MS,
 }) {
+  const theme = useTheme();
   const isReducedMotion = useReducedMotion();
   const isVisible = useDelayedVisibility(delayMs);
   const opacity = useSharedValue(DIM_OPACITY);
@@ -73,7 +74,7 @@ export function SkeletonBlock({
       importantForAccessibility="no-hide-descendants"
       style={[
         { width, height, borderRadius: radius },
-        isVisible && { backgroundColor: Colors.border },
+        isVisible && { backgroundColor: theme.colors.border },
         pulseStyle,
         style,
       ]}
@@ -88,9 +89,10 @@ export function SkeletonBlock({
  * still causes the jump a skeleton exists to prevent.
  */
 export function IssueCardSkeleton() {
+  const theme = useTheme();
   return (
-    <View style={styles.card}>
-      <SkeletonBlock width={72} height={72} radius={Radius.md} />
+    <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+      <SkeletonBlock width={88} height={88} radius={8} />
       <View style={styles.cardBody}>
         <SkeletonBlock width="82%" height={13} />
         <SkeletonBlock width="55%" height={11} style={{ marginTop: 8 }} />
@@ -124,10 +126,11 @@ export function IssueListSkeleton({ count = 5, label = 'Loading issues' }) {
 
 /** Stat tiles, for the worker dashboard and the rewards screens. */
 export function StatsSkeleton({ count = 4 }) {
+  const theme = useTheme();
   return (
     <View style={styles.statsRow}>
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={styles.statTile}>
+        <View key={i} style={[styles.statTile, { backgroundColor: theme.colors.surface }]}>
           <SkeletonBlock width="60%" height={9} />
           <SkeletonBlock width="45%" height={20} style={{ marginTop: 8 }} />
         </View>
@@ -156,35 +159,34 @@ export function ListSkeleton({ count = 6 }) {
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    gap: Spacing.md,
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    marginHorizontal: Spacing.md,
-    marginTop: Spacing.md,
+    gap: 12,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    padding: 12,
+    marginHorizontal: 16,
+    marginTop: 12,
   },
   cardBody: { flex: 1, justifyContent: 'center' },
-  badgeRow: { flexDirection: 'row', gap: Spacing.sm, marginTop: Spacing.md },
+  badgeRow: { flexDirection: 'row', gap: 8, marginTop: 12 },
   statsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.md,
-    paddingTop: Spacing.md,
+    gap: 8,
+    paddingHorizontal: 12,
+    paddingTop: 12,
   },
   statTile: {
     flexGrow: 1,
     flexBasis: '45%',
-    backgroundColor: Colors.white,
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
+    borderRadius: 12,
+    padding: 12,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: Spacing.md,
+    gap: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
   },
   rowBody: { flex: 1 },
 });

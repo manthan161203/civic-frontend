@@ -17,18 +17,20 @@
  *    assignment gets a plain explanation, not a red alarm.
  */
 
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { Colors, Typography, Radius, Spacing } from '../theme';
+import { useTheme } from '../theme';
 import { toApiError } from '@civic/api-client';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import haptics from '../lib/haptics';
 
 /**
  * @param {{ error: unknown, onRetry?: () => void, compact?: boolean,
- *           accent?: string }} props
+ *           accent?: string }} props  `accent` defaults to the theme's primary colour.
  */
-export default function ErrorState({ error, onRetry, compact = false, accent = Colors.citizen }) {
+export default function ErrorState({ error, onRetry, compact = false, accent }) {
+  const theme = useTheme();
+  const { colors } = theme;
   const { isOffline } = useNetworkStatus();
   const apiError = toApiError(error);
 
@@ -42,20 +44,20 @@ export default function ErrorState({ error, onRetry, compact = false, accent = C
         icon: 'lock-closed-outline',
         title: 'Not available to you',
         message: 'This belongs to someone else, or to another area.',
-        tone: Colors.textMuted,
+        tone: colors['ink-muted'],
       }
     : offline
       ? {
           icon: 'cloud-offline-outline',
           title: "You're offline",
           message: 'This will load as soon as you have a connection.',
-          tone: Colors.warning,
+          tone: colors.warning,
         }
       : {
           icon: 'alert-circle-outline',
           title: 'Could not load this',
           message: apiError.message,
-          tone: Colors.danger,
+          tone: colors.danger,
         };
 
   // Retry is offered only when it could plausibly succeed. A retry button on a
@@ -65,12 +67,14 @@ export default function ErrorState({ error, onRetry, compact = false, accent = C
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
       <Ionicons name={icon} size={compact ? 32 : 44} color={tone} />
-      <Text style={styles.title}>{title}</Text>
-      <Text style={styles.message}>{message}</Text>
+      <Text style={[theme.type.title, styles.title, { color: colors.ink }]} accessibilityRole="header">
+        {title}
+      </Text>
+      <Text style={[theme.type.body, styles.message, { color: colors['ink-muted'] }]}>{message}</Text>
 
       {canRetry && (
-        <TouchableOpacity
-          style={[styles.retry, { backgroundColor: accent }]}
+        <Pressable
+          style={[styles.retry, { backgroundColor: accent ?? colors.primary, borderRadius: theme.radius.lg }]}
           onPress={() => {
             haptics.tap();
             onRetry();
@@ -78,15 +82,17 @@ export default function ErrorState({ error, onRetry, compact = false, accent = C
           accessibilityRole="button"
           accessibilityLabel="Try again"
         >
-          <Ionicons name="refresh" size={15} color={Colors.white} />
-          <Text style={styles.retryText}>Try again</Text>
-        </TouchableOpacity>
+          <Ionicons name="refresh" size={16} color={colors['on-primary']} />
+          <Text style={[theme.type.label, styles.retryText, { color: colors['on-primary'] }]}>Try again</Text>
+        </Pressable>
       )}
 
       {/* The header that lets someone quote a failure to whoever runs the
           backend. ApiError carries it from the X-Request-ID response header. */}
       {apiError.requestId && !offline && (
-        <Text style={styles.reference}>Reference {apiError.requestId}</Text>
+        <Text style={[theme.type.caption, styles.reference, { color: colors['ink-subtle'] }]}>
+          Reference {apiError.requestId}
+        </Text>
       )}
     </View>
   );
@@ -99,24 +105,26 @@ export default function ErrorState({ error, onRetry, compact = false, accent = C
  * @param {{ icon?: string, title: string, message?: string,
  *           action?: { label: string, onPress: () => void }, accent?: string }} props
  */
-export function EmptyState({ icon = 'file-tray-outline', title, message, action, accent = Colors.citizen }) {
+export function EmptyState({ icon = 'file-tray-outline', title, message, action, accent }) {
+  const theme = useTheme();
+  const { colors } = theme;
   return (
     <View style={styles.wrap}>
-      <Ionicons name={icon} size={44} color={Colors.textDisabled} />
-      <Text style={styles.title}>{title}</Text>
-      {message && <Text style={styles.message}>{message}</Text>}
+      <Ionicons name={icon} size={44} color={colors['ink-subtle']} />
+      <Text style={[theme.type.title, styles.title, { color: colors.ink }]}>{title}</Text>
+      {message && <Text style={[theme.type.body, styles.message, { color: colors['ink-muted'] }]}>{message}</Text>}
 
       {action && (
-        <TouchableOpacity
-          style={[styles.retry, { backgroundColor: accent }]}
+        <Pressable
+          style={[styles.retry, { backgroundColor: accent ?? colors.primary, borderRadius: theme.radius.lg }]}
           onPress={() => {
             haptics.tap();
             action.onPress();
           }}
           accessibilityRole="button"
         >
-          <Text style={styles.retryText}>{action.label}</Text>
-        </TouchableOpacity>
+          <Text style={[theme.type.label, styles.retryText, { color: colors['on-primary'] }]}>{action.label}</Text>
+        </Pressable>
       )}
     </View>
   );
@@ -127,45 +135,21 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: Spacing['2xl'],
+    paddingHorizontal: 32,
     paddingVertical: 48,
-    gap: Spacing.sm,
+    gap: 8,
   },
-  wrapCompact: { flex: 0, paddingVertical: Spacing['2xl'] },
-  title: {
-    fontSize: Typography.lg,
-    fontWeight: Typography.semibold,
-    color: Colors.textPrimary,
-    marginTop: Spacing.sm,
-    textAlign: 'center',
-  },
-  message: {
-    fontSize: Typography.base,
-    color: Colors.textMuted,
-    textAlign: 'center',
-    lineHeight: 20,
-    maxWidth: 300,
-  },
+  wrapCompact: { flex: 0, paddingVertical: 32 },
+  title: { marginTop: 8, textAlign: 'center' },
+  message: { textAlign: 'center', maxWidth: 300 },
   retry: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.sm,
-    paddingHorizontal: Spacing.xl,
-    paddingVertical: Spacing.md,
-    borderRadius: Radius.md,
-    marginTop: Spacing.md,
-    // 44pt minimum touch target — the HIG floor, and Material's 48dp is close
-    // enough that one number serves both.
-    minHeight: 44,
+    gap: 8,
+    paddingHorizontal: 20,
+    marginTop: 12,
+    minHeight: 48,
   },
-  retryText: {
-    color: Colors.white,
-    fontSize: Typography.base,
-    fontWeight: Typography.semibold,
-  },
-  reference: {
-    fontSize: Typography.xs,
-    color: Colors.textLight,
-    marginTop: Spacing.md,
-  },
+  retryText: { fontWeight: '700' },
+  reference: { marginTop: 12 },
 });

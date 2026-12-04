@@ -8,15 +8,7 @@
  */
 
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  RefreshControl,
-  StyleSheet,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
 import AppList from '../../src/components/AppList';
 import { useRouter } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
@@ -24,19 +16,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { IssueResponse } from '@civic/api-types';
 
 import CitizenProfileModal from '../../src/components/CitizenProfileModal';
-import IssueCard from '../../src/components/common/IssueCard';
 import ErrorState, { EmptyState } from '../../src/components/ErrorState';
 import { IssueListSkeleton } from '../../src/components/Skeleton';
 import FeedFilters from '../../src/features/issues/home/FeedFilters';
+import IssueCard from '../../src/features/issues/home/IssueCard';
 import ResolvedIssueActions from '../../src/features/issues/home/ResolvedIssueActions';
-import { useHomeFeed } from '../../src/features/issues/home/useHomeFeed';
+import { DEFAULT_FEED_FILTERS, useHomeFeed } from '../../src/features/issues/home/useHomeFeed';
 import { useSosReport } from '../../src/features/issues/home/useSosReport';
 import WardHealthBanner from '../../src/features/issues/home/WardHealthBanner';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
 import { useAuthStore } from '../../src/store/authStore';
-import { Colors, Radius, Shadow, Spacing, Typography } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
 type FeedTab = 'mine' | 'following';
 
@@ -44,6 +36,7 @@ export default function HomeScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { user, updateUser } = useAuthStore();
+  const theme = useTheme();
   const { isOffline } = useNetworkStatus();
   const feed = useHomeFeed(user?.ward);
   const sos = useSosReport(user, feed.reload);
@@ -77,6 +70,9 @@ export default function HomeScreen() {
   };
 
   const isMine = tab === 'mine';
+  // A filtered empty list is not "nothing reported": it says so and offers to clear.
+  // Sort is left out: it never empties the list.
+  const hasFilters = Boolean(feed.filters.status || feed.filters.priority);
 
   const renderIssue = ({ item }: { item: IssueResponse }) => (
     <View>
@@ -96,21 +92,32 @@ export default function HomeScreen() {
         data={isMine ? feed.issues : feed.following}
         keyExtractor={(issue) => issue.id}
         renderItem={renderIssue}
-        refreshControl={<RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} tintColor={Colors.citizen} />}
+        refreshControl={
+          <RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} tintColor={theme.colors.primary} />
+        }
         onEndReached={() => isMine && feed.loadMore()}
         onEndReachedThreshold={0.4}
         ListEmptyComponent={
           isMine ? (
-            <EmptyState
-              icon="document-text-outline"
-              title={feed.isSearchResult ? 'No matches' : 'Nothing reported yet'}
-              message={
-                feed.isSearchResult
-                  ? 'Try a different word, or clear the search.'
-                  : 'Spotted a pothole, a broken light, uncollected waste? Report it and track what happens.'
-              }
-              action={{ label: 'Report an issue', onPress: openReport }}
-            />
+            hasFilters ? (
+              <EmptyState
+                icon="options-outline"
+                title="No issues match these filters"
+                message="Try another status or priority."
+                action={{ label: 'Clear filters', onPress: () => feed.changeFilters(DEFAULT_FEED_FILTERS) }}
+              />
+            ) : (
+              <EmptyState
+                icon="document-text-outline"
+                title={feed.isSearchResult ? 'No matches' : 'Nothing reported yet'}
+                message={
+                  feed.isSearchResult
+                    ? 'Try a different word, or clear the search.'
+                    : 'Spotted a pothole, a broken light, uncollected waste? Report it and track what happens.'
+                }
+                action={{ label: 'Report an issue', onPress: openReport }}
+              />
+            )
           ) : (
             <EmptyState
               icon="bookmark-outline"
@@ -119,7 +126,9 @@ export default function HomeScreen() {
             />
           )
         }
-        ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={Colors.citizen} /> : undefined}
+        ListFooterComponent={
+          feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={theme.colors.primary} /> : undefined
+        }
         // Clears the buttons and the home indicator.
         // FlashList takes only padding here, not flexGrow.
         contentContainerStyle={{ paddingBottom: 96 + insets.bottom }}
@@ -135,14 +144,19 @@ export default function HomeScreen() {
 
   return (
     // No top inset: the navigation header above this screen is already inset.
-    <View style={styles.container}>
-      <View style={styles.searchRow}>
-        <View style={styles.searchBox}>
-          <Ionicons name="search" size={18} color={Colors.textLight} />
+    <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
+      <View style={[styles.searchRow, { backgroundColor: theme.colors.surface }]}>
+        <View
+          style={[
+            styles.searchBox,
+            { backgroundColor: theme.colors['surface-alt'], borderColor: theme.colors.border, borderRadius: theme.radius.full },
+          ]}
+        >
+          <Ionicons name="search" size={18} color={theme.colors['ink-muted']} />
           <TextInput
-            style={styles.searchInput}
+            style={[theme.type.body, styles.searchInput, { color: theme.colors.ink }]}
             placeholder="Search issues…"
-            placeholderTextColor={Colors.textLight}
+            placeholderTextColor={theme.colors['ink-subtle']}
             value={searchText}
             onChangeText={setSearchText}
             onSubmitEditing={() => feed.search(searchText)}
@@ -150,22 +164,25 @@ export default function HomeScreen() {
             accessibilityLabel="Search issues"
           />
           {searchText.length > 0 && (
-            <TouchableOpacity onPress={clearSearch} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search">
-              <Ionicons name="close" size={18} color={Colors.textLight} />
-            </TouchableOpacity>
+            <Pressable onPress={clearSearch} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear search">
+              <Ionicons name="close-circle" size={20} color={theme.colors['ink-muted']} />
+            </Pressable>
           )}
         </View>
       </View>
 
       <WardHealthBanner health={feed.wardHealth} />
 
-      <View style={styles.tabs}>
+      <View
+        style={[styles.tabs, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.divider }]}
+        accessibilityRole="tablist"
+      >
         {tabs.map(({ key, label }) => {
           const isSelected = tab === key;
           return (
-            <TouchableOpacity
+            <Pressable
               key={key}
-              style={[styles.tab, isSelected && styles.tabSelected]}
+              style={[styles.tab, { borderBottomColor: isSelected ? theme.colors.primary : 'transparent' }]}
               onPress={() => {
                 haptics.selection();
                 setTab(key);
@@ -173,8 +190,10 @@ export default function HomeScreen() {
               accessibilityRole="tab"
               accessibilityState={{ selected: isSelected }}
             >
-              <Text style={[styles.tabText, isSelected && styles.tabTextSelected]}>{label}</Text>
-            </TouchableOpacity>
+              <Text style={[theme.type.label, { color: isSelected ? theme.colors.primary : theme.colors['ink-muted'] }]}>
+                {label}
+              </Text>
+            </Pressable>
           );
         })}
       </View>
@@ -183,17 +202,32 @@ export default function HomeScreen() {
 
       {renderBody()}
 
-      <TouchableOpacity
-        style={[styles.reportButton, { bottom: Spacing['2xl'] + insets.bottom }]}
+      <Pressable
+        style={[
+          styles.floating,
+          styles.reportButton,
+          { bottom: FLOATING_OFFSET + insets.bottom, backgroundColor: theme.colors.primary },
+          theme.elevation[3],
+        ]}
         onPress={openReport}
         accessibilityRole="button"
         accessibilityLabel="Report an issue"
       >
-        <Ionicons name="add" size={28} color={Colors.white} />
-      </TouchableOpacity>
+        <Ionicons name="add" size={28} color={theme.colors['on-primary']} />
+      </Pressable>
 
-      <TouchableOpacity
-        style={[styles.sosButton, { bottom: Spacing['2xl'] + insets.bottom }]}
+      <Pressable
+        style={[
+          styles.floating,
+          styles.sosButton,
+          {
+            bottom: FLOATING_OFFSET + insets.bottom,
+            backgroundColor: theme.colors.danger,
+            borderColor: theme.colors['danger-soft'],
+          },
+          theme.elevation[3],
+          isOffline && styles.dimmed,
+        ]}
         onPress={sos.confirmAndSend}
         disabled={sos.isSending || isOffline}
         accessibilityRole="button"
@@ -201,8 +235,12 @@ export default function HomeScreen() {
         // An SOS that silently fails is the worst outcome, so the control says when it cannot work.
         accessibilityHint={isOffline ? 'Unavailable while offline' : undefined}
       >
-        {sos.isSending ? <ActivityIndicator color={Colors.white} size="small" /> : <Text style={styles.sosText}>SOS</Text>}
-      </TouchableOpacity>
+        {sos.isSending ? (
+          <ActivityIndicator color={theme.colors['on-solid']} size="small" />
+        ) : (
+          <Text style={[styles.sosText, { color: theme.colors['on-solid'] }]}>SOS</Text>
+        )}
+      </Pressable>
 
       <CitizenProfileModal
         visible={isProfileModalVisible}
@@ -214,41 +252,27 @@ export default function HomeScreen() {
   );
 }
 
-const floatingButton = {
-  position: 'absolute',
-  width: 56,
-  height: 56,
-  borderRadius: 28,
-  justifyContent: 'center',
-  alignItems: 'center',
-  ...Shadow.md,
-} as const;
+const FLOATING_OFFSET = 24;
+const FLOATING_SIZE = 56;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: Colors.bg },
-  searchRow: {
-    backgroundColor: Colors.citizen,
-    paddingHorizontal: Spacing.lg,
-    paddingBottom: Spacing.md,
-    paddingTop: Spacing.sm,
-  },
-  searchBox: {
-    flexDirection: 'row',
+  container: { flex: 1 },
+  searchRow: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14, borderWidth: 1 },
+  searchInput: { flex: 1 },
+  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
+  tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2 },
+  footerSpinner: { paddingVertical: 16 },
+  floating: {
+    position: 'absolute',
+    width: FLOATING_SIZE,
+    height: FLOATING_SIZE,
+    borderRadius: FLOATING_SIZE / 2,
+    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: Colors.white,
-    borderRadius: Radius.sm,
-    paddingHorizontal: Spacing.md,
-    gap: Spacing.sm,
-    height: 44,
   },
-  searchInput: { flex: 1, fontSize: Typography.base, color: Colors.textPrimary },
-  tabs: { flexDirection: 'row', backgroundColor: Colors.white, borderBottomWidth: 1, borderBottomColor: Colors.divider },
-  tab: { flex: 1, paddingVertical: 11, alignItems: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' },
-  tabSelected: { borderBottomColor: Colors.citizen },
-  tabText: { fontSize: Typography.base, fontWeight: Typography.semibold, color: Colors.textMuted },
-  tabTextSelected: { color: Colors.citizen },
-  footerSpinner: { paddingVertical: Spacing.lg },
-  reportButton: { ...floatingButton, right: Spacing.xl, backgroundColor: Colors.citizen },
-  sosButton: { ...floatingButton, left: Spacing.xl, backgroundColor: '#dc2626', borderWidth: 2, borderColor: '#fca5a5' },
-  sosText: { color: Colors.white, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
+  reportButton: { right: 20 },
+  sosButton: { left: 20, borderWidth: 2 },
+  sosText: { fontSize: 14, fontWeight: '900', letterSpacing: 1 },
+  dimmed: { opacity: 0.5 },
 });
