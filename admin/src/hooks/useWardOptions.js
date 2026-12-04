@@ -1,10 +1,9 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { formatWardLabel } from '@civic/domain';
 
-import { locationsApi } from '@/api/index';
-import { qk } from '@/api/queryKeys';
+import { useLocationTree } from '@/features/locations/hooks';
 import { useAuthStore } from '@/store/authStore';
 
 /**
@@ -16,9 +15,8 @@ import { useAuthStore } from '@/store/authStore';
  * `GET /locations/tree` on their own, and the third re-ran it on **every page
  * change** of the worker table, because the fetch sat inside the list loader.
  *
- * The tree is the whole district/taluka/ward hierarchy and it changes about
- * never, so it is cached under a shared key with a long `staleTime` and every
- * consumer reads the same copy.
+ * The tree comes from `useLocationTree`, the one cached copy every screen
+ * shares.
  *
  * ── The scoping rule ─────────────────────────────────────────────────────────
  *
@@ -36,18 +34,7 @@ import { useAuthStore } from '@/store/authStore';
 export function useWardOptions() {
   const user = useAuthStore((s) => s.user);
 
-  const query = useQuery({
-    queryKey: qk.locations.all,
-    queryFn: ({ signal }) => locationsApi.getTree({ signal }).then((r) => r.data),
-    staleTime: 10 * 60_000,
-  });
-
-  const tree = useMemo(() => {
-    const data = query.data;
-    // The endpoint has returned both a bare array and `{districts: [...]}`
-    // depending on version; accept either rather than rendering an empty list.
-    return Array.isArray(data) ? data : (data?.districts ?? []);
-  }, [query.data]);
+  const { tree, isPending, error } = useLocationTree();
 
   const options = useMemo(() => {
     const out = [];
@@ -63,7 +50,7 @@ export function useWardOptions() {
           if (user?.role === 'ward_admin' && user.ward_id && ward.id !== user.ward_id) continue;
           out.push({
             value: ward.id,
-            label: `${ward.name} (Ward-${ward.ward_number}) · ${taluka.name}, ${district.name}`,
+            label: `${formatWardLabel(ward)} · ${taluka.name}, ${district.name}`,
           });
         }
       }
@@ -82,7 +69,7 @@ export function useWardOptions() {
     return map;
   }, [tree]);
 
-  return { options, wardNames, tree, isPending: query.isPending, error: query.error };
+  return { options, wardNames, tree, isPending, error };
 }
 
 export default useWardOptions;

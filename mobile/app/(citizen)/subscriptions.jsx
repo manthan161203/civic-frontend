@@ -5,7 +5,8 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from 'expo-router';
-import { locationsApi } from '../../src/api/locations';
+import { announcementsApi } from '../../src/api/announcements';
+import { locationsApi } from '../../src/features/locations/api';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';
@@ -36,10 +37,10 @@ export default function SubscriptionsScreen() {
     setLoadError(null);
     try {
       const [treeRes, subRes] = await Promise.all([
-        locationsApi.getTree(),
-        locationsApi.getSubscriptions(),
+        locationsApi.listTree(),
+        announcementsApi.getSubscriptions(),
       ]);
-      setTree(treeRes.data.districts || treeRes.data);
+      setTree(treeRes);
       const subs = subRes.data.items || subRes.data;
       setSubscriptions(subs.map((s) => s.ward_id ?? s.id));
     } catch (err) {
@@ -67,10 +68,10 @@ export default function SubscriptionsScreen() {
     setToggling((prev) => ({ ...prev, [wardId]: true }));
     try {
       if (currentlySubscribed) {
-        await locationsApi.unsubscribe(wardId);
+        await announcementsApi.unsubscribe(wardId);
         setSubscriptions((prev) => prev.filter((id) => id !== wardId));
       } else {
-        await locationsApi.subscribe(wardId);
+        await announcementsApi.subscribe(wardId);
         setSubscriptions((prev) => [...prev, wardId]);
       }
     } catch (err) {

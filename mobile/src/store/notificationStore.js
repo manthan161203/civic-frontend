@@ -66,10 +66,10 @@ export const useNotificationStore = create((set) => ({
 
   fetchAnnouncementBadge: async () => {
     try {
-      const { locationsApi } = await import('../api/locations');
+      const { announcementsApi } = await import('../api/announcements');
       const lastSeen = await AsyncStorage.getItem('lastSeenAnnouncement');
       const lastSeenTime = lastSeen ? new Date(lastSeen).getTime() : 0;
-      const { data } = await locationsApi.getAnnouncements({ page: 1, size: 100 });
+      const { data } = await announcementsApi.getAnnouncements({ page: 1, size: 100 });
       const announcements = data.items || data;
       const unread = announcements.filter(
         (a) => new Date(a.created_at).getTime() > lastSeenTime

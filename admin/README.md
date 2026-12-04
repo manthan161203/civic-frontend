@@ -30,7 +30,7 @@ src/api/http.js         the shared @civic/api-client with this app's URL and tok
 src/api/index.js        older per-domain API objects (authApi, adminApi, ...), being replaced
 src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
 src/api/queryKeys.js    TanStack Query keys
-src/features/<domain>/  new feature code in TypeScript (moving here one domain at a time)
+src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations so far)
 src/components/         shared UI (ui/ holds the primitives)
 src/store/              zustand stores (auth, ui)
 __tests__/              Jest tests, including the shared packages' tests

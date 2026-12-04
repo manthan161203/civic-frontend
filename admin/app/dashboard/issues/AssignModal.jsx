@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { adminApi, locationsApi } from '@/api/index';
+import { adminApi } from '@/api/index';
+import { useLocationTree } from '@/features/locations/hooks';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
@@ -40,12 +41,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
 
   // The location tree is only needed to turn ward_id into a readable name. It
   // rarely changes, so it is cached far longer than the worker list.
-  const treeQuery = useQuery({
-    queryKey: qk.locations.all,
-    queryFn: () => locationsApi.getTree().then((r) => r.data),
-    staleTime: 10 * 60_000,
-    enabled: open,
-  });
+  const treeQuery = useLocationTree({ enabled: open });
 
   const wardNames = useMemo(() => {
     const names = {};

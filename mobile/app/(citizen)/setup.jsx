@@ -13,11 +13,11 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
 import { authApi } from '../../src/api/auth';
-import { locationsApi } from '../../src/api/locations';
+import { findTalukas, findWards, isValidEmail } from '@civic/domain';
+import { useLocationTree } from '../../src/features/locations/useLocationTree';
 import { reverseGeocode, forwardGeocode } from '../../src/utils/geocode';
 import { notify, notifyError } from '../../src/lib/notify';
 import haptics from '../../src/lib/haptics';
-import { isValidEmail } from '@civic/domain';
 
 /**
  * Validation lives beside the field it is about.
@@ -54,12 +54,13 @@ export default function SetupScreen() {
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
 
   // Area
-  const [districts, setDistricts] = useState([]);
-  const [talukas, setTalukas] = useState([]);
-  const [wards, setWards] = useState([]);
   const [district, setDistrict] = useState(null);
   const [taluka, setTaluka] = useState(null);
   const [wardObj, setWardObj] = useState(null);
+  // Every level comes from the one cached location tree.
+  const { tree: districts } = useLocationTree();
+  const talukas = findTalukas(districts, district?.id);
+  const wards = findWards(districts, taluka?.id);
   const [showDistrict, setShowDistrict] = useState(false);
   const [showTaluka, setShowTaluka] = useState(false);
   const [showWard, setShowWard] = useState(false);
@@ -76,12 +77,6 @@ export default function SetupScreen() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
-  }, []);
-
-  useEffect(() => {
-    locationsApi.getDistricts()
-      .then(({ data }) => setDistricts(data || []))
-      .catch(() => {});
   }, []);
 
   const handleGPS = async () => {
@@ -248,10 +243,8 @@ export default function SetupScreen() {
                   <TouchableOpacity
                     key={d.id}
                     style={[styles.dropdownItem, district?.id === d.id && styles.dropdownItemActive]}
-                    onPress={async () => {
+                    onPress={() => {
                       setDistrict(d); setTaluka(null); setWardObj(null); setShowDistrict(false);
-                      const { data } = await locationsApi.getTalukas(d.id);
-                      setTalukas(data || []);
                     }}
                   >
                     <Text style={[styles.dropdownItemText, district?.id === d.id && styles.dropdownItemTextActive]}>{d.name}</Text>
@@ -282,10 +275,8 @@ export default function SetupScreen() {
                   <TouchableOpacity
                     key={t.id}
                     style={[styles.dropdownItem, taluka?.id === t.id && styles.dropdownItemActive]}
-                    onPress={async () => {
+                    onPress={() => {
                       setTaluka(t); setWardObj(null); setShowTaluka(false);
-                      const { data } = await locationsApi.getWards(t.id);
-                      setWards(data || []);
                     }}
                   >
                     <Text style={[styles.dropdownItemText, taluka?.id === t.id && styles.dropdownItemTextActive]}>{t.name}</Text>

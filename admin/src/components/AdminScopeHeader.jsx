@@ -1,3 +1,5 @@
+import { findScopeName } from '@civic/domain';
+
 import { TONE_CLASSES } from './ui/Badge';
 import { resolveTone } from './ui/statusTones';
 
@@ -29,38 +31,15 @@ export default function AdminScopeHeader({ user, locationTree }) {
   const { tone, label: roleLabel } = resolveTone('adminRole', user.role, 'Admin');
   const toneClasses = TONE_CLASSES[tone] ?? TONE_CLASSES.neutral;
 
-  // Resolve location name based on role and IDs
+  const UNKNOWN_UNIT = {
+    district_admin: 'Unknown District',
+    taluka_admin: 'Unknown Taluka',
+    ward_admin: 'Unknown Ward',
+  };
   const getLocationName = () => {
     if (!locationTree || !locationTree.length) return 'Loading…';
-
-    if (user.role === 'admin') {
-      return 'All Districts';
-    }
-
-    if (user.role === 'district_admin' && user.district_id) {
-      const district = locationTree.find((d) => d.id === user.district_id);
-      return district?.name || 'Unknown District';
-    }
-
-    if (user.role === 'taluka_admin' && user.taluka_id) {
-      for (const district of locationTree) {
-        const taluka = (district.talukas || []).find((t) => t.id === user.taluka_id);
-        if (taluka) return taluka.name;
-      }
-      return 'Unknown Taluka';
-    }
-
-    if (user.role === 'ward_admin' && user.ward_id) {
-      for (const district of locationTree) {
-        for (const taluka of (district.talukas || [])) {
-          const ward = (taluka.wards || []).find((w) => w.id === user.ward_id);
-          if (ward) return ward.name;
-        }
-      }
-      return 'Unknown Ward';
-    }
-
-    return 'No Location';
+    if (user.role === 'admin') return 'All Districts';
+    return findScopeName(locationTree, user) ?? UNKNOWN_UNIT[user.role] ?? 'No Location';
   };
 
   return (

@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from 'expo-router';
-import { locationsApi } from '../../src/api/locations';
+import { announcementsApi } from '../../src/api/announcements';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import { formatDate } from '../../src/utils/dateUtils';
 import { ListSkeleton } from '../../src/components/Skeleton';
@@ -42,7 +42,7 @@ export default function AnnouncementsScreen() {
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      const { data } = await locationsApi.getAnnouncements({ page: 1, size: 50 });
+      const { data } = await announcementsApi.getAnnouncements({ page: 1, size: 50 });
       setAnnouncements(data.items || data);
     } catch (err) {
       setLoadError(err);

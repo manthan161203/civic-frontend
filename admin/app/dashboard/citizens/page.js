@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi, locationsApi } from '@/api/index';
+import { adminApi } from '@/api/index';
+import { useLocationTree } from '@/features/locations/hooks';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
@@ -55,11 +56,7 @@ export default function CitizensPage() {
     queryFn: ({ signal }) => adminApi.getCitizens(listParams, { signal }).then((r) => r.data),
   });
 
-  const { data: locationTree = [] } = useQuery({
-    queryKey: qk.locations.all,
-    queryFn: () => locationsApi.getTree().then((r) => r.data),
-    staleTime: 10 * 60_000,
-  });
+  const { tree: locationTree } = useLocationTree();
 
   // Fetched on demand rather than reusing the row: the list payload is a
   // summary and the detail endpoint carries more.

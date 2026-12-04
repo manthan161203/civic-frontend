@@ -9,7 +9,8 @@
  * - PDF export functionality
  */
 import { useState, useEffect } from 'react';
-import { adminApi, locationsApi } from '../../../src/api/index';
+import { adminApi } from '../../../src/api/index';
+import { useLocationTree } from '@/features/locations/hooks';
 import { logger } from '../../../src/lib/logger';
 import { useAuthStore } from '../../../src/store/authStore';
 import AdminScopeHeader from '../../../src/components/AdminScopeHeader';
@@ -32,16 +33,8 @@ export default function AnalyticsPage() {
   const [days, setDays] = useState(30);
   const [exporting, setExporting] = useState(false);
   const [error, setError] = useState(null);
-  const [locationTree, setLocationTree] = useState([]);
 
-  /**
-   * Fetch location tree on mount
-   */
-  useEffect(() => {
-    locationsApi.getTree()
-      .then(({ data }) => setLocationTree(data || []))
-      .catch((e) => logger.warn('AnalyticsPage', 'Location tree failed to load', e));
-  }, []);
+  const { tree: locationTree } = useLocationTree();
 
   /**
    * Fetch analytics data with proper error handling
