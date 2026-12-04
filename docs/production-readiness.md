@@ -88,10 +88,11 @@ Decisions taken with the project owner:
   - `ApiError`
 - [ ] `packages/domain` (TypeScript), holding the values each app duplicates today:
   - role labels: 4 copies
-  - status, priority, issue-type and scope labels and colors
+  - status, priority, issue-type and scope labels and colors (issue types done: `ISSUE_TYPES`,
+    checked against the backend enum in `openapi.json`)
   - phone normalisation and the email regex
   - date and relative-time formatting
-  - one `getImageUrl` (done; the issue screens still build URLs by hand until the issues PR)
+  - one `getImageUrl` (done; the issue screens and `IssueCard` use it too)
 - [x] Both apps use `@civic/api-client`. Both `errors.js` are deleted; `admin/src/api/http.js` and
       `mobile/src/api/client.js` only configure the shared client (base URL, token storage, offline
       hooks).
@@ -110,7 +111,9 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
       `AddressPicker` (profile and setup; `report.jsx` keeps its own until the issues PR).
 - [x] auth and profile: both apps on `/api/v1/auth` and `/api/v1/me`; mobile `(citizen)/profile.jsx`
       (1683 lines) split into `src/features/profile` sheets and tabs (368 lines left).
-- [ ] issues core: mobile `issue/[id].jsx` (1172) into modals plus a `useIssueActions` hook;
+- [ ] issues core: both apps on `/api/v1/issues` (done: `src/features/issues/api.ts`; mobile home,
+      map, report, issue, task, chat and the offline queue; the admin SLA page). Still to do:
+      mobile `issue/[id].jsx` (1172) into modals plus a `useIssueActions` hook;
       `report.jsx` (969), with a `KeyboardAvoidingView`; `(citizen)/index.jsx` (794) with a
       `useHomeFeed` hook.
 - [ ] issue feedback: votes, flags, disputes, surveys, bookmarks, custom types.
