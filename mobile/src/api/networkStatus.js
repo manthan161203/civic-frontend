@@ -21,7 +21,7 @@
  */
 
 import NetInfo from '@react-native-community/netinfo';
-import { SLOW_REQUEST_MS } from '../config/env';
+import { API_URL, SLOW_REQUEST_MS } from '../config/env';
 
 /**
  * @typedef {object} NetworkState
@@ -92,6 +92,16 @@ let netInfoUnsubscribe = null;
 /** Begin listening to NetInfo. Called once, from the root layout. */
 export function startNetworkMonitoring() {
   if (netInfoUnsubscribe) return netInfoUnsubscribe;
+
+  // Reachability means the Civic API answers, not that Google does. NetInfo's default
+  // probe (a Google URL) fails behind firewalls that block or intercept it, and the app
+  // then filed every report offline although the API was reachable. GET, because the
+  // health route does not answer HEAD.
+  NetInfo.configure({
+    reachabilityUrl: `${API_URL}/health/live`,
+    reachabilityMethod: 'GET',
+    reachabilityTest: async (response) => response.status === 200,
+  });
 
   netInfoUnsubscribe = NetInfo.addEventListener((s) => {
     update({

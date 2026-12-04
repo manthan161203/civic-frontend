@@ -1,11 +1,20 @@
-/** How urgent the reporter thinks the problem is. */
+/** How urgent the reporter thinks the problem is, with what each level means. */
 
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { IssuePriority } from '@civic/api-types';
+import { getIssuePriorityLabel } from '@civic/domain';
 
-import { reportStyles } from './issueReport.styles';
+import { useTheme } from '../../../theme';
+import { useReportStyles } from './reportForm.styles';
 
 const PRIORITIES: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
+
+const PRIORITY_HINTS: Readonly<Record<IssuePriority, string>> = {
+  low: 'An annoyance; it can wait a few days.',
+  medium: 'Needs fixing this week.',
+  high: 'Getting worse, or affecting many people.',
+  urgent: 'Someone could get hurt.',
+};
 
 interface PriorityPickerProps {
   priority: IssuePriority;
@@ -13,40 +22,46 @@ interface PriorityPickerProps {
 }
 
 export default function PriorityPicker({ priority, onChange }: PriorityPickerProps) {
+  const theme = useTheme();
+  const reportStyles = useReportStyles();
   return (
     <View style={reportStyles.section}>
-      <Text style={reportStyles.sectionTitle}>Priority</Text>
-      <View style={styles.row}>
+      <Text style={reportStyles.question}>How urgent is it?</Text>
+      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="How urgent it is">
         {PRIORITIES.map((option) => {
           const isSelected = priority === option;
           return (
-            <TouchableOpacity
+            <Pressable
               key={option}
-              style={[styles.option, isSelected && styles.optionSelected]}
+              style={[
+                styles.option,
+                {
+                  borderRadius: theme.radius.md,
+                  borderColor: isSelected ? theme.colors.primary : theme.colors.border,
+                  backgroundColor: isSelected ? theme.colors.primary : theme.colors.surface,
+                },
+              ]}
               onPress={() => onChange(option)}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
+              accessibilityHint={PRIORITY_HINTS[option]}
             >
-              <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>{option}</Text>
-            </TouchableOpacity>
+              <Text style={[theme.type.label, { color: isSelected ? theme.colors['on-primary'] : theme.colors.ink }]}>
+                {getIssuePriorityLabel(option)}
+              </Text>
+            </Pressable>
           );
         })}
       </View>
+      <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
+        {PRIORITY_HINTS[priority]}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8 },
-  option: {
-    flex: 1,
-    paddingVertical: 8,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: '#e5e7eb',
-    alignItems: 'center',
-  },
-  optionSelected: { backgroundColor: '#1a56db', borderColor: '#1a56db' },
-  optionText: { fontSize: 13, color: '#374151', textTransform: 'capitalize' },
-  optionTextSelected: { color: '#fff', fontWeight: '600' },
+  row: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  option: { flex: 1, minHeight: 48, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  hint: { marginTop: 8 },
 });

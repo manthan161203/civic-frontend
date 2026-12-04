@@ -1,20 +1,17 @@
 /**
- * Similar open issues within 300 m of the new report. Opening one follows it
- * (an upvote) instead of filing a duplicate; "Report Anyway" files it.
+ * Similar open issues within 300 m of the new report. Following one (an upvote) adds weight
+ * to it instead of filing a duplicate; "Report it anyway" files the new one.
  */
 
-import { Modal, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
+import { getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
-const SHOWN_DUPLICATES = 5;
+import { StatusPill } from '../../../components/ui/Pill';
+import { useTheme } from '../../../theme';
 
-const STATUS_BACKGROUNDS: Record<string, string> = {
-  open: '#fee2e2',
-  assigned: '#ede9fe',
-  in_progress: '#fef3c7',
-};
+const SHOWN_DUPLICATES = 5;
 
 interface DuplicateSheetProps {
   duplicates: IssueResponse[];
@@ -25,42 +22,77 @@ interface DuplicateSheetProps {
 }
 
 export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReportAnyway, onCancel }: DuplicateSheetProps) {
+  const theme = useTheme();
   const count = duplicates.length;
   return (
     <Modal visible={count > 0} transparent animationType="slide" onRequestClose={onCancel}>
       <View style={styles.overlay}>
-        <View style={styles.sheet}>
+        <Pressable style={styles.backdrop} onPress={onCancel} accessibilityRole="button" accessibilityLabel="Cancel" />
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: theme.colors['surface-raised'],
+              borderTopLeftRadius: theme.radius.xl,
+              borderTopRightRadius: theme.radius.xl,
+            },
+          ]}
+          accessibilityViewIsModal
+        >
           <View style={styles.header}>
-            <Ionicons name="warning-outline" size={24} color="#f59e0b" />
-            <Text style={styles.title}>Similar Issues Found</Text>
+            <Ionicons name="people-outline" size={24} color={theme.colors.warning} />
+            <Text style={[theme.type.title, { color: theme.colors.ink }]} accessibilityRole="header">
+              Someone may have reported this
+            </Text>
           </View>
-          <Text style={styles.subtitle}>
-            {count} similar {typeLabel.toLowerCase()} issue{count > 1 ? 's are' : ' is'} already reported within 300 m.
+          <Text style={[theme.type.body, styles.subtitle, { color: theme.colors['ink-muted'] }]}>
+            {count} {typeLabel.toLowerCase()} report{count > 1 ? 's are' : ' is'} already open within 300 m. Following
+            one adds your voice to it, and the crew is not sent twice.
           </Text>
           <ScrollView style={styles.list} nestedScrollEnabled>
             {duplicates.slice(0, SHOWN_DUPLICATES).map((issue) => (
-              <TouchableOpacity key={issue.id} style={styles.item} onPress={() => onOpen(issue)} accessibilityRole="button">
+              <Pressable
+                key={issue.id}
+                style={({ pressed }) => [
+                  styles.item,
+                  {
+                    backgroundColor: theme.colors['surface-alt'],
+                    borderColor: theme.colors.border,
+                    borderRadius: theme.radius.lg,
+                  },
+                  pressed && styles.pressed,
+                ]}
+                onPress={() => onOpen(issue)}
+                accessibilityRole="button"
+                accessibilityHint="Follows this report and opens it"
+              >
                 <View style={styles.itemRow}>
-                  <Text style={styles.itemType}>{issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type)}</Text>
-                  <View style={[styles.status, { backgroundColor: STATUS_BACKGROUNDS[issue.status] || '#e5e7eb' }]}>
-                    <Text style={styles.statusText}>{getIssueStatusLabel(issue.status)}</Text>
-                  </View>
+                  <Text style={[theme.type.label, styles.flex, { color: theme.colors.ink }]}>
+                    {issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type)}
+                  </Text>
+                  <StatusPill status={issue.status} />
                 </View>
-                <Text style={styles.itemDescription} numberOfLines={2}>
+                <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]} numberOfLines={2}>
                   {issue.description}
                 </Text>
-                <Text style={styles.itemLink}>Tap to view →</Text>
-              </TouchableOpacity>
+                <Text style={[theme.type.caption, styles.link, { color: theme.colors.primary }]}>Follow this one</Text>
+              </Pressable>
             ))}
           </ScrollView>
-          <View style={styles.buttons}>
-            <TouchableOpacity style={styles.secondary} onPress={onCancel} accessibilityRole="button">
-              <Text style={styles.secondaryText}>Cancel</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.primary} onPress={onReportAnyway} accessibilityRole="button">
-              <Text style={styles.primaryText}>Report Anyway</Text>
-            </TouchableOpacity>
-          </View>
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              { borderColor: theme.colors['border-strong'], borderRadius: theme.radius.lg },
+              pressed && styles.pressed,
+            ]}
+            onPress={onReportAnyway}
+            accessibilityRole="button"
+          >
+            <Text style={[theme.type.label, { color: theme.colors.ink }]}>It is a different problem: report it</Text>
+          </Pressable>
+          <Pressable style={styles.cancel} onPress={onCancel} accessibilityRole="button">
+            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Cancel</Text>
+          </Pressable>
         </View>
       </View>
     </Modal>
@@ -68,31 +100,17 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'flex-end' },
-  sheet: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: 20, maxHeight: '75%' },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },
-  title: { fontSize: 17, fontWeight: '800', color: '#111827' },
-  subtitle: { fontSize: 14, color: '#6b7280', marginBottom: 12 },
-  list: { maxHeight: 260 },
-  item: { backgroundColor: '#f9fafb', borderRadius: 10, padding: 12, marginBottom: 8, borderWidth: 1, borderColor: '#e5e7eb' },
-  itemRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  itemType: { fontSize: 13, fontWeight: '700', color: '#374151', textTransform: 'capitalize' },
-  status: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
-  statusText: { fontSize: 11, fontWeight: '600', color: '#374151', textTransform: 'capitalize' },
-  itemDescription: { fontSize: 13, color: '#4b5563', lineHeight: 18 },
-  itemLink: { fontSize: 12, color: '#1a56db', marginTop: 4, fontWeight: '600' },
-  buttons: { flexDirection: 'row', gap: 10, marginTop: 14 },
-  secondary: {
-    flex: 1,
-    height: 48,
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#e5e7eb',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#f9fafb',
-  },
-  secondaryText: { color: '#374151', fontWeight: '600', fontSize: 14 },
-  primary: { flex: 1, height: 48, borderRadius: 10, backgroundColor: '#1a56db', justifyContent: 'center', alignItems: 'center' },
-  primaryText: { color: '#fff', fontWeight: '700', fontSize: 14 },
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+  sheet: { padding: 20, paddingBottom: 28, maxHeight: '80%' },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
+  subtitle: { marginBottom: 12 },
+  list: { flexGrow: 0 },
+  item: { padding: 12, marginBottom: 8, borderWidth: StyleSheet.hairlineWidth, gap: 6 },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  flex: { flex: 1 },
+  link: { fontWeight: '700' },
+  pressed: { opacity: 0.75 },
+  button: { minHeight: 48, borderWidth: 1, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  cancel: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
 });
