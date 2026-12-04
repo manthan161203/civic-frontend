@@ -865,19 +865,31 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "features"
   },
+  "POST /api/v1/ai/transcriptions": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/ai_routes"
+  },
   "POST /api/v1/auth/aadhaar/send-otp": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/aadhaar/verify": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/change-password": {
     "roles": [
@@ -892,31 +904,31 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "GET /api/v1/auth/check-phone": {
     "roles": null,
     "surfaces": [],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/forgot-password": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/google": {
     "roles": null,
     "surfaces": [],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/login": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/logout": {
     "roles": null,
@@ -924,26 +936,26 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/refresh": {
     "roles": null,
     "surfaces": [],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/register": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/reset-password": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/send-otp": {
     "roles": null,
@@ -951,7 +963,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/verify-otp": {
     "roles": null,
@@ -959,7 +971,19 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/auth"
+    "router": "v1/auth_routes"
+  },
+  "POST /api/v1/chat": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/chat_routes"
   },
   "GET /api/v1/issues": {
     "roles": [
@@ -973,7 +997,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "POST /api/v1/issues": {
     "roles": [
@@ -983,7 +1007,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/following": {
     "roles": [
@@ -997,7 +1021,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/nearby": {
     "roles": [
@@ -1011,7 +1035,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/search": {
     "roles": [
@@ -1025,7 +1049,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/sla/dashboard": {
     "roles": [
@@ -1037,7 +1061,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/sla/{issue_id}": {
     "roles": [
@@ -1047,7 +1071,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/ward-health": {
     "roles": [
@@ -1061,7 +1085,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/{issue_id}": {
     "roles": [
@@ -1075,7 +1099,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "PATCH /api/v1/issues/{issue_id}": {
     "roles": [
@@ -1089,7 +1113,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "DELETE /api/v1/issues/{issue_id}/photos": {
     "roles": [
@@ -1100,10 +1124,8 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
-    "router": "v1/issues"
+    "surfaces": [],
+    "router": "v1/issue_routes"
   },
   "POST /api/v1/issues/{issue_id}/photos": {
     "roles": [
@@ -1117,7 +1139,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "POST /api/v1/issues/{issue_id}/reopen": {
     "roles": [
@@ -1131,7 +1153,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/issues/{issue_id}/timeline": {
     "roles": [
@@ -1145,7 +1167,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/issues"
+    "router": "v1/issue_routes"
   },
   "GET /api/v1/locations/districts": {
     "roles": null,
@@ -1153,7 +1175,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "POST /api/v1/locations/districts": {
     "roles": [
@@ -1162,7 +1184,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "DELETE /api/v1/locations/districts/{district_id}": {
     "roles": [
@@ -1171,7 +1193,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "PATCH /api/v1/locations/districts/{district_id}": {
     "roles": [
@@ -1180,7 +1202,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "GET /api/v1/locations/districts/{district_id}/talukas": {
     "roles": null,
@@ -1188,7 +1210,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "POST /api/v1/locations/districts/{district_id}/talukas": {
     "roles": [
@@ -1198,21 +1220,21 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "GET /api/v1/locations/nearby-ward": {
     "roles": null,
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "GET /api/v1/locations/suggest": {
     "roles": null,
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "DELETE /api/v1/locations/talukas/{taluka_id}": {
     "roles": [
@@ -1222,7 +1244,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "PATCH /api/v1/locations/talukas/{taluka_id}": {
     "roles": [
@@ -1232,7 +1254,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "GET /api/v1/locations/talukas/{taluka_id}/wards": {
     "roles": null,
@@ -1240,7 +1262,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "POST /api/v1/locations/talukas/{taluka_id}/wards": {
     "roles": [
@@ -1251,7 +1273,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "GET /api/v1/locations/tree": {
     "roles": null,
@@ -1259,7 +1281,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "DELETE /api/v1/locations/wards/{ward_id}": {
     "roles": [
@@ -1270,7 +1292,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "PATCH /api/v1/locations/wards/{ward_id}": {
     "roles": [
@@ -1281,7 +1303,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "POST /api/v1/locations/wards/{ward_id}/geocode": {
     "roles": [
@@ -1290,7 +1312,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin"
     ],
     "surfaces": [],
-    "router": "v1/locations"
+    "router": "v1/location_routes"
   },
   "DELETE /api/v1/me": {
     "roles": [
@@ -1304,7 +1326,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "GET /api/v1/me": {
     "roles": [
@@ -1319,7 +1341,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "PATCH /api/v1/me": {
     "roles": [
@@ -1334,7 +1356,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "GET /api/v1/me/export": {
     "roles": [
@@ -1348,7 +1370,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "POST /api/v1/me/phone/send-otp": {
     "roles": [
@@ -1363,7 +1385,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "POST /api/v1/me/phone/verify": {
     "roles": [
@@ -1378,7 +1400,7 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "POST /api/v1/me/photo": {
     "roles": [
@@ -1392,7 +1414,7 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "mobile"
     ],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "GET /api/v1/me/providers": {
     "roles": [
@@ -1404,7 +1426,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [],
-    "router": "v1/me"
+    "router": "v1/profile_routes"
   },
   "POST /auth/aadhar/send-otp": {
     "roles": null,
