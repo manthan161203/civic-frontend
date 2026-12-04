@@ -18,7 +18,7 @@ import type {
   WardHealthResponse,
 } from '@civic/api-types';
 
-import { del, get, patch, post } from '../../api/client';
+import { get, patch, post } from '../../api/client';
 
 export type IssuePage = PageResponse_IssueResponse_;
 export type PhotoKind = 'before' | 'after';
@@ -80,11 +80,6 @@ export const issuesApi = {
     post<IssueResponse>(`/api/v1/issues/${issueId}/photos`, formData, {
       ...multipart,
       params: { photo_type: photoType },
-    }),
-
-  removePhoto: (issueId: string, url: string, photoType: PhotoKind = 'before') =>
-    del<IssueResponse>(`/api/v1/issues/${issueId}/photos`, {
-      params: { url, photo_type: photoType },
     }),
 
   /**
