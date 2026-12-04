@@ -14,6 +14,7 @@ import { getIssueTypeLabel } from '@civic/domain';
 import type { CustomIssueTypeResponse, IssueCreate, IssuePriority, IssueResponse } from '@civic/api-types';
 
 import { issuesApi as legacyIssuesApi } from '../../src/api/issues';
+import { issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import DescriptionField from '../../src/features/issues/report/DescriptionField';
 import DuplicateSheet from '../../src/features/issues/report/DuplicateSheet';
 import IssueTypePicker, {
@@ -109,7 +110,7 @@ export default function ReportScreen() {
   const openDuplicate = async (issue: IssueResponse) => {
     submission.dismissDuplicates();
     try {
-      await legacyIssuesApi.upvote(issue.id);
+      await issueFeedbackApi.upvote(issue.id);
     } catch (error) {
       logger.warn('Report', 'Could not follow the similar issue', error);
     }

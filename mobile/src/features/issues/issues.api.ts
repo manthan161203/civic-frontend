@@ -3,8 +3,8 @@
  * Every function resolves to the payload itself (the client unwraps the
  * envelope) and rejects with an `ApiError`.
  *
- * Comments, upvotes, flags, bookmarks, disputes and surveys still live in
- * `src/api/issues.js` until their own roadmap items move them.
+ * Comments, upvotes, bookmarks and flags are in `feedback/issueFeedback.api.ts`;
+ * disputes and surveys still live in `src/api/issues.js` until their roadmap item.
  */
 
 import type {

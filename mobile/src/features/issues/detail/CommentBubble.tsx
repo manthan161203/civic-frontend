@@ -1,107 +1,177 @@
-/** One comment, or a reply to one: avatar, author and role, text, time, reply and delete. */
+/**
+ * One comment, or a reply to one: avatar, author and role, text, time, and the actions
+ * the reader has on it: reply (top-level comments), report (other people's comments),
+ * delete (their own, or any comment for an admin; the server checks the admin's scope).
+ * Staff see internal notes in the thread, marked as such.
+ */
 
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import type { ComponentProps } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueCommentResponse, UserResponse } from '@civic/api-types';
-
 import { formatDate } from '@civic/domain';
 
-const AVATAR_COLORS: Record<string, { background: string; text: string }> = {
-  citizen: { background: '#dbeafe', text: '#1a56db' },
-  worker: { background: '#d1fae5', text: '#065f46' },
-  admin: { background: '#fef3c7', text: '#92400e' },
-};
+import { useTheme, type Theme } from '../../../theme';
 
-const ROLE_BADGES: Record<string, { background: string; text: string; label: string }> = {
-  worker: { background: '#d1fae5', text: '#065f46', label: 'Worker' },
-  admin: { background: '#fef3c7', text: '#92400e', label: 'Admin' },
-};
+type IconName = ComponentProps<typeof Ionicons>['name'];
+
+const ACTION_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 8 };
 
 interface CommentBubbleProps {
   comment: IssueCommentResponse;
   user: UserResponse | null;
   onReply?: () => void;
+  onReport: () => void;
   onDelete: () => void;
   isReply?: boolean;
 }
 
-export default function CommentBubble({ comment, user, onReply, onDelete, isReply = false }: CommentBubbleProps) {
-  const role = comment.author?.role || 'citizen';
-  const colors = AVATAR_COLORS[role] || AVATAR_COLORS.citizen;
-  const roleBadge = ROLE_BADGES[role];
-  const canDelete = comment.author?.id === user?.id || !!user?.role?.includes('admin');
-  const avatarSize = isReply ? 28 : 34;
+function isAdminRole(role: string | null | undefined): boolean {
+  return Boolean(role?.includes('admin'));
+}
+
+function roleLabel(role: string | null | undefined): string | null {
+  if (role === 'worker') return 'Worker';
+  if (isAdminRole(role)) return 'Official';
+  return null;
+}
+
+function avatarColors(role: string | null | undefined, theme: Theme) {
+  if (role === 'worker') return { background: theme.colors['success-soft'], text: theme.colors.success };
+  if (isAdminRole(role)) return { background: theme.colors['warning-soft'], text: theme.colors.warning };
+  return { background: theme.colors['primary-soft'], text: theme.colors.primary };
+}
+
+interface CommentActionProps {
+  icon: IconName;
+  label: string;
+  accessibilityLabel: string;
+  color: string;
+  onPress: () => void;
+  theme: Theme;
+}
+
+function CommentAction({ icon, label, accessibilityLabel, color, onPress, theme }: CommentActionProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      hitSlop={ACTION_HIT_SLOP}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+    >
+      <Ionicons name={icon} size={13} color={color} />
+      <Text style={[theme.type.caption, styles.actionText, { color }]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export default function CommentBubble({ comment, user, onReply, onReport, onDelete, isReply = false }: CommentBubbleProps) {
+  const theme = useTheme();
+  const role = comment.author?.role;
+  const colors = avatarColors(role, theme);
+  const badge = roleLabel(role);
+  const authorName = comment.author?.name || 'Resident';
+  const isOwn = !!user && comment.author_id === user.id;
+  const canDelete = isOwn || isAdminRole(user?.role);
+  const avatarSize = isReply ? 28 : 36;
 
   return (
-    <View style={[styles.row, isReply && styles.replyRow]}>
+    <View style={[styles.row, { gap: theme.space[3] }]}>
       <View
         style={[
           styles.avatar,
           { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2, backgroundColor: colors.background },
         ]}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
       >
         <Text style={[styles.avatarText, { color: colors.text, fontSize: isReply ? 12 : 14 }]}>
-          {comment.author?.name?.charAt(0)?.toUpperCase() || '?'}
+          {authorName.charAt(0).toUpperCase()}
         </Text>
       </View>
 
-      <View style={styles.bubble}>
-        <View style={styles.bubbleHeader}>
-          <Text style={styles.authorName}>{comment.author?.name || 'User'}</Text>
-          {roleBadge && (
-            <View style={[styles.rolePill, { backgroundColor: roleBadge.background }]}>
-              <Text style={[styles.rolePillText, { color: roleBadge.text }]}>{roleBadge.label}</Text>
-            </View>
-          )}
+      <View style={styles.content}>
+        <View
+          style={[
+            styles.bubble,
+            {
+              backgroundColor: comment.is_internal ? theme.colors['warning-soft'] : theme.colors['surface-alt'],
+              borderColor: comment.is_internal ? theme.colors.warning : theme.colors.border,
+              borderRadius: theme.radius.lg,
+              padding: theme.space[3],
+            },
+          ]}
+        >
+          <View style={[styles.bubbleHeader, { gap: theme.space[2] }]}>
+            <Text style={[theme.type.label, { color: theme.colors.ink }]} numberOfLines={1}>
+              {isOwn ? 'You' : authorName}
+            </Text>
+            {badge && (
+              <View style={[styles.pill, { backgroundColor: colors.background, borderRadius: theme.radius.xs }]}>
+                <Text style={[styles.pillText, { color: colors.text }]}>{badge}</Text>
+              </View>
+            )}
+            {comment.is_internal && (
+              <View style={[styles.pill, { backgroundColor: theme.colors.surface, borderRadius: theme.radius.xs }]}>
+                <Text style={[styles.pillText, { color: theme.colors.warning }]}>Internal note</Text>
+              </View>
+            )}
+          </View>
+          <Text style={[theme.type.body, { color: theme.colors.ink }]}>{comment.body}</Text>
         </View>
-        <Text style={styles.bodyText}>{comment.body}</Text>
-        <View style={styles.footer}>
-          <Text style={styles.timeText}>{formatDate(comment.created_at, 'en-IN')}</Text>
+
+        <View style={[styles.footer, { gap: theme.space[4] }]}>
+          <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>
+            {formatDate(comment.created_at, 'en-IN')}
+          </Text>
           {!isReply && onReply && (
-            <TouchableOpacity onPress={onReply} style={styles.replyButton} accessibilityRole="button">
-              <Ionicons name="return-down-forward-outline" size={12} color="#1a56db" />
-              <Text style={styles.replyButtonText}>Reply</Text>
-            </TouchableOpacity>
+            <CommentAction
+              icon="return-down-forward-outline"
+              label="Reply"
+              accessibilityLabel={`Reply to ${authorName}`}
+              color={theme.colors.primary}
+              onPress={onReply}
+              theme={theme}
+            />
+          )}
+          {!isOwn && (
+            <CommentAction
+              icon="flag-outline"
+              label="Report"
+              accessibilityLabel={`Report the comment by ${authorName}`}
+              color={theme.colors['ink-subtle']}
+              onPress={onReport}
+              theme={theme}
+            />
+          )}
+          {canDelete && (
+            <CommentAction
+              icon="trash-outline"
+              label="Delete"
+              accessibilityLabel={isOwn ? 'Delete your comment' : `Delete the comment by ${authorName}`}
+              color={theme.colors.danger}
+              onPress={onDelete}
+              theme={theme}
+            />
           )}
         </View>
       </View>
-
-      {canDelete && (
-        <TouchableOpacity
-          style={styles.deleteButton}
-          onPress={onDelete}
-          accessibilityRole="button"
-          accessibilityLabel="Delete comment"
-        >
-          <Ionicons name="trash-outline" size={13} color="#ef4444" />
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 10, marginBottom: 10, alignItems: 'flex-start' },
-  replyRow: { marginBottom: 8 },
+  row: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 },
   avatar: { justifyContent: 'center', alignItems: 'center', flexShrink: 0, marginTop: 2 },
   avatarText: { fontWeight: '700' },
-  bubble: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 9,
-    borderWidth: 1,
-    borderColor: '#f1f5f9',
-  },
-  bubbleHeader: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  authorName: { fontSize: 13, fontWeight: '700', color: '#111827' },
-  rolePill: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 },
-  rolePillText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
-  bodyText: { fontSize: 14, color: '#374151', lineHeight: 20 },
-  footer: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6 },
-  timeText: { fontSize: 11, color: '#9ca3af' },
-  replyButton: { flexDirection: 'row', alignItems: 'center', gap: 3 },
-  replyButtonText: { fontSize: 11, fontWeight: '600', color: '#1a56db' },
-  deleteButton: { padding: 6, alignSelf: 'flex-start', marginTop: 2 },
+  content: { flex: 1, minWidth: 0 },
+  bubble: { borderWidth: StyleSheet.hairlineWidth },
+  bubbleHeader: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginBottom: 4 },
+  pill: { paddingHorizontal: 6, paddingVertical: 2 },
+  pillText: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.3 },
+  footer: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', marginTop: 6, paddingLeft: 4 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 24 },
+  actionPressed: { opacity: 0.6 },
+  actionText: { fontWeight: '600' },
 });

@@ -20,7 +20,7 @@ import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from '
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { workersApi } from '../../src/api/workers';
 import { issuesApi } from '../../src/features/issues/issues.api';
-import { issuesApi as legacyIssuesApi } from '../../src/api/issues';
+import { flattenComments, issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { BASE_URL } from '../../src/api/client';
 import { formatDateTime, getImageUrl } from '@civic/domain';
 import { compressImage } from '../../src/utils/imageUtils';
@@ -55,13 +55,12 @@ export default function TaskDetailScreen() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [loadedIssue, commentsRes] = await Promise.all([
+      const [loadedIssue, comments] = await Promise.all([
         issuesApi.get(id),
-        legacyIssuesApi.getComments(id),
+        issueFeedbackApi.listComments(id),
       ]);
-      const allComments = commentsRes.data.items || commentsRes.data;
       setIssue(loadedIssue);
-      setNotes(allComments.filter((c) => c.is_internal));
+      setNotes(flattenComments(comments).filter((comment) => comment.is_internal));
       setLoadError(null);
       navigation.setOptions({ title: loadedIssue.issue_type?.replace('_', ' ') || 'Task' });
     } catch (err) {
@@ -73,9 +72,8 @@ export default function TaskDetailScreen() {
 
   const loadNotes = useCallback(async () => {
     try {
-      const { data } = await legacyIssuesApi.getComments(id);
-      const all = data.items || data;
-      setNotes(all.filter((c) => c.is_internal));
+      const comments = await issueFeedbackApi.listComments(id);
+      setNotes(flattenComments(comments).filter((comment) => comment.is_internal));
     } catch {}
   }, [id]);
 
@@ -164,12 +162,12 @@ export default function TaskDetailScreen() {
     setNotesLoading(true);
     try {
       const { queued } = await runOrQueue(
-        () => legacyIssuesApi.addComment(id, body, null, true), // is_internal=true
+        // Task notes are internal: the citizen never sees them (the server honours
+        // is_internal only for staff).
+        () => issueFeedbackApi.addComment(id, { body, is_internal: true }),
         ACTIONS.ADD_NOTE,
-        // The backend's _sync_add_note reads `payload["notes"]` (plural) and
-        // 400s on anything else. Note the replay is NOT equivalent to the
-        // online path: it appends to Issue.resolution_notes rather than
-        // creating an internal comment.
+        // The offline replay reads `payload["notes"]` (plural) and posts the same
+        // internal comment as the online path.
         { issueId: id, payload: { notes: body } },
       );
       setNoteInput('');
