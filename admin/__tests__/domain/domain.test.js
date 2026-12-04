@@ -38,7 +38,7 @@ describe('issue types', () => {
 
   it('label an unknown type readably', () => {
     expect(getIssueTypeLabel('streetlight')).toBe('Streetlight');
-    expect(getIssueTypeLabel('broken_bench')).toBe('broken bench');
+    expect(getIssueTypeLabel('broken_bench')).toBe('Broken bench');
     expect(getIssueTypeLabel(null)).toBe('');
   });
 });

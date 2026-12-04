@@ -1,0 +1,73 @@
+/**
+ * Dates and times as both apps show them: Indian English by default, ready for Hindi and
+ * Gujarati through the locale argument. The backend sends ISO 8601 in UTC; these show it in the
+ * reader's own time zone.
+ */
+
+export const DEFAULT_LOCALE = 'en-IN';
+/** Shown for a missing or unreadable date, instead of "Invalid Date". */
+export const NO_DATE = '—';
+
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = { day: '2-digit', month: 'short', year: 'numeric' };
+const DATE_TIME_OPTIONS: Intl.DateTimeFormatOptions = {
+  ...DATE_OPTIONS,
+  hour: '2-digit',
+  minute: '2-digit',
+};
+
+type DateInput = string | number | Date | null | undefined;
+
+function toDate(value: DateInput): Date | null {
+  if (value === null || value === undefined || value === '') return null;
+  const date = value instanceof Date ? value : new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** `04 Dec 2026`. Extra options override the defaults (e.g. `{ weekday: 'short' }`). */
+export function formatDate(
+  value: DateInput,
+  locale: string = DEFAULT_LOCALE,
+  options: Intl.DateTimeFormatOptions = {},
+): string {
+  const date = toDate(value);
+  return date ? date.toLocaleDateString(locale, { ...DATE_OPTIONS, ...options }) : NO_DATE;
+}
+
+/** `04 Dec 2026, 03:45 pm`. */
+export function formatDateTime(
+  value: DateInput,
+  locale: string = DEFAULT_LOCALE,
+  options: Intl.DateTimeFormatOptions = {},
+): string {
+  const date = toDate(value);
+  return date ? date.toLocaleString(locale, { ...DATE_TIME_OPTIONS, ...options }) : NO_DATE;
+}
+
+const RELATIVE_UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
+  ['year', 365 * 24 * 60 * 60],
+  ['month', 30 * 24 * 60 * 60],
+  ['week', 7 * 24 * 60 * 60],
+  ['day', 24 * 60 * 60],
+  ['hour', 60 * 60],
+  ['minute', 60],
+];
+const JUST_NOW_SECONDS = 45;
+
+/** `3 hours ago`, `in 2 days`, `just now` (under 45 seconds), in the reader's locale. */
+export function formatRelativeTime(
+  value: DateInput,
+  now: Date = new Date(),
+  locale: string = DEFAULT_LOCALE,
+): string {
+  const date = toDate(value);
+  if (!date) return NO_DATE;
+  const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  if (Math.abs(seconds) < JUST_NOW_SECONDS) return format.format(0, 'second');
+  for (const [unit, unitSeconds] of RELATIVE_UNITS) {
+    if (Math.abs(seconds) >= unitSeconds) {
+      return format.format(Math.round(seconds / unitSeconds), unit);
+    }
+  }
+  return format.format(Math.round(seconds / 60), 'minute');
+}
