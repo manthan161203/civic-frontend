@@ -138,8 +138,6 @@ export const ROUTE_ROLES = {
   '/dashboard/custom-types': ['admin', 'district_admin'],
   '/dashboard/bulk-notifications': ['admin', 'district_admin'],
   '/dashboard/geofence': ['admin', 'district_admin'],
-  '/dashboard/sla': ['admin', 'district_admin', 'taluka_admin'],
-  '/dashboard/squads': ['admin', 'district_admin', 'taluka_admin'],
   '/dashboard/surveys': ['admin', 'district_admin', 'taluka_admin'],
 };
 
