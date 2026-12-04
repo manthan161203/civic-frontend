@@ -1,6 +1,7 @@
 'use client';
 
 import SvgIcon from './SvgIcon';
+import Tooltip from './Tooltip';
 
 /**
  * An icon-only button.
@@ -49,11 +50,10 @@ export default function IconButton({
       ? 'text-ink-muted hover:bg-danger-soft hover:text-danger'
       : 'text-ink-muted hover:bg-surface-alt hover:text-ink';
 
-  return (
+  const button = (
     <button
       type="button"
       aria-label={label}
-      title={label}
       onClick={onClick}
       disabled={disabled}
       className={`inline-flex shrink-0 items-center justify-center rounded-control
@@ -64,4 +64,8 @@ export default function IconButton({
       <SvgIcon name={icon} size={glyph} />
     </button>
   );
+
+  // The tooltip repeats the accessible name for sighted mouse and keyboard users; the
+  // browser's `title` it replaces showed on neither keyboard focus nor touch.
+  return label ? <Tooltip label={label}>{button}</Tooltip> : button;
 }
