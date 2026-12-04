@@ -6,7 +6,8 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', '.expo/*'],
+    // public/maplibre holds the MapLibre worker, copied from node_modules by the build.
+    ignores: ['dist/*', '.expo/*', 'public/maplibre/*'],
   },
   {
     rules: {
