@@ -57,6 +57,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #9 | `chore/api-types-v1-locations` | API types regenerated for `/api/v1/locations`; the role map now reads v1 routes |
 | #8 | `docs/readme` | Root, admin and mobile READMEs rewritten to match the code; CLAUDE.md rule 10 keeps them current |
 | #7 | `feat/api-client` | `@civic/api-client` replaces the two hand-copied HTTP clients and both `errors.js` |
 | #6 | `feat/domain-package` | `@civic/domain` with role labels and the email check |
