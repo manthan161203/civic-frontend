@@ -20,8 +20,8 @@ interface TooltipProps {
  */
 export default function Tooltip({ label, children, side = 'top' }: TooltipProps) {
   return (
-    <BaseTooltip.Root delay={TOOLTIP_OPEN_DELAY_MS}>
-      <BaseTooltip.Trigger render={children} />
+    <BaseTooltip.Root>
+      <BaseTooltip.Trigger delay={TOOLTIP_OPEN_DELAY_MS} render={children} />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={6} className="z-50">
           <BaseTooltip.Popup
