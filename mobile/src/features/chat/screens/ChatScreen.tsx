@@ -1,0 +1,350 @@
+/**
+ * The civic assistant. Questions go to /api/v1/chat, which answers from the user's own data
+ * (their issues, points, announcements) and nothing more. Opened from an issue, the chat is
+ * about that issue.
+ */
+
+import Ionicons from '@react-native-vector-icons/ionicons';
+import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { haptics } from '../../../lib/haptics';
+import { enterFade } from '../../../lib/motion';
+import { useAuthStore } from '../../../store/authStore';
+import { useTheme, type Theme } from '../../../theme';
+import { useIssue } from '../../issues/issues.queries';
+import {
+  GENERAL_SUGGESTIONS,
+  MAX_MESSAGE_CHARACTERS,
+  SHOW_COUNT_FROM,
+  buildIssueSuggestions,
+  parseReply,
+  type ReplyBlock,
+} from '../chat.utils';
+import { useChat, type ChatMessage } from '../useChat';
+
+const TYPING_DOT_COUNT = 3;
+const TYPING_PULSE_MS = 600;
+const KEYBOARD_OFFSET = 90;
+
+export default function ChatScreen() {
+  const { issue_id: issueIdParam } = useLocalSearchParams<{ issue_id?: string }>();
+  const issueId = typeof issueIdParam === 'string' && issueIdParam ? issueIdParam : null;
+  const router = useRouter();
+  const userName = useAuthStore((state: { user?: { name?: string } | null }) => state.user?.name);
+  const theme = useTheme();
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { data: issue } = useIssue(issueId);
+  const { messages, send, isSending } = useChat(issueId);
+  const [draft, setDraft] = useState('');
+
+  const suggestions = issue ? buildIssueSuggestions(issue) : GENERAL_SUGGESTIONS;
+  const greeting = issue
+    ? `Ask me anything about this ${getIssueTypeLabel(issue.issue_type).toLowerCase()} issue.`
+    : `Hi${userName ? ` ${userName}` : ''}! Ask me about your reports, your ward, or how things work.`;
+
+  const submit = (text: string) => {
+    if (!text.trim() || isSending) return;
+    haptics.tap();
+    send(text);
+    setDraft('');
+  };
+
+  // Newest at the bottom: the list is inverted, so the data runs newest first.
+  const newestFirst = useMemo(() => [...messages].reverse(), [messages]);
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={KEYBOARD_OFFSET}
+    >
+      {issue && (
+        <Pressable
+          style={styles.context}
+          onPress={() => router.push(`/issue/${issue.id}`)}
+          accessibilityRole="link"
+          accessibilityLabel={`About: ${getIssueTypeLabel(issue.issue_type)}, ${getIssueStatusLabel(issue.status)}. Open the issue.`}
+        >
+          <Ionicons name="document-text-outline" size={16} color={theme.colors.primary} />
+          <Text style={styles.contextText} numberOfLines={1}>
+            {getIssueTypeLabel(issue.issue_type)} · {getIssueStatusLabel(issue.status)}
+          </Text>
+          <Ionicons name="chevron-forward" size={14} color={theme.colors['ink-subtle']} />
+        </Pressable>
+      )}
+
+      <FlatList
+        inverted
+        data={newestFirst}
+        keyExtractor={(message) => message.id}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={isSending ? <TypingIndicator styles={styles} /> : undefined}
+        ListFooterComponent={
+          <View style={[styles.bubble, styles.assistantBubble]}>
+            <Text style={styles.assistantText}>{greeting}</Text>
+          </View>
+        }
+        renderItem={({ item }) => (
+          <MessageBubble message={item} styles={styles} onRetry={submit} />
+        )}
+      />
+
+      {messages.length === 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.suggestionRow}
+          contentContainerStyle={styles.suggestions}
+          keyboardShouldPersistTaps="handled"
+        >
+          {suggestions.map((suggestion) => (
+            <Pressable
+              key={suggestion.label}
+              style={styles.chip}
+              onPress={() => submit(suggestion.prompt)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.chipText}>{suggestion.label}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+
+      <View style={styles.composer}>
+        <View style={styles.inputWrap}>
+          <TextInput
+            style={styles.input}
+            value={draft}
+            onChangeText={setDraft}
+            placeholder="Ask a question…"
+            placeholderTextColor={theme.colors['ink-subtle']}
+            multiline
+            maxLength={MAX_MESSAGE_CHARACTERS}
+            accessibilityLabel="Your question"
+          />
+          {draft.length >= SHOW_COUNT_FROM && (
+            <Text style={styles.count}>
+              {draft.length}/{MAX_MESSAGE_CHARACTERS}
+            </Text>
+          )}
+        </View>
+        <Pressable
+          style={[styles.send, (!draft.trim() || isSending) && styles.sendDisabled]}
+          onPress={() => submit(draft)}
+          disabled={!draft.trim() || isSending}
+          accessibilityRole="button"
+          accessibilityLabel="Send"
+          accessibilityState={{ disabled: !draft.trim() || isSending, busy: isSending }}
+        >
+          <Ionicons name="arrow-up" size={20} color={theme.colors['on-primary']} />
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+type Styles = ReturnType<typeof createStyles>;
+
+function MessageBubble({
+  message,
+  styles,
+  onRetry,
+}: {
+  message: ChatMessage;
+  styles: Styles;
+  onRetry: (prompt: string) => void;
+}) {
+  if (message.role === 'user') {
+    return (
+      <Animated.View entering={enterFade} style={[styles.bubble, styles.userBubble]}>
+        <Text style={styles.userText}>{message.text}</Text>
+      </Animated.View>
+    );
+  }
+  const isError = Boolean(message.failedPrompt);
+  return (
+    <Animated.View
+      entering={enterFade}
+      style={[styles.bubble, styles.assistantBubble, isError && styles.errorBubble]}
+      accessibilityLiveRegion="polite"
+    >
+      {isError ? (
+        <Text style={styles.errorText}>{message.text}</Text>
+      ) : (
+        parseReply(message.text).map((block, index) => (
+          <ReplyLine key={index} block={block} styles={styles} />
+        ))
+      )}
+      {message.failedPrompt && (
+        <Pressable
+          onPress={() => onRetry(message.failedPrompt as string)}
+          accessibilityRole="button"
+          style={styles.retry}
+        >
+          <Text style={styles.retryText}>Send again</Text>
+        </Pressable>
+      )}
+    </Animated.View>
+  );
+}
+
+function ReplyLine({ block, styles }: { block: ReplyBlock; styles: Styles }) {
+  const text = (
+    <Text style={[styles.assistantText, block.kind === 'bullet' && styles.bulletText]}>
+      {block.parts.map((part, index) => (
+        <Text key={index} style={part.isBold ? styles.bold : undefined}>
+          {part.text}
+        </Text>
+      ))}
+    </Text>
+  );
+  if (block.kind === 'paragraph') return <View style={styles.paragraph}>{text}</View>;
+  return (
+    <View style={styles.bulletRow}>
+      <Text style={styles.bulletMark}>•</Text>
+      {text}
+    </View>
+  );
+}
+
+function TypingIndicator({ styles }: { styles: Styles }) {
+  return (
+    <View
+      style={[styles.bubble, styles.assistantBubble, styles.typing]}
+      accessibilityLabel="The assistant is typing"
+    >
+      {Array.from({ length: TYPING_DOT_COUNT }, (_, index) => (
+        <TypingDot key={index} delayMs={(index * TYPING_PULSE_MS) / TYPING_DOT_COUNT} styles={styles} />
+      ))}
+    </View>
+  );
+}
+
+function TypingDot({ delayMs, styles }: { delayMs: number; styles: Styles }) {
+  const isReducedMotion = useReducedMotion();
+  const opacity = useSharedValue(0.35);
+
+  useEffect(() => {
+    if (isReducedMotion) return;
+    const timer = setTimeout(() => {
+      opacity.set(withRepeat(withTiming(1, { duration: TYPING_PULSE_MS }), -1, true));
+    }, delayMs);
+    return () => clearTimeout(timer);
+  }, [delayMs, isReducedMotion, opacity]);
+
+  const pulse = useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return <Animated.View style={[styles.dot, pulse]} />;
+}
+
+function createStyles({ colors, space, radius, type }: Theme) {
+  return StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.canvas },
+    context: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space[2],
+      paddingHorizontal: space[4],
+      paddingVertical: space[3],
+      backgroundColor: colors['surface-tint'],
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    contextText: { ...type.label, flex: 1, color: colors['primary-strong'] },
+    list: { paddingHorizontal: space[4], paddingVertical: space[3], gap: space[2] },
+    bubble: {
+      maxWidth: '86%',
+      paddingHorizontal: space[3],
+      paddingVertical: space[2],
+      borderRadius: radius.lg,
+      marginVertical: space[1],
+    },
+    userBubble: { alignSelf: 'flex-end', backgroundColor: colors.primary, borderBottomRightRadius: radius.xs },
+    userText: { ...type.body, color: colors['on-primary'] },
+    assistantBubble: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderBottomLeftRadius: radius.xs,
+    },
+    assistantText: { ...type.body, color: colors.ink },
+    errorBubble: { backgroundColor: colors['danger-soft'], borderColor: colors['danger-soft'] },
+    errorText: { ...type.body, color: colors['danger-strong'] },
+    retry: { marginTop: space[2], alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' },
+    retryText: { ...type.label, color: colors['danger-strong'], textDecorationLine: 'underline' },
+    paragraph: { marginVertical: space[0.5] },
+    bulletRow: { flexDirection: 'row', gap: space[2], marginVertical: space[0.5] },
+    bulletMark: { ...type.body, color: colors.primary },
+    bulletText: { flex: 1 },
+    bold: { fontWeight: '700' },
+    typing: { flexDirection: 'row', gap: space[1], paddingVertical: space[3] },
+    dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors['ink-subtle'] },
+    // A horizontal ScrollView otherwise grows to fill the column on web, stretching the chips.
+    suggestionRow: { flexGrow: 0 },
+    suggestions: { paddingHorizontal: space[4], paddingBottom: space[2], gap: space[2], alignItems: 'center' },
+    chip: {
+      minHeight: 40,
+      justifyContent: 'center',
+      paddingHorizontal: space[3],
+      borderRadius: radius.full,
+      borderWidth: 1,
+      borderColor: colors['border-strong'],
+      backgroundColor: colors.surface,
+    },
+    chipText: { ...type.label, color: colors.ink },
+    composer: {
+      flexDirection: 'row',
+      alignItems: 'flex-end',
+      gap: space[2],
+      paddingHorizontal: space[4],
+      paddingVertical: space[2],
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    inputWrap: { flex: 1 },
+    input: {
+      ...type.body,
+      minHeight: 48,
+      maxHeight: 140,
+      paddingHorizontal: space[3],
+      paddingVertical: space[3],
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors['border-strong'],
+      color: colors.ink,
+      backgroundColor: colors.surface,
+    },
+    count: { ...type.caption, color: colors['ink-subtle'], alignSelf: 'flex-end', marginTop: space[1] },
+    send: {
+      width: 48,
+      height: 48,
+      borderRadius: radius.full,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+    },
+    sendDisabled: { opacity: 0.4 },
+  });
+}
