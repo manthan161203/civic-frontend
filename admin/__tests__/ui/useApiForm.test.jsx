@@ -14,7 +14,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { FormProvider } from 'react-hook-form';
 import { useApiForm } from '@/hooks/useApiForm';
-import { toApiError } from '@/api/errors';
+import { toApiError } from '@civic/api-client';
 
 /** An axios-shaped rejection, as the interceptor would produce. */
 function axiosError(status, data) {

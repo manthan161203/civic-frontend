@@ -8,7 +8,7 @@
  * variants; re-exporting keeps those twelve imports working so the move is not
  * entangled with a twelve-file diff.
  *
- * The same convention `src/lib/apiError.js` already uses for `src/api/errors`.
+ * The same convention `src/lib/apiError.js` already uses for `@civic/api-client`.
  *
  * New code should import `@/components/ui/Button`. This file exists only so the
  * migration can happen screen by screen.

@@ -8,7 +8,7 @@
  */
 
 import { logger, setSink, resetSink } from '@/lib/logger';
-import { ApiError } from '@/api/errors';
+import { ApiError } from '@civic/api-client';
 
 describe('logger', () => {
   /** @type {jest.Mock} */

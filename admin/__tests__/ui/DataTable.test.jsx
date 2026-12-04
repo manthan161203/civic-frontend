@@ -9,7 +9,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import DataTable from '@/components/ui/DataTable';
-import { ApiError } from '@/api/errors';
+import { ApiError } from '@civic/api-client';
 
 const ROWS = [
   { id: 'a', name: 'Alpha', ward: 'Ward 1', count: 3 },

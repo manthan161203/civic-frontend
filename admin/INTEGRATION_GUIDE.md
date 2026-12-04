@@ -28,8 +28,8 @@ This guide walks you through integrating all the newly created utilities into yo
 
 ### API Integration
 - `src/api/index.js` - the typed endpoint surface (import from here)
-- `src/api/http.js` - transport: base URL, auth, refresh, retry
-- `src/api/errors.js` - every failure normalized to one `ApiError`
+- `src/api/http.js` - the shared `@civic/api-client` with this app's base URL and token storage
+- `@civic/api-client` - auth, refresh, retry, and every failure normalized to one `ApiError`
 - `src/api/permissions.js` - role, capability and route checks
 
 ---

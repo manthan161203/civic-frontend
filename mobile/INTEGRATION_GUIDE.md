@@ -22,8 +22,8 @@ This guide walks you through integrating all utilities into your React Native ap
 - `src/components/FormInput.jsx` - React Native form input
 
 ### API Integration
-- `src/api/client.js` - transport: base URL, auth, refresh, retry
-- `src/api/errors.js` - every failure normalized to one `ApiError`
+- `src/api/client.js` - the shared `@civic/api-client` with this app's base URL, SecureStore and offline hooks
+- `@civic/api-client` - auth, refresh, retry, and every failure normalized to one `ApiError`
 
 ---
 

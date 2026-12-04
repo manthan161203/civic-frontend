@@ -80,7 +80,7 @@ Decisions taken with the project owner:
 
 ## P3. Shared foundation
 
-- [ ] `packages/api-client` (TypeScript):
+- [x] `packages/api-client` (TypeScript):
   - one HTTP core with pluggable token storage
   - envelope unwrap for `/api/v1/*`, the old shape for legacy paths
   - single-flight refresh
@@ -92,8 +92,10 @@ Decisions taken with the project owner:
   - phone normalisation and the email regex
   - date and relative-time formatting
   - one `getImageUrl`
-- [ ] Both apps switch to these packages. Delete `admin/src/api/http.js`, `mobile/src/api/client.js`
-      and both `errors.js`.
+- [x] Both apps use `@civic/api-client`. Both `errors.js` are deleted; `admin/src/api/http.js` and
+      `mobile/src/api/client.js` only configure the shared client (base URL, token storage, offline
+      hooks).
+- [ ] Both apps use `@civic/domain` for every label, format and check it holds.
 
 ## P4. Feature migrations, paired with the backend domain PRs
 

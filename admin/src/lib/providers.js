@@ -96,7 +96,7 @@ const queryClient = new QueryClient({
 
       // Retry is owned by the transport, not by Query.
       //
-      // `withRetry` in src/api/http.js already makes up to 3 attempts with
+      // `withRetry` in @civic/api-client already makes up to 3 attempts with
       // exponential backoff and jitter, gated on the same `ApiError.retryable`
       // predicate. Layering Query's retry on top multiplied them: a single 503
       // became **up to 9 requests over roughly ten seconds** before the user

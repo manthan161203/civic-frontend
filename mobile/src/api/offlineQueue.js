@@ -35,7 +35,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { syncApi } from './sync';
 import { subscribeToNetwork, getNetworkState } from './networkStatus';
-import { toApiError } from './errors';
+import { toApiError } from '@civic/api-client';
 
 const STORAGE_KEY = '@civic/offline_queue';
 

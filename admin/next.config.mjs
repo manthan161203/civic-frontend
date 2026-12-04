@@ -41,7 +41,7 @@ const nextConfig = {
   // declarations are erased at build time, but `endpoint-access.js` and
   // `field-access.js` are real ESM modules the permission layer imports at
   // runtime, so Next has to transpile them like first-party source.
-  transpilePackages: ['@civic/api-types', '@civic/domain'],
+  transpilePackages: ['@civic/api-client', '@civic/api-types', '@civic/domain'],
   outputFileTracingRoot: join(__dirname, '..'),
 };
 

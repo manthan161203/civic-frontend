@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import * as SecureStore from '../utils/secureStoreShim';
 import { authApi } from '../api/auth';
-import { toApiError } from '../api/errors';
+import { toApiError } from '@civic/api-client';
 import { logger } from '../utils/logger';
 
 // The last profile the server returned, so a restart without a connection can

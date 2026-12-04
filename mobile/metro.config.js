@@ -1,8 +1,8 @@
 // Metro configuration.
 //
 // The repo is an npm workspace: almost every dependency is hoisted to the
-// root `node_modules`, and `@civic/api-types` is a symlink to
-// ../packages/api-types. Both live outside this project's root, so Metro has
+// root `node_modules`, and each `@civic/*` package is a symlink into
+// ../packages. Both live outside this project's root, so Metro has
 // to watch the workspace root and resolve from its `node_modules` as well.
 //
 // Note what is deliberately NOT set: `resolver.disableHierarchicalLookup`.

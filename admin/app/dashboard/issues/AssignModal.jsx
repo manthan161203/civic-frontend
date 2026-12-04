@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { adminApi, locationsApi } from '@/api/index';
 import { qk } from '@/api/queryKeys';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';

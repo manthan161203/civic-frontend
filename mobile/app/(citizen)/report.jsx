@@ -15,7 +15,7 @@ import { reverseGeocode } from '../../src/utils/geocode';
 import MapView, { Marker } from '../../src/components/PlatformMap';
 import { compressImage } from '../../src/utils/imageUtils';
 import { enqueue, ACTIONS } from '../../src/api/offlineQueue';
-import { toApiError } from '../../src/api/errors';
+import { toApiError } from '@civic/api-client';
 import { notify, notifyError } from '../../src/lib/notify';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { useVoiceToText, VOICE_LANGUAGES } from '../../src/utils/voiceToText';

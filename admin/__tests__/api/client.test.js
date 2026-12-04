@@ -10,7 +10,7 @@
  * the contract the backend actually has.
  */
 
-import { ApiError, toApiError, getErrorMessage, getFieldErrors } from '@/api/errors';
+import { ApiError, toApiError, getErrorMessage, getFieldErrors } from '@civic/api-client';
 
 import {
   isAdminUser,
