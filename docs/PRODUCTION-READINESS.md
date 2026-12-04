@@ -3,7 +3,7 @@
 The plan for turning these apps into production-grade code, written 2026-12-03 after a full
 review. Work happens in phases, one pull request per item, and both apps stay fully working after
 each one. Tick items off here as they merge. The matching backend plan is in
-`civic-backend/docs/production-readiness.md`; the two are paired phase by phase.
+`civic-backend/docs/PRODUCTION-READINESS.md`; the two are paired phase by phase.
 
 Decisions taken with the project owner:
 - TypeScript in both apps
@@ -143,8 +143,8 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
 ## P6. Cutover and cleanup
 
 - [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps.
-- [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md`, both
-      `INTEGRATION_GUIDE.md` files, and the false "no `.env` was ever committed" claim in
+- [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK-REFERENCE.md`, both
+      `INTEGRATION-GUIDE.md` files, and the false "no `.env` was ever committed" claim in
       `docs/SECURITY.md`. (The three README files were rewritten early, on `docs/readme`, and every
       branch keeps them current: CLAUDE.md rule 10.)
 - [ ] Replace the "current architecture" section of `CLAUDE.md` with the target architecture.

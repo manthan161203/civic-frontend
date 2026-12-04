@@ -139,22 +139,22 @@ const notify = useErrorNotification();
 ## 🔧 Common Tasks
 
 ### "How do I use the error handler?"
-→ See `admin/INTEGRATION_GUIDE.md`, Section 1
+→ See `admin/INTEGRATION-GUIDE.md`, Section 1
 
 ### "How do I validate a form?"
-→ See `admin/INTEGRATION_GUIDE.md`, Section 2
+→ See `admin/INTEGRATION-GUIDE.md`, Section 2
 
 ### "How do I retry failed requests?"
-→ See `admin/INTEGRATION_GUIDE.md`, Section 3
+→ See `admin/INTEGRATION-GUIDE.md`, Section 3
 
 ### "How do I manage UI state?"
-→ See `admin/INTEGRATION_GUIDE.md`, Section 4
+→ See `admin/INTEGRATION-GUIDE.md`, Section 4
 
 ### "Where is file X?"
 → See the repository `README.md`
 
 ### "What's the integration process?"
-→ See `admin/INTEGRATION_GUIDE.md`, Section 5
+→ See `admin/INTEGRATION-GUIDE.md`, Section 5
 
 ---
 

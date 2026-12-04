@@ -50,7 +50,7 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   need (role and issue-type labels, location helpers, `getImageUrl`) live once in `@civic/domain`.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
-[docs/production-readiness.md](docs/production-readiness.md). The rules for working here,
+[docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md). The rules for working here,
 including for AI assistants, are in [CLAUDE.md](CLAUDE.md).
 
 ## Status and recent changes

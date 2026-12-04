@@ -23,7 +23,7 @@ Both apps pin React to exactly 19.1.0, because React Native 0.81 needs that vers
 workspace must hold a single React. Upgrade React only together with Expo.
 
 Both apps are plain JavaScript today and are moving to TypeScript. The roadmap and its checklist
-live in [docs/production-readiness.md](docs/production-readiness.md). Section 4 describes the code
+live in [docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md). Section 4 describes the code
 as it is now; section 5 describes where new code goes.
 
 ## 2. Commands
@@ -188,7 +188,7 @@ mobile/app/**                  thin expo-router files
 - Do not create new `.js` / `.jsx` files once a folder has moved to TypeScript.
 - Do not hardcode `localhost:8000` or other URLs; read them from env config.
 - Do not install `expo-cli` globally; use `npx expo`.
-- Do not trust `docs/OVERVIEW.md`, `docs/QUICK_REFERENCE.md` or the `INTEGRATION_GUIDE.md` files as
+- Do not trust `docs/OVERVIEW.md`, `docs/QUICK-REFERENCE.md` or the `INTEGRATION-GUIDE.md` files as
   current; they are rewritten in roadmap P6. The README files are kept current (rule 10).
 
 ## 10. Rule history

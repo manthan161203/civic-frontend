@@ -6,7 +6,7 @@ This guide provides step-by-step instructions for importing and using the Civic 
 
 ## Files
 
-- **Civic_API_Postman_Collection.json** - Complete API collection with all endpoints
+- **CIVIC-API-POSTMAN-COLLECTION.json** - Complete API collection with all endpoints
 
 ## Quick Start
 
@@ -15,7 +15,7 @@ This guide provides step-by-step instructions for importing and using the Civic 
 1. Open Postman
 2. Click **Import** button (top-left)
 3. Select **File** tab
-4. Browse and select `Civic_API_Postman_Collection.json`
+4. Browse and select `CIVIC-API-POSTMAN-COLLECTION.json`
 5. Click **Import**
 
 ### 2. Set Environment Variables
@@ -299,12 +299,12 @@ accessToken = (obtained from auth flow)
 npm install -g newman
 
 # Run collection tests
-newman run Civic_API_Postman_Collection.json \
+newman run CIVIC-API-POSTMAN-COLLECTION.json \
   --environment postman-env.json \
   --reporters json,html
 
 # Run specific folder
-newman run Civic_API_Postman_Collection.json \
+newman run CIVIC-API-POSTMAN-COLLECTION.json \
   --folder "Issues"
 ```
 
@@ -314,7 +314,7 @@ newman run Civic_API_Postman_Collection.json \
 - name: Test API with Postman Collection
   run: |
     npm install -g newman
-    newman run Civic_API_Postman_Collection.json \
+    newman run CIVIC-API-POSTMAN-COLLECTION.json \
       --environment postman-env.json \
       --timeout-request 5000
 ```

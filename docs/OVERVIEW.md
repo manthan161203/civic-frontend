@@ -11,7 +11,7 @@ Your Civic project now has a comprehensive, production-ready architecture with c
 ### **🚀 START HERE** → `README.md` in the repository root
 Your navigation hub for all documentation and guides. Start here!
 
-### **📌 Quick Reference** → [QUICK_REFERENCE.md](QUICK_REFERENCE.md)  
+### **📌 Quick Reference** → [QUICK-REFERENCE.md](QUICK-REFERENCE.md)  
 One-page cheat sheet. Print it or bookmark it.
 
 ### **📄 Core Documentation** (Read in Order)
@@ -103,7 +103,7 @@ One-page cheat sheet. Print it or bookmark it.
 4. Test everything
 
 ### Step 4: Reference (ongoing)
-1. Bookmark [QUICK_REFERENCE.md](QUICK_REFERENCE.md)
+1. Bookmark [QUICK-REFERENCE.md](QUICK-REFERENCE.md)
 2. Use the repository `README.md` to find things
 3. Check code comments (JSDoc on all functions)
 
@@ -123,12 +123,12 @@ One-page cheat sheet. Print it or bookmark it.
 → Check `app/services/utils.py` and `app/core/`
 
 ### 🎨 Frontend Developer  
-→ `admin/INTEGRATION_GUIDE.md` and `mobile/INTEGRATION_GUIDE.md` (15 min)  
+→ `admin/INTEGRATION-GUIDE.md` and `mobile/INTEGRATION-GUIDE.md` (15 min)  
 → Copy files from `admin/src/` or `mobile/src/`
 
 ### 🧪 QA/Tester  
 → Testing sections in the repository `README.md`  
-→ Testing section in `admin/INTEGRATION_GUIDE.md` and `mobile/INTEGRATION_GUIDE.md`
+→ Testing section in `admin/INTEGRATION-GUIDE.md` and `mobile/INTEGRATION-GUIDE.md`
 
 ---
 
@@ -168,7 +168,7 @@ import { useLoading, useErrorNotification } from '@/store/uiStore';
 
 | Document | Length | Content | Best For |
 |----------|--------|---------|----------|
-| QUICK_REFERENCE.md | 1 page | Cheat sheet | Quick lookup |
+| QUICK-REFERENCE.md | 1 page | Cheat sheet | Quick lookup |
 | the repository `README.md` | 5 pages | Complete breakdown | Leaders & architects |
 | the repository `README.md` | 4 pages | File locations & usage | Finding things |
 
@@ -233,7 +233,7 @@ import { useLoading, useErrorNotification } from '@/store/uiStore';
 ## 💡 Pro Tips
 
 ### Tip 1: Bookmark These
-- [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Your cheat sheet
+- [QUICK-REFERENCE.md](QUICK-REFERENCE.md) - Your cheat sheet
 - the repository `README.md` - Your lookup tool
 
 ### Tip 2: Check the Code
@@ -251,7 +251,7 @@ export function getErrorMessage(error) { ... }
 ```
 
 ### Tip 3: Use the Checklists
-See `admin/INTEGRATION_GUIDE.md` for implementation checklist
+See `admin/INTEGRATION-GUIDE.md` for implementation checklist
 
 ### Tip 4: Run the Tests
 All test examples are in the documentation
