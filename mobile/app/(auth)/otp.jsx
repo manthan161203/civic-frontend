@@ -4,10 +4,11 @@ import {
   StyleSheet, Alert, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
+import { getErrorMessage } from '@civic/api-client';
 
 export default function OtpScreen() {
   const router = useRouter();
@@ -61,14 +62,14 @@ export default function OtpScreen() {
   const verifyOtp = async (code) => {
     setLoading(true);
     try {
-      const { data } = await authApi.verifyOtp(phone, code);
+      const data = await authApi.signInWithCode(phone, code);
       await setSession(data.access_token, data.refresh_token);
       clearHandoff();
       addToast('Signed in successfully', 'success');
       // Route based on role after store updates user
       // useAuthStore will trigger _layout re-render which routes to correct tab
     } catch (err) {
-      const msg = err.response?.data?.detail || 'Invalid OTP. Please try again.';
+      const msg = getErrorMessage(err, 'Invalid OTP. Please try again.');
       addToast(msg, 'error');
       setOtp(['', '', '', '', '', '']);
       inputs.current[0]?.focus();
@@ -79,7 +80,7 @@ export default function OtpScreen() {
 
   const resend = async () => {
     try {
-      await authApi.sendOtp(phone);
+      await authApi.sendSignInCode(phone);
       setCountdown(60);
       addToast('OTP resent to ' + maskPhone(phone), 'success');
     } catch {

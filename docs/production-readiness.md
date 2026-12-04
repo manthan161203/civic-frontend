@@ -91,7 +91,7 @@ Decisions taken with the project owner:
   - status, priority, issue-type and scope labels and colors
   - phone normalisation and the email regex
   - date and relative-time formatting
-  - one `getImageUrl`
+  - one `getImageUrl` (done; the issue screens still build URLs by hand until the issues PR)
 - [x] Both apps use `@civic/api-client`. Both `errors.js` are deleted; `admin/src/api/http.js` and
       `mobile/src/api/client.js` only configure the shared client (base URL, token storage, offline
       hooks).
@@ -106,9 +106,10 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
 - [x] locations: one shared district → taluka → ward cascade (`useLocationCascade` in admin,
       `useLocationTree` + `@civic/domain` helpers in mobile) on `/api/v1/locations`, used by admin
       `AdminForm`, both announcement modals, mobile `setup` and `CitizenProfileModal`. Mobile
-      `profile.jsx` keeps its own pickers on the v1 API until the auth-and-profile split below.
-      Address picker: not started.
-- [ ] auth and profile: mobile `(citizen)/profile.jsx` (1683 lines) split into sections and modals.
+      `profile.jsx` moved to them in the auth-and-profile PR, together with the shared
+      `AddressPicker` (profile and setup; `report.jsx` keeps its own until the issues PR).
+- [x] auth and profile: both apps on `/api/v1/auth` and `/api/v1/me`; mobile `(citizen)/profile.jsx`
+      (1683 lines) split into `src/features/profile` sheets and tabs (368 lines left).
 - [ ] issues core: mobile `issue/[id].jsx` (1172) into modals plus a `useIssueActions` hook;
       `report.jsx` (969), with a `KeyboardAvoidingView`; `(citizen)/index.jsx` (794) with a
       `useHomeFeed` hook.

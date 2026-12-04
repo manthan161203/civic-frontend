@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormProvider } from 'react-hook-form';
 
-import { adminApi } from '@/api/index';
+import { authApi } from '@/features/auth/api';
 import { useApiForm } from '@/hooks/useApiForm';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
@@ -18,7 +18,7 @@ import CivicLogo from '@/components/ui/CivicLogo';
 /**
  * Forced password change.
  *
- * The backend has supported this the whole time — `POST /auth/change-password`
+ * The backend has supported this the whole time — `POST /api/v1/auth/change-password`
  * skips current-password verification when `must_change_password` is true, and
  * every login response carries that flag. There was simply no screen, so an
  * invited admin whose account required a password change had nowhere to do it.
@@ -46,13 +46,11 @@ export default function ChangePasswordPage() {
   const form = useApiForm({
     defaultValues: { current_password: '', new_password: '', confirm_password: '' },
     onSubmit: (values) =>
-      adminApi
-        .changePassword(
-          forced ? undefined : values.current_password,
-          values.new_password,
-          values.confirm_password,
-        )
-        .then((r) => r.data),
+      authApi.changePassword(
+        forced ? undefined : values.current_password,
+        values.new_password,
+        values.confirm_password,
+      ),
     onSuccess: () => {
       logger.info('ChangePassword', 'Password changed; all sessions revoked');
       setDone(true);

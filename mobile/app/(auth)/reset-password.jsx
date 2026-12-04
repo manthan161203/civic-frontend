@@ -6,7 +6,8 @@ import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
 import { useAuthStore } from '../../src/store/authStore';
-import { authApi } from '../../src/api/auth';
+import { getErrorMessage } from '@civic/api-client';
+import { authApi } from '../../src/features/auth/api';
 
 export default function ResetPasswordScreen() {
   const { phone, code } = useLocalSearchParams();
@@ -45,10 +46,10 @@ export default function ResetPasswordScreen() {
       const response = await authApi.resetPassword(phone, code, form.newPassword, form.confirmPassword);
 
       // Auto-login — root layout will route to the correct home based on role
-      await setSession(response.data.access_token, response.data.refresh_token);
+      await setSession(response.access_token, response.refresh_token);
       addToast('Password reset successfully!', 'success');
     } catch (err) {
-      const message = err.response?.data?.detail || 'Failed to reset password. Please try again.';
+      const message = getErrorMessage(err, 'Failed to reset password. Please try again.');
       addToast(message, 'error');
     } finally {
       setLoading(false);

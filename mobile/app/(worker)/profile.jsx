@@ -9,18 +9,14 @@ import { useUiStore } from '../../src/store/uiStore';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/api/workers';
 import { rewardsApi } from '../../src/api/rewards';
-import { authApi } from '../../src/api/auth';
+import { profileApi } from '../../src/features/profile/api';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
+import { getErrorMessage } from '@civic/api-client';
+import { getImageUrl } from '@civic/domain';
+import { BASE_URL } from '../../src/api/client';
 
-const BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000';
-
-const getImageUrl = (url) => {
-  if (!url) return null;
-  if (url.startsWith('http')) return url;
-  return `${BASE_URL}${url}`;
-};
 
 const DAYS = [
   { key: 'monday', label: 'Mon', num: 0 },
@@ -118,13 +114,13 @@ export default function WorkerProfile() {
         name: 'profile.jpg',
         type: 'image/jpeg',
       });
-      const { data } = await authApi.uploadProfilePhoto(formData);
+      const data = await profileApi.uploadMyPhoto(formData);
       setProfilePhoto(data.profile_photo_url);
       updateUser(data);
       setSelectedPhotoUri(null);
       addToast('Profile photo updated!', 'success');
     } catch (error) {
-      const msg = error?.response?.data?.detail || 'Failed to upload photo';
+      const msg = getErrorMessage(error, 'Failed to upload photo');
       addToast(msg, 'error');
     }
     setUploadingPhoto(false);
@@ -137,7 +133,7 @@ export default function WorkerProfile() {
     }
     setSaving(true);
     try {
-      const { data } = await authApi.updateProfile({
+      const data = await profileApi.updateMyProfile({
         name: editName.trim(),
         email: editEmail.trim() || undefined,
       });
@@ -145,7 +141,7 @@ export default function WorkerProfile() {
       setEditModal(false);
       addToast('Profile updated!', 'success');
     } catch (error) {
-      const msg = error?.response?.data?.detail || 'Failed to update profile.';
+      const msg = getErrorMessage(error, 'Failed to update profile.');
       addToast(msg, 'error');
     }
     setSaving(false);
@@ -161,7 +157,7 @@ export default function WorkerProfile() {
       <View style={styles.header}>
         <TouchableOpacity style={styles.avatarWrap} onPress={pickProfilePhoto}>
           {(selectedPhotoUri || profilePhoto) ? (
-            <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto) }} style={styles.avatarImage} />
+            <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.avatarImage} />
           ) : (
             <View style={styles.avatar}>
               <Text style={styles.avatarText}>{user?.name?.charAt(0)?.toUpperCase() || 'W'}</Text>
@@ -299,7 +295,7 @@ export default function WorkerProfile() {
               <View style={styles.photoSection}>
                 <View style={styles.photoPreview}>
                   {(selectedPhotoUri || profilePhoto) ? (
-                    <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto) }} style={styles.photoImg} />
+                    <Image source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.photoImg} />
                   ) : (
                     <View style={styles.photoPlaceholder}>
                       <Ionicons name="person" size={40} color="#d1d5db" />

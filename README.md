@@ -44,7 +44,7 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   refreshes tokens, retries only requests that are safe to repeat, unwraps the `/api/v1` response
   envelope and turns every failure into an `ApiError`.
 - The backend is moving domain by domain to `/api/v1`. When a domain moves, both apps switch to it
-  in a paired pull request. Moved so far: **locations** (`src/features/locations/` in each app).
+  in a paired pull request. Moved so far: **locations**, **auth** and **profile** (`src/features/<domain>/` in each app).
 - Feature code is moving into `src/features/<domain>/` in each app, as TypeScript.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
@@ -57,6 +57,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #13 | `feat/v1-auth` | Auth and profile on `/api/v1`; mobile profile split into sheets; shared cascade and address pickers; four bug fixes |
 | #12 | `fix/async-select-values` | Every admin select (worker ward, sub-admin location) shows its saved value when options load late |
 | #11 | `fix/admin-form-cold-tree` | The sub-admin edit form shows its saved location when the tree loads after it opens |
 | #10 | `feat/v1-locations` | Locations on `/api/v1` in both apps; one shared cascade; edit forms keep their taluka and ward |

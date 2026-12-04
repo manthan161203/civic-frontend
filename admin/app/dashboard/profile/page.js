@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '../../../src/store/authStore';
 import { useUiStore } from '../../../src/store/uiStore';
-import { authApi } from '../../../src/api/index';
+import { profileApi } from '@/features/profile/api';
 import { useLocationTree } from '@/features/locations/hooks';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { formatDate } from '../../../src/lib/dateUtils';
@@ -49,7 +49,7 @@ function ProfileInfo() {
     setError('');
     setSuccess('');
     try {
-      const { data } = await authApi.updateProfile({ name: name.trim() });
+      const data = await profileApi.updateMyProfile({ name: name.trim() });
       updateUser({ name: data.name });
       setSuccess('Profile updated successfully.');
       addToast('Profile updated successfully!', 'success');
@@ -148,7 +148,7 @@ function ChangePhone() {
     setLoading(true);
     setError('');
     try {
-      await authApi.sendChangePhoneOtp(`+91${cleaned}`);
+      await profileApi.sendPhoneChangeCode(`+91${cleaned}`);
       setPhone(`+91${cleaned}`);
       setStep('otp');
       addToast('OTP sent successfully!', 'success');
@@ -171,7 +171,7 @@ function ChangePhone() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await authApi.verifyChangePhone(phone, otp);
+      const data = await profileApi.changeMyPhone(phone, otp);
       updateUser({ phone: data.phone });
       setSuccess(`Phone updated to ${data.phone}`);
       addToast(`Phone updated to ${data.phone}!`, 'success');

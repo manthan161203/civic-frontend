@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Polyline, Polygon } from 'react-native-svg';
 import { workersApi } from '../../src/api/workers';
-import { authApi } from '../../src/api/auth';
+import { profileApi } from '../../src/features/profile/api';
 import { logger } from '../../src/utils/logger';
 
 const COLORS = {
@@ -105,12 +105,12 @@ export default function RewardsPage() {
     setError('');
     try {
       const [meRes, leaderRes, statsRes] = await Promise.all([
-        authApi.getMe(),
+        profileApi.getMyProfile(),
         workersApi.getLeaderboard({ period: timePeriod }),
         workersApi.getStats(),
       ]);
 
-      setProfile(meRes.data || {});
+      setProfile(meRes || {});
       const leaderArray = Array.isArray(leaderRes.data) ? leaderRes.data : leaderRes.data?.items || [];
       setLeaderboard(leaderArray);
       setStats(statsRes.data || {});

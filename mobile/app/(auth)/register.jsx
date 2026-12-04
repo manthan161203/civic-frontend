@@ -9,8 +9,9 @@ import LoadingButton from '../../src/components/LoadingButton';
 import CivicLogo from '../../src/components/CivicLogo';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 import { isValidEmail } from '@civic/domain';
+import { getErrorMessage } from '@civic/api-client';
 
 export default function RegisterScreen() {
   const router = useRouter();
@@ -49,7 +50,7 @@ export default function RegisterScreen() {
       addToast('Account created! Please log in.', 'success');
       router.replace('/(auth)/login');
     } catch (err) {
-      const msg = err.response?.data?.detail || 'Registration failed. Please try again.';
+      const msg = getErrorMessage(err, 'Registration failed. Please try again.');
       if (msg.toLowerCase().includes('phone')) setErrors((e) => ({ ...e, phone: msg }));
       else if (msg.toLowerCase().includes('email')) setErrors((e) => ({ ...e, email: msg }));
       else addToast(msg, 'error');

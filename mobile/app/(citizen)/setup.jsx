@@ -3,19 +3,17 @@
  * Full-screen version of the "Welcome to Civic" modal from profile.jsx.
  * Fields: Name, Email, District → Taluka → Ward, Home Location, Language.
  */
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform,
 } from 'react-native';
-import * as Location from 'expo-location';
-import MapView, { Marker, PROVIDER_GOOGLE } from '../../src/components/PlatformMap';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../src/store/authStore';
-import { authApi } from '../../src/api/auth';
-import { findTalukas, findWards, isValidEmail } from '@civic/domain';
-import { useLocationTree } from '../../src/features/locations/useLocationTree';
-import { reverseGeocode, forwardGeocode } from '../../src/utils/geocode';
+import { profileApi } from '../../src/features/profile/api';
+import { isValidEmail } from '@civic/domain';
+import AddressPicker from '../../src/features/locations/AddressPicker';
+import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../../src/features/locations/LocationCascadePicker';
 import { notify, notifyError } from '../../src/lib/notify';
 import haptics from '../../src/lib/haptics';
 
@@ -53,83 +51,16 @@ export default function SetupScreen() {
   const clearError = (field) =>
     setErrors((prev) => (prev[field] ? { ...prev, [field]: undefined } : prev));
 
-  // Area
-  const [district, setDistrict] = useState(null);
-  const [taluka, setTaluka] = useState(null);
-  const [wardObj, setWardObj] = useState(null);
-  // Every level comes from the one cached location tree.
-  const { tree: districts } = useLocationTree();
-  const talukas = findTalukas(districts, district?.id);
-  const wards = findWards(districts, taluka?.id);
-  const [showDistrict, setShowDistrict] = useState(false);
-  const [showTaluka, setShowTaluka] = useState(false);
-  const [showWard, setShowWard] = useState(false);
-
-  // Location
-  const [lat, setLat] = useState(null);
-  const [lon, setLon] = useState(null);
+  // Area and home, through the shared pickers.
+  const [location, setLocation] = useState(EMPTY_LOCATION_SELECTION);
+  const [homePoint, setHomePoint] = useState(null);
   const [address, setAddress] = useState('');
-  const [gettingGPS, setGettingGPS] = useState(false);
-  const [searching, setSearching] = useState(false);
-  const mapRef = useRef(null);
 
   // Block hardware back during setup
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
   }, []);
-
-  const handleGPS = async () => {
-    setGettingGPS(true);
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        // Not an error the user can retry from here — the fix is in Settings —
-        // so it says where to go rather than offering a dead retry.
-        notify.warn('Location access is off. Enable it in Settings, or set your home on the map below.', 6000);
-        return;
-      }
-      const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      const { latitude, longitude } = loc.coords;
-      setLat(latitude); setLon(longitude);
-      clearError('location');
-      mapRef.current?.animateToRegion({ latitude, longitude, latitudeDelta: 0.005, longitudeDelta: 0.005 }, 500);
-      const geo = await reverseGeocode(latitude, longitude);
-      if (geo) setAddress(geo.address);
-      haptics.success();
-    } catch (err) {
-      notifyError(err, 'Could not get your location. Try the map instead.');
-    } finally {
-      setGettingGPS(false);
-    }
-  };
-
-  const handleSearch = async () => {
-    if (!address.trim()) return;
-    setSearching(true);
-    try {
-      const geo = await forwardGeocode(address.trim());
-      if (geo) {
-        setLat(geo.latitude); setLon(geo.longitude);
-        setAddress(geo.address);
-        clearError('location');
-        mapRef.current?.animateToRegion({ latitude: geo.latitude, longitude: geo.longitude, latitudeDelta: 0.005, longitudeDelta: 0.005 }, 500);
-        haptics.success();
-      } else {
-        notify.info('No match for that address. Try adding a landmark or the area name.', 4000);
-      }
-    } catch (err) {
-      notifyError(err, 'Address search failed. Try again, or drag the pin on the map.');
-      // Also inline, under the field: the toast disappears after a few seconds,
-      // and on web, where there is no map to drag, this is the only way forward.
-      setErrors((prev) => ({
-        ...prev,
-        location: 'Address search is not working right now. Use "Use My Current Location" instead.',
-      }));
-    } finally {
-      setSearching(false);
-    }
-  };
 
   const handleSave = async () => {
     // Collected all at once rather than returning on the first miss: four
@@ -139,8 +70,8 @@ export default function SetupScreen() {
     if (!name.trim()) found.name = 'Enter your full name.';
     if (!email.trim()) found.email = 'Enter your email address.';
     else if (!isValidEmail(email)) found.email = 'Check this address — it does not look right.';
-    if (!wardObj) found.ward = 'Choose the ward you live in.';
-    if (!lat || !lon) found.location = 'Set your home with GPS, search, or by dragging the pin.';
+    if (!location.ward) found.ward = 'Choose the ward you live in.';
+    if (!homePoint) found.location = 'Set your home with GPS, search, or by dragging the pin.';
 
     if (Object.keys(found).length > 0) {
       setErrors(found);
@@ -159,17 +90,13 @@ export default function SetupScreen() {
       const payload = {
         name: name.trim(),
         email: email.trim(),
-        ward: wardObj.name,
-        ward_id: wardObj.id,
-        taluka_id: taluka?.id,
-        district_id: district?.id,
+        ward: location.ward.name,
+        ward_id: location.ward.id,
         language,
-        latitude: lat,
-        longitude: lon,
+        latitude: homePoint.latitude,
+        longitude: homePoint.longitude,
       };
-      await authApi.updateProfile(payload);
-      const { data } = await authApi.getMe();
-      updateUser(data);
+      updateUser(await profileApi.updateMyProfile(payload));
       notify.success('You’re all set.');
       router.replace('/(citizen)/');
     } catch (err) {
@@ -226,103 +153,15 @@ export default function SetupScreen() {
           <FieldError message={errors.email} />
         </View>
 
-        {/* District */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>District *</Text>
-          <TouchableOpacity
-            style={styles.dropdownBtn}
-            onPress={() => { setShowDistrict(!showDistrict); setShowTaluka(false); setShowWard(false); }}
-          >
-            <Text style={styles.dropdownBtnText}>{district?.name || '-- Select District --'}</Text>
-            <Ionicons name={showDistrict ? 'chevron-up' : 'chevron-down'} size={20} color="#374151" />
-          </TouchableOpacity>
-          {showDistrict && (
-            <View style={styles.dropdownMenu}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
-                {districts.map((d) => (
-                  <TouchableOpacity
-                    key={d.id}
-                    style={[styles.dropdownItem, district?.id === d.id && styles.dropdownItemActive]}
-                    onPress={() => {
-                      setDistrict(d); setTaluka(null); setWardObj(null); setShowDistrict(false);
-                    }}
-                  >
-                    <Text style={[styles.dropdownItemText, district?.id === d.id && styles.dropdownItemTextActive]}>{d.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-        </View>
-
-        {/* Taluka */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Taluka *</Text>
-          <TouchableOpacity
-            style={[styles.dropdownBtn, !district && styles.dropdownBtnDisabled]}
-            onPress={() => { if (!district) return; setShowTaluka(!showTaluka); setShowDistrict(false); setShowWard(false); }}
-            disabled={!district}
-          >
-            <Text style={[styles.dropdownBtnText, !district && styles.dropdownBtnTextDisabled]}>
-              {taluka?.name || '-- Select Taluka --'}
-            </Text>
-            <Ionicons name={showTaluka ? 'chevron-up' : 'chevron-down'} size={20} color={!district ? '#d1d5db' : '#374151'} />
-          </TouchableOpacity>
-          {showTaluka && (
-            <View style={styles.dropdownMenu}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
-                {talukas.map((t) => (
-                  <TouchableOpacity
-                    key={t.id}
-                    style={[styles.dropdownItem, taluka?.id === t.id && styles.dropdownItemActive]}
-                    onPress={() => {
-                      setTaluka(t); setWardObj(null); setShowTaluka(false);
-                    }}
-                  >
-                    <Text style={[styles.dropdownItemText, taluka?.id === t.id && styles.dropdownItemTextActive]}>{t.name}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-        </View>
-
-        {/* Ward */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Ward *</Text>
-          <TouchableOpacity
-            style={[
-              styles.dropdownBtn,
-              !taluka && styles.dropdownBtnDisabled,
-              errors.ward && styles.fieldInputInvalid,
-            ]}
-            onPress={() => { if (!taluka) return; setShowWard(!showWard); setShowDistrict(false); setShowTaluka(false); }}
-            disabled={!taluka}
-          >
-            <Text style={[styles.dropdownBtnText, !taluka && styles.dropdownBtnTextDisabled]}>
-              {wardObj ? `${wardObj.name}` : '-- Select Ward --'}
-            </Text>
-            <Ionicons name={showWard ? 'chevron-up' : 'chevron-down'} size={20} color={!taluka ? '#d1d5db' : '#374151'} />
-          </TouchableOpacity>
-          {showWard && (
-            <View style={styles.dropdownMenu}>
-              <ScrollView nestedScrollEnabled style={{ maxHeight: 150 }}>
-                {wards.map((w) => (
-                  <TouchableOpacity
-                    key={w.id}
-                    style={[styles.dropdownItem, wardObj?.id === w.id && styles.dropdownItemActive]}
-                    onPress={() => { setWardObj(w); setShowWard(false); clearError('ward'); haptics.selection(); }}
-                  >
-                    <Text style={[styles.dropdownItemText, wardObj?.id === w.id && styles.dropdownItemTextActive]}>
-                      {w.name}{w.ward_number ? ` (${w.ward_number})` : ''}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-          )}
-          <FieldError message={errors.ward} />
-        </View>
+        <LocationCascadePicker
+          selection={location}
+          onChange={(selection) => {
+            setLocation(selection);
+            if (selection.ward) clearError('ward');
+          }}
+          isRequired
+        />
+        <FieldError message={errors.ward} />
 
         {/* Home Location */}
         <View style={styles.fieldGroup}>
@@ -330,75 +169,23 @@ export default function SetupScreen() {
           <Text style={styles.fieldHint}>Set your home so we can send relevant local alerts.</Text>
           <FieldError message={errors.location} />
 
-          <View style={styles.addressRow}>
-            <TextInput
-              style={[styles.fieldInput, styles.addressInput]}
-              placeholder="Search address…"
-              placeholderTextColor="#9ca3af"
-              value={address}
-              onChangeText={setAddress}
-              onSubmitEditing={handleSearch}
-              returnKeyType="search"
-            />
-            <TouchableOpacity
-              style={[styles.addressSearchBtn, searching && { opacity: 0.6 }]}
-              onPress={handleSearch}
-              disabled={searching}
-            >
-              {searching
-                ? <ActivityIndicator size="small" color="#fff" />
-                : <Ionicons name="search" size={18} color="#fff" />}
-            </TouchableOpacity>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.gpsBtn, { marginTop: 8 }, gettingGPS && { opacity: 0.7 }]}
-            onPress={handleGPS}
-            disabled={gettingGPS}
-          >
-            {gettingGPS
-              ? <ActivityIndicator size="small" color="#fff" />
-              : <Ionicons name="locate" size={18} color="#fff" />}
-            <Text style={styles.gpsBtnText}>
-              {gettingGPS ? 'Getting location…' : 'Use My Current Location'}
-            </Text>
-          </TouchableOpacity>
-
-          <View style={styles.locationMapContainer}>
-            <MapView
-              ref={mapRef}
-              style={styles.locationMapView}
-              provider={PROVIDER_GOOGLE}
-              initialRegion={{ latitude: 22.2587, longitude: 71.1924, latitudeDelta: 0.5, longitudeDelta: 0.5 }}
-              onPress={(e) => {
-                const { latitude, longitude } = e.nativeEvent.coordinate;
-                setLat(latitude); setLon(longitude);
-                reverseGeocode(latitude, longitude).then((geo) => { if (geo) setAddress(geo.address); });
-              }}
-            >
-              {lat && (
-                <Marker
-                  coordinate={{ latitude: lat, longitude: lon }}
-                  draggable
-                  pinColor="#1a56db"
-                  onDragEnd={async (e) => {
-                    const { latitude, longitude } = e.nativeEvent.coordinate;
-                    setLat(latitude); setLon(longitude);
-                    const geo = await reverseGeocode(latitude, longitude);
-                    if (geo) setAddress(geo.address);
-                  }}
-                />
-              )}
-            </MapView>
-            <View style={styles.mapDragHint}>
-              <Ionicons name="location-sharp" size={13} color="#fff" />
-              <Text style={styles.mapDragHintText}>
-                {lat
-                  ? `${lat.toFixed(5)}, ${lon.toFixed(5)}  ·  Drag pin or tap to adjust`
-                  : 'Tap map to pin your location'}
-              </Text>
-            </View>
-          </View>
+          <AddressPicker
+            point={homePoint}
+            address={address}
+            onPointChange={(point) => {
+              setHomePoint(point);
+              clearError('location');
+            }}
+            onAddressChange={setAddress}
+            onSearchFailed={() =>
+              // Inline as well as the toast: the toast fades, and on web, with no
+              // map to drag, this tells the user the way forward.
+              setErrors((previous) => ({
+                ...previous,
+                location: 'Address search is not working right now. Use "Use My Current Location" instead.',
+              }))
+            }
+          />
         </View>
 
         {/* Language */}
@@ -457,26 +244,8 @@ const styles = StyleSheet.create({
   fieldErrorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
   fieldErrorText: { flex: 1, fontSize: 12.5, color: '#dc2626', lineHeight: 17 },
 
-  dropdownBtn: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#fff' },
-  dropdownBtnDisabled: { backgroundColor: '#f3f4f6', borderColor: '#e5e7eb' },
-  dropdownBtnText: { fontSize: 15, color: '#111827' },
-  dropdownBtnTextDisabled: { color: '#9ca3af' },
-  dropdownMenu: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, marginTop: 8, maxHeight: 200, backgroundColor: '#fff', overflow: 'hidden' },
-  dropdownItem: { paddingHorizontal: 12, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  dropdownItemActive: { backgroundColor: '#f3f4f6' },
-  dropdownItemText: { fontSize: 14, color: '#374151' },
-  dropdownItemTextActive: { color: '#1a56db', fontWeight: '600' },
 
-  addressRow: { flexDirection: 'row', gap: 8, marginBottom: 0 },
-  addressInput: { flex: 1 },
-  addressSearchBtn: { width: 44, height: 44, borderRadius: 8, backgroundColor: '#1a56db', justifyContent: 'center', alignItems: 'center' },
-  gpsBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: '#059669', borderRadius: 8, marginBottom: 12 },
-  gpsBtnText: { color: '#fff', fontSize: 14, fontWeight: '600' },
 
-  locationMapContainer: { height: 220, borderRadius: 10, overflow: 'hidden' },
-  locationMapView: { flex: 1 },
-  mapDragHint: { position: 'absolute', bottom: 0, left: 0, right: 0, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(0,0,0,0.55)', paddingHorizontal: 10, paddingVertical: 7 },
-  mapDragHintText: { color: '#fff', fontSize: 12, flex: 1 },
 
   langBtnRow: { flexDirection: 'row', gap: 8 },
   langBtn: { flex: 1, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: '#d1d5db', alignItems: 'center', backgroundColor: '#fff' },

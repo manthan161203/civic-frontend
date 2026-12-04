@@ -8,8 +8,9 @@ import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
 import { useAuthStore } from '../../src/store/authStore';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 import { notify } from '../../src/lib/notify';
+import { getErrorMessage } from '@civic/api-client';
 
 export default function ChangePasswordScreen() {
   const [showCurrent, setShowCurrent] = useState(false);
@@ -75,7 +76,7 @@ export default function ChangePasswordScreen() {
       addToast('Password changed successfully!', 'success');
       router.replace(user?.role === 'worker' ? '/(worker)/' : '/(citizen)/');
     } catch (err) {
-      const message = err.response?.data?.detail || 'Failed to change password. Please try again.';
+      const message = getErrorMessage(err, 'Failed to change password. Please try again.');
       addToast(message, 'error');
       if (message.includes('Current password')) {
         setErrors({ currentPassword: 'Current password is incorrect' });

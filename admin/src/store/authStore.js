@@ -1,6 +1,7 @@
 'use client';
 import { create } from 'zustand';
-import { authApi } from '../api/index';
+import { authApi } from '../features/auth/api';
+import { profileApi } from '../features/profile/api';
 import { tokens } from '../api/http';
 import { toApiError } from '@civic/api-client';
 import { isAdminUser } from '../api/permissions';
@@ -24,7 +25,7 @@ export const useAuthStore = create((set, get) => ({
       return;
     }
     try {
-      const { data } = await authApi.getMe();
+      const data = await profileApi.getMyProfile();
 
       // Allowlist, not a substring test. The previous check was
       // `role?.includes('admin') && role !== 'admin'`, which passed every
@@ -77,7 +78,7 @@ export const useAuthStore = create((set, get) => ({
 
   logout: async () => {
     const refresh = tokens.getRefresh();
-    if (refresh) await authApi.logout(refresh).catch(() => {});
+    if (refresh) await authApi.signOut(refresh).catch(() => {});
     get().clearSession();
   },
 }));

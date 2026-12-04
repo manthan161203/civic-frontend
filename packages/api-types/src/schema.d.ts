@@ -258,22 +258,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Send Otp Route
-         * @description Send a 6-digit OTP to the given phone number via SMS.
-         *
-         *     Rate-limited to **1 OTP per 60 seconds** per phone number.
-         *     Any previously unused OTPs for this phone are invalidated.
-         *
-         *     Returns:
-         *         ``{"message": "OTP sent successfully"}``
-         *         With ``OTP_ECHO_IN_RESPONSE`` enabled (development only) also returns
-         *         ``{"dev_otp": "123456"}``.
-         *
-         *     Raises:
-         *         429: OTP requested too soon (wait 60 seconds).
-         *         503: SMS delivery failed.
-         */
+        /** Legacy: use POST /api/v1/auth/send-otp */
         post: operations["send_otp_route_auth_send_otp_post"];
         delete?: never;
         options?: never;
@@ -290,23 +275,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Verify Otp Route
-         * @description Verify a phone OTP and return JWT tokens.
-         *
-         *     Creates a new user account on first successful verification.
-         *     Subsequent logins return the existing account.
-         *
-         *     For pending workers (is_active=False, must_change_password=True):
-         *     - OTP login activates them immediately.
-         *
-         *     Returns:
-         *         ``TokenResponse`` with access_token, refresh_token, and user profile.
-         *
-         *     Raises:
-         *         400: Invalid or expired OTP.
-         *         403: Account is deactivated.
-         */
+        /** Legacy: use POST /api/v1/auth/verify-otp */
         post: operations["verify_otp_route_auth_verify_otp_post"];
         delete?: never;
         options?: never;
@@ -323,23 +292,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Google Login
-         * @description Authenticate via Google Sign-In.
-         *
-         *     Verifies the Google ID token and returns JWT tokens.
-         *     Account linking logic:
-         *     1. If a user with this ``google_id`` exists → log them in.
-         *     2. If no match but the email matches an existing account → link Google to that account.
-         *     3. If no match at all → create a new user.
-         *
-         *     Returns:
-         *         ``TokenResponse`` with access_token, refresh_token, and user profile.
-         *
-         *     Raises:
-         *         401: Invalid Google token.
-         *         403: Account is deactivated.
-         */
+        /** Legacy: use POST /api/v1/auth/google */
         post: operations["google_login_auth_google_post"];
         delete?: never;
         options?: never;
@@ -356,22 +309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Aadhar Send Otp
-         * @description Request an OTP to the mobile number linked with the given Aadhaar number.
-         *
-         *     Uses the configured KYC provider (Surepass or IDfy) to send the OTP.
-         *     Returns a ``txn_id`` (also called ``client_id``) required for verification.
-         *
-         *     Returns:
-         *         ``{"client_id": "...", "txn_id": "...", "message": "OTP sent ..."}``
-         *         With ``OTP_ECHO_IN_RESPONSE`` enabled and ``AADHAAR_BACKEND=console``,
-         *         also returns ``{"dev_otp": "123456"}``.
-         *
-         *     Raises:
-         *         400: Invalid Aadhaar number format.
-         *         503: KYC provider failed or is unreachable.
-         */
+        /** Legacy: use POST /api/v1/auth/aadhaar/send-otp */
         post: operations["aadhar_send_otp_auth_aadhar_send_otp_post"];
         delete?: never;
         options?: never;
@@ -388,21 +326,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Aadhar Verify Otp
-         * @description Verify the Aadhaar OTP and return JWT tokens.
-         *
-         *     On success, creates or logs in the user. The Aadhaar number is
-         *     hashed (SHA-256) before storage — it is **never stored in plaintext**.
-         *
-         *     Returns:
-         *         ``TokenResponse`` with access_token, refresh_token, and user profile.
-         *
-         *     Raises:
-         *         400: Invalid or expired Aadhaar OTP.
-         *         403: Account is deactivated.
-         *         503: KYC provider failed or is unreachable.
-         */
+        /** Legacy: use POST /api/v1/auth/aadhaar/verify */
         post: operations["aadhar_verify_otp_auth_aadhar_verify_post"];
         delete?: never;
         options?: never;
@@ -417,16 +341,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Check Phone
-         * @description Check whether a phone number is already registered.
-         *
-         *     Used by the mobile app to decide whether to show the OTP login flow
-         *     or the full registration form.
-         *
-         *     Returns:
-         *         ``{"exists": true}`` if the phone is registered, ``{"exists": false}`` otherwise.
-         */
+        /** Legacy: use GET /api/v1/auth/check-phone */
         get: operations["check_phone_auth_check_phone_get"];
         put?: never;
         post?: never;
@@ -445,17 +360,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Register Citizen
-         * @description Register a new citizen account with full profile details.
-         *
-         *     Creates a user record and returns a success message.
-         *     Does NOT return tokens — caller should immediately send OTP via
-         *     ``POST /auth/send-otp`` and verify via ``POST /auth/verify-otp`` to log in.
-         *
-         *     Raises:
-         *         409: Phone or email already registered.
-         */
+        /** Legacy: use POST /api/v1/auth/register */
         post: operations["register_citizen_auth_register_post"];
         delete?: never;
         options?: never;
@@ -472,18 +377,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Login With Password
-         * @description Authenticate via email or phone + password.
-         *
-         *     Returns TokenResponse with access_token, refresh_token, and user profile.
-         *     Includes ``must_change_password`` flag for workers who need to change password on first login.
-         *
-         *     Raises:
-         *         400: Account uses OTP login only (no password).
-         *         401: Invalid credentials.
-         *         403: Account is deactivated (non-worker accounts only).
-         */
+        /** Legacy: use POST /api/v1/auth/login */
         post: operations["login_with_password_auth_login_post"];
         delete?: never;
         options?: never;
@@ -500,16 +394,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Forgot Password
-         * @description Initiate password reset flow by sending OTP to phone.
-         *
-         *     Always returns 200 regardless of whether the account exists (no account enumeration).
-         *     The OTP is sent via SMS if the account has a phone number.
-         *
-         *     Raises:
-         *         None — always returns 200 with generic message.
-         */
+        /** Legacy: use POST /api/v1/auth/forgot-password */
         post: operations["forgot_password_auth_forgot_password_post"];
         delete?: never;
         options?: never;
@@ -526,16 +411,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reset Password
-         * @description Verify OTP and reset password.
-         *
-         *     On success, automatically logs in the user (returns tokens).
-         *
-         *     Raises:
-         *         400: Invalid or expired OTP.
-         *         404: User not found.
-         */
+        /** Legacy: use POST /api/v1/auth/reset-password */
         post: operations["reset_password_auth_reset_password_post"];
         delete?: never;
         options?: never;
@@ -552,19 +428,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Change Password
-         * @description Change password for authenticated user.
-         *
-         *     For workers on first login (must_change_password=True):
-         *         - ``current_password`` can be None or empty.
-         *
-         *     For voluntary password changes:
-         *         - ``current_password`` is required for security.
-         *
-         *     Raises:
-         *         400: Current password is incorrect (for non-forced changes).
-         */
+        /** Legacy: use POST /api/v1/auth/change-password */
         post: operations["change_password_auth_change_password_post"];
         delete?: never;
         options?: never;
@@ -581,22 +445,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Refresh Token Route
-         * @description Exchange a refresh token for a new access + refresh token pair.
-         *
-         *     Implements **token rotation**: the old refresh token is revoked immediately
-         *     and a new pair is issued. This limits the damage if a refresh token is leaked.
-         *
-         *     Database errors are handled with exponential backoff retry logic.
-         *
-         *     Returns:
-         *         ``TokenResponse`` with new access_token, refresh_token, and user profile.
-         *
-         *     Raises:
-         *         401: Invalid, expired, or already-revoked refresh token.
-         *         503: Database temporarily unavailable (after retries exhausted).
-         */
+        /** Legacy: use POST /api/v1/auth/refresh */
         post: operations["refresh_token_route_auth_refresh_post"];
         delete?: never;
         options?: never;
@@ -613,17 +462,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Logout
-         * @description Log out by revoking the provided refresh token.
-         *
-         *     The access token will expire naturally (15 min). For immediate
-         *     invalidation on all devices, call this endpoint per device or use
-         *     ``DELETE /auth/account`` to deactivate the entire account.
-         *
-         *     Returns:
-         *         ``{"message": "Logged out successfully"}``
-         */
+        /** Legacy: use POST /api/v1/auth/logout */
         post: operations["logout_auth_logout_post"];
         delete?: never;
         options?: never;
@@ -638,16 +477,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Me
-         * @description Get the currently authenticated user's profile.
-         *
-         *     Returns:
-         *         ``UserResponse`` with the user's profile information.
-         *
-         *     Raises:
-         *         401: Not authenticated or token expired.
-         */
+        /** Legacy: use GET /api/v1/me */
         get: operations["get_me_auth_me_get"];
         put?: never;
         post?: never;
@@ -665,20 +495,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Update Profile
-         * @description Update the current user's profile.
-         *
-         *     All fields are optional — only provided (non-null) fields are updated.
-         *     Phone and email uniqueness is enforced.
-         *
-         *     Returns:
-         *         Updated ``UserResponse``.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         409: Phone or email already in use by another account.
-         */
+        /** Legacy: use PATCH /api/v1/me */
         put: operations["update_profile_auth_profile_put"];
         post?: never;
         delete?: never;
@@ -694,18 +511,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Auth Providers
-         * @description Check which authentication providers are linked to the current account.
-         *
-         *     Useful for the frontend to show "Link Google", "Verify Aadhaar" buttons.
-         *
-         *     Returns:
-         *         ``AuthProvidersResponse`` showing linked phone, email, Google, and Aadhaar status.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use GET /api/v1/me/providers */
         get: operations["get_auth_providers_auth_providers_get"];
         put?: never;
         post?: never;
@@ -725,24 +531,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Account
-         * @description Soft-delete the current user's account.
-         *
-         *     Comprehensive cascade cleanup:
-         *     - Revokes all authentication tokens
-         *     - Cleans up all related records (notifications, subscriptions, comments, votes, etc.)
-         *     - Unassigns pending worker tasks
-         *     - Preserves issue records for audit purposes
-         *
-         *     **FIX: HIGH PRIORITY BUG #4 - Account deletion cascade comprehensive cleanup**
-         *
-         *     Returns:
-         *         ``{"message": "Account deleted successfully"}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use DELETE /api/v1/me */
         delete: operations["delete_account_auth_account_delete"];
         options?: never;
         head?: never;
@@ -758,23 +547,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upload Profile Photo
-         * @description Upload a profile photo for the current user.
-         *
-         *     Accepts image files (JPEG, PNG). The file is uploaded to cloud storage
-         *     and the URL is saved to the user's profile.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Returns:
-         *         Updated ``UserResponse`` with the new profile_photo_url.
-         *
-         *     Raises:
-         *         400: Invalid file type.
-         *         401: Not authenticated.
-         *         413: File too large (max 5MB).
-         */
+        /** Legacy: use POST /api/v1/me/photo */
         post: operations["upload_profile_photo_auth_profile_photo_post"];
         delete?: never;
         options?: never;
@@ -791,22 +564,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Phone Change Send Otp
-         * @description Send an OTP to a new phone number to verify ownership before switching.
-         *
-         *     The OTP is valid for 10 minutes. Rate-limited to 1 request per 60 seconds
-         *     on the new phone number.
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Returns:
-         *         ``{"message": "OTP sent to new phone number"}``
-         *
-         *     Raises:
-         *         409: New phone number is already registered to another account.
-         *         429: OTP cooldown — wait 60 seconds before retrying.
-         */
+        /** Legacy: use POST /api/v1/me/phone/send-otp */
         post: operations["phone_change_send_otp_auth_phone_change_send_otp_post"];
         delete?: never;
         options?: never;
@@ -823,22 +581,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Phone Change Verify
-         * @description Verify the OTP and update the account's phone number.
-         *
-         *     On success, the phone number is updated and all existing refresh tokens
-         *     are revoked (forcing re-login on all devices for security).
-         *
-         *     **Roles**: any authenticated user.
-         *
-         *     Returns:
-         *         Updated ``UserResponse`` with the new phone number.
-         *
-         *     Raises:
-         *         400: Invalid or expired OTP.
-         *         409: Phone number already taken.
-         */
+        /** Legacy: use POST /api/v1/me/phone/verify */
         post: operations["phone_change_verify_auth_phone_change_verify_post"];
         delete?: never;
         options?: never;
@@ -853,17 +596,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Export My Data
-         * @description Export all personal data for the current user (GDPR right-to-access).
-         *
-         *     Returns a JSON object containing the user's profile, all reported issues,
-         *     notification history, and reward transactions.
-         *
-         *     Rate-limited to 3 requests per hour to prevent abuse.
-         *
-         *     **Roles**: any authenticated user.
-         */
+        /** Legacy: use GET /api/v1/me/export */
         get: operations["export_my_data_auth_me_export_get"];
         put?: never;
         post?: never;
@@ -4481,6 +4214,331 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/send-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a sign-in code to a phone number */
+        post: operations["send_sign_in_code_api_v1_auth_send_otp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a phone code; the first sign-in creates a citizen account */
+        post: operations["sign_in_with_code_api_v1_auth_verify_otp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/check-phone": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether a phone number already has an account */
+        get: operations["check_phone_api_v1_auth_check_phone_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a citizen account with a password; sign in afterwards with a phone code */
+        post: operations["register_citizen_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a phone number or email and a password */
+        post: operations["sign_in_with_password_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/forgot-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a password-reset code; the answer never says whether the account exists */
+        post: operations["request_password_reset_api_v1_auth_forgot_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set a new password with a reset code; ends every other session and signs in */
+        post: operations["reset_password_api_v1_auth_reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change the password; every session ends, this one included */
+        post: operations["change_password_api_v1_auth_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Exchange a refresh token for a new pair; the old one stops working */
+        post: operations["refresh_session_api_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revoke a refresh token */
+        post: operations["sign_out_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/google": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with a Google ID token */
+        post: operations["sign_in_with_google_api_v1_auth_google_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/aadhaar/send-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a code to the mobile linked to an Aadhaar number */
+        post: operations["send_aadhaar_code_api_v1_auth_aadhaar_send_otp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/aadhaar/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign in with an Aadhaar code */
+        post: operations["sign_in_with_aadhaar_api_v1_auth_aadhaar_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The signed-in user's profile */
+        get: operations["get_my_profile_api_v1_me_get"];
+        put?: never;
+        post?: never;
+        /** Delete the account: deactivate it, end every session, delete personal records */
+        delete: operations["delete_my_account_api_v1_me_delete"];
+        options?: never;
+        head?: never;
+        /** Change the fields sent; a home ward is for citizens only */
+        patch: operations["update_my_profile_api_v1_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Which sign-in methods are linked to this account */
+        get: operations["get_my_auth_providers_api_v1_me_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a profile photo (JPEG, PNG, WebP or GIF) */
+        post: operations["upload_my_photo_api_v1_me_photo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/phone/send-otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Text a code to a new phone number before switching to it */
+        post: operations["send_phone_change_code_api_v1_me_phone_send_otp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/phone/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Switch to the new phone number with its code; every session ends */
+        post: operations["change_my_phone_api_v1_me_phone_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything held about the signed-in user */
+        get: operations["export_my_data_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/locations/tree": {
         parameters: {
             query?: never;
@@ -4775,6 +4833,42 @@ export interface components {
              */
             language: string;
         };
+        /** ApiResponse[AadharSendOTPResponse] */
+        ApiResponse_AadharSendOTPResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AadharSendOTPResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AuthProvidersResponse] */
+        ApiResponse_AuthProvidersResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AuthProvidersResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[DistrictResponse] */
         ApiResponse_DistrictResponse_: {
             /**
@@ -4783,6 +4877,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["DistrictResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[MyDataExport] */
+        ApiResponse_MyDataExport_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["MyDataExport"] | null;
             /**
              * Message
              * @default
@@ -4812,6 +4924,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PhoneRegistrationResponse] */
+        ApiResponse_PhoneRegistrationResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PhoneRegistrationResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SendOTPResponse] */
+        ApiResponse_SendOTPResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SendOTPResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[TalukaResponse] */
         ApiResponse_TalukaResponse_: {
             /**
@@ -4830,6 +4978,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[TokenResponse] */
+        ApiResponse_TokenResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["TokenResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[Union[NearestWardResponse, NoneType]] */
         ApiResponse_Union_NearestWardResponse__NoneType__: {
             /**
@@ -4838,6 +5004,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["NearestWardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[UserResponse] */
+        ApiResponse_UserResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["UserResponse"] | null;
             /**
              * Message
              * @default
@@ -5083,6 +5267,11 @@ export interface components {
         Body_upload_dispute_photos_issues__issue_id__dispute_photos_post: {
             /** Photos */
             photos: string[];
+        };
+        /** Body_upload_my_photo_api_v1_me_photo_post */
+        Body_upload_my_photo_api_v1_me_photo_post: {
+            /** File */
+            file: string;
         };
         /** Body_upload_photos_issues__issue_id__photos_post */
         Body_upload_photos_issues__issue_id__photos_post: {
@@ -5694,6 +5883,100 @@ export interface components {
             message: string;
             /** Code */
             code?: string | null;
+        };
+        /** ExportedBadge */
+        ExportedBadge: {
+            /** Badge Key */
+            badge_key: string;
+            /** Earned At */
+            earned_at: string | null;
+        };
+        /** ExportedIssue */
+        ExportedIssue: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Issue Type */
+            issue_type: string | null;
+            /** Severity */
+            severity: string | null;
+            /** Priority */
+            priority: string | null;
+            /** Status */
+            status: string | null;
+            /** Ward */
+            ward: string | null;
+            /** Address */
+            address: string | null;
+            /** Description */
+            description: string | null;
+            /** Upvote Count */
+            upvote_count: number | null;
+            /** Is Escalated */
+            is_escalated: boolean | null;
+            /** Citizen Rating */
+            citizen_rating: number | null;
+            /** Created At */
+            created_at: string | null;
+            /** Resolved At */
+            resolved_at: string | null;
+        };
+        /** ExportedNotification */
+        ExportedNotification: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string | null;
+            /** Body */
+            body: string | null;
+            /** Type */
+            type: string | null;
+            /** Is Read */
+            is_read: boolean;
+            /** Created At */
+            created_at: string | null;
+        };
+        /** ExportedProfile */
+        ExportedProfile: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone */
+            phone: string | null;
+            /** Email */
+            email: string | null;
+            /** Name */
+            name: string | null;
+            /** Role */
+            role: string;
+            /** Ward */
+            ward: string | null;
+            /** Language */
+            language: string;
+            /** Aadhar Verified */
+            aadhar_verified: boolean;
+            /** Google Linked */
+            google_linked: boolean;
+            /** Created At */
+            created_at: string | null;
+        };
+        /** ExportedRewardTransaction */
+        ExportedRewardTransaction: {
+            /** Points */
+            points: number;
+            /** Event Type */
+            event_type: string;
+            /** Note */
+            note: string | null;
+            /** Earned At */
+            earned_at: string | null;
         };
         /**
          * FlagRequest
@@ -6668,6 +6951,26 @@ export interface components {
              */
             longitude: number;
         };
+        /**
+         * MyDataExport
+         * @description Everything the platform holds about one user (the right of access).
+         */
+        MyDataExport: {
+            /**
+             * Exported At
+             * Format: date-time
+             */
+            exported_at: string;
+            profile: components["schemas"]["ExportedProfile"];
+            /** Issues Reported */
+            issues_reported: components["schemas"]["ExportedIssue"][];
+            /** Notifications */
+            notifications: components["schemas"]["ExportedNotification"][];
+            /** Reward Transactions */
+            reward_transactions: components["schemas"]["ExportedRewardTransaction"][];
+            /** Badges Earned */
+            badges_earned: components["schemas"]["ExportedBadge"][];
+        };
         /** NearestWardResponse */
         NearestWardResponse: {
             /**
@@ -6751,6 +7054,14 @@ export interface components {
              * @description User password
              */
             password: string;
+        };
+        /**
+         * PhoneRegistrationResponse
+         * @description Whether a phone number already has an account.
+         */
+        PhoneRegistrationResponse: {
+            /** Is Registered */
+            is_registered: boolean;
         };
         /**
          * PublicIssueMarker
@@ -8104,7 +8415,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8137,7 +8450,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8203,7 +8518,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8269,7 +8586,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8335,7 +8654,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8437,7 +8758,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -8494,7 +8817,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -8556,7 +8881,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -13573,6 +13900,941 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_dict_"];
                 };
+            };
+        };
+    };
+    send_sign_in_code_api_v1_auth_send_otp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendOTPRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SendOTPResponse_"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The SMS could not be sent */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_in_with_code_api_v1_auth_verify_otp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyOTPRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description Wrong or expired code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account is deactivated */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    check_phone_api_v1_auth_check_phone_get: {
+        parameters: {
+            query: {
+                phone: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PhoneRegistrationResponse_"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    register_citizen_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Phone or email already registered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_in_with_password_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description The account has no password; it signs in with a code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Wrong identifier or password */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account is deactivated */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    request_password_reset_api_v1_auth_forgot_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForgotPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reset_password_api_v1_auth_reset_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description Wrong or expired code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_password_api_v1_auth_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Wrong current password */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    refresh_session_api_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description The refresh token is invalid, expired or already used */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sign_out_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_in_with_google_api_v1_auth_google_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoogleLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description Google rejected the token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account is deactivated */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_aadhaar_code_api_v1_auth_aadhaar_send_otp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AadharSendOTPRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AadharSendOTPResponse_"];
+                };
+            };
+            /** @description Not a valid Aadhaar number */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The KYC provider is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sign_in_with_aadhaar_api_v1_auth_aadhaar_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AadharVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
+                };
+            };
+            /** @description Wrong or expired code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The account is deactivated */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The KYC provider is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_my_profile_api_v1_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_my_account_api_v1_me_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_my_profile_api_v1_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Only citizens choose their ward */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The ward does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The email or phone belongs to another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_my_auth_providers_api_v1_me_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AuthProvidersResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    upload_my_photo_api_v1_me_photo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_my_photo_api_v1_me_photo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an image, or larger than the limit */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Photo storage is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_phone_change_code_api_v1_me_phone_send_otp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePhoneSendOTPRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SendOTPResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone number belongs to another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The SMS could not be sent */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_my_phone_api_v1_me_phone_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePhoneVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Wrong or expired code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone number belongs to another account */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    export_my_data_api_v1_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_MyDataExport_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than 3 exports in an hour */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

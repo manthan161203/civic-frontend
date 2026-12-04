@@ -9,6 +9,7 @@ import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';
 import { Colors } from '../../src/theme';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
+import { getErrorMessage } from '@civic/api-client';
 
 const DAYS = [
   { key: 'monday', label: 'Mon', full: 'Monday', num: 0 },
@@ -76,7 +77,7 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
       onClose();
     } catch (err) {
       // Show backend error message if available
-      const backendError = err.response?.data?.detail || err.message;
+      const backendError = getErrorMessage(err);
       setError(backendError || 'Failed to save shift. Please try again.');
     }
     setSaving(false);

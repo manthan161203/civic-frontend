@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { issuesApi } from '../../src/api/issues';
 import { useAuthStore } from '../../src/store/authStore';
 import { logger } from '../../src/utils/logger';
+import { getErrorMessage } from '@civic/api-client';
 
 // How long to wait for a GPS fix before falling back to the saved home
 // location. A permission prompt nobody answers never resolves at all.
@@ -88,7 +89,7 @@ export default function MapScreen() {
         }, 600);
       }, 300);
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to load nearby issues. Please try again.');
+      setError(getErrorMessage(err, 'Failed to load nearby issues. Please try again.'));
     }
     setLoading(false);
   };

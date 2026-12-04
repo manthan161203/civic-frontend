@@ -108,7 +108,7 @@ export function createApiClient(options: ApiClientOptions) {
     maxAttempts: defaultMaxAttempts = DEFAULT_MAX_ATTEMPTS,
     baseDelayMs = DEFAULT_BASE_DELAY_MS,
     noRefreshPaths = DEFAULT_NO_REFRESH_PATHS,
-    refreshPath = '/auth/refresh',
+    refreshPath = '/api/v1/auth/refresh',
     hooks = {},
   } = options;
 

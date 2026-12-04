@@ -865,6 +865,102 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "features"
   },
+  "POST /api/v1/auth/aadhaar/send-otp": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/aadhaar/verify": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/change-password": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "GET /api/v1/auth/check-phone": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/forgot-password": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/google": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/login": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/logout": {
+    "roles": null,
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/refresh": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/register": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/reset-password": {
+    "roles": null,
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/send-otp": {
+    "roles": null,
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
+  "POST /api/v1/auth/verify-otp": {
+    "roles": null,
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/auth"
+  },
   "GET /api/v1/locations/districts": {
     "roles": null,
     "surfaces": [
@@ -1010,6 +1106,118 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [],
     "router": "v1/locations"
   },
+  "DELETE /api/v1/me": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/me"
+  },
+  "GET /api/v1/me": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/me"
+  },
+  "PATCH /api/v1/me": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
+    "router": "v1/me"
+  },
+  "GET /api/v1/me/export": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/me"
+  },
+  "POST /api/v1/me/phone/send-otp": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/me"
+  },
+  "POST /api/v1/me/phone/verify": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/me"
+  },
+  "POST /api/v1/me/photo": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "mobile"
+    ],
+    "router": "v1/me"
+  },
+  "GET /api/v1/me/providers": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/me"
+  },
   "POST /auth/aadhar/send-otp": {
     "roles": null,
     "surfaces": [
@@ -1048,7 +1256,6 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1082,7 +1289,6 @@ export const ENDPOINT_ACCESS = {
   "POST /auth/logout": {
     "roles": null,
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1097,7 +1303,6 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1126,7 +1331,6 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1141,7 +1345,6 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1156,7 +1359,6 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1213,7 +1415,6 @@ export const ENDPOINT_ACCESS = {
   "POST /auth/send-otp": {
     "roles": null,
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"
@@ -1221,7 +1422,6 @@ export const ENDPOINT_ACCESS = {
   "POST /auth/verify-otp": {
     "roles": null,
     "surfaces": [
-      "admin",
       "mobile"
     ],
     "router": "auth"

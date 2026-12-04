@@ -5,13 +5,14 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/CivicLogo';
 import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
+import { getErrorMessage } from '@civic/api-client';
 
 
 export default function LoginScreen() {
@@ -47,12 +48,12 @@ export default function LoginScreen() {
     }
     setLoading(true);
     try {
-      const { data } = await authApi.sendOtp(`+91${cleaned}`);
+      const data = await authApi.sendSignInCode(`+91${cleaned}`);
       addToast('OTP sent successfully', 'success');
       useOtpHandoffStore.getState().start(`+91${cleaned}`, data?.dev_otp);
       router.push('/(auth)/otp');
     } catch (err) {
-      const errorMsg = err.response?.data?.detail || 'Failed to send OTP. Try again.';
+      const errorMsg = getErrorMessage(err, 'Failed to send OTP. Try again.');
       addToast(errorMsg, 'error');
     } finally {
       setLoading(false);
@@ -74,12 +75,12 @@ export default function LoginScreen() {
 
     setLoading(true);
     try {
-      const response = await authApi.loginWithPassword(id, password);
-      await setSession(response.data.access_token, response.data.refresh_token);
+      const response = await authApi.signInWithPassword(id, password);
+      await setSession(response.access_token, response.refresh_token);
       addToast('Login successful!', 'success');
       // Root layout will handle routing based on mustChangePassword and profile completion
     } catch (err) {
-      const errorMsg = err.response?.data?.detail || 'Login failed. Please try again.';
+      const errorMsg = getErrorMessage(err, 'Login failed. Please try again.');
       addToast(errorMsg, 'error');
     } finally {
       setLoading(false);

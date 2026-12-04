@@ -8,7 +8,7 @@
  * @jest-environment jsdom
  */
 
-import { authApi } from '@/api/index';
+import { profileApi } from '@/features/profile/api';
 import { tokens } from '@/api/http';
 import { useAuthStore } from '@/store/authStore';
 
@@ -31,7 +31,7 @@ afterEach(() => {
 });
 
 it('keeps the tokens when the backend cannot be reached at startup', async () => {
-  jest.spyOn(authApi, 'getMe').mockRejectedValue(networkFailure());
+  jest.spyOn(profileApi, 'getMyProfile').mockRejectedValue(networkFailure());
 
   await useAuthStore.getState().init();
 
@@ -40,7 +40,7 @@ it('keeps the tokens when the backend cannot be reached at startup', async () =>
 });
 
 it('clears the tokens when the session has ended', async () => {
-  jest.spyOn(authApi, 'getMe').mockRejectedValue(sessionEnded());
+  jest.spyOn(profileApi, 'getMyProfile').mockRejectedValue(sessionEnded());
 
   await useAuthStore.getState().init();
 

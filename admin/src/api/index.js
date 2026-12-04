@@ -75,56 +75,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 
 /* ══ Auth ═══════════════════════════════════════════════════════════════════ */
 
-export const authApi = {
-  /**
-   * Start OTP sign-in. Named `login` for historical reasons — it sends a code,
-   * it does not authenticate.
-   * @param {string} phone E.164, e.g. `+919876543210`
-   * @returns {Promise<{ data: SendOTPResponse }>}
-   */
-  login: (phone) => wrap(post('/auth/send-otp', { phone })),
-
-  /**
-   * @param {string} phone
-   * @param {string} code
-   * @returns {Promise<{ data: TokenResponse }>}
-   */
-  verifyOtp: (phone, code) => wrap(post('/auth/verify-otp', { phone, code })),
-
-  /** @returns {Promise<{ data: UserResponse }>} */
-  getMe: () => wrap(get('/auth/me')),
-
-  /** @param {string} refresh_token */
-  logout: (refresh_token) => wrap(post('/auth/logout', { refresh_token })),
-
-  /**
-   * Note: `ward_id` is citizen-only and 403s for every admin role, and
-   * `taluka_id` / `district_id` are no longer accepted at all. Admin
-   * jurisdiction is assigned exclusively through `POST`/`PUT /admin/admins`.
-   * @param {UpdateProfileRequest} data
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  updateProfile: (data) => wrap(put('/auth/profile', data)),
-
-  /** @param {string} new_phone */
-  sendChangePhoneOtp: (new_phone) => wrap(post('/auth/phone/change/send-otp', { new_phone })),
-
-  /**
-   * @param {string} new_phone
-   * @param {string} code
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  verifyChangePhone: (new_phone, code) =>
-    wrap(post('/auth/phone/change/verify', { new_phone, code })),
-
-  /**
-   * @param {string} current_password
-   * @param {string} new_password
-   * @param {string} confirm_password
-   */
-  changePassword: (current_password, new_password, confirm_password) =>
-    wrap(post('/auth/change-password', { current_password, new_password, confirm_password })),
-};
 
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 

@@ -52,7 +52,7 @@ export default function SquadsPage() {
       const { data } = await adminApi.getSquad(lookupId.trim());
       setSquad(data);
     } catch (err) {
-      setLookupError(err.response?.data?.detail || 'Squad not found');
+      setLookupError(getErrorMessage(err, 'Squad not found'));
     }
   };
 

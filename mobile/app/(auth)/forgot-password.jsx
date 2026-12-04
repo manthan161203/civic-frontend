@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import LoadingButton from '../../src/components/LoadingButton';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useUiStore } from '../../src/store/uiStore';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 
 export default function ForgotPasswordScreen() {
   const [step, setStep] = useState('input'); // 'input' or 'otp'
@@ -27,7 +27,7 @@ export default function ForgotPasswordScreen() {
 
     setLoading(true);
     try {
-      await authApi.forgotPassword(normalizedPhone);
+      await authApi.requestPasswordReset(normalizedPhone);
       addToast('OTP sent! Check your phone.', 'success');
       setStep('otp');
       setCountdown(60);
@@ -83,7 +83,7 @@ export default function ForgotPasswordScreen() {
     setLoading(true);
     const normalizedPhone = '+91' + phone.replace(/\D/g, '');
     try {
-      await authApi.forgotPassword(normalizedPhone);
+      await authApi.requestPasswordReset(normalizedPhone);
       addToast('OTP resent!', 'success');
       setCountdown(60);
       setOtp(['', '', '', '', '', '']);
