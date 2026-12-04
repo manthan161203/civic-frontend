@@ -55,311 +55,536 @@ export const ENDPOINT_ACCESS = {
     "router": "admin"
   },
   "GET /admin/analytics": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/announcements": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/announcements": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "DELETE /admin/announcements/{announcement_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "PATCH /admin/announcements/{announcement_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/blocked-tasks": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/blocked-tasks/bulk-unblock": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/citizens": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/citizens/{citizen_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/citizens/{citizen_id}/deactivate": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/citizens/{citizen_id}/reactivate": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/complaints": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "complaints"
   },
   "POST /admin/complaints/{complaint_id}/resolve": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "complaints"
   },
   "GET /admin/custom-issue-types": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "citizen_features"
   },
   "POST /admin/custom-issue-types/{type_id}/approve": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "citizen_features"
   },
   "GET /admin/dashboard": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/disputes": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "citizen_features"
   },
   "POST /admin/disputes/{dispute_id}/resolve": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "citizen_features"
   },
   "GET /admin/flags": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "PATCH /admin/flags/{flag_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/geofences": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/geofences": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "DELETE /admin/geofences/{geofence_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "PATCH /admin/geofences/{geofence_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/geofences/{geofence_id}/alerts": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [],
     "router": "admin"
   },
   "GET /admin/geofences/{geofence_id}/workers": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [],
     "router": "admin"
   },
   "GET /admin/heatmap": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/heatmap/timemachine": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/insights": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/issues": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/auto-assign-open": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/bulk": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/issues/export": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "DELETE /admin/issues/{issue_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/assign": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/escalate": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/reassign": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/respond-to-block": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/unblock": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/me/scope": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/messages": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/messages/inbox": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/messages/sent": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/messages/unread/count": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/messages/{message_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
@@ -414,35 +639,60 @@ export const ENDPOINT_ACCESS = {
     "router": "admin"
   },
   "GET /admin/sos/active": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/squads": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/squads/{issue_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/surveys/stats": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "citizen_features"
   },
   "DELETE /admin/users/{user_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
@@ -458,84 +708,144 @@ export const ENDPOINT_ACCESS = {
     "router": "admin"
   },
   "GET /admin/workers": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/workers": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/leaderboard": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/locations": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/{worker_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "PUT /admin/workers/{worker_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/{worker_id}/complaints": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "complaints"
   },
   "POST /admin/workers/{worker_id}/deactivate": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/{worker_id}/location": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/workers/{worker_id}/reactivate": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "GET /admin/workers/{worker_id}/report": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "admin"
   },
   "POST /admin/workers/{worker_id}/resend-invitation": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
@@ -708,12 +1018,22 @@ export const ENDPOINT_ACCESS = {
     "router": "v1/issues"
   },
   "GET /api/v1/issues/sla/dashboard": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [],
     "router": "v1/issues"
   },
   "GET /api/v1/issues/sla/{issue_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [],
     "router": "v1/issues"
   },
@@ -1364,14 +1684,24 @@ export const ENDPOINT_ACCESS = {
     "router": "features"
   },
   "GET /issues/sla/dashboard": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
     "router": "issues"
   },
   "GET /issues/sla/{issue_id}": {
-    "roles": [],
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
     "surfaces": [
       "admin"
     ],
