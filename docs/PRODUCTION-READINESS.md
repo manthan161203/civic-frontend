@@ -257,7 +257,12 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         v1; `ActionBar`, `CommentsSection`, `CommentBubble` and `FlagModal` redesigned on the theme
         tokens with 48 dp targets and labels; `confirm()` works on web (it never settled there, so
         deleting a comment did nothing); the moved legacy methods are deleted
-  - [ ] disputes, surveys, custom types
+  - [x] disputes, surveys and custom types on `/api/v1`: the mobile dispute and survey sheets,
+        the profile surveys tab and the report screen's custom types; `src/api/issues.js` is
+        gone. Admin: disputes get a "Start review" step and decide through `PATCH`; surveys page,
+        filter and search on the server instead of loading every survey; the issue types page
+        is rebuilt on Query, approve only for the state admin, without the "rejected" tab the
+        server refused and the reject action that always failed
 - [ ] Redesign the screens whose domain already moved: issue detail; report (steps, check answers,
       a confirmation with a reference number); home feed and the admin issues and SLA pages; auth,
       profile, setup and the admin locations page
