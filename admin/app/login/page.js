@@ -1,7 +1,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { authApi, isAdminUser, getErrorMessage } from '../../src/api/index';
+import { isAdminUser, getErrorMessage } from '../../src/api/index';
+import { authApi } from '@/features/auth/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/ui/CivicLogo';
@@ -39,7 +40,7 @@ export default function LoginPage() {
     if (cleaned.length !== 10) { setError('Enter a valid 10-digit phone number.'); return; }
     setLoading(true);
     try {
-      await authApi.login(`+91${cleaned}`);
+      await authApi.sendSignInCode(`+91${cleaned}`);
       setPhone(`+91${cleaned}`);
       setStep('otp');
       addToast('OTP sent successfully', 'success');
@@ -58,7 +59,7 @@ export default function LoginPage() {
     if (otp.length !== 6) { setError('Enter the 6-digit OTP.'); return; }
     setLoading(true);
     try {
-      const { data } = await authApi.verifyOtp(phone, otp);
+      const data = await authApi.signInWithCode(phone, otp);
 
       // `TokenResponse` already carries the user, so the second round-trip this
       // used to make — a raw `fetch` to /auth/me with a hand-built base URL and

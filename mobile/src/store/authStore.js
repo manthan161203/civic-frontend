@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import * as SecureStore from '../utils/secureStoreShim';
-import { authApi } from '../api/auth';
+import { authApi } from '../features/auth/api';
+import { profileApi } from '../features/profile/api';
 import { toApiError } from '@civic/api-client';
 import { logger } from '../utils/logger';
 
@@ -53,7 +54,7 @@ export async function registerPushToken() {
     const tokenData = await Notifications.getDevicePushTokenAsync();
     const fcmToken = tokenData.data;
     if (fcmToken) {
-      await authApi.updateProfile({ fcm_token: fcmToken });
+      await profileApi.updateMyProfile({ fcm_token: fcmToken });
     }
   } catch {
     // Push notifications are best-effort — never block login
@@ -76,7 +77,7 @@ export const useAuthStore = create((set, get) => ({
         set({ isLoading: false });
         return;
       }
-      const { data } = await authApi.getMe();
+      const data = await profileApi.getMyProfile();
       set({
         user: data,
         isAuthenticated: true,
@@ -115,7 +116,7 @@ export const useAuthStore = create((set, get) => ({
     await SecureStore.setItemAsync('access_token', access_token);
     await SecureStore.setItemAsync('refresh_token', refresh_token);
     try {
-      const { data } = await authApi.getMe();
+      const data = await profileApi.getMyProfile();
       set({
         user: data,
         isAuthenticated: true,
@@ -149,7 +150,7 @@ export const useAuthStore = create((set, get) => ({
   logout: async () => {
     try {
       const refresh_token = await SecureStore.getItemAsync('refresh_token');
-      if (refresh_token) await authApi.logout(refresh_token);
+      if (refresh_token) await authApi.signOut(refresh_token);
     } catch {}
     await get().clearSession();
   },

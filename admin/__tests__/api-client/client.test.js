@@ -184,18 +184,18 @@ describe('token refresh', () => {
     expect(results.map((body) => body.url)).toEqual(['/a', '/b', '/c']);
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledWith(
-      `${BASE_URL}/auth/refresh`,
+      `${BASE_URL}/api/v1/auth/refresh`,
       { refresh_token: 'old-refresh' },
       expect.any(Object),
     );
     expect(tokenStorage.stored).toEqual({ access: 'new-access', refresh: 'new-refresh' });
   });
 
-  it('reads the token pair out of an envelope when the refresh path is versioned', async () => {
+  it('reads the token pair out of the envelope the versioned refresh path answers with', async () => {
     jest.spyOn(axios, 'post').mockResolvedValue({
       data: { success: true, data: { access_token: 'new-access', refresh_token: 'new-refresh' } },
     });
-    const { client } = buildClient(acceptsOnlyNewToken, { refreshPath: '/api/v1/auth/refresh' });
+    const { client } = buildClient(acceptsOnlyNewToken);
 
     await expect(client.get('/a')).resolves.toEqual({ url: '/a' });
   });

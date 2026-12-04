@@ -87,11 +87,15 @@ server first.
   `getFieldErrors`.
 - **Token storage:** admin uses `localStorage`; mobile uses `mobile/src/api/secureStorage.js`
   (expo-secure-store on devices, `sessionStorage` on web).
-- **Domain API modules:** admin `admin/src/api/index.js` (`authApi`, `adminApi`, `publicApi`);
-  mobile `mobile/src/api/<domain>.js`. Admin query keys live in `admin/src/api/queryKeys.js`.
-  Domains already on `/api/v1` live in `src/features/<domain>/` instead: locations
-  (`locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile `useLocationTree`; the
-  tree helpers are in `@civic/domain`).
+- **Domain API modules:** admin `admin/src/api/index.js` (`adminApi`, `publicApi`); mobile
+  `mobile/src/api/<domain>.js`. Admin query keys live in `admin/src/api/queryKeys.js`. Domains
+  already on `/api/v1` live in `src/features/<domain>/` instead, return payloads (no `{ data }`):
+  - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
+    `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
+  - auth: `authApi`; profile (`/api/v1/me`): `profileApi`, and in mobile the profile sheets
+    (`EditProfileModal`, `HomeLocationModal`, `ComplaintsTab`, `SurveysTab`, `MenuItem`).
+- **Errors on screen:** read them with `getErrorMessage(err, fallback)` from `@civic/api-client`.
+  `err.response?.data?.detail` is always undefined: the client throws `ApiError`, not axios errors.
 - **Role routing:** admin `AuthGuard` in `admin/src/lib/providers.js` with `canVisit` from
   `admin/src/api/permissions.js`; mobile in `mobile/app/_layout.jsx` (login, change password,
   citizen setup, `ADMIN_ROLES` to `/admin-blocked`, worker tabs). Both read `ADMIN_ROLES` and

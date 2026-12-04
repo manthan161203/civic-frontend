@@ -9,6 +9,7 @@ import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
 import { adminApi } from '../../../src/api/index';
 import { useUiStore } from '../../../src/store/uiStore';
 import { logger } from '../../../src/lib/logger';
+import { getErrorMessage } from '@civic/api-client';
 
 const COMPONENT_NAME = 'BulkNotificationsPage';
 
@@ -139,7 +140,7 @@ export default function BulkNotificationsPage() {
         body: '',
       }));
     } catch (err) {
-      const errorMsg = err?.response?.data?.detail || err?.message || 'Failed to send notification';
+      const errorMsg = getErrorMessage(err, 'Failed to send notification');
       setError(errorMsg);
       addToast(errorMsg, 'error');
       logger.error(COMPONENT_NAME, errorMsg);

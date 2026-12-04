@@ -114,3 +114,26 @@ export function findScopeName(tree: readonly DistrictNode[], user: LocationScope
   if (user.role === 'ward_admin') return findWardPath(tree, user.ward_id)?.ward.name ?? null;
   return null;
 }
+
+export interface LocationSelection {
+  district: DistrictNode | null;
+  taluka: TalukaNode | null;
+  ward: WardNode | null;
+}
+
+/**
+ * The tree nodes for a saved district, taluka and ward, for preselecting a
+ * picker. The ward decides when it is set: a citizen's profile stores only
+ * `ward_id`, so their district and taluka come from where the ward sits. A
+ * level that is unset, unknown or not under its parent comes back null.
+ */
+export function findLocationSelection(
+  tree: readonly DistrictNode[],
+  saved: Pick<LocationScope, 'district_id' | 'taluka_id' | 'ward_id'> | null | undefined,
+): LocationSelection {
+  const wardPath = findWardPath(tree, saved?.ward_id);
+  if (wardPath) return wardPath;
+  const district = tree.find((candidate) => candidate.id === saved?.district_id) ?? null;
+  const taluka = district?.talukas.find((candidate) => candidate.id === saved?.taluka_id) ?? null;
+  return { district, taluka, ward: null };
+}

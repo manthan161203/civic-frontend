@@ -5,6 +5,7 @@
 
 import {
   filterLocationsInScope,
+  findLocationSelection,
   findScopeName,
   findTalukas,
   findWardPath,
@@ -69,5 +70,30 @@ describe('names', () => {
 
   it('labels a ward with its number', () => {
     expect(formatWardLabel(RAIYA)).toBe('Raiya (Ward-2)');
+  });
+});
+
+describe('findLocationSelection', () => {
+  it('finds each saved level under its parent', () => {
+    expect(
+      findLocationSelection(TREE, { district_id: 'd-rajkot', taluka_id: 't-rajkot', ward_id: 'w-raiya' }),
+    ).toEqual({ district: RAJKOT, taluka: RAJKOT_TALUKA, ward: RAIYA });
+  });
+
+  it('finds the district and taluka from the ward alone, as a citizen profile stores it', () => {
+    expect(findLocationSelection(TREE, { ward_id: 'w-raiya' })).toEqual({
+      district: RAJKOT,
+      taluka: RAJKOT_TALUKA,
+      ward: RAIYA,
+    });
+  });
+
+  it('stops at the first level that is missing or does not belong', () => {
+    expect(findLocationSelection(TREE, { district_id: 'd-surat', taluka_id: 't-rajkot' })).toEqual({
+      district: SURAT,
+      taluka: null,
+      ward: null,
+    });
+    expect(findLocationSelection(TREE, null)).toEqual({ district: null, taluka: null, ward: null });
   });
 });

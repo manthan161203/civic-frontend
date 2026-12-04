@@ -5,10 +5,12 @@ import {
   KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { findTalukas, findWards, isValidEmail } from '@civic/domain';
+import { findLocationSelection, isValidEmail } from '@civic/domain';
+import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
 import { useLocationTree } from '../features/locations/useLocationTree';
-import { authApi } from '../api/auth';
+import { profileApi } from '../features/profile/api';
 import LoadingButton from './LoadingButton';
+import { getErrorMessage } from '@civic/api-client';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -20,21 +22,13 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
-  const [district, setDistrict] = useState(null);
-  const [taluka, setTaluka] = useState(null);
-  const [ward, setWard] = useState(null);
-  
-  // Every level comes from the one cached location tree.
+  const [location, setLocation] = useState(EMPTY_LOCATION_SELECTION);
+  const { district, taluka, ward } = location;
   const { tree: districts, isLoading: loading, error: treeError } = useLocationTree({ enabled: visible });
-  const talukas = findTalukas(districts, district?.id);
-  const wards = findWards(districts, taluka?.id);
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  
-  const [showDistrictPicker, setShowDistrictPicker] = useState(false);
-  const [showTalukaPicker, setShowTalukaPicker] = useState(false);
-  const [showWardPicker, setShowWardPicker] = useState(false);
+
 
   // Pre-populate form with existing user data
   useEffect(() => {
@@ -47,13 +41,8 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
 
   // Pre-select the user's saved district, taluka and ward once the tree is in.
   useEffect(() => {
-    if (!visible || !user?.district_id || !districts.length) return;
-    const savedDistrict = districts.find((candidate) => candidate.id === user.district_id) ?? null;
-    const savedTaluka = savedDistrict?.talukas.find((candidate) => candidate.id === user.taluka_id) ?? null;
-    const savedWard = savedTaluka?.wards.find((candidate) => candidate.id === user.ward_id) ?? null;
-    setDistrict(savedDistrict);
-    setTaluka(savedTaluka);
-    setWard(savedWard);
+    if (!visible || !(user?.ward_id || user?.district_id) || !districts.length) return;
+    setLocation(findLocationSelection(districts, user));
   }, [visible, user?.id, districts]);
 
   useEffect(() => {
@@ -94,12 +83,10 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
     setSaving(true);
     setError('');
     try {
-      await authApi.updateProfile({
+      await profileApi.updateMyProfile({
         name: fullName.trim(),
         email: email.trim(),
         language,
-        district_id: district.id,
-        taluka_id: taluka.id,
         ward_id: ward.id,
       });
       // Small delay to ensure backend fully processes the update
@@ -108,7 +95,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       onComplete?.();
     } catch (err) {
       setSaving(false);
-      const msg = err.response?.data?.detail || 'Failed to save profile. Please try again.';
+      const msg = getErrorMessage(err, 'Failed to save profile. Please try again.');
       setError(msg);
     }
   };
@@ -200,109 +187,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
                 </View>
               </View>
 
-              {/* District */}
-              <View style={styles.field}>
-                <Text style={styles.label}>District *</Text>
-                <TouchableOpacity
-                  style={styles.picker}
-                  onPress={() => setShowDistrictPicker(!showDistrictPicker)}
-                  disabled={saving}
-                >
-                  <Text style={district ? styles.pickerText : styles.pickerPlaceholder}>
-                    {district ? district.name : 'Select district'}
-                  </Text>
-                  <Ionicons name="chevron-down" size={18} color="#6b7280" />
-                </TouchableOpacity>
-                {showDistrictPicker && (
-                  <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 150 }}>
-                      {districts.map((d) => (
-                        <TouchableOpacity
-                          key={d.id}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setDistrict(d);
-                            setTaluka(null);
-                            setWard(null);
-                            setShowDistrictPicker(false);
-                          }}
-                        >
-                          <Text style={styles.dropdownItemText}>{d.name}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-
-              {/* Taluka */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Taluka *</Text>
-                <TouchableOpacity
-                  style={[styles.picker, !district && styles.pickerDisabled]}
-                  onPress={() => district && setShowTalukaPicker(!showTalukaPicker)}
-                  disabled={!district || saving}
-                >
-                  <Text style={taluka ? styles.pickerText : styles.pickerPlaceholder}>
-                    {taluka ? taluka.name : 'Select taluka'}
-                  </Text>
-                  <Ionicons name="chevron-down" size={18} color={!district ? '#d1d5db' : '#6b7280'} />
-                </TouchableOpacity>
-                {showTalukaPicker && (
-                  <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 150 }}>
-                      {talukas.map((t) => (
-                        <TouchableOpacity
-                          key={t.id}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setTaluka(t);
-                            setWard(null);
-                            setShowTalukaPicker(false);
-                          }}
-                        >
-                          <Text style={styles.dropdownItemText}>{t.name}</Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
-
-              {/* Ward */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Ward *</Text>
-                <TouchableOpacity
-                  style={[styles.picker, !taluka && styles.pickerDisabled]}
-                  onPress={() => taluka && setShowWardPicker(!showWardPicker)}
-                  disabled={!taluka || saving}
-                >
-                  <Text style={ward ? styles.pickerText : styles.pickerPlaceholder}>
-                    {ward ? `${ward.name} (${ward.ward_number})` : 'Select ward'}
-                  </Text>
-                  <Ionicons name="chevron-down" size={18} color={!taluka ? '#d1d5db' : '#6b7280'} />
-                </TouchableOpacity>
-                {showWardPicker && (
-                  <View style={styles.dropdownList}>
-                    <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 150 }}>
-                      {wards.map((w) => (
-                        <TouchableOpacity
-                          key={w.id}
-                          style={styles.dropdownItem}
-                          onPress={() => {
-                            setWard(w);
-                            setShowWardPicker(false);
-                          }}
-                        >
-                          <Text style={styles.dropdownItemText}>
-                            {w.name} ({w.ward_number})
-                          </Text>
-                        </TouchableOpacity>
-                      ))}
-                    </ScrollView>
-                  </View>
-                )}
-              </View>
+              <LocationCascadePicker selection={location} onChange={setLocation} isRequired />
 
               {/* Error */}
               {error ? (
@@ -438,48 +323,6 @@ const styles = StyleSheet.create({
   },
   langBtnTextActive: {
     color: '#fff',
-  },
-  picker: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 6,
-    paddingVertical: 10,
-    paddingHorizontal: 11,
-    backgroundColor: '#fff',
-  },
-  pickerDisabled: {
-    backgroundColor: '#f3f4f6',
-    borderColor: '#e5e7eb',
-  },
-  pickerText: {
-    fontSize: 14,
-    color: '#111827',
-    fontWeight: '500',
-  },
-  pickerPlaceholder: {
-    fontSize: 14,
-    color: '#9ca3af',
-  },
-  dropdownList: {
-    marginTop: 6,
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 6,
-    backgroundColor: '#fff',
-    maxHeight: 200,
-  },
-  dropdownItem: {
-    paddingVertical: 10,
-    paddingHorizontal: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
-  },
-  dropdownItemText: {
-    fontSize: 13,
-    color: '#111827',
   },
   errorBox: {
     flexDirection: 'row',

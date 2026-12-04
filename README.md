@@ -44,7 +44,7 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   refreshes tokens, retries only requests that are safe to repeat, unwraps the `/api/v1` response
   envelope and turns every failure into an `ApiError`.
 - The backend is moving domain by domain to `/api/v1`. When a domain moves, both apps switch to it
-  in a paired pull request. Moved so far: **locations** (`src/features/locations/` in each app).
+  in a paired pull request. Moved so far: **locations**, **auth** and **profile** (`src/features/<domain>/` in each app).
 - Feature code is moving into `src/features/<domain>/` in each app, as TypeScript.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in

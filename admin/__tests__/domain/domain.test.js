@@ -3,7 +3,7 @@
  * suite because mobile has no test runner yet.
  */
 
-import { ROLE_LABELS, USER_ROLES, getRoleLabel, isValidEmail } from '@civic/domain';
+import { ROLE_LABELS, USER_ROLES, getImageUrl, getRoleLabel, isValidEmail } from '@civic/domain';
 
 describe('role labels', () => {
   it('labels every role the backend defines', () => {
@@ -26,5 +26,14 @@ describe('isValidEmail', () => {
     ['missing@tld', false],
   ])('%s -> %s', (email, expected) => {
     expect(isValidEmail(email)).toBe(expected);
+  });
+});
+
+describe('getImageUrl', () => {
+  it('prefixes a relative path with the API base and leaves absolute URLs alone', () => {
+    expect(getImageUrl('/uploads/a.jpg', 'http://api.test/')).toBe('http://api.test/uploads/a.jpg');
+    expect(getImageUrl('uploads/a.jpg', 'http://api.test')).toBe('http://api.test/uploads/a.jpg');
+    expect(getImageUrl('https://cdn.test/a.jpg', 'http://api.test')).toBe('https://cdn.test/a.jpg');
+    expect(getImageUrl(null, 'http://api.test')).toBeNull();
   });
 });

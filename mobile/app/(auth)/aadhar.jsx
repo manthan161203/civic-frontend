@@ -4,7 +4,7 @@ import {
   StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { authApi } from '../../src/api/auth';
+import { authApi } from '../../src/features/auth/api';
 import { useAuthStore } from '../../src/store/authStore';
 import { notify, notifyError } from '../../src/lib/notify';
 
@@ -16,6 +16,8 @@ export default function AadharScreen() {
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [loading, setLoading] = useState(false);
   const [countdown, setCountdown] = useState(0);
+  // The provider's id for this code; verification must send it back.
+  const [transactionId, setTransactionId] = useState('');
   const inputs = useRef([]);
 
   useEffect(() => {
@@ -37,7 +39,8 @@ export default function AadharScreen() {
     }
     setLoading(true);
     try {
-      await authApi.sendAadharOtp(digits);
+      const sent = await authApi.sendAadhaarCode(digits);
+      setTransactionId(sent.client_id);
       setStep('otp');
       setCountdown(60);
     } catch (err) {
@@ -66,7 +69,7 @@ export default function AadharScreen() {
     const digits = aadhaar.replace(/\D/g, '');
     setLoading(true);
     try {
-      const { data } = await authApi.verifyAadhar(digits, code);
+      const data = await authApi.signInWithAadhaar(digits, code, transactionId);
       await setSession(data.access_token, data.refresh_token);
     } catch (err) {
       notifyError(err, 'That code was not right. Try again.');
@@ -79,7 +82,8 @@ export default function AadharScreen() {
   const resend = async () => {
     const digits = aadhaar.replace(/\D/g, '');
     try {
-      await authApi.sendAadharOtp(digits);
+      const sent = await authApi.sendAadhaarCode(digits);
+      setTransactionId(sent.client_id);
       setCountdown(60);
       notify.success('A new code is on its way to your registered mobile.');
     } catch {

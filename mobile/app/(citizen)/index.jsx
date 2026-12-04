@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 
 import { issuesApi } from '../../src/api/issues';
-import { authApi } from '../../src/api/auth';
+import { profileApi } from '../../src/features/profile/api';
 import { toApiError } from '@civic/api-client';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
@@ -218,7 +218,7 @@ export default function HomeScreen() {
   const handleProfileComplete = async () => {
     setShowProfileModal(false);
     try {
-      const { data } = await authApi.getMe();
+      const data = await profileApi.getMyProfile();
       if (data) updateUser(data);
     } catch {
       // The modal is already closed; the next load refreshes the user anyway.

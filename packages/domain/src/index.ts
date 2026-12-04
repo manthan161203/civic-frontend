@@ -3,6 +3,7 @@ export type { UserRole } from './roles';
 export { isValidEmail } from './validation';
 export {
   filterLocationsInScope,
+  findLocationSelection,
   findScopeName,
   findTalukas,
   findWards,
@@ -13,8 +14,10 @@ export type {
   DistrictNode,
   LocationLevel,
   LocationNode,
+  LocationSelection,
   LocationScope,
   TalukaNode,
   WardNode,
   WardPath,
 } from './locations';
+export { getImageUrl } from './media';
