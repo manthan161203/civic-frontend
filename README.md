@@ -64,6 +64,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #22 | `build/expo-sdk-56` | Expo SDK 54 → 56 (React Native 0.85, React 19.2.3 in both apps); icons on `@react-native-vector-icons`; `expo-av` removed |
 | #21 | `docs/design-system` | Design brief: direction Civic Clear chosen; tokens, motion rules, components and every screen's states in `docs/DESIGN-SYSTEM.md` |
 | #20 | `refactor/file-names-moved-domains` | Feature files named by role (`<domain>.api.ts`, `locations.queries.ts`, `*.styles.ts`, `*.utils.ts`); renames only |
 | #19 | `chore/node24-ci-roadmap` | Node 24 for the toolchain and CI, CI actions on their Node 24 releases with Dependabot; docs renamed to UPPER-KEBAB-CASE; roadmap v2 recorded |
