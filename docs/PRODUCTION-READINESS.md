@@ -11,6 +11,37 @@ Decisions taken with the project owner:
 - npm workspaces with shared packages, and a root `Makefile`
 - phased delivery
 
+Roadmap v2, approved 2026-12-04 (the full plan, with its research sources, was reviewed with the
+owner that day). It adds these workstreams, woven into the order below:
+- **A. CI on Node 24:** `.nvmrc`, `engines` and CI on Node 24; every action on its Node 24 release.
+- **B. One naming convention for files** (CLAUDE.md section 7) and UPPER-KEBAB-CASE doc names.
+- **C. One home for shared values:** `packages/domain` for values both apps use, one constants file
+  per feature otherwise, env values only through each app's config module, and design tokens in a
+  new `packages/ui-tokens`.
+- **D. UI redesign, simple and smooth:** a design brief first, then foundations (tokens, primitives,
+  transitions) in both apps, then each screen inside the PR that migrates its domain. Motion uses
+  only transform and opacity, takes its durations from tokens, honours reduced motion, and never
+  delays data. Target: WCAG 2.2 AA, dark mode in both apps, Lighthouse 90+ on the admin pages
+  touched.
+- **E/F (backend):** many concurrent users; Gemini as the only AI provider, with new AI features
+  that each get a screen here.
+- **G. No deprecated code:** fixed in the PR that touches it.
+
+Libraries chosen (versions checked on npm 2026-12-04): Expo SDK 58 (React 19.3, RN 0.88), Next 16.5,
+`motion` (import from `motion/react`), `@base-ui/react`, `sonner`, `cmdk`, `maplibre-gl` +
+`react-map-gl` with OpenFreeMap tiles (free, no key, attribution required), `@shopify/flash-list`
+v2, `@gorhom/bottom-sheet` v5, `expo-image`, `expo-audio`, `@tanstack/react-query` in mobile.
+`recharts` stays. Next 16 marks `experimental.viewTransition` as not for production, so page
+transitions use Motion.
+
+Decided 2026-12-04 (the owner delegated these choices):
+- English UI for now; i18n stays out of scope.
+- Maps: MapLibre + OpenFreeMap on the web; native keeps `react-native-maps`, which runs in Expo Go.
+- Every citizen who can read an issue reads and posts public comments. Workers keep their internal
+  notes in the worker app; `is_internal` is never offered to citizens.
+- No realtime (SSE) for now; push notifications and refresh are enough.
+- The visual direction is picked from the design-brief mocks.
+
 ## P1. Tooling and safety net
 
 - [x] npm workspaces at the root (`admin`, `mobile`, `packages/*`) with one lockfile, pinned to
@@ -28,8 +59,8 @@ Decisions taken with the project owner:
       api-types drift check against the backend's `development` branch. The drift job needs the
       backend's uv tooling (backend P1) merged first.
 - [x] `.nvmrc`, `.editorconfig`.
-- [ ] Node 20 reached end of life in April 2026. Move `.nvmrc`, `engines` and CI to Node 22 or 24
-      once both are installed locally.
+- [x] Node 20 reached end of life in April 2026. `.nvmrc`, `engines` and CI moved to Node 24 (Next 16
+      needs 20.9+, RN 0.81 needs 20.19.4+, Expo SDK 55+ lists 24.3+).
 
 ## P2. Critical fixes on today's code
 
@@ -54,14 +85,15 @@ Decisions taken with the project owner:
   - [x] mobile citizen Map spins forever without location permission; fall back to the saved home
     location and add a timeout
   - [x] mobile setup: address search fails silently when geocoding is unavailable
-  - mobile worker Rewards: a stray text node `.` inside a `<View>` (crashes on native). Not in
-    `rewards.jsx` itself; reproduce with the component stack to find the source
+  - [x] mobile worker Rewards: a stray text node `.` inside a `<View>` (crashes on native); fixed in
+    #18 (`fix/mobile-small`)
   - worker numbers disagree between Profile (0 completed), Tasks (2 completed), Performance
     (110 pts, #10) and Rewards (10 pts, #19); settle in the P4 rewards/leaderboard work
   - [x] `/otp?phone=...&devOtp=...` puts the phone number and the dev OTP in the URL and browser
     history; pass them in router state instead
 - [ ] The rest of the 17 admin ESLint errors (`react-hooks/set-state-in-effect`,
-      `react/no-unescaped-entities`, `react-hooks/refs`).
+      `react/no-unescaped-entities`, `react-hooks/refs`). They are all in legacy admin pages, so
+      each admin P4 PR fixes the ones in the pages it moves.
 - [x] `mobile/eas.json`:
   - set `env.APP_ENV` per profile; today a production build gets the development config
   - add a `staging` profile
@@ -98,11 +130,31 @@ Decisions taken with the project owner:
       hooks).
 - [ ] Both apps use `@civic/domain` for every label, format and check it holds.
 
+## Findings on 2026-12-04
+
+Found by reading `development` at `a5c5135` and by running `npx expo install --check`, `npx expo-doctor`
+(1.21.9) and `npm outdated`. Bug fixes ship with a test or a lint rule that would have caught them.
+
+| Finding | Where | Fixed in |
+|---|---|---|
+| The issue screen learns whether an issue is bookmarked by fetching 100 bookmarks | `mobile/src/features/issues/detail/useIssueDetail.ts:37,77-85` | issue feedback |
+| Worker points come from two different sources (`/me/rewards` vs the `/workers/leaderboard` `is_me` row); "completed" differs per screen | `(worker)/profile.jsx`, `tasks.jsx`, `performance.jsx`, `rewards.jsx` | rewards |
+| The API client honours `Idempotency-Key` on retries but never sends one | `packages/api-client/src/client.ts:83-93` | idempotency keys |
+| Mobile web geocodes by calling Google directly with the public key; admin calls Photon from the browser | `mobile/src/utils/geocode.js`, `admin/app/dashboard/locations/page.js:151` | maps |
+| The mobile web map is a stub ("not available on web") except the citizen map on Leaflet | `mobile/src/components/PlatformMap.web.jsx`, `WebMap.jsx` | maps |
+| `@react-native-voice/voice` was archived on 2026-01-31; `expo-av` is installed but unused and no longer patched | `mobile/package.json`, `src/utils/voiceToText.js` | voice, Expo upgrade |
+| expo-doctor: 7 patch mismatches, a duplicate `expo-constants`, `watchFolders` drops Expo's defaults | `mobile/package.json`, `mobile/metro.config.js` | Expo upgrade |
+| No dark mode in either app; 91 hex literals in admin, 1,367 in mobile | `admin/app/globals.css`, `mobile/src/theme.js` | foundations, then each screen PR |
+| RN `Animated` in 5 files, Reanimated installed but unused; 32 `ActivityIndicator`s for content; no `FlashList`, `expo-image` or `next/image` | mobile and admin | foundations |
+
 ## P4. Feature migrations, paired with the backend domain PRs
 
 Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new client and
-`/api/v1`. It also extracts the inline components, modals and hooks, replaces hex literals with
-tokens, and converts legacy `useEffect` pages to TanStack Query.
+`/api/v1`. It also:
+- extracts the inline components, modals and hooks, and replaces hex literals with tokens;
+- converts legacy `useEffect` pages to TanStack Query;
+- uses the file names in CLAUDE.md section 7;
+- redesigns the domain's screens on the foundations below (`docs/DESIGN-SYSTEM.md`).
 
 - [x] locations: one shared district → taluka → ward cascade (`useLocationCascade` in admin,
       `useLocationTree` + `@civic/domain` helpers in mobile) on `/api/v1/locations`, used by admin
@@ -116,13 +168,43 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
       over `src/features/issues/{detail,report,home}`, with `useIssueDetail`, `useReportLocation`,
       `useReportSubmission` and `useHomeFeed`; the report screen uses the shared `AddressPicker` and
       location cascade.
-- [ ] issue feedback: votes, flags, disputes, surveys, bookmarks, custom types.
+- [ ] CI and toolchain on Node 24, doc renames, this roadmap (`chore/node24-ci-roadmap`)
+- [ ] File renames for the domains that already moved (`refactor/file-names-moved-domains`)
+- [ ] Design brief: `docs/DESIGN-SYSTEM.md` (principles, tokens, motion spec, components, the empty,
+      loading and error state of every screen, accessibility, a screen-by-screen change list) and
+      three visual directions as a throwaway mock; one is chosen before any screen changes
+- [ ] Expo SDK 54 → 56 (expo-router and vector-icons codemods, React 19.2, `expo-av` removed,
+      expo-doctor clean)
+- [ ] Expo SDK 56 → 58 (React 19.3 in both apps, RN 0.88, Next 16.5)
+- [ ] `packages/ui-tokens`: one token source (colours light and dark, spacing, radii, type,
+      elevation, motion) for the admin Tailwind theme (generated, with a drift check) and mobile
+- [ ] Admin foundations: Motion, Base UI primitives, sonner, a cmdk command palette, dark mode,
+      skeletons, route transitions, `next/image`
+- [ ] Mobile foundations, in two PRs: Reanimated primitives, bottom sheets, haptics policy,
+      `expo-image`, dark mode, stack transitions; then TanStack Query and `FlashList`
+- [ ] `@civic/domain`: status and priority labels, `Intl` dates and relative time, phone
+      normalisation (finishes the P3 item for moved features)
+- [ ] `Idempotency-Key` on every `/api/v1` write from `@civic/api-client`; the offline queue uses
+      its `client_id`
+- [ ] Maps: MapLibre with OpenFreeMap tiles in admin and on mobile web (pickable), geocoding
+      through the backend; native keeps `react-native-maps`
+- [ ] chat on `/api/v1/chat` (Gemini), redesigned; citizens ask about their own issues
+- [ ] voice input recorded with `expo-audio` and transcribed by the backend (Gemini); remove
+      `@react-native-voice/voice`
+- [ ] issue feedback, in two PRs: comments, votes, flags, bookmarks (optimistic, `user_bookmarked`
+      instead of fetching 100 bookmarks); then disputes, surveys, custom types
+- [ ] Redesign the screens whose domain already moved: issue detail; report (steps, check answers,
+      a confirmation with a reference number); home feed and the admin issues and SLA pages; auth,
+      profile, setup and the admin locations page
+- [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
+      moderation badges, translation toggle, "upvote this one instead"
 - [ ] workers and tasks: `(worker)/tasks`, `task/[id]`, `shifts`, and one GPS ping instead of two.
 - [ ] notifications, announcements, rewards: share `performance` between citizen and worker (today
-      they differ by 43 lines), and share the layouts' `BadgeIcon`.
+      they differ by 43 lines), and share the layouts' `BadgeIcon`; every worker screen shows the same
+      points and completed counts.
 - [ ] admin: dashboard, analytics, map (690), announcements (759, with Create and Edit merged into one
       form), locations (669), messages, overrides, geofence, bulk notifications, squads, moderation.
-- [ ] chat.
+      Each admin PR also fixes the ESLint errors in the pages it moves.
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.
@@ -132,20 +214,23 @@ tokens, and converts legacy `useEffect` pages to TanStack Query.
 - [ ] Admin security headers and a CSP in `next.config.mjs`. Move tokens from `localStorage` to
       httpOnly cookies, designed together with the backend.
 - [ ] Mobile logger stops calling `console.log` in production and batches its AsyncStorage writes.
-- [ ] Remove unused dependencies: `expo-av`, `expo-camera`, `expo-font`, `expo-linking`. Move
-      `@expo/ngrok` to devDependencies. Decide on `@react-native-google-signin` and
-      `@react-native-voice/voice`.
+- [ ] Remove unused dependencies: `expo-camera`, `expo-font`, `expo-linking` (`expo-av` goes with the
+      Expo upgrade, `@react-native-voice/voice` with the voice PR). Move `@expo/ngrok` to
+      devDependencies. Decide on `@react-native-google-signin`.
 - [ ] Remove dead files: `mobile/index.js`, `mobile/src/components/Screen.jsx`,
       `mobile/src/utils/secureStoreShim.js`.
 - [ ] Remove the 9 API functions in `admin/src/api/index.js` that nothing calls.
 - [ ] Accessibility labels on interactive elements; `next/image` and `expo-image` for images.
+      Done screen by screen in the redesign PRs; this item closes when the last one lands.
 
 ## P6. Cutover and cleanup
 
 - [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps.
+- [ ] Rename every file the P4 PRs did not reach to the CLAUDE.md section 7 names.
 - [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK-REFERENCE.md`, both
       `INTEGRATION-GUIDE.md` files, and the false "no `.env` was ever committed" claim in
       `docs/SECURITY.md`. (The three README files were rewritten early, on `docs/readme`, and every
       branch keeps them current: CLAUDE.md rule 10.)
 - [ ] Replace the "current architecture" section of `CLAUDE.md` with the target architecture.
-- [ ] Out of scope until asked: i18n of UI strings (en, hi, gu).
+- [ ] Out of scope until asked: i18n of UI strings (en, hi, gu). Decided again 2026-12-04: English
+      UI for now; the AI features accept Hindi and Gujarati input.

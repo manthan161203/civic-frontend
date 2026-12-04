@@ -144,7 +144,7 @@ mobile/app/**                  thin expo-router files
   `endpoint-access.js`). Regenerate them instead. `field-access.js` is maintained by hand.
 - Follow `packages/api-types/README.md`:
   - build no UI on `IssueUpdate.priority` or `department`, because the backend ignores them
-  - never offer `is_internal` on mobile
+  - never offer `is_internal` to citizens (workers keep internal notes in the worker app)
   - never share a comment cache between the two apps
 - Client code reads only `NEXT_PUBLIC_*` / `EXPO_PUBLIC_*` values, and never a secret. Never commit
   `.env`, `.env.local` or `credentials/`.
@@ -170,6 +170,26 @@ mobile/app/**                  thin expo-router files
 - User-facing errors go through `notify` / `notifyError` (mobile) or `addToast` (admin).
 - Comments explain why, in plain full sentences. No commented-out code.
 
+**File names say what role a file plays.** Feature folders are lowercase and plural (`issues`,
+`locations`). Route files keep the names the framework needs (`page.tsx`, `layout.tsx`,
+`_layout.tsx`, `[id].tsx`) and only render a screen. Generated files in `packages/api-types/src`
+keep their names. Code that has not moved yet is renamed in its domain's P4 PR; the P6 sweep renames
+what is left.
+
+| Role | Pattern | Example |
+|---|---|---|
+| Component | `PascalCase.tsx`, named after its export | `IssueCard.tsx` |
+| Screen | `features/<domain>/screens/<Name>Screen.tsx` | `IssueDetailScreen.tsx` |
+| Hook | `use<Name>.ts` | `useIssueDetail.ts` |
+| API module | `<domain>.api.ts` | `issues.api.ts` |
+| Query keys and query hooks | `<domain>.queries.ts` | `locations.queries.ts` |
+| Types, constants, validation | `<domain>.types.ts`, `<domain>.constants.ts`, `<domain>.schemas.ts` | `issues.constants.ts` |
+| Store, utils, RN styles | `<name>.store.ts`, `<name>.utils.ts`, `<name>.styles.ts` | `auth.store.ts`, `photoForm.utils.ts` |
+| Test | `<name>.test.ts(x)` | `issues.api.test.ts` |
+| Package source | `packages/<pkg>/src/<topic>.ts` | `domain/src/roles.ts` |
+
+Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
+
 ## 8. Testing
 
 - Admin: Jest with jsdom (`admin/jest.config.js`, `admin/jest.setup.js`), tests in
@@ -193,6 +213,9 @@ mobile/app/**                  thin expo-router files
 
 ## 10. Rule history
 
+- 2026-12-04: roadmap v2 approved by the user (Node 24, redesign, Gemini-only AI, file-naming table
+  in section 7, UPPER-KEBAB-CASE doc names). The `is_internal` rule now names citizens, not mobile,
+  because workers post internal notes from the worker app.
 - 2026-12-04: rule 10 (every branch updates the README files), from the user. The root, admin and
   mobile READMEs were rewritten to match the code.
 - 2026-12-03: roadmap P1 tooling: npm workspaces with one lockfile, React 19.1.0 in both apps,

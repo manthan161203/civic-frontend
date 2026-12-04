@@ -14,7 +14,7 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 
 ## Run it locally
 
-You need Node.js 20.19.4 or newer (see `.nvmrc`), `make`, and the backend running on
+You need Node.js 24 (see `.nvmrc`), `make`, and the backend running on
 http://localhost:8000 (see its README). Use `npx expo`; never install a global `expo-cli`.
 
 ```bash
