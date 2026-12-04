@@ -142,7 +142,7 @@ with mass 1, so 700 / 0.9 gives damping 47.6. `packages/ui-tokens` exports both 
 
 | Moment | Admin (Next.js, Motion) | Mobile (Expo, Reanimated) |
 |---|---|---|
-| Route change | content fades in and rises 8 px, 300 ms, emphasized-decelerate; no exit | native stack push (`react-native-screens`); modals slide up |
+| Route change | React `<ViewTransition>`: content cross-fades and rises 8 px, 300 ms, emphasized-decelerate; shared elements (issue photo, title) morph between list and detail | native stack push (`react-native-screens`); modals slide up |
 | Dialog | scale 0.96 → 1 with fade, 200 ms in, 150 ms out (accelerate) | centred dialog, same values |
 | Sheet | side sheet for issue detail, spatial-default spring | bottom sheet (`@gorhom/bottom-sheet`), spatial-default spring; backdrop fades 300 ms |
 | Toast | bottom right, rises 8 px, 200 ms; 4 s; swipe away | top, slides 12 px, 200 ms; 4 s; swipe away |
@@ -275,8 +275,10 @@ ErrorState with retry, unless noted.
 - Libraries (npm, 2026-12-04):
   - Admin: `motion` (import from `motion/react`), `@base-ui/react`, `sonner`, `cmdk`, `maplibre-gl` + `react-map-gl`.
   - Mobile: `@shopify/flash-list` v2, `@gorhom/bottom-sheet` v5, `expo-image`, `react-native-reanimated` 4.
-- Page transitions use Motion. Next 16 marks `experimental.viewTransition` "not for production",
-  so the View Transition API waits until Next documents it as stable.
+- Route transitions use React's `<ViewTransition>` (stable in React 19.3; Next 16.3 removed the
+  `experimental.viewTransition` flag and supports it in the App Router without configuration).
+  Its CSS honours `prefers-reduced-motion`, and browser Back/Forward does not animate (React skips
+  `popstate` navigations). Motion handles motion inside a page.
 - Order: tokens package → admin foundations → mobile foundations → each screen in the PR that
   migrates its domain (`docs/PRODUCTION-READINESS.md`, P4).
 - Done means:
@@ -295,4 +297,5 @@ ErrorState with retry, unless noted.
   `StandardMotionTokens.kt`, `ExpressiveMotionTokens.kt`
 - Reduced motion: web.dev/articles/prefers-reduced-motion
 - Linear UI redesign (28 March 2024): linear.app/now/how-we-redesigned-the-linear-ui
-- Next.js `viewTransition` config: `next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/viewTransition.md`
+- Next.js view transitions guide (16.5): `next/dist/docs/app/guides/view-transitions.md`; flag removal in
+  `next/dist/docs/app/guides/upgrading/version-16.md`

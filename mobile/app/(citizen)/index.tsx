@@ -119,7 +119,7 @@ export default function HomeScreen() {
             />
           )
         }
-        ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={Colors.citizen} /> : null}
+        ListFooterComponent={feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={Colors.citizen} /> : undefined}
         // Clears the buttons and the home indicator.
         contentContainerStyle={{ paddingBottom: 96 + insets.bottom, flexGrow: 1 }}
         keyboardShouldPersistTaps="handled"

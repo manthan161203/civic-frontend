@@ -6,8 +6,8 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 
 | Folder | What it is | Stack |
 |---|---|---|
-| [admin/](admin/README.md) | Web console for admins | Next.js 16, React 19.2, TanStack Query, zustand, Tailwind v4, Jest |
-| [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 56, expo-router, React Native 0.85, zustand |
+| [admin/](admin/README.md) | Web console for admins | Next.js 16.5, React 19.3, TanStack Query, zustand, Tailwind v4, Jest |
+| [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 58, expo-router, React Native 0.88, zustand |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP client both apps build from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, checks and location-tree helpers both apps share | TypeScript |
 | `packages/api-types/` | `@civic/api-types`: types and a role map generated from the backend | openapi-typescript |
@@ -35,9 +35,9 @@ make run-mobile                      # Expo Go on a phone on the same Wi-Fi
 | `make api-types` | Regenerate `packages/api-types` after a backend API change |
 
 Dependencies live in one root `package-lock.json`. Both apps pin React to exactly the version the
-Expo SDK needs (19.2.3 for SDK 56); upgrade React only together with Expo. Expo Go for SDK 56 is
-not in the app stores: on Android install it from `npx expo start` (press `a`), on iOS use
-TestFlight or `eas go`.
+Expo SDK needs (19.3.0 for SDK 58); upgrade React only together with Expo. If the Expo Go in the
+app store does not match SDK 58 yet, install it from `npx expo start` on Android (press `a`), and
+through TestFlight or `eas go` on iOS.
 
 ## How the code fits together
 
@@ -64,6 +64,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #23 | `build/expo-sdk-58` | Expo SDK 56 → 58 (React Native 0.88), React 19.3.0 in both apps, Next 16.5; view transitions need no flag |
 | #22 | `build/expo-sdk-56` | Expo SDK 54 → 56 (React Native 0.85, React 19.2.3 in both apps); icons on `@react-native-vector-icons`; `expo-av` removed |
 | #21 | `docs/design-system` | Design brief: direction Civic Clear chosen; tokens, motion rules, components and every screen's states in `docs/DESIGN-SYSTEM.md` |
 | #20 | `refactor/file-names-moved-domains` | Feature files named by role (`<domain>.api.ts`, `locations.queries.ts`, `*.styles.ts`, `*.utils.ts`); renames only |
