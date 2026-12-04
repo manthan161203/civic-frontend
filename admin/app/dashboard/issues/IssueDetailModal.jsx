@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { formatDateTime, getIssueTypeLabel } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 import Modal from '@/components/ui/Modal';
@@ -11,7 +11,7 @@ import { StatusBadge } from '@/components/ui/Badge';
 /**
  * Read-only detail for one issue.
  *
- * The map is unchanged — `@vis.gl/react-google-maps` `<Map>` is already a
+ * The map is the shared MapLibre `<CivicMap>`, already a
  * component and simply moved inside the `<Modal>` shell. Worth knowing it now
  * renders inside a portal, which is why the container has an explicit height:
  * the Maps SDK measures its parent, and a parent with no height produces a
@@ -85,20 +85,16 @@ export default function IssueDetailModal({ open, issue, workerName, onClose }) {
         )}
 
         {issue.latitude != null && issue.longitude != null && (
-          // Explicit height: the Maps SDK measures its container, and a portal'd
-          // parent with auto height renders a blank grey box.
+          // Explicit height: the map measures its container, and a portal'd
+          // parent with auto height renders a blank box.
           <div className="overflow-hidden rounded-card border border-border" style={{ height: 190 }}>
-            <Map
+            <CivicMap
               defaultCenter={{ lat: issue.latitude, lng: issue.longitude }}
               defaultZoom={15}
-              mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-              gestureHandling="cooperative"
-              disableDefaultUI
-              zoomControl
-              style={{ width: '100%', height: '100%' }}
+              showControls={false}
             >
-              <AdvancedMarker position={{ lat: issue.latitude, lng: issue.longitude }} />
-            </Map>
+              <MapMarker position={{ lat: issue.latitude, lng: issue.longitude }} />
+            </CivicMap>
           </div>
         )}
 

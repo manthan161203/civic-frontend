@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { Map, useMap, AdvancedMarker, InfoWindow } from '@vis.gl/react-google-maps';
+import { ISSUE_TYPES, getIssueTypeLabel } from '@civic/domain';
+import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
+import { issueTypeColor, statusColor } from '@/lib/chartColors';
 import { adminApi } from '../../../src/api/index';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
@@ -8,32 +10,7 @@ import { useUiStore } from '../../../src/store/uiStore';
 import Spinner from '@/components/ui/Spinner';
 import SvgIcon from '@/components/ui/SvgIcon';
 
-const TYPE_COLORS = {
-  roads: '#ef4444',
-  water: '#3b82f6',
-  electricity: '#f59e0b',
-  sanitation: '#10b981',
-  parks: '#8b5cf6',
-  garbage: '#f97316',
-  other: '#6b7280',
-};
-
-const TYPE_LABELS = {
-  roads: 'Roads',
-  water: 'Water',
-  electricity: 'Electricity',
-  sanitation: 'Sanitation',
-  parks: 'Parks',
-  garbage: 'Garbage',
-  other: 'Other',
-};
-
-const STATUS_COLORS = {
-  open: '#ef4444',
-  in_progress: '#f59e0b',
-  resolved: '#10b981',
-  escalated: '#7c3aed',
-};
+const USER_LOCATION_ZOOM = 13;
 
 // ── Issue markers layer ────────────────────────────────────────────────────────
 function IssueMarkers({ points }) {
@@ -45,11 +22,10 @@ function IssueMarkers({ points }) {
         // SOS issues: flashing red star
         if (p.is_sos) {
           return (
-            <AdvancedMarker
+            <MapMarker
               key={`sos-${i}`}
               position={{ lat: p.lat, lng: p.lng }}
               onClick={() => setSelected(selected?.id === p.id ? null : p)}
-              zIndex={10}
             >
               <div style={{
                 width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -65,36 +41,34 @@ function IssueMarkers({ points }) {
                   50% { transform: scale(1.2); filter: drop-shadow(0 0 8px rgba(255, 0, 0, 1)); }
                 }
               `}</style>
-            </AdvancedMarker>
+            </MapMarker>
           );
         }
 
         // Regular issues: colored circles
-        const color = TYPE_COLORS[p.issue_type] || TYPE_COLORS.other;
+        const color = issueTypeColor(p.issue_type);
         const size = p.weight === 3 ? 20 : p.weight === 2 ? 15 : 11;
         return (
-          <AdvancedMarker
+          <MapMarker
             key={`issue-${i}`}
             position={{ lat: p.lat, lng: p.lng }}
             onClick={() => setSelected(selected?.id === p.id ? null : p)}
-            zIndex={p.weight === 3 ? 3 : p.weight === 2 ? 2 : 1}
           >
             <div style={{
               width: size, height: size, borderRadius: '50%',
               backgroundColor: color,
-              border: '2.5px solid #fff',
+              border: '2.5px solid var(--color-surface)',
               boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
               cursor: 'pointer',
               transition: 'transform 0.15s',
             }} />
-          </AdvancedMarker>
+          </MapMarker>
         );
       })}
       {selected && (
-        <InfoWindow
+        <MapPopup
           position={{ lat: selected.lat, lng: selected.lng }}
-          onCloseClick={() => setSelected(null)}
-          pixelOffset={[0, -12]}
+          onClose={() => setSelected(null)}
         >
           <div style={{ minWidth: 180, maxWidth: 220, padding: '2px 4px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, justifyContent: 'space-between' }}>
@@ -106,11 +80,11 @@ function IssueMarkers({ points }) {
                 ) : (
                   <span style={{
                     width: 10, height: 10, borderRadius: '50%', flexShrink: 0,
-                    backgroundColor: TYPE_COLORS[selected.issue_type] || TYPE_COLORS.other,
+                    backgroundColor: issueTypeColor(selected.issue_type),
                   }} />
                 )}
                 <span style={{ fontWeight: 700, fontSize: 13, color: '#111827' }}>
-                  {TYPE_LABELS[selected.issue_type] || selected.issue_type}
+                  {getIssueTypeLabel(selected.issue_type)}
                 </span>
               </div>
               {selected.is_sos && (
@@ -130,7 +104,7 @@ function IssueMarkers({ points }) {
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px', fontSize: 11, marginBottom: 4 }}>
               <span style={{
                 padding: '1px 7px', borderRadius: 99,
-                backgroundColor: STATUS_COLORS[selected.status] || '#6b7280',
+                backgroundColor: statusColor(selected.status),
                 color: '#fff', fontWeight: 600, textTransform: 'capitalize',
               }}>
                 {(selected.status || 'open').replace('_', ' ')}
@@ -161,7 +135,7 @@ function IssueMarkers({ points }) {
               </p>
             )}
           </div>
-        </InfoWindow>
+        </MapPopup>
       )}
     </>
   );
@@ -176,11 +150,10 @@ function WorkerMarkers({ workers }) {
       {workers.map((w, i) => {
         const initials = (w.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
         return (
-          <AdvancedMarker
+          <MapMarker
             key={w.id != null ? `worker-${w.id}` : `worker-idx-${i}`}
             position={{ lat: w.latitude, lng: w.longitude }}
             onClick={() => setSelected(selected?.id === w.id ? null : w)}
-            zIndex={w.is_online ? 2 : 1}
           >
             <div style={{
               width: 32, height: 32, borderRadius: '50%',
@@ -202,13 +175,13 @@ function WorkerMarkers({ workers }) {
                 }} />
               )}
             </div>
-          </AdvancedMarker>
+          </MapMarker>
         );
       })}
       {selected && (
-        <InfoWindow
+        <MapPopup
           position={{ lat: selected.latitude, lng: selected.longitude }}
-          onCloseClick={() => setSelected(null)}
+          onClose={() => setSelected(null)}
           pixelOffset={[0, -18]}
         >
           <div style={{ minWidth: 180, padding: '2px 4px' }}>
@@ -258,7 +231,7 @@ function WorkerMarkers({ workers }) {
               )}
             </div>
           </div>
-        </InfoWindow>
+        </MapPopup>
       )}
     </>
   );
@@ -266,11 +239,11 @@ function WorkerMarkers({ workers }) {
 
 // ── Pan to user location ───────────────────────────────────────────────────────
 function PanToUser({ trigger }) {
-  const map = useMap();
+  const map = useCivicMap();
   useEffect(() => {
-    if (!map || !navigator?.geolocation) return;
+    if (!map.isReady || !trigger || !navigator?.geolocation) return;
     navigator.geolocation.getCurrentPosition(
-      (pos) => { map.panTo({ lat: pos.coords.latitude, lng: pos.coords.longitude }); map.setZoom(13); },
+      (pos) => map.panTo({ lat: pos.coords.latitude, lng: pos.coords.longitude }, USER_LOCATION_ZOOM),
       () => {},
       { timeout: 8000, maximumAge: 30000 },
     );
@@ -280,16 +253,14 @@ function PanToUser({ trigger }) {
 
 // ── Fit bounds on first load only ─────────────────────────────────────────────
 function FitBoundsOnce({ positions, viewKey }) {
-  const map = useMap();
+  const map = useCivicMap();
   const fittedKey = useRef(null);
 
   useEffect(() => {
-    if (!map || !positions.length) return;
+    if (!map.isReady || !positions.length) return;
     if (fittedKey.current === viewKey) return; // don't refit when filter changes
     fittedKey.current = viewKey;
-    const bounds = new google.maps.LatLngBounds();
-    positions.forEach((p) => bounds.extend(p));
-    map.fitBounds(bounds, { top: 60, right: 60, bottom: 60, left: 60 });
+    map.fitToPoints(positions, 60);
   }, [map, positions, viewKey]);
 
   return null;
@@ -480,7 +451,7 @@ export default function MapPage() {
               className="border border-border rounded-lg px-3 py-1.5 text-xs outline-none focus:border-primary bg-surface"
             >
               <option value="">All issue types</option>
-              {Object.entries(TYPE_LABELS).map(([k, v]) => (
+              {ISSUE_TYPES.map((type) => [type, getIssueTypeLabel(type)]).map(([k, v]) => (
                 <option key={k} value={k}>{v}</option>
               ))}
             </select>
@@ -596,20 +567,13 @@ export default function MapPage() {
 
       {/* Map */}
       <div style={{ flex: 1, position: 'relative', minHeight: 0 }} className="rounded-xl overflow-hidden shadow-sm border border-divider">
-        <Map
-          defaultCenter={{ lat: 22.2587, lng: 71.1924 }}
-          defaultZoom={7}
-          mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-          gestureHandling="greedy"
-          disableDefaultUI={false}
-          style={{ width: '100%', height: '100%' }}
-        >
+        <CivicMap defaultCenter={{ lat: 22.2587, lng: 71.1924 }} defaultZoom={7}>
           {view === 'issues' && <IssueMarkers points={issuePoints} />}
           {view === 'workers' && <WorkerMarkers workers={workerPoints} />}
           {view === 'timemachine' && <IssueMarkers points={tmCurrentPoints} />}
           <FitBoundsOnce positions={positions} viewKey={view} />
           <PanToUser trigger={locateTrigger} />
-        </Map>
+        </CivicMap>
 
         {/* Floating My Location button */}
         <button
@@ -632,9 +596,9 @@ export default function MapPage() {
             <>
               <div className="font-bold text-ink-muted mb-2 uppercase tracking-wide" style={{ fontSize: 10 }}>Issue Types</div>
               <div className="space-y-1">
-                {Object.entries(TYPE_LABELS).map(([k, v]) => (
+                {ISSUE_TYPES.map((type) => [type, getIssueTypeLabel(type)]).map(([k, v]) => (
                   <div key={k} className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: TYPE_COLORS[k] }} />
+                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: issueTypeColor(k) }} />
                     <span className="text-ink-muted">{v}</span>
                   </div>
                 ))}

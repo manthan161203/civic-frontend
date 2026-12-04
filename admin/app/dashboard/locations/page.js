@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Map, AdvancedMarker, useMap } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker, useCivicMap } from '@/components/map/CivicMap';
 import { useQueryClient } from '@tanstack/react-query';
 import { qk } from '@/api/queryKeys';
 import { locationsApi } from '@/features/locations/locations.api';
@@ -13,66 +13,37 @@ import { logger } from '../../../src/lib/logger';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import Spinner from '@/components/ui/Spinner';
 
-// ── Ward Map Picker (Google Maps) ────────────────────────────────────────────
+// ── Ward Map Picker (MapLibre) ───────────────────────────────────────────────
 // Defined outside LocationsPage so React never unmounts it during re-renders.
 
-function DraggableMarker({ position, onDragEnd }) {
-  return (
-    <AdvancedMarker position={position} draggable onDragEnd={onDragEnd} />
-  );
-}
-
-function ClickHandler({ onSetLat, onSetLon, onManualSet }) {
-  const map = useMap();
-  useEffect(() => {
-    if (!map) return;
-    const listener = map.addListener('click', (e) => {
-      onSetLat(e.latLng.lat());
-      onSetLon(e.latLng.lng());
-      onManualSet?.();
-    });
-    return () => listener.remove();
-  }, [map, onSetLat, onSetLon, onManualSet]);
-  return null;
-}
+const GUJARAT_CENTER = { lat: 22.2587, lng: 71.1924 };
+const PIN_ZOOM = 14;
 
 function PanToCoords({ lat, lon }) {
-  const map = useMap();
+  const map = useCivicMap();
   useEffect(() => {
-    if (!map || lat == null || lon == null) return;
-    map.panTo({ lat, lng: lon });
-    if (map.getZoom() < 12) map.setZoom(14);
+    if (!map.isReady || lat == null || lon == null) return;
+    map.panTo({ lat, lng: lon }, PIN_ZOOM);
   }, [map, lat, lon]);
   return null;
 }
 
 function WardMapPicker({ lat, lon, onSetLat, onSetLon, onManualSet, fallbackCenter }) {
   const hasCoords = lat != null && lon != null;
-  const defaultC = hasCoords ? { lat, lng: lon } : (fallbackCenter || { lat: 22.2587, lng: 71.1924 });
-  const defaultZ = hasCoords ? 14 : fallbackCenter ? 11 : 8;
-  const handleDragEnd = useCallback((e) => {
-    onSetLat(e.latLng.lat());
-    onSetLon(e.latLng.lng());
+  const defaultCenter = hasCoords ? { lat, lng: lon } : (fallbackCenter || GUJARAT_CENTER);
+  const defaultZoom = hasCoords ? PIN_ZOOM : fallbackCenter ? 11 : 8;
+  const placePin = useCallback((position) => {
+    onSetLat(position.lat);
+    onSetLon(position.lng);
     onManualSet?.();
   }, [onSetLat, onSetLon, onManualSet]);
 
   return (
     <div style={{ height: '220px', width: '100%', borderRadius: '8px', overflow: 'hidden' }}>
-      <Map
-        defaultCenter={defaultC}
-        defaultZoom={defaultZ}
-        mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-        gestureHandling="greedy"
-        disableDefaultUI
-        zoomControl
-        style={{ width: '100%', height: '100%' }}
-      >
-        {hasCoords && (
-          <DraggableMarker position={{ lat, lng: lon }} onDragEnd={handleDragEnd} />
-        )}
-        <ClickHandler onSetLat={onSetLat} onSetLon={onSetLon} onManualSet={onManualSet} />
+      <CivicMap defaultCenter={defaultCenter} defaultZoom={defaultZoom} onClick={placePin}>
+        {hasCoords && <MapMarker position={{ lat, lng: lon }} draggable onDragEnd={placePin} />}
         <PanToCoords lat={lat} lon={lon} />
-      </Map>
+      </CivicMap>
     </div>
   );
 }
@@ -142,27 +113,8 @@ export default function LocationsPage() {
     setGeoStatus(centroid_lat != null ? 'success' : null);
   };
 
-  // Gujarat bounding box — hard geographic filter so Photon returns only local results
-  // even for short prefixes like "Kut" (Kutch) that would otherwise return non-India places.
-  const GUJARAT_BBOX = '68.1,20.1,74.5,24.7'; // min_lon,min_lat,max_lon,max_lat
-
-  // Photon (Komoot) fetch helper — Elasticsearch-backed, designed for prefix autocomplete
-  // Pass bbox to get Gujarat-scoped results; omit to use lat/lon soft bias (geocoding only)
-  const photonFetch = async (q, biasLat, biasLon, limit = 10, bbox = null) => {
-    const params = new URLSearchParams({ q, limit, lang: 'en' });
-    if (bbox) {
-      params.set('bbox', bbox);
-    } else {
-      params.set('lat', biasLat);
-      params.set('lon', biasLon);
-    }
-    const res = await fetch(`https://photon.komoot.io/api/?${params}`);
-    const geoJson = await res.json();
-    return (geoJson.features || []).filter(
-      (f) => f.properties?.country === 'India'
-    );
-  };
-
+  // Looks the name up through the backend's cached geocoder. Run on request ("Find on map"),
+  // never as the admin types: Nominatim's policy forbids autocomplete.
   const geocodeLocation = async () => {
     if (geocodingRef.current) return;
     const type = adding?.type || editing?.type;
@@ -171,17 +123,10 @@ export default function LocationsPage() {
     geocodingRef.current = true;
     setGeoStatus('fetching');
     try {
-      // Bias toward parent location if available, else Gujarat center
-      const biasLat = adding?.parentLat ?? editing?.centroid_lat ?? 22.2587;
-      const biasLon = adding?.parentLon ?? editing?.centroid_lon ?? 72.1;
-      const features = await photonFetch(name, biasLat, biasLon, 5);
-      const match = features.find(
-        (f) => (f.properties.name || '').toLowerCase().startsWith(name.toLowerCase())
-      ) || features[0];
+      const [match] = await locationsApi.geocode(`${name}, Gujarat, India`);
       if (match) {
-        const [lon, lat] = match.geometry.coordinates;
-        setWardLat(lat);
-        setWardLon(lon);
+        setWardLat(match.latitude);
+        setWardLon(match.longitude);
         setGeoStatus('success');
       } else {
         setGeoStatus('failed');
@@ -190,67 +135,28 @@ export default function LocationsPage() {
       // The banner already tells the user; this is so a systematic geocoding
       // outage is visible to whoever runs the service rather than looking like
       // a run of unlucky addresses.
-      logger.warn('Locations', 'Reverse geocode failed', e);
+      logger.warn('Locations', 'Geocoding failed', e);
       setGeoStatus('failed');
     } finally {
       geocodingRef.current = false;
     }
   };
 
-  // Debounced auto-geocode when name changes (only when no coords yet)
-  useEffect(() => {
-    if (!adding && !editing) return;
-    if (geoStatus === 'fetching' || geoStatus === 'success') return;
-    if (newName.trim().length < 2) return;
-    const t = setTimeout(geocodeLocation, 800);
-    return () => clearTimeout(t);
-  }, [newName]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Debounced suggestions (DB first + Photon prefix autocomplete with location bias)
+  // Debounced suggestions from the locations already in the database.
   useEffect(() => {
     const ctx = adding || editing;
     if (!ctx || newName.trim().length < 2) { setSuggestions([]); setShowSuggestions(false); return; }
     const type = ctx.type;
     const districtId = adding ? (type === 'taluka' ? adding.parentId : null) : null;
     const talukaId = adding ? (type === 'ward' ? adding.parentId : null) : null;
-    // Bias to parent location so nearby results are ranked first
-    const biasLat = adding?.parentLat ?? 22.3072;
-    const biasLon = adding?.parentLon ?? 72.1;
     let cancelled = false;
     const t = setTimeout(async () => {
-      // Fire DB and Photon in parallel — use Gujarat bbox so Photon returns local
-      // results even for short prefixes like "Kut" (Kutch)
-      const [dbRes, photonFeatures] = await Promise.all([
-        locationsApi
-          .suggest({ searchText: newName.trim(), level: type, districtId, talukaId })
-          .catch(() => []),
-        photonFetch(newName.trim(), biasLat, biasLon, 12, GUJARAT_BBOX).catch(() => []),
-      ]);
+      const matches = await locationsApi
+        .suggest({ searchText: newName.trim(), level: type, districtId, talukaId })
+        .catch(() => []);
       if (cancelled) return;
-      const seen = new Set(dbRes.map((r) => r.name.toLowerCase()));
-      const photonResults = [];
-      for (const f of photonFeatures) {
-        const p = f.properties;
-        const rname = (p.name || '').trim();
-        if (!rname) continue;
-        // Enforce prefix match against what the user actually typed
-        if (!rname.toLowerCase().startsWith(newName.trim().toLowerCase())) continue;
-        const key = rname.toLowerCase();
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const [lon, lat] = f.geometry.coordinates;
-        const pathParts = [p.city, p.county, p.state].filter((x) => x && x !== rname);
-        photonResults.push({
-          id: `ph-${p.osm_id}`,
-          name: rname,
-          path: pathParts.slice(0, 3).join(', '),
-          centroid_lat: lat,
-          centroid_lon: lon,
-        });
-      }
-      const merged = [...dbRes, ...photonResults];
-      setSuggestions(merged);
-      setShowSuggestions(merged.length > 0);
+      setSuggestions(matches);
+      setShowSuggestions(matches.length > 0);
     }, 400);
     return () => { cancelled = true; clearTimeout(t); };
   }, [newName, adding, editing]);
@@ -377,7 +283,19 @@ export default function LocationsPage() {
         </button>
       </div>
     );
-    return <div className="text-xs text-ink-subtle">Enter {locType} name above to auto-fetch location</div>;
+    return (
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-ink-subtle">Enter the {locType} name, then find it on the map</span>
+        <button
+          type="button"
+          onClick={geocodeLocation}
+          disabled={!newName.trim()}
+          className="text-xs text-primary underline hover:text-primary-strong disabled:text-ink-subtle disabled:no-underline"
+        >
+          Find on map
+        </button>
+      </div>
+    );
   };
 
   // ── Ward location section (inlined in both modals) ─────────────────────────

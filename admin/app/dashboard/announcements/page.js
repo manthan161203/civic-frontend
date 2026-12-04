@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { Map, AdvancedMarker } from '@vis.gl/react-google-maps';
+import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { adminApi } from '../../../src/api/index';
 import { useLocationCascade } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
@@ -217,20 +217,9 @@ function CreateModal({ onClose, onCreated }) {
             {attachLocation && (
               <div className="mt-3 space-y-2">
                 <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--color-border)' }}>
-                  <Map
-                    defaultCenter={pin}
-                    defaultZoom={12}
-                    mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-                    onClick={(e) => {
-                      const latLng = e.detail?.latLng;
-                      if (latLng) setPin({ lat: latLng.lat, lng: latLng.lng });
-                    }}
-                    style={{ width: '100%', height: '100%' }}
-                    gestureHandling="greedy"
-                    disableDefaultUI
-                  >
-                    <AdvancedMarker position={pin} />
-                  </Map>
+                  <CivicMap defaultCenter={pin} defaultZoom={12} onClick={setPin} showControls={false}>
+                    <MapMarker position={pin} />
+                  </CivicMap>
                 </div>
                 <div className="flex gap-2">
                   <div className="flex-1">
@@ -482,20 +471,9 @@ function EditModal({ announcement, onClose, onSaved }) {
             {attachLocation && (
               <div className="mt-3 space-y-2">
                 <div style={{ height: 220, borderRadius: 12, overflow: 'hidden', border: '1px solid var(--color-border)' }}>
-                  <Map
-                    defaultCenter={pin}
-                    defaultZoom={12}
-                    mapId={process.env.NEXT_PUBLIC_GOOGLE_MAPS_ID}
-                    onClick={(e) => {
-                      const latLng = e.detail?.latLng;
-                      if (latLng) setPin({ lat: latLng.lat, lng: latLng.lng });
-                    }}
-                    style={{ width: '100%', height: '100%' }}
-                    gestureHandling="greedy"
-                    disableDefaultUI
-                  >
-                    <AdvancedMarker position={pin} />
-                  </Map>
+                  <CivicMap defaultCenter={pin} defaultZoom={12} onClick={setPin} showControls={false}>
+                    <MapMarker position={pin} />
+                  </CivicMap>
                 </div>
                 <div className="flex gap-2">
                   <div className="flex-1">
