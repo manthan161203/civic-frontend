@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
-import type { SurveyCreate } from '@civic/api-types';
+import type { SurveyCreateRequest } from '@civic/api-types';
 
 import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
 
@@ -13,7 +13,7 @@ interface SurveyModalProps {
   isVisible: boolean;
   onClose: () => void;
   /** Resolves true when the survey was saved. */
-  onSubmit: (survey: SurveyCreate) => Promise<boolean>;
+  onSubmit: (survey: SurveyCreateRequest) => Promise<boolean>;
 }
 
 export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModalProps) {

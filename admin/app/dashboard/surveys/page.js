@@ -1,9 +1,9 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { surveysApi } from '@/features/surveys/surveys.api';
 import { formatDate } from '@civic/domain';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -25,13 +25,11 @@ import { resolveTone } from '@/components/ui/statusTones';
  *
  * Two defects fixed here, one of them the reason this screen was on the list.
  *
- * **It rendered every row.** `GET /admin/surveys/stats` returns `all_surveys` —
- * genuinely all of them for the window, with no server-side paging available —
- * and the table mapped straight over the array. At 50 responses nobody notices;
- * at 5,000 the tab takes seconds to paint and scrolling is unusable. Paging is
- * now client-side, which is the honest match for an endpoint that hands over
- * the whole set in one payload. (The payload itself is still unbounded. That is
- * a backend change, noted below rather than papered over here.)
+ * **It rendered every row.** The legacy stats returned every survey in the
+ * window, with the citizen's id, and the table mapped over all of them. The
+ * totals now come from `GET /api/v1/admin/surveys/stats`, and the table pages,
+ * filters and searches on the server (`GET /api/v1/admin/surveys`), which never
+ * names the citizen.
  *
  * **It dropped load failures on the floor** — `.catch(() => {})` — so a 500
  * rendered "Failed to load survey data" with no way to retry and no idea why.
@@ -106,30 +104,31 @@ export default function SurveysPage() {
 
   const statsQuery = useQuery({
     queryKey: ['admin', 'surveys', 'stats', days],
-    queryFn: ({ signal }) => adminApi.getSurveyStats(days, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => surveysApi.getStats(days, { signal }),
   });
 
   const stats = statsQuery.data;
   const total = stats?.total_responses ?? 0;
-  const allSurveys = useMemo(() => stats?.all_surveys ?? [], [stats]);
-
-  const filtered = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return allSurveys.filter((s) => {
-      if (speed && String(s.speed_rating) !== speed) return false;
-      if (resolved === 'yes' && !s.fully_resolved) return false;
-      if (resolved === 'no' && s.fully_resolved) return false;
-      if (needle) {
-        const haystack = `${s.feedback ?? ''} ${s.issue_id ?? ''}`.toLowerCase();
-        if (!haystack.includes(needle)) return false;
-      }
-      return true;
-    });
-  }, [allSurveys, speed, resolved, search]);
-
   // Filtering shrinks the set, so page 7 can stop existing. `resetOn` is what
   // stops the table showing an empty page that reads as "no matches".
   const paged = usePagedList({ initialPageSize: 25, resetOn: [days, speed, resolved, search] });
+  const searchText = search.trim();
+  const listParams = {
+    days,
+    ...paged.params,
+    speed_rating: speed ? Number(speed) : undefined,
+    fully_resolved: resolved ? resolved === 'yes' : undefined,
+    q: searchText || undefined,
+  };
+  const listQuery = useQuery({
+    queryKey: ['admin', 'surveys', 'list', listParams],
+    queryFn: ({ signal }) => surveysApi.list(listParams, { signal }),
+    // The current page stays on screen while the next one loads.
+    placeholderData: keepPreviousData,
+    enabled: total > 0,
+  });
+  const rows = listQuery.data?.items ?? [];
+  const matchingCount = listQuery.data?.total ?? 0;
 
   const pct = (n) => (total > 0 ? Math.round(((n ?? 0) / total) * 100) : 0);
 
@@ -151,21 +150,18 @@ export default function SurveysPage() {
       {
         key: 'speed_rating',
         header: 'Speed',
-        sortable: true,
         width: '7rem',
         render: (s) => <StatusBadge kind="surveySpeed" value={String(s.speed_rating)} />,
       },
       {
         key: 'fully_resolved',
         header: 'Resolved',
-        sortable: true,
         width: '7rem',
         render: (s) => <StatusBadge kind="yesNo" value={s.fully_resolved ? 'yes' : 'no'} />,
       },
       {
         key: 'would_report_again',
         header: 'Would report again',
-        sortable: true,
         hideBelow: 'md',
         width: '11rem',
         render: (s) => <StatusBadge kind="yesNo" value={s.would_report_again ? 'yes' : 'no'} />,
@@ -187,7 +183,6 @@ export default function SurveysPage() {
       {
         key: 'created_at',
         header: 'Date',
-        sortable: true,
         align: 'right',
         hideBelow: 'md',
         width: '8rem',
@@ -238,11 +233,11 @@ export default function SurveysPage() {
             <Button
               size="sm"
               variant="secondary"
-              disabled={filtered.length === 0}
-              onClick={() => exportCsv(filtered, days)}
+              disabled={rows.length === 0}
+              onClick={() => exportCsv(rows, days)}
               leadingIcon={<SvgIcon name="download" size={13} />}
             >
-              Export {isFiltered ? `${filtered.length} rows` : 'CSV'}
+              Export {rows.length} rows
             </Button>
           </>
         }
@@ -358,7 +353,7 @@ export default function SurveysPage() {
               {isFiltered && (
                 <>
                   <Badge tone="info">
-                    {filtered.length.toLocaleString()} of {allSurveys.length.toLocaleString()}
+                    {matchingCount.toLocaleString()} of {total.toLocaleString()}
                   </Badge>
                   <Button variant="ghost" size="sm" onClick={clearFilters}>
                     Clear
@@ -369,16 +364,16 @@ export default function SurveysPage() {
 
             <Card flush>
               <DataTable
-                rows={filtered}
+                rows={rows}
                 columns={columns}
                 getRowId={(s) => s.id}
                 caption="Survey responses"
                 density="sm"
                 skeletonRows={8}
-                // The endpoint returns the complete set, so the table owns both
-                // the sort and the slice — see DataTable's note on `clientSide`.
-                sortMode="client"
-                pagination={{ ...paged.paginationProps(filtered.length), clientSide: true }}
+                loading={listQuery.isPending}
+                error={listQuery.error}
+                onRetry={listQuery.refetch}
+                pagination={paged.paginationProps(matchingCount)}
                 empty={
                   <EmptyState
                     size="sm"

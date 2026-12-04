@@ -841,15 +841,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Create Dispute
-         * @description Dispute the resolution of an issue.
-         *
-         *     Only the reporter can dispute, and only when the issue is resolved.
-         *     Creates a dispute record and notifies admins for review.
-         *
-         *     **Roles**: citizen, admin.
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/disputes */
         post: operations["create_dispute_issues__issue_id__dispute_post"];
         delete?: never;
         options?: never;
@@ -866,10 +858,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upload Dispute Photos
-         * @description Upload evidence photos for an active dispute.
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/disputes/photos */
         post: operations["upload_dispute_photos_issues__issue_id__dispute_photos_post"];
         delete?: never;
         options?: never;
@@ -884,13 +873,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Issue Disputes
-         * @description Get all disputes for an issue.
-         *
-         *     Citizens see disputes on their own issues, workers on issues assigned to
-         *     them, admins on issues inside their jurisdiction.
-         */
+        /** Legacy: use GET /api/v1/issues/{issue_id}/disputes */
         get: operations["get_issue_disputes_issues__issue_id__disputes_get"];
         put?: never;
         post?: never;
@@ -909,15 +892,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resolve Dispute
-         * @description Resolve a dispute (accept or reject).
-         *
-         *     If accepted, the issue stays reopened for reassignment.
-         *     If rejected, the issue is closed back.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use PATCH /api/v1/admin/disputes/{dispute_id} */
         post: operations["resolve_dispute_admin_disputes__dispute_id__resolve_post"];
         delete?: never;
         options?: never;
@@ -932,10 +907,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Disputes
-         * @description List disputes for admin review, scoped to the admin's jurisdiction.
-         */
+        /** Legacy: use GET /api/v1/admin/disputes */
         get: operations["list_disputes_admin_disputes_get"];
         put?: never;
         post?: never;
@@ -952,28 +924,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Survey
-         * @description Get the satisfaction survey for an issue (if submitted).
-         *
-         *     **Roles**: the citizen who reported the issue, the worker who resolved it,
-         *     and admins within whose jurisdiction the issue falls.
-         *
-         *     Surveys carry a numeric rating and free-text feedback about a named worker.
-         *     This endpoint had no ownership check at all — only ``get_current_user`` —
-         *     so any citizen who could guess or enumerate an issue UUID could read every
-         *     other citizen's rating and comments.
-         */
+        /** Legacy: use GET /api/v1/issues/{issue_id}/survey */
         get: operations["get_survey_issues__issue_id__survey_get"];
         put?: never;
-        /**
-         * Submit Survey
-         * @description Submit a post-resolution satisfaction survey.
-         *
-         *     Citizens can submit one survey per resolved issue they reported.
-         *
-         *     **Roles**: citizen, admin.
-         */
+        /** Legacy: use POST /api/v1/issues/{issue_id}/survey */
         post: operations["submit_survey_issues__issue_id__survey_post"];
         delete?: never;
         options?: never;
@@ -988,10 +942,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get My Surveys
-         * @description Get satisfaction surveys submitted by the current citizen.
-         */
+        /** Legacy: use GET /api/v1/me/surveys */
         get: operations["get_my_surveys_me_surveys_get"];
         put?: never;
         post?: never;
@@ -1009,10 +960,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Survey Stats
-         * @description Get aggregated satisfaction survey statistics with individual survey list.
-         *
-         *     **Roles**: any admin.
+         * Legacy: use GET /api/v1/admin/surveys/stats and /api/v1/admin/surveys
+         * @description The old shape, without the citizen's id on each survey, and the list capped.
          */
         get: operations["survey_stats_admin_surveys_stats_get"];
         put?: never;
@@ -1069,14 +1018,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Custom Issue Types
-         * @description List citizen-suggested custom issue types, sorted by popularity.
-         *
-         *     **Query Parameters**:
-         *     - status: 'pending', 'approved', or 'rejected' (None = all)
-         *     - approved_only: bool (legacy, use status='approved' instead)
-         *
-         *     **Roles**: any admin.
+         * Legacy: use GET /api/v1/admin/custom-issue-types
+         * @description ``status`` is approved or pending. Rejection is not tracked, so it is refused rather
+         *     than answered with the pending list.
          */
         get: operations["list_custom_issue_types_admin_custom_issue_types_get"];
         put?: never;
@@ -1096,12 +1040,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Approve Custom Issue Type
-         * @description Approve a custom issue type so it appears in suggestions.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/custom-issue-types/{type_id}/approve */
         post: operations["approve_custom_issue_type_admin_custom_issue_types__type_id__approve_post"];
         delete?: never;
         options?: never;
@@ -1116,10 +1055,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Approved Custom Types
-         * @description Get all approved custom issue types for citizens to choose from.
-         */
+        /** Legacy: use GET /api/v1/custom-issue-types */
         get: operations["get_approved_custom_types_issues_custom_types_get"];
         put?: never;
         post?: never;
@@ -4713,6 +4649,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/issues/{issue_id}/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's disputes: its reporter, its worker, or an admin in scope */
+        get: operations["list_issue_disputes_api_v1_issues__issue_id__disputes_get"];
+        put?: never;
+        /** Dispute a resolved issue you reported; it goes back to open */
+        post: operations["create_dispute_api_v1_issues__issue_id__disputes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/disputes/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add evidence photos to your open dispute on the issue */
+        post: operations["add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/issues/{issue_id}/survey": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's survey: its reporter, its worker, or an admin in scope */
+        get: operations["get_survey_api_v1_issues__issue_id__survey_get"];
+        put?: never;
+        /** Answer the satisfaction survey for a resolved issue you reported */
+        post: operations["submit_survey_api_v1_issues__issue_id__survey_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The surveys the caller answered, newest first */
+        get: operations["list_my_surveys_api_v1_me_surveys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/custom-issue-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approved custom issue types, most used first */
+        get: operations["list_approved_custom_types_api_v1_custom_issue_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/disputes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Disputes inside the admin's jurisdiction, newest first */
+        get: operations["list_disputes_api_v1_admin_disputes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/disputes/{dispute_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Start reviewing a dispute, or accept or reject it */
+        patch: operations["review_dispute_api_v1_admin_disputes__dispute_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/surveys/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Survey totals over the last `days` days */
+        get: operations["get_survey_stats_api_v1_admin_surveys_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/surveys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Survey answers from the last `days` days, newest first, without who wrote them */
+        get: operations["list_surveys_api_v1_admin_surveys_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-issue-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Custom issue types, most used first; filter by approval */
+        get: operations["list_custom_types_api_v1_admin_custom_issue_types_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-issue-types/{type_id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a custom issue type for every citizen (state admin only) */
+        post: operations["approve_custom_type_api_v1_admin_custom_issue_types__type_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4903,6 +5028,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[CustomIssueTypeResponse] */
+        ApiResponse_CustomIssueTypeResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["CustomIssueTypeResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[DisputeResponse] */
+        ApiResponse_DisputeResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["DisputeResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[DistrictResponse] */
         ApiResponse_DistrictResponse_: {
             /**
@@ -5030,6 +5191,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[DisputeResponse]] */
+        ApiResponse_PageResponse_DisputeResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_DisputeResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[IssueResponse]] */
         ApiResponse_PageResponse_IssueResponse__: {
             /**
@@ -5038,6 +5217,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PageResponse_IssueResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[SurveyResponse]] */
+        ApiResponse_PageResponse_SurveyResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_SurveyResponse_"] | null;
             /**
              * Message
              * @default
@@ -5092,6 +5289,42 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["SlaDashboardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SurveyResponse] */
+        ApiResponse_SurveyResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SurveyResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SurveyStatsResponse] */
+        ApiResponse_SurveyStatsResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SurveyStatsResponse"] | null;
             /**
              * Message
              * @default
@@ -5275,6 +5508,44 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[CustomIssueTypeResponse]] */
+        ApiResponse_list_CustomIssueTypeResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["CustomIssueTypeResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[DisputeResponse]] */
+        ApiResponse_list_DisputeResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["DisputeResponse"][] | null;
             /**
              * Message
              * @default
@@ -5532,6 +5803,11 @@ export interface components {
             icon: string;
             /** Earned At */
             earned_at: string;
+        };
+        /** Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post */
+        Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post: {
+            /** Photos */
+            photos: string[];
         };
         /** Body_add_photos_api_v1_issues__issue_id__photos_post */
         Body_add_photos_api_v1_issues__issue_id__photos_post: {
@@ -6056,11 +6332,11 @@ export interface components {
          * @enum {string}
          */
         DepartmentEnum: "water" | "roads" | "electricity" | "sanitation" | "parks" | "other";
-        /** DisputeCreate */
-        DisputeCreate: {
+        /** DisputeCreateRequest */
+        DisputeCreateRequest: {
             /**
              * Reason
-             * @description Why you believe the issue was not properly resolved
+             * @description Why the issue is not properly resolved
              */
             reason: string;
         };
@@ -6068,9 +6344,9 @@ export interface components {
         DisputeResolve: {
             /**
              * Outcome
-             * @description accepted | rejected
+             * @enum {string}
              */
-            outcome: string;
+            outcome: "accepted" | "rejected";
             /** Admin Notes */
             admin_notes?: string | null;
         };
@@ -6095,8 +6371,7 @@ export interface components {
             reason: string;
             /** Photos */
             photos: string[];
-            /** Status */
-            status: string;
+            status: components["schemas"]["DisputeStatus"];
             /** Admin Notes */
             admin_notes?: string | null;
             /**
@@ -6110,6 +6385,25 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * DisputeReviewRequest
+         * @description An admin's step on a dispute: start reviewing it, or decide it.
+         */
+        DisputeReviewRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "under_review" | "accepted" | "rejected";
+            /** Admin Notes */
+            admin_notes?: string | null;
+        };
+        /**
+         * DisputeStatus
+         * @description Postgres ``dispute_status``: open → under_review → accepted or rejected.
+         * @enum {string}
+         */
+        DisputeStatus: "open" | "under_review" | "accepted" | "rejected";
         /** DistrictCreateRequest */
         DistrictCreateRequest: {
             /** Name */
@@ -7481,10 +7775,32 @@ export interface components {
              */
             created_at: string;
         };
+        /** PageResponse[DisputeResponse] */
+        PageResponse_DisputeResponse_: {
+            /** Items */
+            items: components["schemas"]["DisputeResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[IssueResponse] */
         PageResponse_IssueResponse_: {
             /** Items */
             items: components["schemas"]["IssueResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[SurveyResponse] */
+        PageResponse_SurveyResponse_: {
+            /** Items */
+            items: components["schemas"]["SurveyResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -7852,8 +8168,8 @@ export interface components {
              */
             ward_id: string;
         };
-        /** SurveyCreate */
-        SurveyCreate: {
+        /** SurveyCreateRequest */
+        SurveyCreateRequest: {
             /**
              * Fully Resolved
              * @description Was the issue fully resolved?
@@ -7861,7 +8177,7 @@ export interface components {
             fully_resolved: boolean;
             /**
              * Speed Rating
-             * @description 1=too_slow, 2=acceptable, 3=fast
+             * @description 1 too slow, 2 acceptable, 3 fast
              */
             speed_rating: number;
             /**
@@ -7869,13 +8185,13 @@ export interface components {
              * @description Would you report again?
              */
             would_report_again: boolean;
-            /**
-             * Feedback
-             * @description Optional free-text feedback
-             */
+            /** Feedback */
             feedback?: string | null;
         };
-        /** SurveyResponse */
+        /**
+         * SurveyResponse
+         * @description A survey, without the citizen who wrote it.
+         */
         SurveyResponse: {
             /**
              * Id
@@ -7900,6 +8216,26 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * SurveyStatsResponse
+         * @description Survey totals over a period, inside the admin's jurisdiction.
+         */
+        SurveyStatsResponse: {
+            /** Period Days */
+            period_days: number;
+            /** Total Responses */
+            total_responses: number;
+            /** Fully Resolved Count */
+            fully_resolved_count: number;
+            /** Would Report Again Count */
+            would_report_again_count: number;
+            /** Avg Speed Rating */
+            avg_speed_rating?: number | null;
+            /** Speed Breakdown */
+            speed_breakdown: {
+                [key: string]: number;
+            };
         };
         /**
          * SyncAction
@@ -9899,7 +10235,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DisputeCreate"];
+                "application/json": components["schemas"]["DisputeCreateRequest"];
             };
         };
         responses: {
@@ -10027,8 +10363,7 @@ export interface operations {
     list_disputes_admin_disputes_get: {
         parameters: {
             query?: {
-                /** @description open | under_review | accepted | rejected */
-                status?: string | null;
+                status?: components["schemas"]["DisputeStatus"] | null;
                 page?: number;
                 size?: number;
             };
@@ -10102,7 +10437,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SurveyCreate"];
+                "application/json": components["schemas"]["SurveyCreateRequest"];
             };
         };
         responses: {
@@ -17577,6 +17912,670 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_issue_disputes_api_v1_issues__issue_id__disputes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_DisputeResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker not assigned to the issue */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue (or the caller's active dispute on it) does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_dispute_api_v1_issues__issue_id__disputes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisputeCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DisputeResponse_"];
+                };
+            };
+            /** @description The issue is not resolved */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the issue's reporter */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue (or the caller's active dispute on it) does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue already has an open dispute */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The reason is too short or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DisputeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue (or the caller's active dispute on it) does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The dispute was decided, or the photo limit was reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No photos, too many, or not an image */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_survey_api_v1_issues__issue_id__survey_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SurveyResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No survey the caller may read */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_survey_api_v1_issues__issue_id__survey_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SurveyCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SurveyResponse_"];
+                };
+            };
+            /** @description The issue is not resolved yet */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the issue's reporter */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A survey was already submitted */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_surveys_api_v1_me_surveys_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_SurveyResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_approved_custom_types_api_v1_custom_issue_types_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_CustomIssueTypeResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_disputes_api_v1_admin_disputes_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["DisputeStatus"] | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_DisputeResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_dispute_api_v1_admin_disputes__dispute_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dispute_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DisputeReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DisputeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such dispute inside the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The dispute is already decided, or the issue is being changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_survey_stats_api_v1_admin_surveys_stats_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SurveyStatsResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_surveys_api_v1_admin_surveys_get: {
+        parameters: {
+            query?: {
+                days?: number;
+                speed_rating?: number | null;
+                fully_resolved?: boolean | null;
+                /** @description Feedback text or issue id prefix */
+                q?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_SurveyResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_custom_types_api_v1_admin_custom_issue_types_get: {
+        parameters: {
+            query?: {
+                is_approved?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_CustomIssueTypeResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approve_custom_type_api_v1_admin_custom_issue_types__type_id__approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CustomIssueTypeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the state admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such custom issue type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

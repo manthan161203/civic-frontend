@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { logger } from '../../../src/lib/logger';
-import { adminApi } from '../../../src/api/index';
+import { disputesApi } from '../../../src/features/disputes/disputes.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 import { formatDate } from '@civic/domain';
@@ -27,7 +27,26 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
   const [outcome, setOutcome] = useState('');
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isStartingReview, setIsStartingReview] = useState(false);
   const [error, setError] = useState('');
+
+  // Marking a dispute under review tells the citizen and other admins someone is on it.
+  const startReview = async () => {
+    setError('');
+    setIsStartingReview(true);
+    try {
+      await disputesApi.review(dispute.id, { status: 'under_review' });
+      addToast('Marked under review.', 'success');
+      onResolved();
+      onClose();
+    } catch (err) {
+      const errorMsg = getErrorMessage(err, 'Could not start the review');
+      setError(errorMsg);
+      logger.error('Disputes', 'Error starting review', err);
+    } finally {
+      setIsStartingReview(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -40,7 +59,7 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
     setIsSubmitting(true);
 
     try {
-      await adminApi.resolveDispute(dispute.id, outcome, notes);
+      await disputesApi.review(dispute.id, { status: outcome, admin_notes: notes.trim() || null });
       addToast('Dispute resolved successfully!', 'success');
       onResolved();
       onClose();
@@ -191,6 +210,18 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
               {error && <p className="text-sm text-danger bg-danger-soft px-3 py-2 rounded-lg">{error}</p>}
 
               <div className="flex gap-3 pt-2">
+                {dispute.status === 'open' && (
+                  <LoadingButton
+                    type="button"
+                    onClick={startReview}
+                    isLoading={isStartingReview}
+                    variant="secondary"
+                    className="flex-1"
+                    loadingText="Saving..."
+                  >
+                    Start review
+                  </LoadingButton>
+                )}
                 <button
                   type="button"
                   onClick={onClose}
@@ -228,7 +259,7 @@ export default function DisputesPage() {
   const loadDisputes = async (page = 1) => {
     setLoading(true);
     try {
-      const { data } = await adminApi.getDisputes({
+      const data = await disputesApi.list({
         status: filterStatus || undefined,
         page,
         size: pagination.size,

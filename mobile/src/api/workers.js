@@ -60,4 +60,6 @@ export const workersApi = {
     api.post(`/workers/complaints/${id}/photos`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     }),
+  /** Complaints the caller filed about workers (legacy path, until the workers domain moves). */
+  getMyComplaints: (params) => api.get('/me/complaints', { params }),
 };

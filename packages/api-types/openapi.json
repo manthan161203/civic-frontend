@@ -313,6 +313,94 @@
         "title": "ApiResponse[ChatResponse]",
         "type": "object"
       },
+      "ApiResponse_CustomIssueTypeResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomIssueTypeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[CustomIssueTypeResponse]",
+        "type": "object"
+      },
+      "ApiResponse_DisputeResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DisputeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[DisputeResponse]",
+        "type": "object"
+      },
       "ApiResponse_DistrictResponse_": {
         "properties": {
           "data": {
@@ -615,6 +703,50 @@
         "title": "ApiResponse[NoneType]",
         "type": "object"
       },
+      "ApiResponse_PageResponse_DisputeResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_DisputeResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[DisputeResponse]]",
+        "type": "object"
+      },
       "ApiResponse_PageResponse_IssueResponse__": {
         "properties": {
           "data": {
@@ -657,6 +789,50 @@
           }
         },
         "title": "ApiResponse[PageResponse[IssueResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_SurveyResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_SurveyResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[SurveyResponse]]",
         "type": "object"
       },
       "ApiResponse_PhoneRegistrationResponse_": {
@@ -789,6 +965,94 @@
           }
         },
         "title": "ApiResponse[SlaDashboardResponse]",
+        "type": "object"
+      },
+      "ApiResponse_SurveyResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SurveyResponse]",
+        "type": "object"
+      },
+      "ApiResponse_SurveyStatsResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyStatsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SurveyStatsResponse]",
         "type": "object"
       },
       "ApiResponse_TalukaResponse_": {
@@ -1231,6 +1495,102 @@
           }
         },
         "title": "ApiResponse[dict]",
+        "type": "object"
+      },
+      "ApiResponse_list_CustomIssueTypeResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/CustomIssueTypeResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[CustomIssueTypeResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_DisputeResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DisputeResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[DisputeResponse]]",
         "type": "object"
       },
       "ApiResponse_list_DistrictResponse__": {
@@ -1802,6 +2162,23 @@
           "earned_at"
         ],
         "title": "BadgeOut",
+        "type": "object"
+      },
+      "Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post": {
+        "properties": {
+          "photos": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "title": "Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post",
         "type": "object"
       },
       "Body_add_photos_api_v1_issues__issue_id__photos_post": {
@@ -2814,10 +3191,10 @@
         "title": "DepartmentEnum",
         "type": "string"
       },
-      "DisputeCreate": {
+      "DisputeCreateRequest": {
         "properties": {
           "reason": {
-            "description": "Why you believe the issue was not properly resolved",
+            "description": "Why the issue is not properly resolved",
             "maxLength": 2000,
             "minLength": 10,
             "title": "Reason",
@@ -2827,7 +3204,7 @@
         "required": [
           "reason"
         ],
-        "title": "DisputeCreate",
+        "title": "DisputeCreateRequest",
         "type": "object"
       },
       "DisputeResolve": {
@@ -2845,7 +3222,10 @@
             "title": "Admin Notes"
           },
           "outcome": {
-            "description": "accepted | rejected",
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
             "title": "Outcome",
             "type": "string"
           }
@@ -2901,8 +3281,7 @@
             "type": "string"
           },
           "status": {
-            "title": "Status",
-            "type": "string"
+            "$ref": "#/components/schemas/DisputeStatus"
           },
           "updated_at": {
             "format": "date-time",
@@ -2922,6 +3301,48 @@
         ],
         "title": "DisputeResponse",
         "type": "object"
+      },
+      "DisputeReviewRequest": {
+        "description": "An admin's step on a dispute: start reviewing it, or decide it.",
+        "properties": {
+          "admin_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Notes"
+          },
+          "status": {
+            "enum": [
+              "under_review",
+              "accepted",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "DisputeReviewRequest",
+        "type": "object"
+      },
+      "DisputeStatus": {
+        "description": "Postgres ``dispute_status``: open → under_review → accepted or rejected.",
+        "enum": [
+          "open",
+          "under_review",
+          "accepted",
+          "rejected"
+        ],
+        "title": "DisputeStatus",
+        "type": "string"
       },
       "DistrictCreateRequest": {
         "properties": {
@@ -6006,6 +6427,37 @@
         "title": "NotificationResponse",
         "type": "object"
       },
+      "PageResponse_DisputeResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DisputeResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[DisputeResponse]",
+        "type": "object"
+      },
       "PageResponse_IssueResponse_": {
         "properties": {
           "items": {
@@ -6035,6 +6487,37 @@
           "size"
         ],
         "title": "PageResponse[IssueResponse]",
+        "type": "object"
+      },
+      "PageResponse_SurveyResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SurveyResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[SurveyResponse]",
         "type": "object"
       },
       "PasswordLoginRequest": {
@@ -6618,7 +7101,7 @@
         "title": "SubscribeRequest",
         "type": "object"
       },
-      "SurveyCreate": {
+      "SurveyCreateRequest": {
         "properties": {
           "feedback": {
             "anyOf": [
@@ -6630,7 +7113,6 @@
                 "type": "null"
               }
             ],
-            "description": "Optional free-text feedback",
             "title": "Feedback"
           },
           "fully_resolved": {
@@ -6639,7 +7121,7 @@
             "type": "boolean"
           },
           "speed_rating": {
-            "description": "1=too_slow, 2=acceptable, 3=fast",
+            "description": "1 too slow, 2 acceptable, 3 fast",
             "maximum": 3,
             "minimum": 1,
             "title": "Speed Rating",
@@ -6656,10 +7138,11 @@
           "speed_rating",
           "would_report_again"
         ],
-        "title": "SurveyCreate",
+        "title": "SurveyCreateRequest",
         "type": "object"
       },
       "SurveyResponse": {
+        "description": "A survey, without the citizen who wrote it.",
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -6709,6 +7192,54 @@
           "created_at"
         ],
         "title": "SurveyResponse",
+        "type": "object"
+      },
+      "SurveyStatsResponse": {
+        "description": "Survey totals over a period, inside the admin's jurisdiction.",
+        "properties": {
+          "avg_speed_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Speed Rating"
+          },
+          "fully_resolved_count": {
+            "title": "Fully Resolved Count",
+            "type": "integer"
+          },
+          "period_days": {
+            "title": "Period Days",
+            "type": "integer"
+          },
+          "speed_breakdown": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Speed Breakdown",
+            "type": "object"
+          },
+          "total_responses": {
+            "title": "Total Responses",
+            "type": "integer"
+          },
+          "would_report_again_count": {
+            "title": "Would Report Again Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period_days",
+          "total_responses",
+          "fully_resolved_count",
+          "would_report_again_count",
+          "speed_breakdown"
+        ],
+        "title": "SurveyStatsResponse",
         "type": "object"
       },
       "SyncAction": {
@@ -9259,7 +9790,7 @@
     },
     "/admin/custom-issue-types": {
       "get": {
-        "description": "List citizen-suggested custom issue types, sorted by popularity.\n\n**Query Parameters**:\n- status: 'pending', 'approved', or 'rejected' (None = all)\n- approved_only: bool (legacy, use status='approved' instead)\n\n**Roles**: any admin.",
+        "description": "``status`` is approved or pending. Rejection is not tracked, so it is refused rather\nthan answered with the pending list.",
         "operationId": "list_custom_issue_types_admin_custom_issue_types_get",
         "parameters": [
           {
@@ -9320,7 +9851,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Custom Issue Types",
+        "summary": "Legacy: use GET /api/v1/admin/custom-issue-types",
         "tags": [
           "Citizen Features"
         ]
@@ -9328,7 +9859,6 @@
     },
     "/admin/custom-issue-types/{type_id}/approve": {
       "post": {
-        "description": "Approve a custom issue type so it appears in suggestions.\n\n**Roles**: any admin.",
         "operationId": "approve_custom_issue_type_admin_custom_issue_types__type_id__approve_post",
         "parameters": [
           {
@@ -9369,7 +9899,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Approve Custom Issue Type",
+        "summary": "Legacy: use POST /api/v1/admin/custom-issue-types/{type_id}/approve",
         "tags": [
           "Citizen Features"
         ]
@@ -9404,24 +9934,21 @@
     },
     "/admin/disputes": {
       "get": {
-        "description": "List disputes for admin review, scoped to the admin's jurisdiction.",
         "operationId": "list_disputes_admin_disputes_get",
         "parameters": [
           {
-            "description": "open | under_review | accepted | rejected",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/DisputeStatus"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "open | under_review | accepted | rejected",
               "title": "Status"
             }
           },
@@ -9478,7 +10005,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Disputes",
+        "summary": "Legacy: use GET /api/v1/admin/disputes",
         "tags": [
           "Citizen Features"
         ]
@@ -9486,7 +10013,6 @@
     },
     "/admin/disputes/{dispute_id}/resolve": {
       "post": {
-        "description": "Resolve a dispute (accept or reject).\n\nIf accepted, the issue stays reopened for reassignment.\nIf rejected, the issue is closed back.\n\n**Roles**: any admin.",
         "operationId": "resolve_dispute_admin_disputes__dispute_id__resolve_post",
         "parameters": [
           {
@@ -9537,7 +10063,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Resolve Dispute",
+        "summary": "Legacy: use PATCH /api/v1/admin/disputes/{dispute_id}",
         "tags": [
           "Citizen Features"
         ]
@@ -11908,7 +12434,7 @@
     },
     "/admin/surveys/stats": {
       "get": {
-        "description": "Get aggregated satisfaction survey statistics with individual survey list.\n\n**Roles**: any admin.",
+        "description": "The old shape, without the citizen's id on each survey, and the list capped.",
         "operationId": "survey_stats_admin_surveys_stats_get",
         "parameters": [
           {
@@ -11953,7 +12479,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Survey Stats",
+        "summary": "Legacy: use GET /api/v1/admin/surveys/stats and /api/v1/admin/surveys",
         "tags": [
           "Citizen Features"
         ]
@@ -12917,6 +13443,473 @@
         ]
       }
     },
+    "/api/v1/admin/custom-issue-types": {
+      "get": {
+        "operationId": "list_custom_types_api_v1_admin_custom_issue_types_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "is_approved",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Approved"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_CustomIssueTypeResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Custom issue types, most used first; filter by approval",
+        "tags": [
+          "Admin: issue types"
+        ]
+      }
+    },
+    "/api/v1/admin/custom-issue-types/{type_id}/approve": {
+      "post": {
+        "operationId": "approve_custom_type_api_v1_admin_custom_issue_types__type_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Type Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CustomIssueTypeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the state admin"
+          },
+          "404": {
+            "description": "No such custom issue type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approve a custom issue type for every citizen (state admin only)",
+        "tags": [
+          "Admin: issue types"
+        ]
+      }
+    },
+    "/api/v1/admin/disputes": {
+      "get": {
+        "operationId": "list_disputes_api_v1_admin_disputes_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DisputeStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_DisputeResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Disputes inside the admin's jurisdiction, newest first",
+        "tags": [
+          "Admin: disputes"
+        ]
+      }
+    },
+    "/api/v1/admin/disputes/{dispute_id}": {
+      "patch": {
+        "operationId": "review_dispute_api_v1_admin_disputes__dispute_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "dispute_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Dispute Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DisputeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such dispute inside the admin's jurisdiction"
+          },
+          "409": {
+            "description": "The dispute is already decided, or the issue is being changed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start reviewing a dispute, or accept or reject it",
+        "tags": [
+          "Admin: disputes"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys": {
+      "get": {
+        "operationId": "list_surveys_api_v1_admin_surveys_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "speed_rating",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Speed Rating"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fully_resolved",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fully Resolved"
+            }
+          },
+          {
+            "description": "Feedback text or issue id prefix",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Feedback text or issue id prefix",
+              "title": "Q"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_SurveyResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Survey answers from the last `days` days, newest first, without who wrote them",
+        "tags": [
+          "Admin: surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/surveys/stats": {
+      "get": {
+        "operationId": "get_survey_stats_api_v1_admin_surveys_stats_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SurveyStatsResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Survey totals over the last `days` days",
+        "tags": [
+          "Admin: surveys"
+        ]
+      }
+    },
     "/api/v1/ai/transcriptions": {
       "post": {
         "operationId": "create_transcription_api_v1_ai_transcriptions_post",
@@ -13575,6 +14568,35 @@
         "summary": "Ask the civic assistant; it may look up the signed-in user's own data",
         "tags": [
           "Chat"
+        ]
+      }
+    },
+    "/api/v1/custom-issue-types": {
+      "get": {
+        "operationId": "list_approved_custom_types_api_v1_custom_issue_types_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_CustomIssueTypeResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Approved custom issue types, most used first",
+        "tags": [
+          "Issue types"
         ]
       }
     },
@@ -14612,6 +15634,187 @@
         ]
       }
     },
+    "/api/v1/issues/{issue_id}/disputes": {
+      "get": {
+        "operationId": "list_issue_disputes_api_v1_issues__issue_id__disputes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_DisputeResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker not assigned to the issue"
+          },
+          "404": {
+            "description": "The issue (or the caller's active dispute on it) does not exist"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issue's disputes: its reporter, its worker, or an admin in scope",
+        "tags": [
+          "Disputes"
+        ]
+      },
+      "post": {
+        "operationId": "create_dispute_api_v1_issues__issue_id__disputes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DisputeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is not resolved"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the issue's reporter"
+          },
+          "404": {
+            "description": "The issue (or the caller's active dispute on it) does not exist"
+          },
+          "409": {
+            "description": "The issue already has an open dispute"
+          },
+          "422": {
+            "description": "The reason is too short or too long"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Dispute a resolved issue you reported; it goes back to open",
+        "tags": [
+          "Disputes"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/disputes/photos": {
+      "post": {
+        "operationId": "add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_DisputeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "The issue (or the caller's active dispute on it) does not exist"
+          },
+          "409": {
+            "description": "The dispute was decided, or the photo limit was reached"
+          },
+          "422": {
+            "description": "No photos, too many, or not an image"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add evidence photos to your open dispute on the issue",
+        "tags": [
+          "Disputes"
+        ]
+      }
+    },
     "/api/v1/issues/{issue_id}/flags": {
       "post": {
         "operationId": "flag_issue_api_v1_issues__issue_id__flags_post",
@@ -14889,6 +16092,131 @@
         "summary": "Reopen a resolved issue (its reporter, or an admin in scope) and find a worker again",
         "tags": [
           "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/survey": {
+      "get": {
+        "operationId": "get_survey_api_v1_issues__issue_id__survey_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SurveyResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "No survey the caller may read"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issue's survey: its reporter, its worker, or an admin in scope",
+        "tags": [
+          "Surveys"
+        ]
+      },
+      "post": {
+        "operationId": "submit_survey_api_v1_issues__issue_id__survey_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SurveyResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is not resolved yet"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the issue's reporter"
+          },
+          "404": {
+            "description": "The issue does not exist"
+          },
+          "409": {
+            "description": "A survey was already submitted"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer the satisfaction survey for a resolved issue you reported",
+        "tags": [
+          "Surveys"
         ]
       }
     },
@@ -16367,6 +17695,74 @@
         ]
       }
     },
+    "/api/v1/me/surveys": {
+      "get": {
+        "operationId": "list_my_surveys_api_v1_me_surveys_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_SurveyResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The surveys the caller answered, newest first",
+        "tags": [
+          "Surveys"
+        ]
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "operationId": "get_api_meta_api_v1_meta_get",
@@ -17656,7 +19052,6 @@
     },
     "/issues/custom-types": {
       "get": {
-        "description": "Get all approved custom issue types for citizens to choose from.",
         "operationId": "get_approved_custom_types_issues_custom_types_get",
         "responses": {
           "200": {
@@ -17679,7 +19074,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Approved Custom Types",
+        "summary": "Legacy: use GET /api/v1/custom-issue-types",
         "tags": [
           "Citizen Features"
         ]
@@ -18560,7 +19955,6 @@
     },
     "/issues/{issue_id}/dispute": {
       "post": {
-        "description": "Dispute the resolution of an issue.\n\nOnly the reporter can dispute, and only when the issue is resolved.\nCreates a dispute record and notifies admins for review.\n\n**Roles**: citizen, admin.",
         "operationId": "create_dispute_issues__issue_id__dispute_post",
         "parameters": [
           {
@@ -18578,7 +19972,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DisputeCreate"
+                "$ref": "#/components/schemas/DisputeCreateRequest"
               }
             }
           },
@@ -18611,7 +20005,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Dispute",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/disputes",
         "tags": [
           "Citizen Features"
         ]
@@ -18619,7 +20013,6 @@
     },
     "/issues/{issue_id}/dispute/photos": {
       "post": {
-        "description": "Upload evidence photos for an active dispute.",
         "operationId": "upload_dispute_photos_issues__issue_id__dispute_photos_post",
         "parameters": [
           {
@@ -18670,7 +20063,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upload Dispute Photos",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/disputes/photos",
         "tags": [
           "Citizen Features"
         ]
@@ -18678,7 +20071,6 @@
     },
     "/issues/{issue_id}/disputes": {
       "get": {
-        "description": "Get all disputes for an issue.\n\nCitizens see disputes on their own issues, workers on issues assigned to\nthem, admins on issues inside their jurisdiction.",
         "operationId": "get_issue_disputes_issues__issue_id__disputes_get",
         "parameters": [
           {
@@ -18723,7 +20115,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Issue Disputes",
+        "summary": "Legacy: use GET /api/v1/issues/{issue_id}/disputes",
         "tags": [
           "Citizen Features"
         ]
@@ -18983,7 +20375,6 @@
     },
     "/issues/{issue_id}/survey": {
       "get": {
-        "description": "Get the satisfaction survey for an issue (if submitted).\n\n**Roles**: the citizen who reported the issue, the worker who resolved it,\nand admins within whose jurisdiction the issue falls.\n\nSurveys carry a numeric rating and free-text feedback about a named worker.\nThis endpoint had no ownership check at all — only ``get_current_user`` —\nso any citizen who could guess or enumerate an issue UUID could read every\nother citizen's rating and comments.",
         "operationId": "get_survey_issues__issue_id__survey_get",
         "parameters": [
           {
@@ -19024,13 +20415,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Survey",
+        "summary": "Legacy: use GET /api/v1/issues/{issue_id}/survey",
         "tags": [
           "Citizen Features"
         ]
       },
       "post": {
-        "description": "Submit a post-resolution satisfaction survey.\n\nCitizens can submit one survey per resolved issue they reported.\n\n**Roles**: citizen, admin.",
         "operationId": "submit_survey_issues__issue_id__survey_post",
         "parameters": [
           {
@@ -19048,7 +20438,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SurveyCreate"
+                "$ref": "#/components/schemas/SurveyCreateRequest"
               }
             }
           },
@@ -19081,7 +20471,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Submit Survey",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/survey",
         "tags": [
           "Citizen Features"
         ]
@@ -21080,7 +22470,6 @@
     },
     "/me/surveys": {
       "get": {
-        "description": "Get satisfaction surveys submitted by the current citizen.",
         "operationId": "get_my_surveys_me_surveys_get",
         "parameters": [
           {
@@ -21138,7 +22527,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get My Surveys",
+        "summary": "Legacy: use GET /api/v1/me/surveys",
         "tags": [
           "Citizen Features"
         ]
