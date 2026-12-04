@@ -12,7 +12,7 @@ import { BASE_URL } from '../../src/api/client';
 import { useAuthStore } from '../../src/store/authStore';
 import { formatDate, formatDateTime } from '../../src/utils/dateUtils';
 import { logger } from '../../src/utils/logger';
-import { toApiError } from '../../src/api/errors';
+import { toApiError } from '@civic/api-client';
 import { Colors } from '../../src/theme';
 import { AIClassificationWidget, AIResolutionWidget } from '../../src/components/AIInsightWidgets';
 import { notify, notifyError, confirm } from '../../src/lib/notify';

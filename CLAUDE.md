@@ -16,6 +16,8 @@ lockfile (`package-lock.json` at the root) and three packages:
 | `admin/` | Web console for state, district, taluka and ward admins | Next.js 16 App Router, React 19.1, zustand, TanStack Query, Tailwind v4, Jest |
 | `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 54, expo-router, React Native + react-native-web, zustand, expo-secure-store |
 | `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
+| `packages/api-client/` | `@civic/api-client`: the one HTTP core both apps build their client from | TypeScript, axios |
+| `packages/domain/` | `@civic/domain`: labels, rules and formats both apps share | TypeScript |
 
 Both apps pin React to exactly 19.1.0, because React Native 0.81 needs that version and the
 workspace must hold a single React. Upgrade React only together with Expo.
@@ -33,7 +35,7 @@ make run-admin         # http://localhost:3000 (needs admin/.env.local: NEXT_PUB
 make run-mobile-web    # http://localhost:8081 (needs mobile/.env: EXPO_PUBLIC_API_URL)
 make run-mobile        # Expo Go on a phone on the same Wi-Fi
 make lint              # ESLint, both apps; red until roadmap P2 fixes the known crash bugs
-make typecheck         # tsc --noEmit in admin, mobile and packages/api-types
+make typecheck         # tsc --noEmit in admin, mobile and every package in packages/
 make test              # admin Jest (137 tests); the live suite needs RUN_LIVE_API_TESTS=1
 make build-admin / build-mobile-web     # production build smoke tests
 make api-types         # regenerate packages/api-types from the backend checkout (BACKEND_DIR)
@@ -71,11 +73,13 @@ server first.
 
 ## 4. Architecture (current)
 
-- **API clients:** `admin/src/api/http.js` and `mobile/src/api/client.js` are near-copies. Each has
-  one axios instance, a Bearer token, `X-Request-ID`, one shared refresh call on 401 (with a
-  `NO_REFRESH` list), an `onSessionEnded` event, and `withRetry` (3 attempts, backoff, only when
-  `ApiError.retryable`). Errors are always `ApiError` (`src/api/errors.js`); show them with
-  `getErrorMessage` / `getFieldErrors`.
+- **API client:** `@civic/api-client` (`createApiClient`) holds the axios instance, the Bearer token,
+  `X-Request-ID`, one shared refresh call on 401 (never on the auth paths), an `onSessionEnded` event,
+  retries with backoff only for repeatable requests (GET, HEAD, OPTIONS, PUT, or a write with an
+  `Idempotency-Key`), and the `/api/v1` envelope unwrap. `admin/src/api/http.js` and
+  `mobile/src/api/client.js` only configure it (base URL, token storage, mobile offline hooks).
+  Errors are always `ApiError` from `@civic/api-client`; show them with `getErrorMessage` /
+  `getFieldErrors`.
 - **Token storage:** admin uses `localStorage`; mobile uses `mobile/src/api/secureStorage.js`
   (expo-secure-store on devices, `sessionStorage` on web).
 - **Domain API modules:** admin `admin/src/api/index.js` (`authApi`, `adminApi`, `locationsApi`,

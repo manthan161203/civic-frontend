@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { authApi } from '../api/index';
 import { tokens } from '../api/http';
-import { toApiError } from '../api/errors';
+import { toApiError } from '@civic/api-client';
 import { isAdminUser } from '../api/permissions';
 
 /**

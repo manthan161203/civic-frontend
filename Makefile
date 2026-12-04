@@ -38,11 +38,12 @@ lint: ## ESLint both apps (both always run, so one report shows every finding)
 		$(LOW_PRIORITY) npm run lint --workspace mobile || status=1; \
 		exit $$status
 
-typecheck: ## tsc --noEmit in both apps and in packages/api-types and packages/domain
+typecheck: ## tsc --noEmit in both apps and in every package under packages/
 	$(LOW_PRIORITY) npm run typecheck --workspace admin
 	$(LOW_PRIORITY) npm run typecheck --workspace mobile
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/api-types
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/domain
+	$(LOW_PRIORITY) npm run typecheck --workspace @civic/api-client
 
 test: ## Admin Jest suite (the live suite needs RUN_LIVE_API_TESTS=1)
 	$(LOW_PRIORITY) npm test --workspace admin -- --maxWorkers=2

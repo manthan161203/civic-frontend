@@ -5,7 +5,7 @@ import { FormProvider } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';

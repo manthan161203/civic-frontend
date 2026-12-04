@@ -9,7 +9,7 @@ import * as Location from 'expo-location';
 
 import { issuesApi } from '../../src/api/issues';
 import { authApi } from '../../src/api/auth';
-import { toApiError } from '../../src/api/errors';
+import { toApiError } from '@civic/api-client';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';

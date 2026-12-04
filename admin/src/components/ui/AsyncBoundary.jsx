@@ -1,6 +1,6 @@
 'use client';
 
-import { toApiError } from '@/api/errors';
+import { toApiError } from '@civic/api-client';
 import { SkeletonText, SkeletonRegion } from './Skeleton';
 import EmptyState from './EmptyState';
 import Button from './Button';
@@ -60,7 +60,7 @@ export default function AsyncBoundary({
 /**
  * The error state.
  *
- * A 403 gets its own wording rather than the red panel. `src/api/http.js` is
+ * A 403 gets its own wording rather than the red panel. `@civic/api-client` is
  * explicit that scoped admins hit 403 as a matter of routine — a ward admin
  * opening a record outside their jurisdiction is normal operation, not a
  * malfunction, and presenting it as one teaches people to ignore red panels.

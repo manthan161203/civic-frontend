@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi, locationsApi } from '@/api/index';
 import { qk } from '@/api/queryKeys';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { elapsed, ageTone } from '@/lib/relativeTime';

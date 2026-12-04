@@ -1,7 +1,7 @@
 import { Alert } from 'react-native';
 
 import { useUiStore } from '../store/uiStore';
-import { getErrorMessage } from '../api/errors';
+import { getErrorMessage } from '@civic/api-client';
 import haptics from './haptics';
 
 /**

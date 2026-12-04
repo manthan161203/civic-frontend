@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
-import { getErrorMessage, getFieldErrors } from '@/api/errors';
+import { getErrorMessage, getFieldErrors } from '@civic/api-client';
 
 /**
  * `react-hook-form` plus the one piece the console was missing: routing a
@@ -9,7 +9,7 @@ import { getErrorMessage, getFieldErrors } from '@/api/errors';
  *
  * Both halves of this already existed and were never connected.
  * `react-hook-form` is a declared dependency with **zero imports**, and
- * `parseValidationDetail` in `src/api/errors.js` joins FastAPI's `loc` path
+ * `toApiError` in `@civic/api-client` joins FastAPI's `loc` path
  * with **dots** — `shifts.0.start_time` — which is precisely the path syntax
  * RHF's `setError` consumes. That function has five unit tests and is imported
  * by no screen.

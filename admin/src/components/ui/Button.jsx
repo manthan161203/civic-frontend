@@ -10,7 +10,7 @@ import Spinner from './Spinner';
  * `px-3 py-2 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50`
  * about forty times. This is that component moved here and fixed, with
  * `LoadingButton.jsx` left as a re-export so no existing import has to change —
- * the same convention `src/lib/apiError.js` already uses for `src/api/errors`.
+ * the same convention `src/lib/apiError.js` already uses for `@civic/api-client`.
  *
  * Three fixes over the original:
  *

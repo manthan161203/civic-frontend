@@ -30,8 +30,7 @@
  * screen converts, so this stays a reviewable change rather than one 583-line
  * mechanical diff touching every call site at once.
  *
- * @see ./http.js         transport, auth, retry
- * @see ./errors.js       error normalization
+ * @see ./http.js         the shared @civic/api-client with the console's settings
  * @see ./permissions.js  role checks
  */
 
@@ -627,6 +626,6 @@ export const locationsApi = {
 
 /* ══ Re-exports so pages need only one import ═══════════════════════════════ */
 
-export { ApiError, getErrorMessage, getFieldErrors, toApiError } from './errors';
+export { ApiError, getErrorMessage, getFieldErrors, toApiError } from '@civic/api-client';
 export { can, canCall, canVisit, isAdminUser, isSuperAdmin, hasAtLeastRole, ROLE_LABELS, ALLOWED_ADMIN_ROLES } from './permissions';
 export { tokens, onSessionEnded, BASE_URL } from './http';

@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
 import { qk } from '@/api/queryKeys';
-import { getErrorMessage } from '@/api/errors';
+import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
 import { usePagedList } from '@/hooks/usePagedList';

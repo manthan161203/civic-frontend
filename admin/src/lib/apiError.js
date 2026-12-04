@@ -1,7 +1,7 @@
 /**
  * Historical import path for error formatting.
  *
- * The implementation moved to `@/api/errors`, which understands FastAPI's two
+ * The implementation moved to `@civic/api-client`, which understands FastAPI's two
  * error shapes (a `detail` string from `HTTPException`, a `detail` array from
  * 422 validation) as well as network failures, timeouts and cancellations.
  * Twenty-one pages import `getErrorMessage` from here, so the path stays and
@@ -12,4 +12,4 @@
  * @deprecated Import from `@/api` instead.
  */
 
-export { getErrorMessage, getFieldErrors, ApiError, toApiError } from '@/api/errors';
+export { getErrorMessage, getFieldErrors, ApiError, toApiError } from '@civic/api-client';

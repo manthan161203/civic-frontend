@@ -1,0 +1,15 @@
+{
+  "name": "@civic/api-client",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The one HTTP client both Civic apps use: tokens, refresh, retries, the /api/v1 envelope and ApiError.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "axios": "^1.14.0"
+  },
+  "sideEffects": false
+}
