@@ -1,12 +1,18 @@
 /**
- * What a citizen can do once an issue is resolved. The reporter may dispute,
- * answer the survey, report the worker and reopen; another citizen may only
+ * What a reader can do once an issue is resolved.
+ *
+ * One primary action on the screen (Civic Clear principle 3): the reporter is asked how it
+ * went. Everything for when it is not fixed (dispute, reopen, report the worker) sits behind
+ * "Not fixed?" in a sheet, each with one line on what it does. Another citizen may only
  * report the worker.
  */
 
-import type { ComponentProps } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useRef, useState, type ComponentProps } from 'react';
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+
+import { useTheme, type Theme } from '../../../theme';
+import DetailSection from './DetailSection';
 
 interface ResolvedActionsProps {
   isReporter: boolean;
@@ -20,32 +26,31 @@ interface ResolvedActionsProps {
   onReopen: () => void;
 }
 
-interface ActionButtonProps {
+interface Option {
+  key: string;
   icon: ComponentProps<typeof Ionicons>['name'];
-  label: string;
-  tone: { background: string; border: string; text: string };
+  title: string;
+  description: string;
+  isDanger?: boolean;
   onPress: () => void;
-  isDisabled?: boolean;
 }
 
-const TONES = {
-  dispute: { background: '#fef3c7', border: '#f59e0b', text: '#92400e' },
-  survey: { background: '#d1fae5', border: '#059669', text: '#065f46' },
-  reportWorker: { background: '#fee2e2', border: '#ef4444', text: '#991b1b' },
-  reopen: { background: '#dbeafe', border: '#1a56db', text: '#1e40af' },
-};
-
-function ActionButton({ icon, label, tone, onPress, isDisabled = false }: ActionButtonProps) {
+function OptionRow({ option, theme, onChosen }: { option: Option; theme: Theme; onChosen: (option: Option) => void }) {
+  const color = option.isDanger ? theme.colors.danger : theme.colors.ink;
   return (
-    <TouchableOpacity
-      style={[styles.button, { backgroundColor: tone.background, borderColor: tone.border }, isDisabled && styles.busy]}
-      onPress={onPress}
-      disabled={isDisabled}
+    <Pressable
+      onPress={() => onChosen(option)}
+      style={({ pressed }) => [styles.option, { borderBottomColor: theme.colors.divider }, pressed && styles.pressed]}
       accessibilityRole="button"
+      accessibilityLabel={`${option.title}. ${option.description}`}
     >
-      <Ionicons name={icon} size={16} color={tone.text} />
-      <Text style={[styles.label, { color: tone.text }]}>{label}</Text>
-    </TouchableOpacity>
+      <Ionicons name={option.icon} size={22} color={option.isDanger ? theme.colors.danger : theme.colors.primary} />
+      <View style={styles.optionText}>
+        <Text style={[theme.type.label, { color }]}>{option.title}</Text>
+        <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>{option.description}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={theme.colors['ink-subtle']} />
+    </Pressable>
   );
 }
 
@@ -60,49 +65,149 @@ export default function ResolvedActions({
   onReportWorker,
   onReopen,
 }: ResolvedActionsProps) {
+  const theme = useTheme();
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
+  // iOS cannot present the chosen action's sheet while this one is still closing, so there
+  // the action runs once this sheet has gone (`onDismiss`, which only iOS calls).
+  const chosenAfterClose = useRef<Option | null>(null);
   if (!isReporter && !canReportWorker) return null;
+
+  const choose = (option: Option) => {
+    setIsSheetOpen(false);
+    if (Platform.OS === 'ios') chosenAfterClose.current = option;
+    else option.onPress();
+  };
+  const runChosen = () => {
+    chosenAfterClose.current?.onPress();
+    chosenAfterClose.current = null;
+  };
+
+  const options: Option[] = [];
+  if (isReporter && canDispute) {
+    options.push({
+      key: 'dispute',
+      icon: 'alert-circle-outline',
+      title: 'Dispute the fix',
+      description: 'Tell an official what is still wrong. The issue reopens while they look.',
+      onPress: onDispute,
+    });
+  }
+  if (isReporter) {
+    options.push({
+      key: 'reopen',
+      icon: 'refresh-outline',
+      title: isReopening ? 'Reopening…' : 'Reopen it',
+      description: 'Send it straight back to the queue for a worker.',
+      onPress: onReopen,
+    });
+  }
+  if (canReportWorker) {
+    options.push({
+      key: 'worker',
+      icon: 'person-remove-outline',
+      title: 'Report the worker',
+      description: 'For conduct, not for the fix itself.',
+      isDanger: true,
+      onPress: onReportWorker,
+    });
+  }
+
   return (
-    <View style={styles.row}>
-      {isReporter && canDispute && (
-        <ActionButton icon="alert-circle-outline" label="Dispute" tone={TONES.dispute} onPress={onDispute} />
-      )}
+    <DetailSection title={isReporter ? 'Is it fixed?' : undefined}>
       {isReporter && canAnswerSurvey && (
-        <ActionButton icon="clipboard-outline" label="Survey" tone={TONES.survey} onPress={onSurvey} />
+        <Pressable
+          onPress={onSurvey}
+          style={({ pressed }) => [
+            styles.primary,
+            { backgroundColor: theme.colors.primary, borderRadius: theme.radius.lg },
+            pressed && styles.pressed,
+          ]}
+          accessibilityRole="button"
+        >
+          <Text style={[theme.type.label, styles.bold, { color: theme.colors['on-primary'] }]}>
+            Tell us how it went
+          </Text>
+        </Pressable>
       )}
-      {canReportWorker && (
-        <ActionButton icon="person-remove-outline" label="Report Worker" tone={TONES.reportWorker} onPress={onReportWorker} />
-      )}
-      {isReporter && (
-        <ActionButton
-          icon="refresh-outline"
-          label={isReopening ? 'Reopening…' : 'Reopen'}
-          tone={TONES.reopen}
-          onPress={onReopen}
-          isDisabled={isReopening}
-        />
-      )}
-    </View>
+      <Pressable
+        // A sheet holding one choice is a wasted step: a lone option runs straight away.
+        onPress={() => (options.length === 1 ? options[0].onPress() : setIsSheetOpen(true))}
+        disabled={isReopening}
+        style={({ pressed }) => [
+          styles.secondary,
+          { borderColor: theme.colors['border-strong'], borderRadius: theme.radius.lg },
+          pressed && styles.pressed,
+        ]}
+        accessibilityRole="button"
+        accessibilityState={{ busy: isReopening }}
+      >
+        <Text style={[theme.type.label, { color: theme.colors.ink }]}>
+          {isReporter ? 'Not fixed? See your options' : 'Report the worker'}
+        </Text>
+      </Pressable>
+
+      <Modal
+        visible={isSheetOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setIsSheetOpen(false)}
+        onDismiss={runChosen}
+      >
+        <View style={styles.overlay}>
+          <Pressable
+            style={styles.backdrop}
+            onPress={() => setIsSheetOpen(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
+          />
+          <View
+            style={[
+              styles.sheet,
+              {
+                backgroundColor: theme.colors['surface-raised'],
+                borderTopLeftRadius: theme.radius.xl,
+                borderTopRightRadius: theme.radius.xl,
+              },
+            ]}
+            accessibilityViewIsModal
+          >
+            <Text style={[theme.type.title, styles.sheetTitle, { color: theme.colors.ink }]} accessibilityRole="header">
+              {isReporter ? 'Not fixed?' : 'Report the worker'}
+            </Text>
+            {options.map((option) => (
+              <OptionRow key={option.key} option={option} theme={theme} onChosen={choose} />
+            ))}
+            <Pressable
+              onPress={() => setIsSheetOpen(false)}
+              style={styles.cancel}
+              accessibilityRole="button"
+            >
+              <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
+    </DetailSection>
   );
 }
 
 const styles = StyleSheet.create({
-  row: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    backgroundColor: '#fff',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-  },
-  button: {
+  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+  bold: { fontWeight: '700' },
+  pressed: { opacity: 0.75 },
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+  sheet: { padding: 20, paddingBottom: 28 },
+  sheetTitle: { marginBottom: 8 },
+  option: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 10,
-    borderWidth: 1,
+    gap: 14,
+    minHeight: 64,
+    paddingVertical: 10,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  busy: { opacity: 0.5 },
-  label: { fontSize: 13, fontWeight: '600' },
+  optionText: { flex: 1, gap: 2 },
+  cancel: { minHeight: 48, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
 });

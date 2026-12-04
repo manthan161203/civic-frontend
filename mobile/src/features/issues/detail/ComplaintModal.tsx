@@ -5,7 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import type { ComplaintCreate } from '@civic/api-types';
 
 import { haptics } from '../../../lib/haptics';
-import ActionSheet, { Choice, describeShortfall, FieldError, sheetStyles } from './ActionSheet';
+import ActionSheet, { Choice, describeShortfall, FieldError, useSheetStyles } from './ActionSheet';
 
 const COMPLAINT_REASONS = [
   { key: 'rude_behavior', label: 'Rude Behavior' },
@@ -28,6 +28,7 @@ interface ComplaintModalProps {
 }
 
 export default function ComplaintModal({ isVisible, workerId, issueId, onClose, onSubmit }: ComplaintModalProps) {
+  const sheetStyles = useSheetStyles();
   const [reason, setReason] = useState<string>(DEFAULT_REASON);
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,6 +58,7 @@ export default function ComplaintModal({ isVisible, workerId, issueId, onClose, 
 
   return (
     <ActionSheet
+      submitTone="danger"
       title="Report Worker"
       isVisible={isVisible}
       isSubmitting={isSubmitting}

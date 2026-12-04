@@ -1,18 +1,24 @@
 /**
- * The bottom sheet the issue actions open in (flag, dispute, survey, worker
- * complaint): a title with a close button, the fields, and one submit button.
+ * The bottom sheet the issue actions open in (report, dispute, survey, worker complaint): a
+ * title with a close button, the fields, and one submit button. Themed for light and dark;
+ * the fields use `useSheetStyles()`.
  */
 
-import type { ReactNode } from 'react';
-import { Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { useMemo, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
+
+import { useTheme, type Theme } from '../../../theme';
+
+type SubmitTone = 'primary' | 'danger';
 
 interface ActionSheetProps {
   title: string;
   isVisible: boolean;
   isSubmitting: boolean;
   submitLabel: string;
-  submitColor?: string;
+  /** Danger for reports and complaints; primary for everything else. */
+  submitTone?: SubmitTone;
   onClose: () => void;
   onSubmit: () => void;
   children: ReactNode;
@@ -23,42 +29,70 @@ export default function ActionSheet({
   isVisible,
   isSubmitting,
   submitLabel,
-  submitColor = '#ef4444',
+  submitTone = 'primary',
   onClose,
   onSubmit,
   children,
 }: ActionSheetProps) {
+  const theme = useTheme();
   return (
-    <Modal visible={isVisible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={styles.overlay}>
-        <View style={styles.sheet}>
+    <Modal visible={isVisible} transparent animationType="slide" onRequestClose={onClose}>
+      <KeyboardAvoidingView style={styles.overlay} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <View
+          style={[
+            styles.sheet,
+            { backgroundColor: theme.colors['surface-raised'], borderTopLeftRadius: theme.radius.xl, borderTopRightRadius: theme.radius.xl },
+          ]}
+          accessibilityViewIsModal
+        >
           <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
-            <TouchableOpacity onPress={onClose} accessibilityRole="button" accessibilityLabel="Close">
-              <Ionicons name="close" size={22} color="#6b7280" />
-            </TouchableOpacity>
+            <Text style={[theme.type.title, { color: theme.colors.ink }]} accessibilityRole="header">
+              {title}
+            </Text>
+            <Pressable
+              onPress={onClose}
+              hitSlop={12}
+              accessibilityRole="button"
+              accessibilityLabel="Close"
+              style={styles.close}
+            >
+              <Ionicons name="close" size={24} color={theme.colors['ink-muted']} />
+            </Pressable>
           </View>
           {children}
-          <TouchableOpacity
-            style={[styles.submit, { backgroundColor: submitColor }, isSubmitting && styles.busy]}
+          <Pressable
+            style={({ pressed }) => [
+              styles.submit,
+              {
+                backgroundColor: submitTone === 'danger' ? theme.colors.danger : theme.colors.primary,
+                borderRadius: theme.radius.lg,
+              },
+              (isSubmitting || pressed) && styles.dimmed,
+            ]}
             onPress={onSubmit}
             disabled={isSubmitting}
             accessibilityRole="button"
+            accessibilityState={{ busy: isSubmitting, disabled: isSubmitting }}
           >
-            <Text style={styles.submitText}>{isSubmitting ? 'Submitting…' : submitLabel}</Text>
-          </TouchableOpacity>
+            <Text style={[theme.type.label, styles.submitText, { color: theme.colors['on-solid'] }]}>
+              {isSubmitting ? 'Sending…' : submitLabel}
+            </Text>
+          </Pressable>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }
 
 /** Inline validation, because an alert stacked on a sheet is two dismissals to get back to the field. */
 export function FieldError({ message }: { message: string }) {
+  const sheetStyles = useSheetStyles();
+  const theme = useTheme();
   if (!message) return null;
   return (
-    <View style={sheetStyles.errorRow}>
-      <Ionicons name="alert-circle" size={13} color="#dc2626" />
+    <View style={sheetStyles.errorRow} accessibilityRole="alert">
+      <Ionicons name="alert-circle" size={14} color={theme.colors.danger} />
       <Text style={sheetStyles.errorText}>{message}</Text>
     </View>
   );
@@ -73,15 +107,16 @@ interface ChoiceProps {
 
 /** One pill in a single-choice row. */
 export function Choice({ label, isSelected, onPress, isWide = false }: ChoiceProps) {
+  const sheetStyles = useSheetStyles();
   return (
-    <TouchableOpacity
+    <Pressable
       style={[sheetStyles.choice, isWide && sheetStyles.choiceWide, isSelected && sheetStyles.choiceSelected]}
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected: isSelected }}
     >
       <Text style={[sheetStyles.choiceText, isSelected && sheetStyles.choiceTextSelected]}>{label}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -92,58 +127,64 @@ export function describeShortfall(text: string, minimumLength: number): string {
   return `Add a little more — ${missing} more character${missing === 1 ? '' : 's'} needed.`;
 }
 
-export const sheetStyles = StyleSheet.create({
-  hint: { fontSize: 13, color: '#6b7280', marginBottom: 12 },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#6b7280',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 8,
-    marginTop: 12,
-  },
-  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1.5,
-    borderColor: '#e5e7eb',
-    backgroundColor: '#f9fafb',
-  },
-  choiceWide: { flex: 1, alignItems: 'center' },
-  choiceSelected: { borderColor: '#1a56db', backgroundColor: '#eff6ff' },
-  choiceText: { fontSize: 13, fontWeight: '600', color: '#6b7280', textTransform: 'capitalize' },
-  choiceTextSelected: { color: '#1a56db' },
-  textArea: {
-    borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 14,
-    color: '#111827',
-    minHeight: 72,
-    textAlignVertical: 'top',
-  },
-  textAreaInvalid: { borderColor: '#dc2626', borderWidth: 1.5 },
-  errorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
-  errorText: { flex: 1, fontSize: 12.5, color: '#dc2626', lineHeight: 17 },
-});
+function buildSheetStyles(theme: Theme) {
+  const { colors } = theme;
+  return StyleSheet.create({
+    hint: { ...theme.type.body, color: colors['ink-muted'], marginBottom: 12 },
+    label: { ...theme.type.label, color: colors['ink-muted'], marginBottom: 8, marginTop: 14 },
+    choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    choice: {
+      minHeight: 44,
+      justifyContent: 'center',
+      paddingHorizontal: 14,
+      borderRadius: theme.radius.full,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      backgroundColor: colors['surface-alt'],
+    },
+    choiceWide: { flex: 1, alignItems: 'center' },
+    choiceSelected: { borderColor: colors.primary, backgroundColor: colors['primary-soft'] },
+    choiceText: { ...theme.type.label, color: colors['ink-muted'] },
+    choiceTextSelected: { color: colors.primary },
+    textArea: {
+      ...theme.type.body,
+      borderWidth: 1,
+      borderColor: colors['border-strong'],
+      borderRadius: theme.radius.md,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      color: colors.ink,
+      backgroundColor: colors.surface,
+      minHeight: 88,
+      textAlignVertical: 'top',
+    },
+    textAreaInvalid: { borderColor: colors.danger, borderWidth: 1.5 },
+    errorRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+    errorText: { ...theme.type.caption, flex: 1, color: colors.danger },
+  });
+}
+
+const sheetStylesByScheme = new Map<string, ReturnType<typeof buildSheetStyles>>();
+
+/** The field styles every action sheet shares, for the current colour scheme. */
+export function useSheetStyles() {
+  const theme = useTheme();
+  return useMemo(() => {
+    const cached = sheetStylesByScheme.get(theme.scheme);
+    if (cached) return cached;
+    const built = buildSheetStyles(theme);
+    sheetStylesByScheme.set(theme.scheme, built);
+    return built;
+  }, [theme]);
+}
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },
-  sheet: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    padding: 20,
-    paddingBottom: 36,
-  },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  title: { fontSize: 17, fontWeight: '700', color: '#111827' },
-  submit: { marginTop: 20, borderRadius: 10, paddingVertical: 14, alignItems: 'center' },
-  busy: { opacity: 0.6 },
-  submitText: { color: '#fff', fontSize: 15, fontWeight: '700' },
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
+  sheet: { padding: 20, paddingBottom: 32, maxHeight: '90%' },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  close: { width: 48, height: 48, alignItems: 'flex-end', justifyContent: 'center' },
+  submit: { marginTop: 20, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  dimmed: { opacity: 0.7 },
+  submitText: { fontWeight: '700' },
 });

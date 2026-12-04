@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #41 | `feat/redesign-issue-detail` | Mobile issue screen redesigned on Civic Clear: status card, photo viewer, "The fix", one primary action after a resolution, themed sheets, skeleton |
 | #40 | `feat/v1-disputes-surveys-custom-types` | Disputes, surveys and custom issue types on `/api/v1` in both apps; admin dispute review step, server-paged survey list, issue types page rebuilt (state admin approves) |
 | #39 | `feat/v1-issue-feedback` | Mobile comments, upvotes, bookmarks and reports on `/api/v1`: instant upvote and save that roll back on error, reporting a comment, redesigned comment thread and action bar; deleting a comment works on web |
 | #38 | `feat/voice-to-gemini` | Voice notes recorded with `expo-audio` and transcribed by the backend (Gemini) in English, Hindi or Gujarati; the archived voice library removed |

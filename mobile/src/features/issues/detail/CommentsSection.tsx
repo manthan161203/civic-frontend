@@ -206,7 +206,7 @@ export default function CommentsSection({
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: 12 },
+  section: { marginTop: 8 },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   countPill: { paddingHorizontal: 8, paddingVertical: 2 },
   skeletonRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },

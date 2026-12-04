@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
 import { haptics } from '../../../lib/haptics';
-import ActionSheet, { describeShortfall, FieldError, sheetStyles } from './ActionSheet';
+import ActionSheet, { describeShortfall, FieldError, useSheetStyles } from './ActionSheet';
 
 const MIN_REASON_LENGTH = 10;
 
@@ -16,6 +16,7 @@ interface DisputeModalProps {
 }
 
 export default function DisputeModal({ isVisible, onClose, onSubmit }: DisputeModalProps) {
+  const sheetStyles = useSheetStyles();
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -42,7 +43,6 @@ export default function DisputeModal({ isVisible, onClose, onSubmit }: DisputeMo
       isVisible={isVisible}
       isSubmitting={isSubmitting}
       submitLabel="Submit Dispute"
-      submitColor="#f59e0b"
       onClose={onClose}
       onSubmit={submit}
     >

@@ -5,37 +5,27 @@
  */
 
 import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  Share,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import AppImage from '../../src/components/AppImage';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
-import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
-import { BASE_URL } from '../../src/api/client';
 import ErrorState from '../../src/components/ErrorState';
 import ActionBar from '../../src/features/issues/detail/ActionBar';
 import CommentsSection from '../../src/features/issues/detail/CommentsSection';
 import ComplaintModal from '../../src/features/issues/detail/ComplaintModal';
-import { detailStyles } from '../../src/features/issues/detail/issueDetail.styles';
 import DisputeModal from '../../src/features/issues/detail/DisputeModal';
 import FlagModal from '../../src/features/issues/detail/FlagModal';
+import IssueDetailSkeleton from '../../src/features/issues/detail/IssueDetailSkeleton';
 import IssueHeader from '../../src/features/issues/detail/IssueHeader';
-import IssueTimeline from '../../src/features/issues/detail/IssueTimeline';
+import IssueStatusCard from '../../src/features/issues/detail/IssueStatusCard';
+import ResolutionSection from '../../src/features/issues/detail/ResolutionSection';
 import RatingSection from '../../src/features/issues/detail/RatingSection';
 import ResolvedActions from '../../src/features/issues/detail/ResolvedActions';
 import SurveyModal from '../../src/features/issues/detail/SurveyModal';
 import SurveySummary from '../../src/features/issues/detail/SurveySummary';
 import { useIssueDetail, type FlagTarget } from '../../src/features/issues/detail/useIssueDetail';
 import { useAuthStore } from '../../src/store/authStore';
+import { useTheme } from '../../src/theme';
 
 type OpenSheet = 'flag' | 'dispute' | 'survey' | 'complaint' | null;
 
@@ -50,6 +40,7 @@ export default function IssueDetailScreen() {
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const navigation = useNavigation();
   const { user } = useAuthStore();
+  const theme = useTheme();
   const detail = useIssueDetail(id);
   const { issue } = detail;
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
@@ -72,7 +63,7 @@ export default function IssueDetailScreen() {
   }, [action, hasIssue]);
 
   if (detail.isLoading) {
-    return <ActivityIndicator style={styles.fill} color="#1a56db" size="large" />;
+    return <IssueDetailSkeleton />;
   }
 
   if (!issue) {
@@ -83,7 +74,7 @@ export default function IssueDetailScreen() {
   const share = async () => {
     try {
       await Share.share({
-        message: `Civic Issue: ${issue.description}\nStatus: ${issue.status}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
+        message: `Civic Issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
         title: `Civic Issue - ${getIssueTypeLabel(issue.issue_type)}`,
       });
     } catch {
@@ -94,7 +85,6 @@ export default function IssueDetailScreen() {
   const isReporter = user?.id === issue.reporter_id;
   const isFinished = FINISHED_STATUSES.includes(issue.status);
   const workerId = issue.assigned_worker_id;
-  const afterPhotoUrl = getImageUrl(issue.after_photos?.[0], BASE_URL);
 
   return (
     <KeyboardAvoidingView
@@ -103,8 +93,10 @@ export default function IssueDetailScreen() {
       keyboardVerticalOffset={90}
     >
       <ScrollView
-        style={styles.container}
-        refreshControl={<RefreshControl refreshing={detail.isRefreshing} onRefresh={detail.refresh} tintColor="#1a56db" />}
+        style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
+        refreshControl={
+          <RefreshControl refreshing={detail.isRefreshing} onRefresh={detail.refresh} tintColor={theme.colors.primary} />
+        }
       >
         <IssueHeader issue={issue} />
 
@@ -117,6 +109,10 @@ export default function IssueDetailScreen() {
           onFlag={() => setFlagTarget(ISSUE_FLAG)}
           onShare={share}
         />
+
+        <IssueStatusCard issue={issue} timeline={detail.timeline} />
+
+        <ResolutionSection issue={issue} />
 
         {isFinished && (
           <ResolvedActions
@@ -134,18 +130,9 @@ export default function IssueDetailScreen() {
 
         {detail.survey && <SurveySummary survey={detail.survey} />}
 
-        {afterPhotoUrl && (
-          <View style={detailStyles.section}>
-            <Text style={detailStyles.sectionTitle}>Resolution Photo</Text>
-            <AppImage source={{ uri: afterPhotoUrl }} style={styles.afterPhoto} />
-          </View>
-        )}
-
         {isReporter && isFinished && (
           <RatingSection rating={issue.citizen_rating} isSubmitting={detail.isRating} onRate={detail.rate} />
         )}
-
-        <IssueTimeline events={detail.timeline} />
 
         <CommentsSection
           threads={detail.threads}
@@ -178,7 +165,5 @@ export default function IssueDetailScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  afterPhoto: { width: '100%', height: 180, borderRadius: 8 },
   bottomSpace: { height: 32 },
 });

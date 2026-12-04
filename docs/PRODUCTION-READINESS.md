@@ -263,9 +263,14 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         filter and search on the server instead of loading every survey; the issue types page
         is rebuilt on Query, approve only for the state admin, without the "rejected" tab the
         server refused and the reject action that always failed
-- [ ] Redesign the screens whose domain already moved: issue detail; report (steps, check answers,
-      a confirmation with a reference number); home feed and the admin issues and SLA pages; auth,
-      profile, setup and the admin locations page
+- [ ] Redesign the screens whose domain already moved:
+  - [x] issue detail: status card near the top (pill, who has it, steps, timeline newest first),
+        swipeable photos with a full-screen viewer (fade and scale; Reanimated's shared-element
+        transitions are still behind a flag), "The fix" section, one primary action after a
+        resolution and the rest in a sheet, a skeleton, every sheet on the theme tokens
+  - [ ] report (steps, check answers, a confirmation with a reference number)
+  - [ ] home feed and the admin issues and SLA pages
+  - [ ] auth, profile, setup and the admin locations page; then mobile dark mode on
 - [ ] AI feature screens, each paired with its backend PR: report assist, resolution review queue,
       moderation badges, translation toggle, "upvote this one instead"
 - [ ] workers and tasks: `(worker)/tasks`, `task/[id]`, `shifts`, and one GPS ping instead of two.

@@ -5,7 +5,7 @@ import { Text, TextInput, View } from 'react-native';
 import type { FlagReason } from '@civic/api-types';
 import { humanise } from '@civic/domain';
 
-import ActionSheet, { Choice, sheetStyles } from './ActionSheet';
+import ActionSheet, { Choice, useSheetStyles } from './ActionSheet';
 import type { FlagTarget } from './useIssueDetail';
 
 const FLAG_REASONS: readonly FlagReason[] = ['spam', 'duplicate', 'inappropriate', 'false_report', 'other'];
@@ -20,6 +20,7 @@ interface FlagModalProps {
 }
 
 export default function FlagModal({ target, onClose, onSubmit }: FlagModalProps) {
+  const sheetStyles = useSheetStyles();
   const [reason, setReason] = useState<FlagReason>('spam');
   const [details, setDetails] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,6 +39,7 @@ export default function FlagModal({ target, onClose, onSubmit }: FlagModalProps)
 
   return (
     <ActionSheet
+      submitTone="danger"
       title={isComment ? 'Report comment' : 'Report issue'}
       isVisible={target !== null}
       isSubmitting={isSubmitting}
