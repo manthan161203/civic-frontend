@@ -9,6 +9,7 @@ import { issuesApi } from '../../src/api/issues';
 import { rewardsApi } from '../../src/api/rewards';
 import { profileApi } from '../../src/features/profile/api';
 import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
+import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
 import EditProfileModal from '../../src/features/profile/EditProfileModal';
 import HomeLocationModal from '../../src/features/profile/HomeLocationModal';
 import MenuItem from '../../src/features/profile/MenuItem';
@@ -38,6 +39,7 @@ export default function ProfileScreen() {
   const [isLoadingSurveys, setIsLoadingSurveys] = useState(false);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isEditingHome, setIsEditingHome] = useState(false);
+  const [isChangingPhone, setIsChangingPhone] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
 
   const loadRewards = useCallback(() => {
@@ -261,6 +263,13 @@ export default function ProfileScreen() {
           isVisible={isEditingProfile}
           onClose={() => setIsEditingProfile(false)}
           onSaved={updateUser}
+          onChangePhone={() => setIsChangingPhone(true)}
+        />
+        <ChangePhoneModal
+          currentPhone={user.phone}
+          isVisible={isChangingPhone}
+          onClose={() => setIsChangingPhone(false)}
+          onChanged={logout}
         />
         <HomeLocationModal
           user={user}

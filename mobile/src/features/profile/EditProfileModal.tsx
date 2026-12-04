@@ -32,12 +32,13 @@ interface EditProfileModalProps {
   isVisible: boolean;
   onClose: () => void;
   onSaved: (user: UserResponse) => void;
+  /** Opens the code-verified number change; the number is never edited here. */
+  onChangePhone: () => void;
 }
 
-export default function EditProfileModal({ user, isVisible, onClose, onSaved }: EditProfileModalProps) {
+export default function EditProfileModal({ user, isVisible, onClose, onSaved, onChangePhone }: EditProfileModalProps) {
   const { tree } = useLocationTree({ enabled: isVisible });
   const [name, setName] = useState('');
-  const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
   const [location, setLocation] = useState<LocationSelection>(EMPTY_LOCATION_SELECTION);
@@ -51,7 +52,6 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved }: 
   useEffect(() => {
     if (!isVisible) return;
     setName(user.name ?? '');
-    setPhone(user.phone ?? '');
     setEmail(user.email ?? '');
     setLanguage(user.language ?? 'en');
     setPickedPhotoUri(null);
@@ -115,7 +115,6 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved }: 
     try {
       const saved = await profileApi.updateMyProfile({
         name: name.trim(),
-        phone: phone.trim() || undefined,
         email: email.trim() || undefined,
         ward_id: location.ward.id,
         language,
@@ -182,13 +181,19 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved }: 
 
       <View style={fieldStyles.group}>
         <Text style={fieldStyles.label}>Phone</Text>
-        <TextInput
-          style={fieldStyles.input}
-          value={phone}
-          onChangeText={setPhone}
-          placeholder="Your phone number"
-          keyboardType="phone-pad"
-        />
+        <View style={styles.phoneRow}>
+          <Text style={styles.phoneValue}>{user.phone || 'Not added yet'}</Text>
+          <TouchableOpacity
+            style={styles.changePhoneButton}
+            onPress={() => {
+              onClose();
+              onChangePhone();
+            }}
+            accessibilityRole="button"
+          >
+            <Text style={styles.changePhoneText}>{user.phone ? 'Change' : 'Add'}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={fieldStyles.group}>
@@ -263,6 +268,20 @@ const styles = StyleSheet.create({
   },
   photoButtonText: { fontSize: 14, color: '#fff', fontWeight: '600' },
   busy: { opacity: 0.6 },
+  phoneRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: '#f9fafb',
+  },
+  phoneValue: { fontSize: 15, color: '#374151' },
+  changePhoneButton: { backgroundColor: '#eff6ff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
+  changePhoneText: { fontSize: 13, color: '#1a56db', fontWeight: '600' },
   languageRow: { flexDirection: 'row', gap: 8 },
   languageButton: {
     flex: 1,
