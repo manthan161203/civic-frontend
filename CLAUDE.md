@@ -17,7 +17,7 @@ lockfile (`package-lock.json` at the root) and three packages:
 | `mobile/` | App for citizens and workers (admins are sent to `/admin-blocked`) | Expo SDK 58, expo-router, React Native 0.88 + react-native-web, zustand, expo-secure-store |
 | `packages/api-types/` | `@civic/api-types`: types and access maps generated from the backend OpenAPI document | openapi-typescript, a workspace package |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP core both apps build their client from | TypeScript, axios |
-| `packages/domain/` | `@civic/domain`: labels, rules and formats both apps share | TypeScript |
+| `packages/domain/` | `@civic/domain`: labels (roles, issue types, statuses, priorities), dates, phone numbers, location helpers | TypeScript |
 | `packages/ui-tokens/` | `@civic/ui-tokens`: colours (light and dark), type, space, radius, elevation and motion | TypeScript |
 
 Both apps pin React to exactly the version Expo's SDK needs (19.3.0 for SDK 58), and the
