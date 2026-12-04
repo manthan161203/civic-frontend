@@ -57,6 +57,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #11 | `fix/admin-form-cold-tree` | The sub-admin edit form shows its saved location when the tree loads after it opens |
 | #10 | `feat/v1-locations` | Locations on `/api/v1` in both apps; one shared cascade; edit forms keep their taluka and ward |
 | #9 | `chore/api-types-v1-locations` | API types regenerated for `/api/v1/locations`; the role map now reads v1 routes |
 | #8 | `docs/readme` | Root, admin and mobile READMEs rewritten to match the code; CLAUDE.md rule 10 keeps them current |
