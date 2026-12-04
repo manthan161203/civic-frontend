@@ -133,7 +133,7 @@ TypeScript type per model, correctly — the difference is in which fields are
 |---|---|---|---|---|
 | `UpdateProfileRequest` | `ward_id` | `citizen` only | **403** | mobile |
 | `UpdateProfileRequest` | `taluka_id`, `district_id` | — | **removed from the schema** | — |
-| `IssueCommentCreate` | `is_internal` | worker + all admins | **silently downgraded to `false`** | admin |
+| `IssueCommentCreate` | `is_internal` | worker + all admins | **silently downgraded to `false`** | admin, worker app |
 | `IssueUpdate` | `status`, `resolution_notes` | worker + all admins | ignored | both |
 | `IssueUpdate` | `assigned_worker_id` | admins only | ignored | admin |
 | `IssueUpdate` | `citizen_rating` | `citizen` only | ignored | mobile |
@@ -149,8 +149,9 @@ Three of these deserve emphasis:
   200 and changes nothing. Do not build UI against them; `POST /admin/issues/bulk`
   with `action: "priority"` does work.
 - **`is_internal` fails silently.** A citizen posting an internal note gets 201
-  and a public comment. The mobile UI must not offer the control, because the
-  response cannot be distinguished from success.
+  and a public comment. Never offer the control to citizens, because the
+  response cannot be distinguished from success. Workers may use it: the worker
+  app posts internal task notes.
 - **`IssueCreate.severity` / `priority` are not gated at all.** They read like
   admin triage fields but any citizen sets them freely at creation. Treat them as
   user-supplied hints; the AI classifier writes its own view to `ai_*`.

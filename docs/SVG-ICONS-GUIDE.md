@@ -3,8 +3,8 @@
 A comprehensive, reusable SVG icon library for consistent iconography across web and mobile applications.
 
 ## Files
-- `SvgIcon.jsx` - Web/React component
-- `../../../mobile/src/components/SvgIcon.jsx` - Mobile/React Native component
+- `admin/src/components/ui/SvgIcon.jsx` - Web/React component
+- `mobile/src/components/SvgIcon.jsx` - Mobile/React Native component
 
 ## Installation
 

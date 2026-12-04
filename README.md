@@ -14,7 +14,7 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 
 ## Run it locally
 
-You need Node.js 20.19.4 or newer (see `.nvmrc`), `make`, and the backend running on
+You need Node.js 24 (see `.nvmrc`), `make`, and the backend running on
 http://localhost:8000 (see its README). Use `npx expo`; never install a global `expo-cli`.
 
 ```bash
@@ -50,7 +50,7 @@ React Native 0.81 needs it; upgrade React only together with Expo.
   need (role and issue-type labels, location helpers, `getImageUrl`) live once in `@civic/domain`.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
-[docs/production-readiness.md](docs/production-readiness.md). The rules for working here,
+[docs/PRODUCTION-READINESS.md](docs/PRODUCTION-READINESS.md). The rules for working here,
 including for AI assistants, are in [CLAUDE.md](CLAUDE.md).
 
 ## Status and recent changes
@@ -59,6 +59,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #19 | `chore/node24-ci-roadmap` | Node 24 for the toolchain and CI, CI actions on their Node 24 releases with Dependabot; docs renamed to UPPER-KEBAB-CASE; roadmap v2 recorded |
 | #18 | `fix/mobile-small` | Worker Rewards no longer renders a stray empty text node; custom-type issues show their label as the title |
 | #17 | `refactor/mobile-issue-screens` | Mobile issue, report and home screens split into `src/features/issues`; report on the shared pickers; fixes double loads, lost photos and duplicate reports |
 | #16 | `feat/v1-issues` | Issues on `/api/v1` in both apps; photos through `getImageUrl`; reports no longer fail on department-named types or custom types |
