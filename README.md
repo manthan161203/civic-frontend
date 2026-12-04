@@ -6,8 +6,8 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 
 | Folder | What it is | Stack |
 |---|---|---|
-| [admin/](admin/README.md) | Web console for admins | Next.js 16, React 19.1, TanStack Query, zustand, Tailwind v4, Jest |
-| [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 54, expo-router, React Native, zustand |
+| [admin/](admin/README.md) | Web console for admins | Next.js 16, React 19.2, TanStack Query, zustand, Tailwind v4, Jest |
+| [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 56, expo-router, React Native 0.85, zustand |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP client both apps build from | TypeScript, axios |
 | `packages/domain/` | `@civic/domain`: labels, checks and location-tree helpers both apps share | TypeScript |
 | `packages/api-types/` | `@civic/api-types`: types and a role map generated from the backend | openapi-typescript |
@@ -34,8 +34,10 @@ make run-mobile                      # Expo Go on a phone on the same Wi-Fi
 | `make check` | Everything CI runs, one step at a time |
 | `make api-types` | Regenerate `packages/api-types` after a backend API change |
 
-Dependencies live in one root `package-lock.json`. Both apps pin React to exactly 19.1.0 because
-React Native 0.81 needs it; upgrade React only together with Expo.
+Dependencies live in one root `package-lock.json`. Both apps pin React to exactly the version the
+Expo SDK needs (19.2.3 for SDK 56); upgrade React only together with Expo. Expo Go for SDK 56 is
+not in the app stores: on Android install it from `npx expo start` (press `a`), on iOS use
+TestFlight or `eas go`.
 
 ## How the code fits together
 
@@ -62,6 +64,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #22 | `build/expo-sdk-56` | Expo SDK 54 → 56 (React Native 0.85, React 19.2.3 in both apps); icons on `@react-native-vector-icons`; `expo-av` removed |
 | #21 | `docs/design-system` | Design brief: direction Civic Clear chosen; tokens, motion rules, components and every screen's states in `docs/DESIGN-SYSTEM.md` |
 | #20 | `refactor/file-names-moved-domains` | Feature files named by role (`<domain>.api.ts`, `locations.queries.ts`, `*.styles.ts`, `*.utils.ts`); renames only |
 | #19 | `chore/node24-ci-roadmap` | Node 24 for the toolchain and CI, CI actions on their Node 24 releases with Dependabot; docs renamed to UPPER-KEBAB-CASE; roadmap v2 recorded |

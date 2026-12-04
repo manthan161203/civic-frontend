@@ -8,7 +8,7 @@
 
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { findLocationSelection, getImageUrl, type LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';

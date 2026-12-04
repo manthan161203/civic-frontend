@@ -18,7 +18,7 @@
  */
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { Colors, Typography, Radius, Spacing } from '../theme';
 import { toApiError } from '@civic/api-client';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';

@@ -1,8 +1,9 @@
+import type { ComponentProps } from 'react';
 import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 
 interface MenuItemProps {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: ComponentProps<typeof Ionicons>['name'];
   label: string;
   onPress: () => void;
   isDanger?: boolean;

@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, StyleSheet, Linking } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useAuthStore } from '../src/store/authStore';
 import { useRouter } from 'expo-router';
 

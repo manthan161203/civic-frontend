@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, TouchableOpacity, StyleSheet,
   ActivityIndicator, RefreshControl, Switch,
 } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useFocusEffect } from 'expo-router';
 import { announcementsApi } from '../../src/api/announcements';
 import { locationsApi } from '../../src/features/locations/locations.api';
