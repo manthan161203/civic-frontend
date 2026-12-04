@@ -103,6 +103,17 @@ export default function AdminForm({ admin, onDone, onCancel }) {
     setValue('ward_id', '');
   }, [talukaId, setValue]);
 
+  // A native select cannot show a value before its option exists, so the saved
+  // location looks empty when the tree arrives after the form opened. Putting
+  // the values back once the options are rendered makes them show.
+  const { getValues } = form;
+  useEffect(() => {
+    if (isTreePending) return;
+    for (const fieldName of ['district_id', 'taluka_id', 'ward_id']) {
+      setValue(fieldName, getValues(fieldName));
+    }
+  }, [isTreePending, setValue, getValues]);
+
   // A scoped admin whose only option is pre-selected should not have to pick it.
   useEffect(() => {
     const only = districts.length === 1 ? districts[0].id : null;

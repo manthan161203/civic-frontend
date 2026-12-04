@@ -8,11 +8,12 @@
  * @jest-environment jsdom
  */
 
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import AdminForm from '../../app/dashboard/admins/AdminForm';
 import { qk } from '@/api/queryKeys';
+import { locationsApi } from '@/features/locations/api';
 import { useAuthStore } from '@/store/authStore';
 
 const TREE = [
@@ -39,16 +40,17 @@ const WARD_ADMIN = {
   ward_id: 'ward-1',
 };
 
-function renderForm(props) {
+function renderForm(props, { isTreeCached = true } = {}) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  // The tree is already cached, as it is whenever another screen loaded it.
-  queryClient.setQueryData(qk.locations.all, TREE);
+  if (isTreeCached) queryClient.setQueryData(qk.locations.all, TREE);
   return render(
     <QueryClientProvider client={queryClient}>
       <AdminForm onDone={() => {}} {...props} />
     </QueryClientProvider>,
   );
 }
+
+afterEach(() => jest.restoreAllMocks());
 
 beforeEach(() => {
   useAuthStore.setState({ user: { id: 'me', role: 'admin' }, isAuthenticated: true, isLoading: false });
@@ -61,4 +63,16 @@ it('keeps the taluka and ward of the admin being edited', () => {
   expect(document.getElementById('district_id')).toHaveValue('district-1');
   expect(document.getElementById('taluka_id')).toHaveValue('taluka-1');
   expect(document.getElementById('ward_id')).toHaveValue('ward-1');
+});
+
+it('shows the saved taluka and ward once the tree arrives after the form opened', async () => {
+  // A select whose options are not there yet cannot show its value; when they
+  // arrive the form has to put the value back, or the fields look empty.
+  jest.spyOn(locationsApi, 'listTree').mockResolvedValue(TREE);
+
+  renderForm({ admin: WARD_ADMIN }, { isTreeCached: false });
+
+  await waitFor(() => expect(document.getElementById('ward_id')).toHaveValue('ward-1'));
+  expect(document.getElementById('district_id')).toHaveValue('district-1');
+  expect(document.getElementById('taluka_id')).toHaveValue('taluka-1');
 });
