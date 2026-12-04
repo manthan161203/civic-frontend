@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #31 | `feat/admin-base-ui-primitives` | Icon buttons get accessible tooltips from Base UI (hover and keyboard focus); Modal and Tabs stay our own tested ARIA implementations |
 | #30 | `feat/admin-motion-toasts-palette` | Admin: Motion with reduced motion honoured, sonner toasts, a Ctrl+K command palette, route transitions, delayed skeletons, `next/image` patterns |
 | #29 | `feat/admin-dark-mode` | Admin dark mode: light, dark and system themes without a flash; `on-solid` and a validated chart palette in ui-tokens; map markers coloured by real issue types |
 | #28 | `fix/admin-header-title` | The admin header names the open page (it said "Dashboard" on every page) |
