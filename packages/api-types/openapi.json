@@ -269,6 +269,94 @@
         "title": "ApiResponse[DistrictResponse]",
         "type": "object"
       },
+      "ApiResponse_IssueResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IssueResponse]",
+        "type": "object"
+      },
+      "ApiResponse_IssueSlaResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueSlaResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IssueSlaResponse]",
+        "type": "object"
+      },
       "ApiResponse_MyDataExport_": {
         "properties": {
           "data": {
@@ -349,6 +437,50 @@
           }
         },
         "title": "ApiResponse[NoneType]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_IssueResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_IssueResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[IssueResponse]]",
         "type": "object"
       },
       "ApiResponse_PhoneRegistrationResponse_": {
@@ -437,6 +569,50 @@
           }
         },
         "title": "ApiResponse[SendOTPResponse]",
+        "type": "object"
+      },
+      "ApiResponse_SlaDashboardResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlaDashboardResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SlaDashboardResponse]",
         "type": "object"
       },
       "ApiResponse_TalukaResponse_": {
@@ -613,6 +789,50 @@
           }
         },
         "title": "ApiResponse[UserResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WardHealthResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WardHealthResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WardHealthResponse]",
         "type": "object"
       },
       "ApiResponse_WardResponse_": {
@@ -799,6 +1019,102 @@
           }
         },
         "title": "ApiResponse[list[DistrictTreeResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_IssueResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/IssueResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[IssueResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_IssueTimelineEvent__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/IssueTimelineEvent"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[IssueTimelineEvent]]",
         "type": "object"
       },
       "ApiResponse_list_LocationSuggestion__": {
@@ -1082,6 +1398,23 @@
           "earned_at"
         ],
         "title": "BadgeOut",
+        "type": "object"
+      },
+      "Body_add_photos_api_v1_issues__issue_id__photos_post": {
+        "properties": {
+          "photos": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "title": "Body_add_photos_api_v1_issues__issue_id__photos_post",
         "type": "object"
       },
       "Body_resolve_task_workers_tasks__issue_id__resolve_post": {
@@ -3883,6 +4216,17 @@
         "title": "IssueListResponse",
         "type": "object"
       },
+      "IssuePriority": {
+        "description": "Postgres ``issue_priority``.",
+        "enum": [
+          "urgent",
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "IssuePriority",
+        "type": "string"
+      },
       "IssuePriorityEnum": {
         "description": "Issue priority levels",
         "enum": [
@@ -4423,6 +4767,90 @@
         "title": "IssueSeverityEnum",
         "type": "string"
       },
+      "IssueSlaResponse": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "escalation_reason": {
+            "title": "Escalation Reason",
+            "type": "string"
+          },
+          "is_escalated": {
+            "title": "Is Escalated",
+            "type": "boolean"
+          },
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "sla_breach": {
+            "title": "Sla Breach",
+            "type": "boolean"
+          },
+          "sla_hours": {
+            "title": "Sla Hours",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "time_elapsed_hours": {
+            "title": "Time Elapsed Hours",
+            "type": "number"
+          },
+          "time_remaining_hours": {
+            "title": "Time Remaining Hours",
+            "type": "number"
+          }
+        },
+        "required": [
+          "issue_id",
+          "priority",
+          "status",
+          "created_at",
+          "sla_hours",
+          "time_elapsed_hours",
+          "time_remaining_hours",
+          "sla_breach",
+          "is_escalated",
+          "escalation_reason"
+        ],
+        "title": "IssueSlaResponse",
+        "type": "object"
+      },
+      "IssueStatus": {
+        "description": "Postgres ``issue_status``. Escalated and blocked are flags, not statuses.",
+        "enum": [
+          "open",
+          "assigned",
+          "in_progress",
+          "resolved",
+          "closed"
+        ],
+        "title": "IssueStatus",
+        "type": "string"
+      },
       "IssueStatusEnum": {
         "description": "Issue status lifecycle",
         "enum": [
@@ -4434,6 +4862,37 @@
         ],
         "title": "IssueStatusEnum",
         "type": "string"
+      },
+      "IssueTimelineEvent": {
+        "description": "One step in an issue's history, derived from its timestamps.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "event": {
+            "title": "Event",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "label"
+        ],
+        "title": "IssueTimelineEvent",
+        "type": "object"
       },
       "IssueTypeEnum": {
         "description": "Valid built-in issue types in the system",
@@ -4887,6 +5346,37 @@
         "title": "NotificationResponse",
         "type": "object"
       },
+      "PageResponse_IssueResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IssueResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[IssueResponse]",
+        "type": "object"
+      },
       "PasswordLoginRequest": {
         "description": "Request body for ``POST /auth/login`` (password-based login).\n\nAuthenticate using either email or phone number + password.\n\nAttributes:\n    identifier: Email address or phone number with country code.\n               Example: ``\"user@example.com\"`` or ``\"+919876543210\"``\n    password: User's password.",
         "properties": {
@@ -5296,6 +5786,161 @@
           "end_time"
         ],
         "title": "ShiftUpsert",
+        "type": "object"
+      },
+      "SlaCompliance": {
+        "properties": {
+          "compliance_rate": {
+            "title": "Compliance Rate",
+            "type": "number"
+          },
+          "compliant": {
+            "title": "Compliant",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "violated": {
+            "title": "Violated",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "compliant",
+          "violated",
+          "compliance_rate"
+        ],
+        "title": "SlaCompliance",
+        "type": "object"
+      },
+      "SlaDashboardResponse": {
+        "description": "Open issues past or near their SLA, within the admin's scope.",
+        "properties": {
+          "at_risk_count": {
+            "title": "At Risk Count",
+            "type": "integer"
+          },
+          "at_risk_issues": {
+            "items": {
+              "$ref": "#/components/schemas/SlaIssueSummary"
+            },
+            "title": "At Risk Issues",
+            "type": "array"
+          },
+          "compliance_by_priority": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SlaCompliance"
+            },
+            "title": "Compliance By Priority",
+            "type": "object"
+          },
+          "escalated_count": {
+            "title": "Escalated Count",
+            "type": "integer"
+          },
+          "escalated_issues": {
+            "items": {
+              "$ref": "#/components/schemas/SlaIssueSummary"
+            },
+            "title": "Escalated Issues",
+            "type": "array"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "escalated_count",
+          "escalated_issues",
+          "at_risk_count",
+          "at_risk_issues",
+          "compliance_by_priority",
+          "updated_at"
+        ],
+        "title": "SlaDashboardResponse",
+        "type": "object"
+      },
+      "SlaIssueSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "hours_remaining": {
+            "title": "Hours Remaining",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "id_short": {
+            "title": "Id Short",
+            "type": "string"
+          },
+          "is_escalated": {
+            "title": "Is Escalated",
+            "type": "boolean"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "sla_hours": {
+            "title": "Sla Hours",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "required": [
+          "id",
+          "id_short",
+          "issue_type",
+          "priority",
+          "status",
+          "created_at",
+          "sla_hours",
+          "hours_remaining",
+          "is_escalated"
+        ],
+        "title": "SlaIssueSummary",
         "type": "object"
       },
       "SubscribeRequest": {
@@ -6577,6 +7222,82 @@
           "ward_number"
         ],
         "title": "WardCreateRequest",
+        "type": "object"
+      },
+      "WardHealthResponse": {
+        "description": "The ward health score (``app/services/ward_health_service.py``) and its parts.",
+        "properties": {
+          "avg_citizen_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Citizen Rating"
+          },
+          "avg_resolution_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolution Hours"
+          },
+          "open_issues": {
+            "title": "Open Issues",
+            "type": "integer"
+          },
+          "rating_score": {
+            "title": "Rating Score",
+            "type": "number"
+          },
+          "resolution_rate": {
+            "title": "Resolution Rate",
+            "type": "number"
+          },
+          "resolved_issues": {
+            "title": "Resolved Issues",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "speed_score": {
+            "title": "Speed Score",
+            "type": "number"
+          },
+          "total_issues": {
+            "title": "Total Issues",
+            "type": "integer"
+          },
+          "ward": {
+            "title": "Ward",
+            "type": "string"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ward",
+          "window_days",
+          "score",
+          "resolution_rate",
+          "speed_score",
+          "rating_score",
+          "total_issues",
+          "open_issues",
+          "resolved_issues"
+        ],
+        "title": "WardHealthResponse",
         "type": "object"
       },
       "WardResponse": {
@@ -12036,6 +12757,1021 @@
         ]
       }
     },
+    "/api/v1/issues": {
+      "get": {
+        "operationId": "list_issues_api_v1_issues_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "newest",
+              "enum": [
+                "newest",
+                "oldest",
+                "most_upvoted"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only issues with this status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues with this status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only issues with this priority",
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssuePriority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues with this priority",
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ward",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issues the caller may list: their own (citizen), assigned (worker), jurisdiction (admin)",
+        "tags": [
+          "Issues"
+        ]
+      },
+      "post": {
+        "operationId": "report_issue_api_v1_issues_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Only citizens and the super admin report"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Report an issue; duplicates are linked, others are auto-assigned, an SOS alerts nearby citizens",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/following": {
+      "get": {
+        "operationId": "list_following_issues_api_v1_issues_following_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issues the caller upvoted, other than their own",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/nearby": {
+      "get": {
+        "operationId": "list_nearby_issues_api_v1_issues_nearby_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "latitude",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Latitude",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "longitude",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Longitude",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius_km",
+            "required": false,
+            "schema": {
+              "default": 2,
+              "exclusiveMinimum": 0,
+              "maximum": 20,
+              "title": "Radius Km",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issues that are not closed within a radius of a point (the public map)",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/search": {
+      "get": {
+        "operationId": "search_issues_api_v1_issues_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only issues with this status",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues with this status",
+              "title": "Status"
+            }
+          },
+          {
+            "description": "Only issues with this priority",
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssuePriority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only issues with this priority",
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 50,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ward",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Search descriptions, addresses and wards among the issues the caller may list",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/sla/dashboard": {
+      "get": {
+        "operationId": "get_sla_dashboard_api_v1_issues_sla_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SlaDashboardResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Admins only"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Escalated and at-risk issues and SLA compliance, in the admin's jurisdiction",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/sla/{issue_id}": {
+      "get": {
+        "operationId": "get_issue_sla_api_v1_issues_sla__issue_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueSlaResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Admins only"
+          },
+          "404": {
+            "description": "No such issue, or outside the admin's jurisdiction"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One issue's SLA: deadline, time left, breach and escalation",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/ward-health": {
+      "get": {
+        "operationId": "get_ward_health_api_v1_issues_ward_health_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ward",
+            "required": true,
+            "schema": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Ward",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardHealthResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "The request is invalid"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The ward health score (0-100) over the last days",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}": {
+      "get": {
+        "operationId": "get_issue_api_v1_issues__issue_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker opening an issue not assigned to them"
+          },
+          "404": {
+            "description": "No such issue, or outside the admin's jurisdiction"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One issue",
+        "tags": [
+          "Issues"
+        ]
+      },
+      "patch": {
+        "operationId": "update_issue_api_v1_issues__issue_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "An after-photo is needed to resolve this issue"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the caller's issue, or outside the admin's jurisdiction"
+          },
+          "404": {
+            "description": "No such issue"
+          },
+          "422": {
+            "description": "A status change the role may not make, or an invalid value"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change status, notes, rating, priority, department or worker, as the caller's role allows",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/photos": {
+      "delete": {
+        "operationId": "remove_photo_api_v1_issues__issue_id__photos_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The photo URL exactly as the issue lists it",
+            "in": "query",
+            "name": "url",
+            "required": true,
+            "schema": {
+              "description": "The photo URL exactly as the issue lists it",
+              "title": "Url",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "photo_type",
+            "required": false,
+            "schema": {
+              "default": "before",
+              "enum": [
+                "before",
+                "after"
+              ],
+              "title": "Photo Type",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not allowed to remove this kind of photo"
+          },
+          "404": {
+            "description": "No such issue or photo"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove one photo by its URL",
+        "tags": [
+          "Issues"
+        ]
+      },
+      "post": {
+        "operationId": "add_photos_api_v1_issues__issue_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "photo_type",
+            "required": false,
+            "schema": {
+              "default": "before",
+              "enum": [
+                "before",
+                "after"
+              ],
+              "title": "Photo Type",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_photos_api_v1_issues__issue_id__photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not allowed to add this kind of photo"
+          },
+          "404": {
+            "description": "No such issue"
+          },
+          "422": {
+            "description": "Not an image, too large, or too many photos"
+          },
+          "503": {
+            "description": "Photo storage is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add photos: before (the reporter, AI-classified) or after (the assigned worker or super admin)",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/reopen": {
+      "post": {
+        "operationId": "reopen_issue_api_v1_issues__issue_id__reopen_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Only resolved issues can be reopened"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Workers cannot reopen; others only their own or in-scope issues"
+          },
+          "404": {
+            "description": "No such issue"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reopen a resolved issue (its reporter, or an admin in scope) and find a worker again",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
+    "/api/v1/issues/{issue_id}/timeline": {
+      "get": {
+        "operationId": "get_issue_timeline_api_v1_issues__issue_id__timeline_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_IssueTimelineEvent__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A worker opening an issue not assigned to them"
+          },
+          "404": {
+            "description": "No such issue, or outside the admin's jurisdiction"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "An issue's steps, oldest first",
+        "tags": [
+          "Issues"
+        ]
+      }
+    },
     "/api/v1/locations/districts": {
       "get": {
         "operationId": "list_districts_api_v1_locations_districts_get",
@@ -14309,7 +16045,6 @@
     },
     "/issues": {
       "get": {
-        "description": "List issues with optional filters and pagination.\n\nRole-based visibility:\n- **Citizens**: see only their own reported issues.\n- **Workers**: see only their assigned issues.\n- **Admins**: see all issues.\n\n**Query params**: ``status``, ``issue_type``, ``ward``, ``priority``, ``sort``, ``page``, ``size``.\n\nReturns:\n    ``IssueListResponse`` with items, total count, page, and size.\n\nRaises:\n    401: Not authenticated.",
         "operationId": "list_issues_issues_get",
         "parameters": [
           {
@@ -14394,7 +16129,7 @@
             }
           },
           {
-            "description": "Filter by priority (critical, high, medium, low)",
+            "description": "Filter by priority (urgent, high, medium, low)",
             "in": "query",
             "name": "priority",
             "required": false,
@@ -14407,7 +16142,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Filter by priority (critical, high, medium, low)",
+              "description": "Filter by priority (urgent, high, medium, low)",
               "title": "Priority"
             }
           },
@@ -14457,13 +16192,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Issues",
+        "summary": "Legacy: use GET /api/v1/issues",
         "tags": [
           "Issues"
         ]
       },
       "post": {
-        "description": "Create a new civic issue report.\n\nAutomatically checks for duplicate issues within 50m in the last 48 hours.\nIf no duplicate is found, auto-assigns the nearest available worker.\n\n**Roles**: citizen, admin.\n\n**Rate Limit**: Citizens can report max 10 issues per calendar day.\n\nArgs:\n    body: Issue details (type, description, location, etc.)\n    current_user: Authenticated user (citizen or admin)\n    db: Database session\n\nReturns:\n    IssueResponse: Created issue with full details\n\nRaises:\n    ValidationError: If input validation fails or daily limit exceeded\n    ResourceNotFoundError: If referenced ward/custom type not found\n    ProcessingError: If issue creation fails unexpectedly",
         "operationId": "create_issue_issues_post",
         "requestBody": {
           "content": {
@@ -14502,7 +16236,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Issue",
+        "summary": "Legacy: use POST /api/v1/issues",
         "tags": [
           "Issues"
         ]
@@ -14541,7 +16275,6 @@
     },
     "/issues/following": {
       "get": {
-        "description": "Return issues the current user has upvoted (following).",
         "operationId": "list_following_issues_issues_following_get",
         "parameters": [
           {
@@ -14595,7 +16328,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Following Issues",
+        "summary": "Legacy: use GET /api/v1/issues/following",
         "tags": [
           "Issues"
         ]
@@ -14603,7 +16336,6 @@
     },
     "/issues/nearby": {
       "get": {
-        "description": "Get issues within a radius of given coordinates.\n\nReturns all non-closed issues within ``radius_km`` of the provided lat/lng.\nUses Haversine formula for distance calculation.\n\n**Params**:\n    - ``lat``, ``lng``: Center coordinates.\n    - ``radius_km``: Search radius in km (default 2.0, max 20.0).\n    - ``issue_type``: Optional filter (e.g. ``\"pothole\"``).\n\nReturns:\n    List of ``IssueResponse`` objects within the radius.\n\nRaises:\n    401: Not authenticated.",
         "operationId": "get_nearby_issues_issues_nearby_get",
         "parameters": [
           {
@@ -14629,13 +16361,14 @@
             }
           },
           {
-            "description": "Search radius in kilometers (max 20)",
+            "description": "Search radius in km (max 20)",
             "in": "query",
             "name": "radius_km",
             "required": false,
             "schema": {
               "default": 2,
-              "description": "Search radius in kilometers (max 20)",
+              "description": "Search radius in km (max 20)",
+              "exclusiveMinimum": 0,
               "maximum": 20,
               "title": "Radius Km",
               "type": "number"
@@ -14691,7 +16424,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Nearby Issues",
+        "summary": "Legacy: use GET /api/v1/issues/nearby",
         "tags": [
           "Issues"
         ]
@@ -14699,7 +16432,7 @@
     },
     "/issues/search": {
       "get": {
-        "description": "Full-text keyword search across issue descriptions and addresses.\n\nSearches ``description`` and ``address`` fields (case-insensitive).\nResults are ordered by upvote count (descending), then creation date.\n\n**Roles**: any authenticated user.",
+        "description": "Keyword search over description, address and ward, within what the caller may list.",
         "operationId": "search_issues_issues_search_get",
         "parameters": [
           {
@@ -14807,7 +16540,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Search Issues Issues Search Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -14828,7 +16565,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Search Issues",
+        "summary": "Legacy: use GET /api/v1/issues/search",
         "tags": [
           "Features"
         ]
@@ -14836,7 +16573,6 @@
     },
     "/issues/sla/dashboard": {
       "get": {
-        "description": "SLA Dashboard: overview of issues violating or approaching SLA Thresholds.\n\nProvides metrics on:\n- Escalated issues count and details\n- Issues approaching SLA breach\n- SLA compliance rate by priority\n\n**Roles**: admin only.\n\nReturns:\n    {\n        \"escalated_count\": int,\n        \"escalated_issues\": [...],\n        \"at_risk_count\": int,\n        \"at_risk_issues\": [...],\n        \"compliance_by_priority\": {...},\n        \"updated_at\": ISO timestamp\n    }",
         "operationId": "sla_dashboard_issues_sla_dashboard_get",
         "responses": {
           "200": {
@@ -14857,7 +16593,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Sla Dashboard",
+        "summary": "Legacy: use GET /api/v1/issues/sla/dashboard",
         "tags": [
           "Issues"
         ]
@@ -14865,7 +16601,6 @@
     },
     "/issues/sla/{issue_id}": {
       "get": {
-        "description": "Get detailed SLA status for a specific issue.\n\nShows:\n- SLA threshold based on priority\n- Time spent vs. SLA\n- Escalation history\n\n**Roles**: admin only.\n\nReturns:\n    {\n        \"issue_id\": str,\n        \"priority\": str,\n        \"status\": str,\n        \"created_at\": ISO timestamp,\n        \"sla_hours\": int,\n        \"time_elapsed_hours\": float,\n        \"time_remaining_hours\": float,\n        \"sla_breach\": bool,\n        \"is_escalated\": bool,\n        \"escalated_at\": ISO timestamp | null,\n        \"escalation_reason\": str\n    }",
         "operationId": "issue_sla_status_issues_sla__issue_id__get",
         "parameters": [
           {
@@ -14908,7 +16643,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Issue Sla Status",
+        "summary": "Legacy: use GET /api/v1/issues/sla/{issue_id}",
         "tags": [
           "Issues"
         ]
@@ -14979,7 +16714,6 @@
     },
     "/issues/ward-health": {
       "get": {
-        "description": "Compute a 0-100 health score for a ward.\n\nThe score is a weighted combination of:\n- **50%** resolution rate (resolved / total issues).\n- **30%** resolution speed (0h = perfect, 72h+ = zero).\n- **20%** citizen satisfaction (average rating / 5).\n\nReturns:\n    ``{\"ward\", \"score\", \"total_issues\", \"open_issues\", \"resolved_issues\",\n    \"avg_resolution_hours\", \"avg_citizen_rating\"}``\n\nRaises:\n    401: Not authenticated.",
         "operationId": "ward_health_score_issues_ward_health_get",
         "parameters": [
           {
@@ -15023,7 +16757,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Ward Health Score",
+        "summary": "Legacy: use GET /api/v1/issues/ward-health",
         "tags": [
           "Issues"
         ]
@@ -15031,7 +16765,6 @@
     },
     "/issues/{issue_id}": {
       "get": {
-        "description": "Get a single issue by its UUID.\n\nCitizens can view any issue. Workers can only view their assigned issues. Admins can view issues inside their jurisdiction.\n\nReturns:\n    ``IssueResponse`` with all fields including AI analysis and photos.\n\nRaises:\n    404: Issue not found.",
         "operationId": "get_issue_issues__issue_id__get",
         "parameters": [
           {
@@ -15072,13 +16805,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Issue",
+        "summary": "Legacy: use GET /api/v1/issues/{issue_id}",
         "tags": [
           "Issues"
         ]
       },
       "patch": {
-        "description": "Update issue fields. Role-based restrictions apply.\n\n- **Citizens**: can set ``citizen_rating`` on their own resolved issues.\n- **Workers/Admins**: can update ``status`` and ``resolution_notes``.\n- **Admins only**: can set ``assigned_worker_id`` (triggers reassignment to\n  ``assigned`` status), ``priority`` and ``department``.\n\nFields a caller is not entitled to set are ignored rather than rejected,\nmatching how ``assigned_worker_id`` has always behaved here.\n\nReturns:\n    Updated ``IssueResponse``.\n\nRaises:\n    403: Citizen updating another user's issue; worker updating a task that\n         is not theirs; scoped admin acting outside their jurisdiction.\n    404: Issue not found.\n    422: Unknown ``priority`` or ``department`` value.",
         "operationId": "update_issue_issues__issue_id__patch",
         "parameters": [
           {
@@ -15129,7 +16861,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Issue",
+        "summary": "Legacy: use PATCH /api/v1/issues/{issue_id}",
         "tags": [
           "Issues"
         ]
@@ -15639,7 +17371,6 @@
     },
     "/issues/{issue_id}/photos": {
       "delete": {
-        "description": "Remove a specific photo from an issue.\n\nPass the exact photo URL (as returned in ``before_photos`` / ``after_photos``)\nto remove it from the list.\n\n**Params**:\n    - ``url``: Exact URL of the photo to remove (query param).\n    - ``photo_type``: ``\"before\"`` or ``\"after\"`` (query param).\n\nReturns:\n    Updated ``IssueResponse`` with the photo removed.\n\nRaises:\n    403: User doesn't have permission to remove this photo type.\n    404: Issue not found, or photo URL not found in the list.",
         "operationId": "delete_photo_issues__issue_id__photos_delete",
         "parameters": [
           {
@@ -15702,13 +17433,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Photo",
+        "summary": "Legacy: use DELETE /api/v1/issues/{issue_id}/photos",
         "tags": [
           "Issues"
         ]
       },
       "post": {
-        "description": "Upload before or after photos for an issue and trigger AI classification.\n\n**Before photos**: Only the issue reporter can upload. AI classification runs automatically.\n**After photos**: Only the assigned worker or admin can upload. Indicates work completion.\n\nArgs:\n    issue_id: UUID of the issue to upload photos for\n    photos: One or more image files (multipart/form-data)\n    photo_type: Type of photo - \"before\" or \"after\" (default: \"before\")\n    current_user: Authenticated user\n    db: Database session\n\nReturns:\n    IssueResponse: Updated issue with new photo URLs\n\nRaises:\n    ResourceNotFoundError: If issue not found\n    AuthorizationError: If user lacks permission to upload this photo type\n    ValidationError: If photo file is invalid (size, type, etc.)\n    ExternalServiceError: If photo upload or AI classification fails\n    ProcessingError: If database operation fails",
         "operationId": "upload_photos_issues__issue_id__photos_post",
         "parameters": [
           {
@@ -15770,7 +17500,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upload Photos",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/photos",
         "tags": [
           "Issues"
         ]
@@ -15778,7 +17508,6 @@
     },
     "/issues/{issue_id}/reopen": {
       "post": {
-        "description": "Reopen a resolved issue if the citizen is unsatisfied.\n\nClears the resolution, sets status back to ``open``, removes the worker assignment,\nand attempts to auto-assign a new worker.\n\n**Roles**: citizen (own issues only), admin (any issue). Workers cannot reopen.\n\nReturns:\n    Updated ``IssueResponse``.\n\nRaises:\n    400: Issue is not in ``resolved`` status.\n    403: Workers cannot reopen; citizens can only reopen their own issues.\n    404: Issue not found.",
         "operationId": "reopen_issue_issues__issue_id__reopen_post",
         "parameters": [
           {
@@ -15819,7 +17548,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Reopen Issue",
+        "summary": "Legacy: use POST /api/v1/issues/{issue_id}/reopen",
         "tags": [
           "Issues"
         ]
@@ -15933,7 +17662,6 @@
     },
     "/issues/{issue_id}/timeline": {
       "get": {
-        "description": "Get a chronological timeline of status events for an issue.\n\nDerived from stored timestamps — no separate event table.\nEvents include: reported, assigned, in_progress, escalated, blocked, resolved.\n\nReturns:\n    List of ``{\"event\": str, \"label\": str, \"at\": datetime}`` sorted chronologically.\n\nRaises:\n    404: Issue not found.",
         "operationId": "get_issue_timeline_issues__issue_id__timeline_get",
         "parameters": [
           {
@@ -15979,7 +17707,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Issue Timeline",
+        "summary": "Legacy: use GET /api/v1/issues/{issue_id}/timeline",
         "tags": [
           "Issues"
         ]
@@ -18117,7 +19845,7 @@
     },
     "/public/leaderboard": {
       "get": {
-        "description": "Public Ward Health Leaderboard.\n\nRanks wards by a composite health score based on:\n- Resolution rate  (40 %)\n- Average resolution speed  (30 %)\n- Average citizen rating  (30 %)\n\nHigher is better. Score range: 0–100.\n\nReturns:\n    Sorted list of ward health entries (rank, ward, score breakdown).",
+        "description": "Public Ward Health Leaderboard.\n\nRanks wards by the ward health score (``app/services/ward_health_service.py``,\nthe same formula as ``/issues/ward-health``). Higher is better, 0–100.\n\nReturns:\n    Sorted list of ward health entries (rank, ward, score breakdown).",
         "operationId": "ward_health_leaderboard_public_leaderboard_get",
         "parameters": [
           {
