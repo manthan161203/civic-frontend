@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #43 | `feat/redesign-feed` | Citizen home feed redesigned: issue cards, ward health ring, filters in a sheet, clearer empty states; shared error, empty and skeleton states themed |
 | #42 | `feat/redesign-report` | Mobile report flow as four steps with check answers and a confirmation with a reference number; reachability probed against the API instead of Google |
 | #41 | `feat/redesign-issue-detail` | Mobile issue screen redesigned on Civic Clear: status card, photo viewer, "The fix", one primary action after a resolution, themed sheets, skeleton |
 | #40 | `feat/v1-disputes-surveys-custom-types` | Disputes, surveys and custom issue types on `/api/v1` in both apps; admin dispute review step, server-paged survey list, issue types page rebuilt (state admin approves) |
