@@ -1,5 +1,6 @@
 /**
- * `/api/v1/issues/{id}` comments, upvotes, bookmarks and flags. Every function resolves to
+ * `/api/v1/issues/{id}` comments, upvotes, bookmarks and flags, and after a resolution the
+ * reporter's dispute and survey. Every function resolves to
  * the payload (the client unwraps the envelope) and rejects with an `ApiError`.
  *
  * Upvote and bookmark are PUT to set and DELETE to clear, and answer with the state
@@ -8,6 +9,11 @@
 
 import type {
   BookmarkStateResponse,
+  DisputeCreateRequest,
+  DisputeResponse,
+  PageResponse_SurveyResponse_,
+  SurveyCreateRequest,
+  SurveyResponse,
   FlagCreateRequest,
   FlagResponse,
   IssueCommentCreate,
@@ -38,6 +44,21 @@ export const issueFeedbackApi = {
 
   /** Report the issue, or one of its comments (`comment_id`); a second report is a 409. */
   flag: (issueId: string, flag: FlagCreateRequest) => post<FlagResponse>(`${issuePath(issueId)}/flags`, flag),
+
+  /** The reporter disputes a resolved issue; it goes back to open. A second open dispute is a 409. */
+  createDispute: (issueId: string, dispute: DisputeCreateRequest) =>
+    post<DisputeResponse>(`${issuePath(issueId)}/disputes`, dispute),
+
+  /** 404 when there is none, or the caller may not read it. */
+  getSurvey: (issueId: string) => get<SurveyResponse>(`${issuePath(issueId)}/survey`),
+
+  /** The reporter answers once; a repeat is a 409. */
+  submitSurvey: (issueId: string, survey: SurveyCreateRequest) =>
+    post<SurveyResponse>(`${issuePath(issueId)}/survey`, survey),
+
+  /** The surveys the caller answered, newest first. */
+  listMySurveys: (params: { page?: number; size?: number } = {}) =>
+    get<PageResponse_SurveyResponse_>('/api/v1/me/surveys', { params }),
 };
 
 /** Every comment in the tree, replies after their parent. */

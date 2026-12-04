@@ -6,7 +6,8 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { getImageUrl } from '@civic/domain';
 
 import { BASE_URL } from '../../src/api/client';
-import { issuesApi } from '../../src/api/issues';
+import { workersApi } from '../../src/api/workers';
+import { issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { rewardsApi } from '../../src/api/rewards';
 import { profileApi } from '../../src/features/profile/profile.api';
 import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
@@ -55,16 +56,16 @@ export default function ProfileScreen() {
   useEffect(() => {
     if (activeTab === 'complaints') {
       setIsLoadingComplaints(true);
-      issuesApi
+      workersApi
         .getMyComplaints()
         .then(({ data }) => setComplaints(data || []))
         .catch(() => {})
         .finally(() => setIsLoadingComplaints(false));
     } else if (activeTab === 'surveys') {
       setIsLoadingSurveys(true);
-      issuesApi
-        .getMySurveys()
-        .then(({ data }) => setSurveys(data || []))
+      issueFeedbackApi
+        .listMySurveys()
+        .then((page) => setSurveys(page.items))
         .catch(() => {})
         .finally(() => setIsLoadingSurveys(false));
     }

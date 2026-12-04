@@ -3,11 +3,12 @@
  * Every function resolves to the payload itself (the client unwraps the
  * envelope) and rejects with an `ApiError`.
  *
- * Comments, upvotes, bookmarks and flags are in `feedback/issueFeedback.api.ts`;
- * disputes and surveys still live in `src/api/issues.js` until their roadmap item.
+ * Comments, upvotes, bookmarks, flags, disputes and surveys are in
+ * `feedback/issueFeedback.api.ts`.
  */
 
 import type {
+  CustomIssueTypeResponse,
   IssueCreate,
   IssuePriority,
   IssueResponse,
@@ -60,6 +61,9 @@ export const issuesApi = {
     get<IssueResponse[]>('/api/v1/issues/nearby', {
       params: { latitude, longitude, radius_km: radiusKm, issue_type: issueType },
     }),
+
+  /** Extra types the state admin approved from what citizens typed under "other". */
+  listCustomTypes: () => get<CustomIssueTypeResponse[]>('/api/v1/custom-issue-types'),
 
   getWardHealth: (ward: string) =>
     get<WardHealthResponse>('/api/v1/issues/ward-health', { params: { ward } }),

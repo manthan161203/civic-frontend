@@ -21,11 +21,10 @@ import type {
   FlagReason,
   IssueCommentResponse,
   IssueResponse,
-  SurveyCreate,
+  SurveyCreateRequest,
   SurveyResponse,
 } from '@civic/api-types';
 
-import { issuesApi as legacyIssuesApi } from '../../../api/issues';
 import { workersApi } from '../../../api/workers';
 import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
@@ -41,6 +40,7 @@ import {
   usePostComment,
   useUpvoteToggle,
 } from '../feedback/issueFeedback.queries';
+import { issueFeedbackApi } from '../feedback/issueFeedback.api';
 
 export type CommentThread = IssueCommentResponse;
 export type CommentsLoadError = 'forbidden' | 'failed';
@@ -71,16 +71,13 @@ export function useIssueDetail(issueId: string) {
   const issue = issueQuery.data ?? null;
   const status = issue?.status;
 
-  // The survey is still on the legacy path; it is asked for once the issue is finished.
+  // The survey is asked for once the issue is finished.
   const isFinished = !!status && FINISHED_STATUSES.includes(status);
   const surveyKey = surveyKeyFor(issueId);
   const surveyQuery = useQuery({
     queryKey: surveyKey,
-    queryFn: (): Promise<SurveyResponse | null> =>
-      legacyIssuesApi
-        .getSurvey(issueId)
-        .then((response: { data?: SurveyResponse | null }) => response.data ?? null)
-        .catch(() => null),
+    // No survey yet is a 404, which the screen shows as "answer the survey".
+    queryFn: (): Promise<SurveyResponse | null> => issueFeedbackApi.getSurvey(issueId).catch(() => null),
     enabled: isFinished,
   });
   const survey = isFinished ? (surveyQuery.data ?? null) : null;
@@ -209,7 +206,7 @@ export function useIssueDetail(issueId: string) {
 
   const dispute = async (reason: string): Promise<boolean> => {
     try {
-      await legacyIssuesApi.createDispute(issueId, reason);
+      await issueFeedbackApi.createDispute(issueId, { reason });
       notify.success('Dispute filed. The issue is reopened for review.', 5000);
       await refetchAll();
       return true;
@@ -219,10 +216,10 @@ export function useIssueDetail(issueId: string) {
     }
   };
 
-  const submitSurvey = async (answers: SurveyCreate): Promise<boolean> => {
+  const submitSurvey = async (answers: SurveyCreateRequest): Promise<boolean> => {
     try {
-      const response = await legacyIssuesApi.submitSurvey(issueId, answers);
-      queryClient.setQueryData(surveyKey, response.data);
+      const survey = await issueFeedbackApi.submitSurvey(issueId, answers);
+      queryClient.setQueryData(surveyKey, survey);
       notify.success('Thanks — your feedback helps.');
       return true;
     } catch (error) {
