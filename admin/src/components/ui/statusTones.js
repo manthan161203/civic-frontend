@@ -1,6 +1,6 @@
-import { humanise } from '@civic/domain';
-
 'use client';
+
+import { humanise } from '@civic/domain';
 
 /**
  * One registry for every status colour and label in the console.
