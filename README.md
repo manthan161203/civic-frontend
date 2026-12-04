@@ -57,6 +57,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #13 | `feat/v1-auth` | Auth and profile on `/api/v1`; mobile profile split into sheets; shared cascade and address pickers; four bug fixes |
 | #12 | `fix/async-select-values` | Every admin select (worker ward, sub-admin location) shows its saved value when options load late |
 | #11 | `fix/admin-form-cold-tree` | The sub-admin edit form shows its saved location when the tree loads after it opens |
 | #10 | `feat/v1-locations` | Locations on `/api/v1` in both apps; one shared cascade; edit forms keep their taluka and ward |
