@@ -58,7 +58,8 @@ export const PriorityColors = {
 };
 
 // ── Typography ────────────────────────────────────────────────────────────────
-export const Typography = {
+// `const`, so TypeScript screens see '600' rather than any string as a font weight.
+export const Typography = /** @type {const} */ ({
   // Font sizes
   xs:   10,
   sm:   12,
@@ -76,7 +77,7 @@ export const Typography = {
   semibold:   '600',
   bold:       '700',
   extrabold:  '800',
-};
+});
 
 // ── Border Radius ─────────────────────────────────────────────────────────────
 export const Radius = {
