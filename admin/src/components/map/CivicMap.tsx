@@ -23,7 +23,7 @@ import MapGL, {
 export const MAP_STYLE_URL =
   process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
 const FIT_MAX_ZOOM = 15;
-// Served from public/ by scripts/copy-maplibre-worker.mjs; see that file for why.
+// Served from public/ by the repository's scripts/copy-maplibre-worker.mjs; see that file for why.
 const MAPLIBRE_WORKER_PATH = '/maplibre/maplibre-gl-worker.mjs';
 
 type MapLibreModule = typeof import('maplibre-gl');

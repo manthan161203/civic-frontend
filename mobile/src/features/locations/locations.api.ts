@@ -6,6 +6,7 @@
 import type {
   DistrictResponse,
   DistrictTreeResponse,
+  GeocodedPlace,
   NearestWardResponse,
   TalukaResponse,
   WardResponse,
@@ -18,6 +19,13 @@ import { get } from '../../api/client';
 export const DEFAULT_NEARBY_RADIUS_KM = 10;
 
 export const locationsApi = {
+  /** Places matching an address, through the backend's cached geocoder; call on submit only. */
+  geocode: (query: string) =>
+    get<GeocodedPlace[]>(`/api/v1/locations/geocode`, { params: { q: query } }),
+
+  reverseGeocode: (latitude: number, longitude: number) =>
+    get<GeocodedPlace | null>(`/api/v1/locations/reverse-geocode`, { params: { latitude, longitude } }),
+
   listTree: () => get<DistrictTreeResponse[]>(`/api/v1/locations/tree`),
 
   listDistricts: () => get<DistrictResponse[]>(`/api/v1/locations/districts`),

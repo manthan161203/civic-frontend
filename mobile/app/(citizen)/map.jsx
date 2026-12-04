@@ -1,7 +1,6 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Text, Alert, Platform } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, StyleSheet, ActivityIndicator, TouchableOpacity, Text, Alert } from 'react-native';
 import MapView, { Marker, Callout, PROVIDER_GOOGLE } from '../../src/components/PlatformMap';
-const WebMap = lazy(() => import('../../src/components/WebMap'));
 import * as Location from 'expo-location';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
@@ -9,6 +8,7 @@ import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { logger } from '../../src/utils/logger';
 import { getErrorMessage } from '@civic/api-client';
+import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
 // How long to wait for a GPS fix before falling back to the saved home
 // location. A permission prompt nobody answers never resolves at all.
@@ -133,26 +133,6 @@ export default function MapScreen() {
     );
   }
 
-  // If running on web, render a web-specific map (lazy-loaded) that uses react-leaflet
-  if (Platform.OS === 'web') {
-    return (
-      <View style={styles.container}>
-        <Suspense fallback={<View style={styles.center}><ActivityIndicator color="#1a56db" size="large" /><Text style={{ marginTop: 12, color: '#6b7280' }}>Loading web map…</Text></View>}>
-          <WebMap issues={issues} initialRegion={
-            userLocation
-              ? {
-                  latitude: userLocation.latitude,
-                  longitude: userLocation.longitude,
-                  latitudeDelta: 0.05,
-                  longitudeDelta: 0.05,
-                }
-              : { latitude: 20.5937, longitude: 78.9629, latitudeDelta: 5, longitudeDelta: 5 }
-          } />
-        </Suspense>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
       <MapView
@@ -182,7 +162,7 @@ export default function MapScreen() {
               <Callout onPress={() => router.push(`/issue/${issue.id}`)}>
                 <View style={styles.callout}>
                   <Text style={styles.calloutTitle} numberOfLines={2}>{issue.description}</Text>
-                  <Text style={styles.calloutSub}>{issue.issue_type?.replace('_', ' ')} · {issue.status}</Text>
+                  <Text style={styles.calloutSub}>{getIssueTypeLabel(issue.issue_type)} · {getIssueStatusLabel(issue.status)}</Text>
                   <Text style={styles.calloutLink} onPress={() => router.push(`/issue/${issue.id}`)}>Tap to view →</Text>
                 </View>
               </Callout>
