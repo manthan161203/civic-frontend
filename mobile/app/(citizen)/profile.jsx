@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import AppImage from '../../src/components/AppImage';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { getImageUrl } from '@civic/domain';
@@ -152,7 +153,7 @@ export default function ProfileScreen() {
             accessibilityLabel="Edit profile and photo"
           >
             {photoUrl ? (
-              <Image source={{ uri: photoUrl }} style={styles.avatarImage} />
+              <AppImage source={{ uri: photoUrl }} style={styles.avatarImage} />
             ) : (
               <Text style={styles.avatarText}>{user.name?.charAt(0)?.toUpperCase() || '?'}</Text>
             )}

@@ -9,60 +9,72 @@
  * A skeleton reserves the layout, so nothing jumps when data lands, and it
  * tells the user what shape of thing is coming.
  *
- * Animated with the legacy `Animated` API rather than Reanimated, matching the
- * rest of the app — introducing a second animation system for a shimmer would
- * be the wrong place to start that migration.
+ * It pulses on Reanimated's UI thread, holds still when the system asks for reduced motion,
+ * and appears only after SKELETON_DELAY_MS, so a fast load shows no flash.
  */
 
-import { useEffect, useRef } from 'react';
-import { Animated, View, StyleSheet, AccessibilityInfo, Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { View, StyleSheet, Platform } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+import { SKELETON_DELAY_MS, SKELETON_SHIMMER_MS } from '@civic/ui-tokens';
 import { Colors, Radius, Spacing } from '../theme';
+import { timingConfig } from '../lib/motion';
+
+const DIM_OPACITY = 0.35;
+const BRIGHT_OPACITY = 0.75;
+
+/** False until ``delayMs`` has passed since mount. */
+function useDelayedVisibility(delayMs) {
+  const [isVisible, setIsVisible] = useState(delayMs <= 0);
+  useEffect(() => {
+    if (delayMs <= 0) return undefined;
+    const timer = setTimeout(() => setIsVisible(true), delayMs);
+    return () => clearTimeout(timer);
+  }, [delayMs]);
+  return isVisible;
+}
 
 /**
- * @param {{ width?: number|string, height?: number, radius?: number, style?: object }} props
+ * @param {{ width?: number|string, height?: number, radius?: number, style?: object, delayMs?: number }} props
  */
-export function SkeletonBlock({ width = '100%', height = 12, radius = 6, style }) {
-  const pulse = useRef(new Animated.Value(0.35)).current;
+export function SkeletonBlock({
+  width = '100%',
+  height = 12,
+  radius = 6,
+  style,
+  delayMs = SKELETON_DELAY_MS,
+}) {
+  const isReducedMotion = useReducedMotion();
+  const isVisible = useDelayedVisibility(delayMs);
+  const opacity = useSharedValue(DIM_OPACITY);
 
   useEffect(() => {
-    let cancelled = false;
-    let loop;
+    if (!isVisible || isReducedMotion) return undefined;
+    opacity.set(withRepeat(
+      withTiming(BRIGHT_OPACITY, timingConfig(SKELETON_SHIMMER_MS / 2)),
+      -1,
+      true,
+    ));
+    return () => cancelAnimation(opacity);
+  }, [isVisible, isReducedMotion, opacity]);
 
-    // Respect the OS "reduce motion" setting. A pulsing block is decoration;
-    // for someone with vestibular sensitivity it is not.
-    AccessibilityInfo.isReduceMotionEnabled().then((reduce) => {
-      if (cancelled || reduce) return;
-      loop = Animated.loop(
-        Animated.sequence([
-          Animated.timing(pulse, {
-            toValue: 0.75,
-            duration: 700,
-            useNativeDriver: true,
-            isInteraction: false,
-          }),
-          Animated.timing(pulse, {
-            toValue: 0.35,
-            duration: 700,
-            useNativeDriver: true,
-            isInteraction: false,
-          }),
-        ]),
-      );
-      loop.start();
-    });
-
-    return () => {
-      cancelled = true;
-      loop?.stop();
-    };
-  }, [pulse]);
+  const pulseStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       style={[
-        { width, height, borderRadius: radius, backgroundColor: Colors.border, opacity: pulse },
+        { width, height, borderRadius: radius },
+        isVisible && { backgroundColor: Colors.border },
+        pulseStyle,
         style,
       ]}
     />

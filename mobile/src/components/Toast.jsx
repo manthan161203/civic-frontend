@@ -1,5 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { View, Text, Animated, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
+import { duration, easing } from '@civic/ui-tokens';
+import { bezier, exitFade } from '../lib/motion';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUiStore } from '../store/uiStore';
@@ -59,9 +62,17 @@ export default function Toast() {
   );
 }
 
+const TOAST_DURATION_MS = 4000;
+const MIN_TOAST_DURATION_MS = 2000;
+const TOAST_SLIDE_PX = 12;
+
+// Toasts sit at the top, so they slide down 12px into place (docs/DESIGN-SYSTEM.md, section 4).
+const toastEntering = FadeInDown.duration(duration.short4)
+  .easing(bezier(easing.emphasizedDecelerate))
+  .withInitialValues({ opacity: 0, transform: [{ translateY: -TOAST_SLIDE_PX }] })
+  .reduceMotion(ReduceMotion.System);
+
 function ToastItem({ toast, onDismiss }) {
-  const opacity = useRef(new Animated.Value(0)).current;
-  const translateY = useRef(new Animated.Value(12)).current;
   const variant = VARIANTS[toast.type] ?? VARIANTS.info;
 
   useEffect(() => {
@@ -79,27 +90,19 @@ function ToastItem({ toast, onDismiss }) {
     else if (toast.type === 'success') haptics.success();
     else if (toast.type === 'warning') haptics.warning();
 
-    const animation = Animated.sequence([
-      Animated.parallel([
-        Animated.timing(opacity, { toValue: 1, duration: 220, useNativeDriver: true }),
-        Animated.spring(translateY, { toValue: 0, useNativeDriver: true, speed: 16, bounciness: 4 }),
-      ]),
-      Animated.delay(Math.max(2000, toast.duration || 3000)),
-      Animated.timing(opacity, { toValue: 0, duration: 220, useNativeDriver: true }),
-    ]);
-    animation.start(({ finished }) => {
-      if (finished) onDismiss();
-    });
-
-    // Stop the animation if the user dismisses first, or the callback fires
-    // against an unmounted component.
-    return () => animation.stop();
+    const timer = setTimeout(
+      onDismiss,
+      Math.max(MIN_TOAST_DURATION_MS, toast.duration || TOAST_DURATION_MS),
+    );
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
     <Animated.View
-      style={[styles.toast, { opacity, transform: [{ translateY }] }]}
+      entering={toastEntering}
+      exiting={exitFade}
+      style={styles.toast}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
     >

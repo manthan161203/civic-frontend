@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import {
   View, Text, TextInput, TouchableOpacity,
-  StyleSheet, KeyboardAvoidingView, Platform, Animated,
+  StyleSheet, KeyboardAvoidingView, Platform,
 } from 'react-native';
+import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { authApi } from '../../src/features/auth/auth.api';
@@ -10,10 +11,20 @@ import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/CivicLogo';
 import LoadingButton from '../../src/components/LoadingButton';
+import { enterFadeUp } from '../../src/lib/motion';
+import { spring } from '@civic/ui-tokens';
 import SvgIcon from '../../src/components/SvgIcon';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
 import { getErrorMessage } from '@civic/api-client';
 
+
+// The logo settles in on a spatial spring, then the form rises in (docs/DESIGN-SYSTEM.md).
+const LOGO_ENTERING = ZoomIn.springify()
+  .stiffness(spring.spatialDefault.stiffness)
+  .damping(spring.spatialDefault.damping)
+  .mass(spring.spatialDefault.mass)
+  .reduceMotion(ReduceMotion.System);
+const FORM_ENTERING = enterFadeUp.delay(150);
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -25,20 +36,6 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const logoAnim = useRef(new Animated.Value(0)).current;
-  const formAnim = useRef(new Animated.Value(30)).current;
-  const formOpacity = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    Animated.sequence([
-      Animated.spring(logoAnim, { toValue: 1, useNativeDriver: true, bounciness: 8 }),
-      Animated.parallel([
-        Animated.timing(formAnim, { toValue: 0, duration: 400, useNativeDriver: true }),
-        Animated.timing(formOpacity, { toValue: 1, duration: 400, useNativeDriver: true }),
-      ]),
-    ]).start();
-  }, []);
 
   const handleSendOtp = async () => {
     const cleaned = phone.replace(/\D/g, '');
@@ -96,16 +93,13 @@ export default function LoginScreen() {
         <View style={styles.inner}>
 
           {/* Logo */}
-          <Animated.View style={[styles.logoBox, { transform: [{ scale: logoAnim }] }]}>
+          <Animated.View entering={LOGO_ENTERING} style={styles.logoBox}>
             <CivicLogo size="lg" showText={true} darkMode={false} />
             <Text style={styles.tagline}>Report. Track. Resolve.</Text>
           </Animated.View>
 
           {/* Form Card */}
-          <Animated.View style={[
-            styles.card,
-            { opacity: formOpacity, transform: [{ translateY: formAnim }] }
-          ]}>
+          <Animated.View entering={FORM_ENTERING} style={styles.card}>
 
             {/* Tab Bar */}
             <View style={styles.tabBar}>

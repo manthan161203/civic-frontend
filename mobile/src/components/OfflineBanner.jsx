@@ -20,12 +20,23 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { Text, StyleSheet, Animated, TouchableOpacity, Platform } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
+import { springConfig } from '../lib/motion';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 
 const HEIGHT = 34;
+const RETRY_SPIN_MS = 900;
 
 const STATES = {
   offline: {
@@ -59,45 +70,33 @@ export default function OfflineBanner({ onRetry }) {
   const key = isOffline ? 'offline' : isRetrying ? 'retrying' : isSlow ? 'slow' : null;
   const visible = key !== null;
 
-  const slide = useRef(new Animated.Value(-HEIGHT)).current;
-  const spin = useRef(new Animated.Value(0)).current;
+  const slide = useSharedValue(-HEIGHT);
+  const rotation = useSharedValue(0);
 
   useEffect(() => {
-    Animated.spring(slide, {
-      toValue: visible ? 0 : -(HEIGHT + insets.top),
-      useNativeDriver: true,
-      speed: 14,
-      bounciness: 4,
-    }).start();
+    slide.set(withSpring(visible ? 0 : -(HEIGHT + insets.top), springConfig('spatialDefault')));
   }, [visible, slide, insets.top]);
 
   // Spin the refresh glyph only while actually retrying, so the animation means
   // something rather than being decoration.
   useEffect(() => {
     if (key !== 'retrying') {
-      spin.stopAnimation();
-      spin.setValue(0);
+      cancelAnimation(rotation);
+      rotation.set(0);
       return undefined;
     }
-    const loop = Animated.loop(
-      Animated.timing(spin, {
-        toValue: 1,
-        duration: 900,
-        useNativeDriver: true,
-        isInteraction: false,
-      }),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [key, spin]);
+    rotation.set(withRepeat(withTiming(360, { duration: RETRY_SPIN_MS, easing: Easing.linear }), -1));
+    return () => cancelAnimation(rotation);
+  }, [key, rotation]);
+
+  const slideStyle = useAnimatedStyle(() => ({ transform: [{ translateY: slide.value }] }));
+  const spinStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${rotation.value}deg` }] }));
 
   // Keep the last known state during the slide-out, so the banner does not
   // change colour and wording on its way off screen.
   const lastKey = useRef(key);
   if (key) lastKey.current = key;
   const state = STATES[key ?? lastKey.current ?? 'offline'];
-
-  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
   return (
     <Animated.View
@@ -106,15 +105,15 @@ export default function OfflineBanner({ onRetry }) {
         styles.banner,
         {
           backgroundColor: state.background,
-          transform: [{ translateY: slide }],
           paddingTop: insets.top,
           height: HEIGHT + insets.top,
         },
+        slideStyle,
       ]}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
     >
-      <Animated.View style={key === 'retrying' ? { transform: [{ rotate }] } : undefined}>
+      <Animated.View style={key === 'retrying' ? spinStyle : undefined}>
         <Ionicons name={state.icon} size={15} color="#fff" />
       </Animated.View>
 

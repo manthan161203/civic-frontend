@@ -1,12 +1,21 @@
-import React, { useEffect, useRef } from 'react';
-import {
-  TouchableOpacity,
-  Text,
-  StyleSheet,
-  View,
-  Animated,
-} from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, Text, StyleSheet, View } from 'react-native';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
+
+import { PRESSED_SCALE, springConfig } from '../lib/motion';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+const SPINNER_TURN_MS = 1000;
+const PRESS_SPRING = springConfig('effectsFast');
 
 const LoadingButton = ({
   children,
@@ -19,27 +28,27 @@ const LoadingButton = ({
   loadingText = 'Loading...',
   ...props
 }) => {
-  const spinValue = useRef(new Animated.Value(0)).current;
+  const rotation = useSharedValue(0);
+  const scale = useSharedValue(1);
 
   useEffect(() => {
     if (isLoading) {
-      Animated.loop(
-        Animated.timing(spinValue, {
-          toValue: 1,
-          duration: 2000,
-          useNativeDriver: true,
-        })
-      ).start();
+      rotation.set(0);
+      rotation.set(withRepeat(
+        withTiming(360, { duration: SPINNER_TURN_MS, easing: Easing.linear }),
+        -1,
+      ));
     } else {
-      spinValue.setValue(0);
+      cancelAnimation(rotation);
+      rotation.set(0);
     }
-  }, [isLoading, spinValue]);
+  }, [isLoading, rotation]);
 
-  const spin = spinValue.interpolate({
-    inputRange: [0, 1],
-    outputRange: ['0deg', '360deg'],
-  });
-
+  const spinnerStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value}deg` }],
+  }));
+  // Pressed buttons shrink a little on a stiff spring (docs/DESIGN-SYSTEM.md, section 4).
+  const pressStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const variantStyles = {
     primary: {
       button: styles.primaryBtn,
@@ -81,30 +90,30 @@ const LoadingButton = ({
   const isDisabled = disabled || isLoading;
 
   return (
-    <TouchableOpacity
+    <AnimatedPressable
       onPress={onPress}
       disabled={isDisabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: isDisabled, busy: isLoading }}
+      onPressIn={() => {
+        scale.set(withSpring(PRESSED_SCALE, PRESS_SPRING));
+      }}
+      onPressOut={() => {
+        scale.set(withSpring(1, PRESS_SPRING));
+      }}
       style={[
         styles.base,
         variantStyles[variant].button,
         sizeStyles[size].button,
         isDisabled && styles.disabledButton,
         style,
+        pressStyle,
       ]}
       {...props}
     >
       <View style={styles.content}>
         {isLoading && (
-          <Animated.View
-            style={{
-              transform: [{ rotate: spin }],
-              marginRight: 8,
-              width: 16,
-              height: 16,
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-          >
+          <Animated.View style={[styles.spinner, spinnerStyle]}>
             <Svg width={16} height={16} viewBox="0 0 16 16">
               <Circle
                 cx="8"
@@ -133,11 +142,18 @@ const LoadingButton = ({
           {isLoading ? loadingText : children}
         </Text>
       </View>
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
 
 const styles = StyleSheet.create({
+  spinner: {
+    marginRight: 8,
+    width: 16,
+    height: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
   base: {
     borderRadius: 8,
     justifyContent: 'center',
