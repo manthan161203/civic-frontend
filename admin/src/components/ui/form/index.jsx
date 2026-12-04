@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Field, { CONTROL_CLASSES, borderClass } from '../Field';
 import Spinner from '../Spinner';
@@ -93,10 +94,20 @@ export function SelectField({
   error: optionsError,
   rules,
 }) {
-  const { register, formState } = useFormContext();
+  const { register, formState, getValues, setValue } = useFormContext();
   const fieldError = errorFor(formState.errors, name);
 
   const message = fieldError ?? (optionsError ? 'Could not load these options.' : undefined);
+
+  // A native select cannot show a value before its option exists. When the
+  // options arrive after the form opened (a cached list that was not cached
+  // yet), the saved value is in the form but the control looks empty, so it is
+  // put back once the options render.
+  const optionValues = options.map((option) => option.value).join('|');
+  useEffect(() => {
+    const currentValue = getValues(name);
+    if (currentValue) setValue(name, currentValue);
+  }, [optionValues, name, getValues, setValue]);
 
   return (
     <Field
