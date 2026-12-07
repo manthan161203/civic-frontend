@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -44,9 +44,9 @@ export default function GeofenceAdminPage() {
     setLoading(true);
     setError('');
     try {
-      const { data } = await adminApi.getGeofences(page, PAGE_SIZE);
-      setZones(data.items ?? []);
-      setTotal(data.total ?? 0);
+      const zonePage = await adminCommsApi.listGeofences(page, PAGE_SIZE);
+      setZones(zonePage.items);
+      setTotal(zonePage.total);
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to load geofences'));
     } finally {
@@ -86,7 +86,7 @@ export default function GeofenceAdminPage() {
         throw new Error('Zone name is required');
       }
 
-      const response = await adminApi.createGeofence({
+      await adminCommsApi.createGeofence({
         name: formData.name.trim(),
         latitude: lat,
         longitude: lng,
@@ -123,7 +123,7 @@ export default function GeofenceAdminPage() {
     });
     if (!ok) return;
     try {
-      await adminApi.deleteGeofence(id);
+      await adminCommsApi.deleteGeofence(id);
       setZones(zones.filter((z) => z.id !== id));
       addToast('Geofence deleted successfully!', 'success');
     } catch (err) {

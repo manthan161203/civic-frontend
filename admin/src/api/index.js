@@ -35,19 +35,17 @@
  * @see ./permissions.js  role checks
  */
 
-import { get, post, patch, del } from './http';
+import { get, post } from './http';
 
 /**
  * @typedef {import('@civic/api-types').UserResponse} UserResponse
  * @typedef {import('@civic/api-types').TokenResponse} TokenResponse
  * @typedef {import('@civic/api-types').SendOTPResponse} SendOTPResponse
  * @typedef {import('@civic/api-types').UpdateProfileRequest} UpdateProfileRequest
- * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
  * @typedef {import('@civic/api-types').AnnouncementCreateRequest} AnnouncementCreateRequest
  * @typedef {import('@civic/api-types').GeofenceCreateRequest} GeofenceCreateRequest
  * @typedef {import('@civic/api-types').GeofenceUpdateRequest} GeofenceUpdateRequest
  * @typedef {import('@civic/api-types').GeofenceResponse} GeofenceResponse
- * @typedef {import('@civic/api-types').PageResponse_GeofenceResponse_} GeofenceListResponse
  * @typedef {import('@civic/api-types').BulkIssueActionRequest} BulkIssueActionRequest
  * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
@@ -68,77 +66,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 
 export const adminApi = {
-  /* ── Flags ───────────────────────────────────────────────────────────── */
-
-  /** @param {{ status?: string, page?: number, size?: number }} [params] */
-  getFlags: (params) => wrap(get('/admin/flags', { params })),
-
-  /** @param {string} id @param {string} status */
-  resolveFlag: (id, status) => wrap(patch(`/admin/flags/${id}`, null, { params: { status } })),
-
-  /* ── Announcements ───────────────────────────────────────────────────── */
-
-  /** @param {{ page?: number, size?: number, active_only?: boolean }} [params] */
-  getAnnouncements: (params) => wrap(get('/admin/announcements', { params })),
-
-  /** @param {AnnouncementCreateRequest} data */
-  createAnnouncement: (data) => wrap(post('/admin/announcements', data)),
-
-  /** @param {string} id */
-  deleteAnnouncement: (id) => wrap(del(`/admin/announcements/${id}`)),
-
-  /**
-   * Edit an announcement's text, expiry or map pin.
-   *
-   * `PATCH /admin/announcements/{id}` now exists. It did not for a long time —
-   * the console shipped a complete Edit modal wired to a toast explaining the
-   * backend could not do it, and delete-and-recreate was the only option, which
-   * minted a new id and re-pushed to every recipient.
-   *
-   * **Editing never re-notifies.** The server leaves `push_dispatched_at`
-   * untouched, so an edit does not reach anyone who already received the
-   * original — the response carries that field so the UI can say so.
-   * `scope` is not editable: re-scoping a delivered announcement is a new post.
-   *
-   * @param {string} id
-   * @param {{ title?: string, body?: string, expires_at?: string|null,
-   *           location_lat?: number|null, location_lng?: number|null }} data
-   */
-  updateAnnouncement: (id, data) => wrap(patch(`/admin/announcements/${id}`, data)),
-
-  /* ── Notifications ───────────────────────────────────────────────────── */
-
-  /**
-   * Geofenced push. All parameters go in the query string, not a body.
-   * @param {number} latitude
-   * @param {number} longitude
-   * @param {number} radius_km
-   * @param {string} title
-   * @param {string} body
-   */
-  sendGeofenceNotification: (latitude, longitude, radius_km, title, body) =>
-    wrap(
-      post('/admin/notifications/geofence', null, {
-        params: { latitude, longitude, radius_km, title, body },
-      }),
-    ),
-
-  /* ── Geofences ───────────────────────────────────────────────────────── */
-
-  /** @param {number} [page] @param {number} [size]
-   *  @returns {Promise<{ data: GeofenceListResponse }>} */
-  getGeofences: (page = 1, size = 20) => wrap(get('/admin/geofences', { params: { page, size } })),
-
-  /** @param {GeofenceCreateRequest} data @returns {Promise<{ data: GeofenceResponse }>} */
-  createGeofence: (data) => wrap(post('/admin/geofences', data)),
-
-  /** @param {string} id @param {GeofenceUpdateRequest} data
-   *  @returns {Promise<{ data: GeofenceResponse }>} */
-  updateGeofence: (id, data) => wrap(patch(`/admin/geofences/${id}`, data)),
-
-  /** @param {string} id */
-  deleteGeofence: (id) => wrap(del(`/admin/geofences/${id}`)),
-
   /* ── Admin overrides (super-admin only) ──────────────────────────────── */
 
   /** @param {GrantOverrideRequest} data */

@@ -317,6 +317,9 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         also the admin pickers on the messages and overrides pages; the capabilities for moved
         domains name their `/api/v1` endpoints, and the access map no longer opens paged admin
         lists to citizens and workers (a paging dependency counted as "any signed-in user")
+  - [x] flags, announcements, geofences and geofence broadcasts on `/api/v1/admin`
+        (`src/features/adminComms`); the broadcast result reads `recipients_notified` (people a
+        push was queued for), and the announcements list shows up to 100 instead of 20
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.

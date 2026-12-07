@@ -6,7 +6,7 @@
 
 import { useState } from 'react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
-import { adminApi } from '../../../src/api/index';
+import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { useUiStore } from '../../../src/store/uiStore';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
@@ -112,17 +112,17 @@ export default function BulkNotificationsPage() {
         return;
       }
 
-      const response = await adminApi.sendGeofenceNotification(
-        formData.latitude,
-        formData.longitude,
-        formData.radius_km,
-        formData.title,
-        formData.body
-      );
+      const alert = await adminCommsApi.sendGeofenceAlert({
+        latitude: formData.latitude,
+        longitude: formData.longitude,
+        radius_km: formData.radius_km,
+        title: formData.title,
+        body: formData.body,
+      });
 
-      setResult(response.data);
-      addToast(`Notification sent to ${response.data.citizens_notified} citizens!`, 'success');
-      logger.info(COMPONENT_NAME, `Notification sent to ${response.data.citizens_notified} citizens`);
+      setResult(alert);
+      addToast(`Notification queued for ${alert.recipients_notified} people`, 'success');
+      logger.info(COMPONENT_NAME, `Notification queued for ${alert.recipients_notified} people`);
 
       setFormData((prev) => ({
         ...prev,
@@ -191,11 +191,11 @@ export default function BulkNotificationsPage() {
               <h3 className="font-bold text-success-strong mb-2">Notification Sent Successfully!</h3>
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
                 <div className="bg-surface rounded-lg p-3">
-                  <div className="text-2xl font-bold text-success">{result.citizens_notified}</div>
+                  <div className="text-2xl font-bold text-success">{result.recipients_notified}</div>
                   <div className="text-xs text-ink-muted">Citizens Notified</div>
                 </div>
                 <div className="bg-surface rounded-lg p-3">
-                  <div className="text-2xl font-bold text-danger">{result.citizens_failed || 0}</div>
+                  <div className="text-2xl font-bold text-danger">{result.recipients_failed}</div>
                   <div className="text-xs text-ink-muted">Failed</div>
                 </div>
                 <div className="bg-surface rounded-lg p-3">

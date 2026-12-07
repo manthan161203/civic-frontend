@@ -1,7 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
-import { adminApi } from '../../../src/api/index';
+import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { useLocationCascade } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '../../../src/lib/apiError';
@@ -78,7 +78,7 @@ function CreateModal({ onClose, onCreated }) {
 
     setSaving(true);
     try {
-      await adminApi.createAnnouncement(payload);
+      await adminCommsApi.createAnnouncement(payload);
       useUiStore.getState().addToast('Announcement published successfully!', 'success');
       onCreated();
       onClose();
@@ -319,7 +319,7 @@ function EditModal({ announcement, onClose, onSaved }) {
      */
     setSaving(true);
     try {
-      const { data } = await adminApi.updateAnnouncement(announcement.id, {
+      const data = await adminCommsApi.updateAnnouncement(announcement.id, {
         title: form.title,
         body: form.body,
         ...(attachLocation
@@ -528,8 +528,8 @@ export default function AnnouncementsPage() {
 
   const load = () => {
     setLoading(true);
-    adminApi.getAnnouncements()
-      .then(({ data }) => setAnnouncements(data.items || data))
+    adminCommsApi.listAnnouncements({ size: 100 })
+      .then((page) => setAnnouncements(page.items))
       .catch((err) => {
         logger.error('Announcements', 'Failed to load announcements', err);
         setAnnouncements([]);
@@ -549,7 +549,7 @@ export default function AnnouncementsPage() {
     });
     if (!ok) return;
     try {
-      await adminApi.deleteAnnouncement(id);
+      await adminCommsApi.deleteAnnouncement(id);
       setAnnouncements((prev) => prev.filter((a) => a.id !== id));
     } catch (err) {
       logger.error('Announcements', 'Failed to delete announcement', err);
