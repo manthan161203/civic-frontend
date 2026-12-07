@@ -1629,21 +1629,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete User
-         * @description Delete a user account (soft-delete/deactivation).
-         *
-         *     FIX HIGH PRIORITY BUG #8: Admin can delete any user - Add role-based deletion checks
-         *
-         *     Authorization rules:
-         *     - super_admin: can delete any user
-         *     - district_admin: can delete users in their district (workers and ward_admins)
-         *     - taluka_admin: can delete users in their taluka (workers and ward_admins)
-         *     - ward_admin: can delete workers in their ward only
-         *     - Cannot delete other admins of equal or higher rank
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use DELETE /api/v1/admin/users/{user_id} */
         delete: operations["delete_user_admin_users__user_id__delete"];
         options?: never;
         head?: never;
@@ -1873,10 +1859,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Citizens
-         * @description List citizens in the admin's scope (paginated). **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/citizens */
         get: operations["list_citizens_admin_citizens_get"];
         put?: never;
         post?: never;
@@ -1893,10 +1876,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Citizen
-         * @description Get citizen profile with issue statistics. **Roles**: any admin (scoped).
-         */
+        /** Legacy: use GET /api/v1/admin/citizens/{citizen_id} */
         get: operations["get_citizen_admin_citizens__citizen_id__get"];
         put?: never;
         post?: never;
@@ -1915,10 +1895,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Deactivate Citizen
-         * @description Deactivate a citizen account. **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/citizens/{citizen_id}/deactivate */
         post: operations["deactivate_citizen_admin_citizens__citizen_id__deactivate_post"];
         delete?: never;
         options?: never;
@@ -1935,10 +1912,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reactivate Citizen
-         * @description Reactivate a citizen account. **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/citizens/{citizen_id}/reactivate */
         post: operations["reactivate_citizen_admin_citizens__citizen_id__reactivate_post"];
         delete?: never;
         options?: never;
@@ -1953,27 +1927,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Sub Admins
-         * @description List sub-admins in the current admin's scope. **Roles**: admin, district_admin, taluka_admin.
-         */
+        /** Legacy: use GET /api/v1/admin/admins */
         get: operations["list_sub_admins_admin_admins_get"];
         put?: never;
-        /**
-         * Create Sub Admin
-         * @description Create a sub-admin (ward_admin / taluka_admin / district_admin).
-         *
-         *     Hierarchy rules:
-         *     - ``admin`` (super) can create any sub-admin role.
-         *     - ``district_admin`` can create ``taluka_admin`` and ``ward_admin`` in their district.
-         *     - ``taluka_admin`` can create ``ward_admin`` in their taluka.
-         *     - ``ward_admin`` cannot create any admins.
-         *
-         *     ADMIN ROLES AUDIT - GAP #2: Sub-Admin Creation Validation
-         *     Enforces strict role hierarchy to prevent privilege escalation.
-         *
-         *     **Roles**: admin, district_admin, taluka_admin.
-         */
+        /** Legacy: use POST /api/v1/admin/admins */
         post: operations["create_sub_admin_admin_admins_post"];
         delete?: never;
         options?: never;
@@ -1989,10 +1946,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Update Admin
-         * @description Update an admin's profile (name, phone, role, scope). **Roles**: admin and above.
-         */
+        /** Legacy: use PATCH /api/v1/admin/admins/{admin_id} */
         put: operations["update_admin_admin_admins__admin_id__put"];
         post?: never;
         delete?: never;
@@ -2014,10 +1968,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * Change User Role
-         * @description Change a user's role. **Roles**: super-admin only.
-         */
+        /** Legacy: use PATCH /api/v1/admin/users/{user_id}/role */
         patch: operations["change_user_role_admin_users__user_id__role_patch"];
         trace?: never;
     };
@@ -5173,6 +5124,143 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/citizens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Citizens in your area, newest first, with their reported-issue counts */
+        get: operations["list_citizens_api_v1_admin_citizens_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/citizens/{citizen_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A citizen's profile and issue counts */
+        get: operations["get_citizen_api_v1_admin_citizens__citizen_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/citizens/{citizen_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a citizen; every session ends and pushes stop */
+        post: operations["deactivate_citizen_api_v1_admin_citizens__citizen_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/citizens/{citizen_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a citizen */
+        post: operations["reactivate_citizen_api_v1_admin_citizens__citizen_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin accounts below you, in your area */
+        get: operations["list_sub_admins_api_v1_admin_admins_get"];
+        put?: never;
+        /** Create an admin below you, placed inside your area */
+        post: operations["create_sub_admin_api_v1_admin_admins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/admins/{admin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change an admin below you: name, phone, role or place */
+        patch: operations["update_sub_admin_api_v1_admin_admins__admin_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change anyone's role but your own (super admin) */
+        patch: operations["change_role_api_v1_admin_users__user_id__role_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Deactivate an account for good; sessions end and a worker's tasks reopen */
+        delete: operations["delete_user_api_v1_admin_users__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5256,6 +5344,16 @@ export interface components {
              * @description Transaction ID from send-otp response (client_id)
              */
             txn_id: string;
+        };
+        /** AccountActiveResponse */
+        AccountActiveResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Is Active */
+            is_active: boolean;
         };
         /** AdminAnalyticsResponse */
         AdminAnalyticsResponse: {
@@ -5550,6 +5648,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[AccountActiveResponse] */
+        ApiResponse_AccountActiveResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AccountActiveResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[AdminAnalyticsResponse] */
         ApiResponse_AdminAnalyticsResponse_: {
             /**
@@ -5702,6 +5818,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["ChatResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[CitizenProfileResponse] */
+        ApiResponse_CitizenProfileResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["CitizenProfileResponse"] | null;
             /**
              * Message
              * @default
@@ -5955,6 +6089,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PageResponse_AnnouncementResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[CitizenSummaryResponse]] */
+        ApiResponse_PageResponse_CitizenSummaryResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_CitizenSummaryResponse_"] | null;
             /**
              * Message
              * @default
@@ -7268,6 +7420,85 @@ export interface components {
              */
             reply: string;
         };
+        /** CitizenIssueStats */
+        CitizenIssueStats: {
+            /** Total Reported */
+            total_reported: number;
+            /**
+             * Total Resolved
+             * @description Resolved or closed
+             */
+            total_resolved: number;
+            /** Total Open */
+            total_open: number;
+        };
+        /** CitizenProfileResponse */
+        CitizenProfileResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Ward */
+            ward?: string | null;
+            /** Language */
+            language: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Google Linked */
+            google_linked: boolean;
+            /** Aadhar Verified */
+            aadhar_verified: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            stats: components["schemas"]["CitizenIssueStats"];
+        };
+        /**
+         * CitizenSummaryResponse
+         * @description A citizen for admins: their contact details are shown here on purpose.
+         */
+        CitizenSummaryResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Ward */
+            ward?: string | null;
+            /** Language */
+            language: string;
+            /** Is Active */
+            is_active: boolean;
+            /** Google Linked */
+            google_linked: boolean;
+            /** Aadhar Verified */
+            aadhar_verified: boolean;
+            /**
+             * Total Issues Reported
+             * @description Live issues the citizen reported
+             */
+            total_issues_reported: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** ComplaintCreate */
         ComplaintCreate: {
             /**
@@ -7408,44 +7639,6 @@ export interface components {
              * @description Owning district (super-admin only)
              */
             district_id?: string | null;
-        };
-        /**
-         * CreateSubAdminRequest
-         * @description Request body for creating a sub-admin account.
-         */
-        CreateSubAdminRequest: {
-            /**
-             * Phone
-             * @example +919876543210
-             */
-            phone: string;
-            /** Name */
-            name: string;
-            /**
-             * Role
-             * @description ward_admin | taluka_admin | district_admin
-             */
-            role: string;
-            /**
-             * Ward Id
-             * @description Required for ward_admin
-             */
-            ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description Required for taluka_admin/ward_admin
-             */
-            taluka_id?: string | null;
-            /**
-             * District Id
-             * @description Required for district_admin+
-             */
-            district_id?: string | null;
-            /**
-             * Language
-             * @default en
-             */
-            language: string;
         };
         /** CustomIssueTypeResponse */
         CustomIssueTypeResponse: {
@@ -8984,6 +9177,17 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PageResponse[CitizenSummaryResponse] */
+        PageResponse_CitizenSummaryResponse_: {
+            /** Items */
+            items: components["schemas"]["CitizenSummaryResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[DisputeResponse] */
         PageResponse_DisputeResponse_: {
             /** Items */
@@ -9501,6 +9705,48 @@ export interface components {
             /** Explanation Generated At */
             explanation_generated_at?: string | null;
         };
+        /**
+         * SubAdminCreateRequest
+         * @description The place that matches the role is required: a ward for a ward admin, a taluka for a
+         *     taluka admin, a district for a district admin. The places above it are filled in.
+         */
+        SubAdminCreateRequest: {
+            /** Phone */
+            phone: string;
+            /** Name */
+            name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "ward_admin" | "taluka_admin" | "district_admin";
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** @default en */
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * SubAdminUpdateRequest
+         * @description Only the fields sent change. A new place must lie inside the caller's area.
+         */
+        SubAdminUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Role */
+            role?: ("ward_admin" | "taluka_admin" | "district_admin") | null;
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+        };
         /** SubscribeRequest */
         SubscribeRequest: {
             /**
@@ -9955,44 +10201,6 @@ export interface components {
              */
             longitude?: number | null;
         };
-        /**
-         * UpdateSubAdmin
-         * @description Request body for ``PUT /admin/admins/{id}``.
-         *
-         *     All fields are optional — only provided fields are updated.
-         */
-        UpdateSubAdmin: {
-            /**
-             * Name
-             * @description New display name
-             */
-            name?: string | null;
-            /**
-             * Phone
-             * @description New phone number (must be unique if changed)
-             */
-            phone?: string | null;
-            /**
-             * Role
-             * @description ward_admin | taluka_admin | district_admin
-             */
-            role?: string | null;
-            /**
-             * Ward Id
-             * @description New ward UUID
-             */
-            ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description New taluka UUID
-             */
-            taluka_id?: string | null;
-            /**
-             * District Id
-             * @description New district UUID
-             */
-            district_id?: string | null;
-        };
         /** UpvoteCountResponse */
         UpvoteCountResponse: {
             /** Issue Id */
@@ -10095,6 +10303,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * UserRole
+         * @description Postgres ``user_role``, lowest to highest privilege.
+         * @enum {string}
+         */
+        UserRole: "citizen" | "worker" | "ward_admin" | "taluka_admin" | "district_admin" | "admin";
+        /** UserRoleChangeRequest */
+        UserRoleChangeRequest: {
+            role: components["schemas"]["UserRole"];
         };
         /** ValidationError */
         ValidationError: {
@@ -14494,7 +14712,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateSubAdminRequest"];
+                "application/json": components["schemas"]["SubAdminCreateRequest"];
             };
         };
         responses: {
@@ -14529,7 +14747,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateSubAdmin"];
+                "application/json": components["schemas"]["SubAdminUpdateRequest"];
             };
         };
         responses: {
@@ -23227,6 +23445,484 @@ export interface operations {
                 content?: never;
             };
             /** @description days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_citizens_api_v1_admin_citizens_get: {
+        parameters: {
+            query?: {
+                ward?: string | null;
+                /** @description Name, phone or email */
+                search?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_CitizenSummaryResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_citizen_api_v1_admin_citizens__citizen_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                citizen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CitizenProfileResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such citizen in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_citizen_api_v1_admin_citizens__citizen_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                citizen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AccountActiveResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such citizen in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reactivate_citizen_api_v1_admin_citizens__citizen_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                citizen_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AccountActiveResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such citizen in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sub_admins_api_v1_admin_admins_get: {
+        parameters: {
+            query?: {
+                role?: ("ward_admin" | "taluka_admin" | "district_admin") | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_UserResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a taluka, district or super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_sub_admin_api_v1_admin_admins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubAdminCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the place is outside what you may manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward, taluka or district */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone is already registered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The place that matches the role is missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_sub_admin_api_v1_admin_admins__admin_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubAdminUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The role or the place is outside what you may manage */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such admin in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone is already registered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The place that matches the role is missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    change_role_api_v1_admin_users__user_id__role_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserRoleChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such active user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your own role, or an unknown role */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_user_api_v1_admin_users__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the user is above you or outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such user */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your own account */
             422: {
                 headers: {
                     [name: string]: unknown;
