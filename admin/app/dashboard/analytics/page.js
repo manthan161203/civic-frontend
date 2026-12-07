@@ -8,8 +8,11 @@
  * - Top wards ranking
  * - PDF export functionality
  */
-import { useState, useEffect } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getErrorMessage } from '@civic/api-client';
+import { qk } from '@/api/queryKeys';
+import { insightsApi } from '@/features/insights/insights.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -28,46 +31,18 @@ const COMPONENT_NAME = 'AnalyticsPage';
 
 export default function AnalyticsPage() {
   const { user } = useAuthStore();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [days, setDays] = useState(30);
   const [exporting, setExporting] = useState(false);
-  const [error, setError] = useState(null);
 
   const { tree: locationTree } = useLocationTree();
 
-  /**
-   * Fetch analytics data with proper error handling
-   */
-  const fetchAnalyticsData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      logger.debug(COMPONENT_NAME, `Fetching analytics data for ${days} days`);
-      
-      const { data: analyticsData } = await adminApi.getAnalytics({ days });
-      
-      if (!analyticsData) {
-        throw new Error('No analytics data returned from API');
-      }
-      
-      setData(analyticsData);
-      logger.info(COMPONENT_NAME, `Analytics data loaded successfully for ${days}-day period`);
-    } catch (err) {
-      const errorMsg = err?.message || 'Failed to load analytics data';
-      logger.error(COMPONENT_NAME, 'Error fetching analytics data', err);
-      setError(errorMsg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Fetch analytics data on mount and when days filter changes
-   */
-  useEffect(() => {
-    fetchAnalyticsData();
-  }, [days]);
+  const analyticsQuery = useQuery({
+    queryKey: qk.dashboard.analytics(days),
+    queryFn: () => insightsApi.getAnalytics(Number(days)),
+  });
+  const data = analyticsQuery.data ?? null;
+  const loading = analyticsQuery.isPending;
+  const error = analyticsQuery.error ? getErrorMessage(analyticsQuery.error, 'Failed to load analytics data') : null;
 
   /**
    * Generate and download PDF analytics report
@@ -193,7 +168,7 @@ export default function AnalyticsPage() {
 
         const wardData = data.top_wards.slice(0, 10).map((ward, idx) => [
           idx + 1,
-          ward.ward || 'Unknown',
+          ward.key || 'Unknown',
           ward.count,
         ]);
 
@@ -228,7 +203,7 @@ export default function AnalyticsPage() {
       <div className="bg-danger-soft rounded-xl p-6 border border-danger/30">
         <h2 className="text-lg font-bold text-danger mb-2">Error Loading Analytics</h2>
         <p className="text-danger mb-4">{error}</p>
-        <button onClick={fetchAnalyticsData} className="px-4 py-2 rounded-lg bg-danger text-on-solid font-semibold hover:bg-danger">
+        <button onClick={() => analyticsQuery.refetch()} className="px-4 py-2 rounded-lg bg-danger text-on-solid font-semibold hover:bg-danger">
           Try Again
         </button>
       </div>
@@ -353,7 +328,7 @@ export default function AnalyticsPage() {
                       <span className="text-xs text-ink-subtle w-4 font-bold">{i + 1}</span>
                       <div className="flex-1">
                         <div className="flex justify-between text-xs mb-1">
-                          <span className="font-medium text-ink-muted capitalize">{w.ward}</span>
+                          <span className="font-medium text-ink-muted capitalize">{w.key}</span>
                           <span className="text-ink-subtle">{w.count}</span>
                         </div>
                         <div className="h-2 bg-surface-alt rounded-full overflow-hidden">

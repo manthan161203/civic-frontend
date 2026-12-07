@@ -18,10 +18,10 @@ jest.mock('@/store/authStore', () => ({
   useAuthStore: () => ({ user: { role: 'ward_admin', name: 'Asha' }, logout: jest.fn() }),
 }));
 
-jest.mock('@/api/index', () => ({
-  adminApi: {
-    getMyScope: () =>
-      Promise.resolve({ data: { district_name: 'Rajkot', taluka_name: 'Rajkot City', ward_name: 'Ward 4' } }),
+jest.mock('@/features/insights/insights.api', () => ({
+  insightsApi: {
+    getScope: () =>
+      Promise.resolve({ district_name: 'Rajkot', taluka_name: 'Rajkot City', ward_name: 'Ward 4' }),
   },
 }));
 

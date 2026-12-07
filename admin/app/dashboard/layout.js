@@ -3,7 +3,7 @@ import { useEffect, useState, ViewTransition } from 'react';
 import Sidebar from '../../src/components/layout/Sidebar';
 import Header from '../../src/components/layout/Header.js';
 import CommandPalette from '../../src/components/layout/CommandPalette';
-import { adminApi } from '../../src/api/index';
+import { mapApi } from '@/features/map/map.api';
 import { logger } from '../../src/lib/logger';
 
 function SOSBanner() {
@@ -13,8 +13,7 @@ function SOSBanner() {
   useEffect(() => {
     const fetchSOS = async () => {
       try {
-        const { data } = await adminApi.getActiveSOS();
-        setSosIssues(data || []);
+        setSosIssues(await mapApi.listActiveSos());
       } catch (err) {
         // Was `catch {}`. This poll drives the SOS banner — the one thing on
         // screen that must not fail quietly, because its absence reads as

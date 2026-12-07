@@ -300,6 +300,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 - [ ] admin: dashboard, analytics, map (690), announcements (759, with Create and Edit merged into one
       form), locations (669), messages, overrides, geofence, bulk notifications, squads, moderation.
       Each admin PR also fixes the ESLint errors in the pages it moves.
+  - [x] dashboard, analytics, AI insights, map data, the SOS banner and the sidebar scope on
+        `/api/v1/admin` (`src/features/insights`, `src/features/map`); the dashboard and
+        analytics pages are on TanStack Query (the dashboard polls with `refetchInterval`). The
+        map page's own layout is still to be redesigned.
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.

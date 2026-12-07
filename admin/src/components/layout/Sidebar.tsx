@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { getRoleLabel } from '@civic/domain';
 
-import { adminApi } from '../../api/index';
+import { insightsApi } from '@/features/insights/insights.api';
 import { logger } from '../../lib/logger';
 import { useAuthStore } from '../../store/authStore';
 import NavIcon from './NavIcon';
@@ -34,9 +34,9 @@ export default function Sidebar() {
 
   useEffect(() => {
     if (role && role !== 'admin') {
-      adminApi
-        .getMyScope()
-        .then(({ data }: { data: AdminScope }) => setScope(data))
+      insightsApi
+        .getScope()
+        .then((loadedScope) => setScope(loadedScope as AdminScope))
         .catch((error: unknown) => logger.warn('Sidebar', 'Admin scope failed to load', { error }));
     }
   }, [role]);

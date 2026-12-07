@@ -1,5 +1,6 @@
 /**
- * The admin app's API surface. This is the only module pages should import.
+ * The admin app's legacy API surface: the calls not yet moved to `/api/v1`. Domains on
+ * `/api/v1` live in `src/features/<domain>/<domain>.api.ts` and resolve to the payload.
  *
  * Every method is typed against `@civic/api-types`, which is generated from the
  * backend's own OpenAPI document — so a schema change on the server shows up
@@ -10,7 +11,7 @@
  * without the wrapper:
  *
  *   import { get } from '@/api/http';
- *   const stats = await get('/admin/dashboard');   // DashboardStats
+ *   const flags = await get('/api/v1/admin/flags');
  *
  * Failures reject with an `ApiError` (see `./errors`), never a raw axios error.
  *
@@ -37,7 +38,6 @@
 import { get, post, put, patch, del, http } from './http';
 
 /**
- * @typedef {import('@civic/api-types').AdminDashboardResponse} DashboardStats
  * @typedef {import('@civic/api-types').IssueResponse} IssueResponse
  * @typedef {import('@civic/api-types').IssueListResponse} IssueListResponse
  * @typedef {import('@civic/api-types').UserResponse} UserResponse
@@ -76,32 +76,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 
 export const adminApi = {
-  /* ── Dashboard & analytics ───────────────────────────────────────────── */
-
-  /** @returns {Promise<{ data: DashboardStats }>} */
-  getDashboard: () => wrap(get('/admin/dashboard')),
-
-  /**
-   * Period analytics. Returns `period_days`, `total_in_period`, `daily_counts`,
-   * `by_type`, `by_status`, `by_priority`, `top_wards` — NOT the `total_issues`
-   * / `resolved_issues` shape of `getDashboard`. Mixing them up is why the
-   * analytics PDF used to export zeroes.
-   * @param {{ days?: number }} [params]
-   */
-  getAnalytics: (params) => wrap(get('/admin/analytics', { params })),
-
-  /** @param {{ issue_type?: string }} [params] */
-  getHeatmap: (params) => wrap(get('/admin/heatmap', { params })),
-
-  /** @param {{ start_date: string, end_date: string, interval_days?: number, issue_type?: string }} params */
-  getHeatmapTimeMachine: (params) => wrap(get('/admin/heatmap/timemachine', { params })),
-
-  /** @returns {Promise<{ data: Array<Record<string, unknown>> }>} */
-  getActiveSOS: () => wrap(get('/admin/sos/active')),
-
-  /** @returns {Promise<{ data: Record<string, unknown> }>} */
-  getMyScope: () => wrap(get('/admin/me/scope')),
-
   /* ── Issues ──────────────────────────────────────────────────────────── */
 
   /**
@@ -353,23 +327,6 @@ export const adminApi = {
    *           location_lat?: number|null, location_lng?: number|null }} data
    */
   updateAnnouncement: (id, data) => wrap(patch(`/admin/announcements/${id}`, data)),
-
-  /* ── Insights ────────────────────────────────────────────────────────── */
-
-  /**
-   * Aggregate insights for the caller's jurisdiction, computed in SQL.
-   *
-   * This replaces what the AI-insights screen used to do in the browser: page
-   * `/admin/issues` 200 rows at a time up to a 2,000-row ceiling, aggregate
-   * client-side, and render an amber banner conceding the figures were "a
-   * sample, not a total".
-   *
-   * `narrative` is best-effort — null when no provider is configured or the
-   * call fails, with every number still present.
-   *
-   * @param {{ days?: number, narrative?: boolean }} [params]
-   */
-  getInsights: (params, config) => wrap(get('/admin/insights', { params, ...config })),
 
   /* ── Squads ──────────────────────────────────────────────────────────── */
 
