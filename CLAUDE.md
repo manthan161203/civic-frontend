@@ -100,7 +100,7 @@ server first.
   (admin domains: `adminIssues`, `adminWorkers`, `adminPeople`, `adminComms`, `adminOversight`,
   `insights`, `map`); `admin/src/api/index.js` only re-exports errors, permissions and session
   helpers. Write paths as string literals there: `derive-endpoint-access.py` finds calls by
-  pattern. Mobile still has `mobile/src/api/<domain>.js` for its legacy calls. Admin query keys
+  pattern. Mobile calls live in `mobile/src/features/<domain>/` the same way; `mobile/src/api/` keeps only the client, storage, network status and the offline queue. Admin query keys
   live in `admin/src/api/queryKeys.js`. Modules on `/api/v1` return payloads (no `{ data }`):
   - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
     `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
