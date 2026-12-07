@@ -3680,6 +3680,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/report-assist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Draft a report from a photo, a voice note or text; nothing is filed */
+        post: operations["create_report_draft_api_v1_ai_report_assist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/{issue_id}/disputes": {
         parameters: {
             query?: never;
@@ -6832,6 +6849,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[ReportAssistResponse] */
+        ApiResponse_ReportAssistResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["ReportAssistResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[RewardSummaryResponse] */
         ApiResponse_RewardSummaryResponse_: {
             /**
@@ -7888,6 +7923,23 @@ export interface components {
         Body_add_photos_api_v1_issues__issue_id__photos_post: {
             /** Photos */
             photos: string[];
+        };
+        /** Body_create_report_draft_api_v1_ai_report_assist_post */
+        Body_create_report_draft_api_v1_ai_report_assist_post: {
+            /**
+             * Photo
+             * @description A photo of the problem
+             */
+            photo?: string | null;
+            /**
+             * Audio
+             * @description A voice note describing it
+             */
+            audio?: string | null;
+            /** Text */
+            text?: string | null;
+            /** @description The language to write the draft in; the user's own when left out */
+            language?: components["schemas"]["Language"] | null;
         };
         /** Body_create_transcription_api_v1_ai_transcriptions_post */
         Body_create_transcription_api_v1_ai_transcriptions_post: {
@@ -10361,6 +10413,43 @@ export interface components {
             type: string;
             /** Id */
             id?: string | null;
+        };
+        /**
+         * ReportAssistResponse
+         * @description Nothing is filed: the app fills the report form with ``suggestion`` for the citizen.
+         */
+        ReportAssistResponse: {
+            /**
+             * Is Available
+             * @description False when AI is off, has no key, is over budget or failed; fill the form by hand
+             */
+            is_available: boolean;
+            suggestion?: components["schemas"]["ReportSuggestion"] | null;
+            /**
+             * Transcript
+             * @description The voice note's words, if any
+             */
+            transcript?: string | null;
+            language: components["schemas"]["Language"];
+        };
+        /**
+         * ReportSuggestion
+         * @description A draft report from a photo, voice note or text; the citizen edits and files it.
+         */
+        ReportSuggestion: {
+            issue_type: components["schemas"]["IssueTypeEnum"];
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "high" | "medium" | "low";
+            /**
+             * Description
+             * @description A first line that sums the problem up, then the details, in the citizen's language
+             */
+            description: string;
+            /** Confidence */
+            confidence: number;
         };
         /**
          * ResetPasswordRequest
@@ -21040,6 +21129,65 @@ export interface operations {
             };
             /** @description Transcription is unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    create_report_draft_api_v1_ai_report_assist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_create_report_draft_api_v1_ai_report_assist_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ReportAssistResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a citizen or the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The upload is larger than the request size limit */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Nothing to draft from, or a photo or audio that is not accepted */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Today's drafts are used up */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
