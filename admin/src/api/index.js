@@ -37,7 +37,7 @@
 import { get, post, put, patch, del, http } from './http';
 
 /**
- * @typedef {import('@civic/api-types').DashboardStats} DashboardStats
+ * @typedef {import('@civic/api-types').AdminDashboardResponse} DashboardStats
  * @typedef {import('@civic/api-types').IssueResponse} IssueResponse
  * @typedef {import('@civic/api-types').IssueListResponse} IssueListResponse
  * @typedef {import('@civic/api-types').UserResponse} UserResponse
