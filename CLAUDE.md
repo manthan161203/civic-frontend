@@ -123,9 +123,14 @@ server first.
   `.set()`); photos render through `src/components/AppImage.tsx` (expo-image), never RN `Image`.
   Server data goes through TanStack Query (`src/lib/queryClient.ts`, hooks in
   `<domain>.queries.ts`); long lists use `src/components/AppList.tsx` (FlashList v2).
-  Maps: admin `src/components/map/CivicMap.tsx`, mobile `src/components/PlatformMap` (MapLibre on
-  web, react-native-maps on native); both load MapLibre's worker from `/maplibre/`, copied there
-  by `scripts/copy-maplibre-worker.mjs`. Geocoding only through `/api/v1/locations/geocode`.
+  Maps: admin `src/components/map/CivicMap.tsx`, mobile `src/components/PlatformMap`
+  (react-native-maps on native). On the web both are Google Maps (`@vis.gl/react-google-maps`)
+  when a browser key and a Map ID are set, and MapLibre with OpenFreeMap tiles otherwise; the
+  choice is made once at build time (`IS_GOOGLE_MAPS_ENABLED`), and pages only ever import the
+  wrapper. Each library has its own file (admin `GoogleCivicMap.tsx` / `MapLibreCivicMap.tsx`,
+  mobile `webMap/GoogleWebMap.tsx` / `webMap/MapLibreWebMap.tsx`) behind one set of props. Map
+  popups are drawn with theme tokens on both. MapLibre loads its worker from `/maplibre/`, copied
+  there by `scripts/copy-maplibre-worker.mjs`. Geocoding only through `/api/v1/locations/geocode`.
   Admin has light, dark and system themes (`src/lib/theme.ts`, the switch in the sidebar): text on a
   solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
   `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
@@ -248,6 +253,8 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 
 ## 10. Rule history
 
+- 2026-12-07: web maps on Google Maps when configured, from the user, with MapLibre + OpenFreeMap
+  kept as the no-key fallback; `@vis.gl/react-google-maps` added to admin and mobile.
 - 2026-12-04: `packages/ui-tokens` is the one token source; admin `tokens.css` is generated from it
   and checked in CI; mobile `src/theme.js` became `src/theme/` with `useTheme()`.
 - 2026-12-04: Expo SDK 58 (React Native 0.88, React 19.3.0 in both apps), Next 16.5. React's

@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| — | `feat/google-maps-web` | Web maps (admin and mobile web) on Google Maps when a browser key and Map ID are set, MapLibre + OpenFreeMap otherwise; map popups follow light and dark on both |
 | #45 | `feat/redesign-sign-in` | Mobile login, OTP, register and Aadhaar redesigned: inline errors, six-box code with paste and autofill, shared form primitives |
 | #44 | `feat/redesign-admin-issues` | Admin issue detail as a side sheet with history and comments; SLA page rebuilt (past SLA, at risk, compliance by priority) |
 | #43 | `feat/redesign-feed` | Citizen home feed redesigned: issue cards, ward health ring, filters in a sheet, clearer empty states; shared error, empty and skeleton states themed |
