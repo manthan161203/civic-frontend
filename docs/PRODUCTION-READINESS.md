@@ -356,13 +356,16 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
       on writes and refreshes from the refresh cookie (`authMode: 'cookie'` in
       `@civic/api-client`). `NEXT_PUBLIC_AUTH_MODE=bearer` keeps the old tokens. Mobile is
       unchanged.
-- [ ] Mobile logger stops calling `console.log` in production and batches its AsyncStorage writes.
+- [x] Mobile logger stops calling `console.log` in production and batches its AsyncStorage writes
+      (one read and write per flush, at most every 2 s or 25 records, and when the app leaves the
+      foreground; `logger.flush()`).
 - [ ] Remove unused dependencies: `expo-camera`, `expo-font`, `expo-linking` (`expo-av` goes with the
       Expo upgrade, `@react-native-voice/voice` with the voice PR). Move `@expo/ngrok` to
       devDependencies. Decide on `@react-native-google-signin`.
-- [ ] Remove dead files: `mobile/index.js`, `mobile/src/components/Screen.jsx`,
-      `mobile/src/utils/secureStoreShim.js`.
-- [ ] Remove the 9 API functions in `admin/src/api/index.js` that nothing calls.
+- [x] Remove dead files: `mobile/index.js` (already gone), `mobile/src/components/Screen.jsx`, and
+      `mobile/src/utils/secureStoreShim.js` (`authStore` imports `src/api/secureStorage` itself).
+- [x] Remove the 9 API functions in `admin/src/api/index.js` that nothing calls: the whole legacy
+      `adminApi` went with the move to `/api/v1` (#69 to #74).
 - [ ] Accessibility labels on interactive elements; `next/image` and `expo-image` for images.
       Done screen by screen in the redesign PRs; this item closes when the last one lands.
 

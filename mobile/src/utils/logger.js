@@ -6,6 +6,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 
 const LOG_LEVELS = { DEBUG: 0, INFO: 1, WARN: 2, ERROR: 3 };
 const COLORS = {
@@ -19,25 +20,59 @@ const COLORS = {
 const STORAGE_KEY = 'app_logs';
 const MAX_LOG_ENTRIES = 500; // Keep only last 500 logs in storage
 const DEV_MODE = process.env.NODE_ENV !== 'production';
+// Records wait in memory and are written together: one AsyncStorage read and write per flush,
+// not per log line (each line used to parse and rewrite the whole 500-entry list).
+const FLUSH_DELAY_MS = 2000;
+const FLUSH_AT_ENTRIES = 25;
+
+let pending = [];
+let flushTimer = null;
+// Flushes run one after another, so two never read the same list and drop each other's lines.
+let flushChain = Promise.resolve();
 
 /**
- * Write log entry to AsyncStorage
+ * Write the waiting records to AsyncStorage, keeping the newest MAX_LOG_ENTRIES.
  * @private
  */
-const _writeToStorage = async (logEntry) => {
-  try {
-    const logsJson = await AsyncStorage.getItem(STORAGE_KEY);
-    const logs = logsJson ? JSON.parse(logsJson) : [];
-    logs.push(logEntry);
-    
-    // Keep only last N entries to avoid storage bloat
-    if (logs.length > MAX_LOG_ENTRIES) {
-      logs.splice(0, logs.length - MAX_LOG_ENTRIES);
+const _flush = () => {
+  if (flushTimer) {
+    clearTimeout(flushTimer);
+    flushTimer = null;
+  }
+  if (pending.length === 0) return flushChain;
+  const batch = pending;
+  pending = [];
+  flushChain = flushChain.then(async () => {
+    try {
+      const logsJson = await AsyncStorage.getItem(STORAGE_KEY);
+      const logs = logsJson ? JSON.parse(logsJson) : [];
+      logs.push(...batch);
+      if (logs.length > MAX_LOG_ENTRIES) {
+        logs.splice(0, logs.length - MAX_LOG_ENTRIES);
+      }
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+    } catch (err) {
+      if (DEV_MODE) console.error('Failed to write logs to storage:', err);
     }
-    
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-  } catch (err) {
-    console.error('Failed to write logs to storage:', err);
+  });
+  return flushChain;
+};
+
+// Leaving the app can end the process without warning; write what is waiting first.
+AppState.addEventListener('change', (state) => {
+  if (state !== 'active') _flush();
+});
+
+/**
+ * Queue a record for the next flush.
+ * @private
+ */
+const _writeToStorage = (logEntry) => {
+  pending.push(logEntry);
+  if (pending.length >= FLUSH_AT_ENTRIES) {
+    _flush();
+  } else if (!flushTimer) {
+    flushTimer = setTimeout(_flush, FLUSH_DELAY_MS);
   }
 };
 
@@ -115,13 +150,16 @@ const _log = (level, component, message, data) => {
     data: data || null,
   };
   
-  // Format console output with color
-  const color = COLORS[level] || '';
-  const reset = COLORS.RESET;
-  console.log(
-    `${color}[${timestamp}] [${level}] [${component}] ${message}${reset}`,
-    data || ''
-  );
+  // The console only in development: a release build's console output costs time on the JS
+  // thread and can leak into device logs. Production keeps the stored records and the sinks.
+  if (DEV_MODE) {
+    const color = COLORS[level] || '';
+    const reset = COLORS.RESET;
+    console.log(
+      `${color}[${timestamp}] [${level}] [${component}] ${message}${reset}`,
+      data || ''
+    );
+  }
   
   // Store in AsyncStorage for debugging
   _writeToStorage(logEntry);
@@ -184,6 +222,7 @@ export const logger = {
    */
   getLogs: async () => {
     try {
+      await _flush();
       const logsJson = await AsyncStorage.getItem(STORAGE_KEY);
       return logsJson ? JSON.parse(logsJson) : [];
     } catch {
@@ -195,10 +234,15 @@ export const logger = {
    * Clear all stored logs from AsyncStorage
    */
   clearLogs: async () => {
+    pending = [];
     try {
+      await _flush();
       await AsyncStorage.removeItem(STORAGE_KEY);
     } catch {
-      console.error('Failed to clear logs');
+      if (DEV_MODE) console.error('Failed to clear logs');
     }
   },
+
+  /** Write the waiting records now, e.g. before the app goes to the background. */
+  flush: () => _flush(),
 };
