@@ -855,6 +855,17 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "features"
   },
+  "GET /api/v1/ai/issues/{issue_id}/translation": {
+    "roles": [
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/ai_routes"
+  },
   "POST /api/v1/ai/report-assist": {
     "roles": [
       "citizen",
