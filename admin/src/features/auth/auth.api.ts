@@ -28,5 +28,7 @@ export const authApi = {
       confirm_password: confirmPassword,
     }),
 
-  signOut: (refreshToken: string) => post<null>('/api/v1/auth/logout', { refresh_token: refreshToken }),
+  /** Without a token (cookie sign-in) the backend ends the session in the refresh cookie. */
+  signOut: (refreshToken?: string) =>
+    post<null>('/api/v1/auth/logout', refreshToken ? { refresh_token: refreshToken } : {}),
 };
