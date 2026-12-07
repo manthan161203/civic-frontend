@@ -96,9 +96,12 @@ server first.
   on writes; `NEXT_PUBLIC_AUTH_MODE=bearer` falls back to `localStorage`). The backend's
   `CORS_ORIGINS` must list the console's origin. Mobile uses bearer tokens in
   `mobile/src/api/secureStorage.js` (expo-secure-store on devices, `sessionStorage` on web).
-- **Domain API modules:** admin `admin/src/api/index.js` (`adminApi`, `publicApi`); mobile
-  `mobile/src/api/<domain>.js`. Admin query keys live in `admin/src/api/queryKeys.js`. Domains
-  already on `/api/v1` live in `src/features/<domain>/` instead, return payloads (no `{ data }`):
+- **Domain API modules:** every admin call is on `/api/v1`, in `admin/src/features/<domain>/`
+  (admin domains: `adminIssues`, `adminWorkers`, `adminPeople`, `adminComms`, `adminOversight`,
+  `insights`, `map`); `admin/src/api/index.js` only re-exports errors, permissions and session
+  helpers. Write paths as string literals there: `derive-endpoint-access.py` finds calls by
+  pattern. Mobile still has `mobile/src/api/<domain>.js` for its legacy calls. Admin query keys
+  live in `admin/src/api/queryKeys.js`. Modules on `/api/v1` return payloads (no `{ data }`):
   - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
     `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
   - auth: `authApi`; profile (`/api/v1/me`): `profileApi`, and in mobile the profile sheets
@@ -258,7 +261,7 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 
 ## 9. Things not to do
 
-- Do not add code to `admin/src/api/index.js` or new legacy-style pages; new work goes in feature folders.
+- Do not add API calls to `admin/src/api/index.js` or new legacy-style pages; new work goes in feature folders.
 - Do not create new `.js` / `.jsx` files once a folder has moved to TypeScript.
 - Do not hardcode `localhost:8000` or other URLs; read them from env config.
 - Do not install `expo-cli` globally; use `npx expo`.

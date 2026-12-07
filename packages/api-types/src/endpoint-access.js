@@ -375,9 +375,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "DELETE /admin/issues/{issue_id}": {
@@ -457,9 +455,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/messages/inbox": {
@@ -469,9 +465,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/messages/sent": {
@@ -481,9 +475,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/messages/unread/count": {
@@ -493,9 +485,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/messages/{message_id}": {
@@ -505,9 +495,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/notifications/geofence": {
@@ -524,36 +512,28 @@ export const ENDPOINT_ACCESS = {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/overrides/audit-log": {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/overrides/grant": {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/overrides/{override_id}/revoke": {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/sos/active": {
@@ -1291,7 +1271,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/inbox": {
@@ -1301,7 +1283,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/sent": {
@@ -1311,7 +1295,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/unread-count": {
@@ -1321,7 +1307,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/{message_id}": {
@@ -1331,35 +1319,45 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/overrides": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/override_routes"
   },
   "POST /api/v1/admin/overrides": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/override_routes"
   },
   "GET /api/v1/admin/overrides/audit-log": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/override_routes"
   },
   "POST /api/v1/admin/overrides/{override_id}/revoke": {
     "roles": [
       "admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/override_routes"
   },
   "GET /api/v1/admin/sos": {
@@ -3548,9 +3546,7 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /public/leaderboard": {
     "roles": null,
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "public"
   },
   "POST /setup/admin": {
