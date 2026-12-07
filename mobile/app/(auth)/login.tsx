@@ -60,7 +60,7 @@ export default function LoginScreen() {
     setIsSending(true);
     try {
       const sent = await authApi.sendSignInCode(e164Phone);
-      useOtpHandoffStore.getState().start(e164Phone, sent?.dev_otp);
+      useOtpHandoffStore.getState().start(e164Phone, sent?.dev_otp, sent?.message);
       router.push('/(auth)/otp');
     } catch (error) {
       setErrors({ phone: getErrorMessage(error, 'The code could not be sent. Try again.') });

@@ -20,6 +20,10 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [countdown, setCountdown] = useState(0);
+  // Where the code went, in the server's words. While SMS sender registration is pending the
+  // backend may email it instead (OTP_DELIVERY), and the admin has to know to check their inbox.
+  const [deliveryMessage, setDeliveryMessage] = useState('');
+  const wasEmailed = /email/i.test(deliveryMessage);
 
   const maskPhone = (phoneNumber) => {
     if (!phoneNumber) return '';
@@ -41,10 +45,11 @@ export default function LoginPage() {
     if (!e164Phone) { setError('Enter a valid 10-digit mobile number.'); return; }
     setLoading(true);
     try {
-      await authApi.sendSignInCode(e164Phone);
+      const sent = await authApi.sendSignInCode(e164Phone);
       setPhone(e164Phone);
+      setDeliveryMessage(sent?.message ?? '');
       setStep('otp');
-      addToast('OTP sent successfully', 'success');
+      addToast(sent?.message || 'OTP sent successfully', 'success');
       startCountdown();
     } catch (err) {
       const msg = getErrorMessage(err, 'Failed to send OTP.');
@@ -132,7 +137,11 @@ export default function LoginPage() {
             <CivicLogo size="lg" showText={true} darkMode={false} />
           </div>
           <p className={`text-sm font-medium text-ink-muted`}>
-            {step === 'phone' ? 'Admin Portal Sign In' : `Verification Code sent to ${maskPhone(phone)}`}
+            {step === 'phone'
+              ? 'Admin Portal Sign In'
+              : wasEmailed
+                ? deliveryMessage
+                : `Verification Code sent to ${maskPhone(phone)}`}
           </p>
         </div>
 
