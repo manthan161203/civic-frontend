@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
 import { useQuery } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 import { elapsed } from '@/lib/relativeTime';
 
@@ -57,7 +57,7 @@ export default function WorkerMapTab() {
   const locationsQuery = useQuery({
     queryKey: [...qk.workers.locations(), onlineOnly],
     queryFn: ({ signal }) =>
-      adminApi.getWorkerLocations({ online_only: onlineOnly }, { signal }).then((r) => r.data),
+      adminWorkersApi.listLocations(onlineOnly, { signal }),
     // Positions go stale quickly, and Query pauses this while the tab is
     // hidden — which the old hand-rolled loader could not do.
     refetchInterval: 60_000,

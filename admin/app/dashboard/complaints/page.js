@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
@@ -46,13 +46,14 @@ export default function ComplaintsPage() {
 
   const complaintsQuery = useQuery({
     queryKey: qk.moderation.complaints({ status }),
-    queryFn: () => adminApi.getComplaints({ status }).then((r) => r.data),
+    queryFn: ({ signal }) => adminWorkersApi.listComplaints({ status }, { signal }),
   });
 
-  const rows = complaintsQuery.data?.items ?? complaintsQuery.data ?? [];
+  const rows = complaintsQuery.data?.items ?? [];
 
   const resolve = useMutation({
-    mutationFn: () => adminApi.resolveComplaint(resolving.id, outcome, notes.trim()),
+    mutationFn: () =>
+      adminWorkersApi.reviewComplaint(resolving.id, { status: outcome, admin_notes: notes.trim() || null }),
     onSuccess: () => {
       addToast(`Complaint ${outcome}`, 'success');
       queryClient.invalidateQueries({ queryKey: qk.moderation.all });

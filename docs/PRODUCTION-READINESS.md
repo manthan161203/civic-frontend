@@ -308,6 +308,11 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         one assign call for assign and reassign, bulk unblock and the block reply as JSON bodies,
         the CSV export as a Blob; the blocked-tasks "Order" select is gone (the server ignored
         it), and the issues page derives the `?issue_id=` sheet instead of setting it in an effect
+  - [x] workers, worker locations, reports, the worker leaderboard and complaints about workers
+        on `/api/v1/admin` (`src/features/adminWorkers`). Fixed: a failed invitation email now
+        shows the temporary password (the console read `email_sent`, which the API never sends,
+        so it said "sent" and the password was lost); the leaderboard shows points and the
+        server's rank
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.

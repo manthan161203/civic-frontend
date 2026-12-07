@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
@@ -64,7 +64,7 @@ export default function WorkerReportModal({ worker, onClose }) {
 
   const reportQuery = useQuery({
     queryKey: qkReport(worker.id, days),
-    queryFn: ({ signal }) => adminApi.getWorkerReport(worker.id, days, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminWorkersApi.getReport(worker.id, days, { signal }),
   });
 
   const report = reportQuery.data;
