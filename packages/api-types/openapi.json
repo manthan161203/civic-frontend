@@ -1706,6 +1706,50 @@
         "title": "ApiResponse[AuthProvidersResponse]",
         "type": "object"
       },
+      "ApiResponse_AutoAssignOpenResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutoAssignOpenResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AutoAssignOpenResponse]",
+        "type": "object"
+      },
       "ApiResponse_BookmarkStateResponse_": {
         "properties": {
           "data": {
@@ -1748,6 +1792,50 @@
           }
         },
         "title": "ApiResponse[BookmarkStateResponse]",
+        "type": "object"
+      },
+      "ApiResponse_BulkIssueActionResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkIssueActionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[BulkIssueActionResponse]",
         "type": "object"
       },
       "ApiResponse_BulkUnblockResponse_": {
@@ -3546,6 +3634,50 @@
           }
         },
         "title": "ApiResponse[SlaRiskResponse]",
+        "type": "object"
+      },
+      "ApiResponse_SquadResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SquadResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SquadResponse]",
         "type": "object"
       },
       "ApiResponse_SurveyResponse_": {
@@ -5427,6 +5559,31 @@
         "title": "AuthProvidersResponse",
         "type": "object"
       },
+      "AutoAssignOpenResponse": {
+        "properties": {
+          "assigned": {
+            "title": "Assigned",
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Issues tried that no worker could take",
+            "title": "Skipped",
+            "type": "integer"
+          },
+          "total_open": {
+            "description": "Open, unassigned issues in your area before the run",
+            "title": "Total Open",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "assigned",
+          "skipped",
+          "total_open"
+        ],
+        "title": "AutoAssignOpenResponse",
+        "type": "object"
+      },
       "AvailabilityResponse": {
         "properties": {
           "is_available": {
@@ -5800,16 +5957,20 @@
         "title": "BookmarkStateResponse",
         "type": "object"
       },
-      "BulkIssueRequest": {
-        "description": "Bulk operation request body.",
+      "BulkIssueActionRequest": {
+        "description": "One action on many issues; ``assign`` needs ``worker_id``, ``set_priority`` needs ``priority``.",
         "properties": {
           "action": {
-            "description": "Action: close | escalate | assign",
+            "enum": [
+              "close",
+              "escalate",
+              "assign",
+              "set_priority"
+            ],
             "title": "Action",
             "type": "string"
           },
           "issue_ids": {
-            "description": "List of issue UUIDs",
             "items": {
               "format": "uuid",
               "type": "string"
@@ -5822,14 +5983,12 @@
           "priority": {
             "anyOf": [
               {
-                "type": "string"
+                "$ref": "#/components/schemas/IssuePriority"
               },
               {
                 "type": "null"
               }
-            ],
-            "description": "For 'set_priority' action: urgent/high/medium/low",
-            "title": "Priority"
+            ]
           },
           "worker_id": {
             "anyOf": [
@@ -5841,7 +6000,6 @@
                 "type": "null"
               }
             ],
-            "description": "Required for 'assign' action",
             "title": "Worker Id"
           }
         },
@@ -5849,7 +6007,27 @@
           "issue_ids",
           "action"
         ],
-        "title": "BulkIssueRequest",
+        "title": "BulkIssueActionRequest",
+        "type": "object"
+      },
+      "BulkIssueActionResponse": {
+        "properties": {
+          "processed": {
+            "description": "Issues the action changed",
+            "title": "Processed",
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Issues not found in your area, deleted, or already in that state",
+            "title": "Skipped",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "processed",
+          "skipped"
+        ],
+        "title": "BulkIssueActionResponse",
         "type": "object"
       },
       "BulkUnblockRequest": {
@@ -11630,6 +11808,139 @@
         "title": "SlaRiskResponse",
         "type": "object"
       },
+      "SquadCreateRequest": {
+        "description": "Every member must be an active worker inside your area; the lead takes the issue.",
+        "properties": {
+          "assistant_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Assistant Ids",
+            "type": "array"
+          },
+          "lead_worker_id": {
+            "format": "uuid",
+            "title": "Lead Worker Id",
+            "type": "string"
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          }
+        },
+        "required": [
+          "lead_worker_id"
+        ],
+        "title": "SquadCreateRequest",
+        "type": "object"
+      },
+      "SquadMember": {
+        "description": "Admin view: the phone is there so the admin can call the crew.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "SquadMember",
+        "type": "object"
+      },
+      "SquadResponse": {
+        "properties": {
+          "assistants": {
+            "items": {
+              "$ref": "#/components/schemas/SquadMember"
+            },
+            "title": "Assistants",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "lead_worker": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SquadMember"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notes"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "issue_id",
+          "assistants",
+          "status",
+          "created_at"
+        ],
+        "title": "SquadResponse",
+        "type": "object"
+      },
       "SubAdminCreateRequest": {
         "description": "The place that matches the role is required: a ward for a ward admin, a taluka for a\ntaluka admin, a district for a district admin. The places above it are filled in.",
         "properties": {
@@ -16680,7 +16991,6 @@
     },
     "/admin/issues/auto-assign-open": {
       "post": {
-        "description": "Trigger geo-routing auto-assignment for all unassigned open issues in the admin's scope.\n\nUseful after workers come online, or after a batch import of issues.\nProcesses up to ``limit`` issues per call (default 50) to avoid timeouts.\n\nReturns:\n    ``{\"assigned\": int, \"skipped\": int, \"total_open\": int}``\n\n**Roles**: any admin (scoped to their area).",
         "operationId": "auto_assign_open_issues_admin_issues_auto_assign_open_post",
         "parameters": [
           {
@@ -16703,9 +17013,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Auto Assign Open Issues Admin Issues Auto Assign Open Post",
-                  "type": "object"
+                  "$ref": "#/components/schemas/AutoAssignOpenResponse"
                 }
               }
             },
@@ -16727,7 +17035,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Auto Assign Open Issues",
+        "summary": "Legacy: use POST /api/v1/admin/issues/auto-assign-open",
         "tags": [
           "Admin"
         ]
@@ -16735,13 +17043,12 @@
     },
     "/admin/issues/bulk": {
       "post": {
-        "description": "Perform bulk actions on multiple issues.\n\nActions:\n- ``close``        — set status to ``closed``\n- ``escalate``     — set ``is_escalated=true``\n- ``assign``       — assign all to a specific worker (requires ``worker_id``)\n- ``set_priority`` — update priority (requires ``priority``)\n\n**Roles**: any admin (scoped to their area).\n\nReturns:\n    ``{\"processed\": int, \"skipped\": int}``",
         "operationId": "bulk_issue_action_admin_issues_bulk_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/BulkIssueRequest"
+                "$ref": "#/components/schemas/BulkIssueActionRequest"
               }
             }
           },
@@ -16751,7 +17058,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/BulkIssueActionResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -16772,7 +17081,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bulk Issue Action",
+        "summary": "Legacy: use POST /api/v1/admin/issues/bulk",
         "tags": [
           "Admin"
         ]
@@ -16780,7 +17089,6 @@
     },
     "/admin/issues/export": {
       "get": {
-        "description": "Export issues as a downloadable CSV file (admin-scoped). **Roles**: any admin.",
         "operationId": "export_issues_admin_issues_export_get",
         "parameters": [
           {
@@ -16790,7 +17098,7 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/IssueStatus"
                 },
                 {
                   "type": "null"
@@ -16806,6 +17114,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -16822,6 +17131,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 200,
                   "type": "string"
                 },
                 {
@@ -16846,11 +17156,6 @@
         ],
         "responses": {
           "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
             "description": "Successful Response"
           },
           "422": {
@@ -16869,7 +17174,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Export Issues",
+        "summary": "Legacy: use GET /api/v1/admin/issues/export",
         "tags": [
           "Admin"
         ]
@@ -17990,7 +18295,7 @@
     },
     "/admin/squads": {
       "post": {
-        "description": "Create a multi-worker squad for a large issue.\n\nAssigns a lead worker and optional assistants to collaboratively resolve\ncomplex issues like fallen trees or major pipe bursts.\n\n**Roles**: any admin.",
+        "description": "The old shape: member ids, not people; a malformed assistant id is a 400.",
         "operationId": "create_squad_admin_squads_post",
         "parameters": [
           {
@@ -18018,13 +18323,14 @@
             }
           },
           {
-            "description": "Comma-separated assistant worker UUIDs",
+            "description": "Comma-separated worker UUIDs",
             "in": "query",
             "name": "assistant_ids",
             "required": false,
             "schema": {
               "default": "",
-              "description": "Comma-separated assistant worker UUIDs",
+              "description": "Comma-separated worker UUIDs",
+              "maxLength": 1000,
               "title": "Assistant Ids",
               "type": "string"
             }
@@ -18077,7 +18383,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Squad",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/squad",
         "tags": [
           "Admin"
         ]
@@ -18085,7 +18391,6 @@
     },
     "/admin/squads/{issue_id}": {
       "get": {
-        "description": "Get squad details for an issue. **Roles**: any admin.",
         "operationId": "get_squad_admin_squads__issue_id__get",
         "parameters": [
           {
@@ -18104,9 +18409,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Squad Admin Squads  Issue Id  Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/SquadResponse"
                 }
               }
             },
@@ -18128,7 +18431,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Squad",
+        "summary": "Legacy: use GET /api/v1/admin/issues/{issue_id}/squad",
         "tags": [
           "Admin"
         ]
@@ -21064,6 +21367,64 @@
         ]
       }
     },
+    "/api/v1/admin/issues/auto-assign-open": {
+      "post": {
+        "operationId": "auto_assign_open_issues_api_v1_admin_issues_auto_assign_open_post",
+        "parameters": [
+          {
+            "description": "Most issues to try in one call",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "description": "Most issues to try in one call",
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AutoAssignOpenResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Route open, unassigned issues in your area to workers, escalated first",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
     "/api/v1/admin/issues/blocked": {
       "get": {
         "operationId": "list_blocked_issues_api_v1_admin_issues_blocked_get",
@@ -21135,6 +21496,60 @@
         ]
       }
     },
+    "/api/v1/admin/issues/bulk": {
+      "post": {
+        "operationId": "act_on_many_issues_api_v1_admin_issues_bulk_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkIssueActionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BulkIssueActionResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The worker is offline or not taking work"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or the worker is outside your area"
+          },
+          "404": {
+            "description": "No such active worker"
+          },
+          "409": {
+            "description": "Someone else is changing one of these issues right now"
+          },
+          "422": {
+            "description": "No ids, more than 100, an unknown action or priority"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Close, escalate, assign or reprioritise many issues in your area at once",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
     "/api/v1/admin/issues/bulk-unblock": {
       "post": {
         "operationId": "bulk_unblock_api_v1_admin_issues_bulk_unblock_post",
@@ -21175,6 +21590,101 @@
           }
         ],
         "summary": "Unblock many blocked issues in your area at once; each worker is told",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/export": {
+      "get": {
+        "operationId": "export_issues_api_v1_admin_issues_export_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ward",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {}
+            },
+            "description": "X-Export-Truncated: true when there were more rows"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "An unknown status, or days outside 1-365"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Live issues in your area as CSV, newest first (at most 50,000 rows)",
         "tags": [
           "Admin: issues"
         ]
@@ -21437,6 +21947,127 @@
           }
         ],
         "summary": "Escalate the issue",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}/squad": {
+      "get": {
+        "operationId": "get_squad_api_v1_admin_issues__issue_id__squad_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SquadResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue in your area, or no squad"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issue's squad",
+        "tags": [
+          "Admin: issues"
+        ]
+      },
+      "post": {
+        "operationId": "create_squad_api_v1_admin_issues__issue_id__squad_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SquadCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SquadResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is resolved or closed, or the lead turned it down"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue in your area, or a member is not an active worker in it"
+          },
+          "409": {
+            "description": "The issue already has a squad, or is being changed right now"
+          },
+          "422": {
+            "description": "A worker listed twice, or more than 10 assistants"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put a lead worker and assistants from your area on the issue; the lead takes it",
         "tags": [
           "Admin: issues"
         ]
