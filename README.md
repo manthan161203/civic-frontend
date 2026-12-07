@@ -67,7 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| — | `feat/otp-delivery-message` | Mobile OTP screen and admin login say where the sign-in code went: by text, or to the masked account email while the backend sends codes by email (`OTP_DELIVERY`, backend #50); forgot-password says "by text or to your email" |
+| #51 | `feat/otp-delivery-message` | Mobile OTP screen and admin login say where the sign-in code went: by text, or to the masked account email while the backend sends codes by email (`OTP_DELIVERY`, backend #50); forgot-password says "by text or to your email" |
 | #50 | `chore/api-types-admin-insights` | `@civic/api-types` regenerated for backend #49 (admin dashboard, analytics, insights, ward digest and SLA risks on `/api/v1/admin`); the console's `DashboardStats` typedef points at `AdminDashboardResponse` |
 | #49 | `chore/api-types-admin-issues` | `@civic/api-types` regenerated for backend #48 (`/api/v1/admin/issues` and `/api/v1/admin/me/scope`); no type the apps use changed |
 | #48 | `chore/api-types-wave-8` | `@civic/api-types` regenerated for backend #41-#46 (worker tasks, settings, complaints, rewards, notifications on `/api/v1`), so the "API types match the backend" check passes again; renamed types in the API wrappers; the worker leaderboard keys rows by `worker_id`, as the backend no longer sends `phone` |
