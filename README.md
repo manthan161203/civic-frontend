@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #63 | `chore/api-types-report-assist` | `@civic/api-types` regenerated for backend #64 (`POST /api/v1/ai/report-assist`: `ReportAssistResponse`, `ReportSuggestion`) |
 | #61 | `feat/sentry` | Sentry in both apps, without personal data: `@sentry/nextjs` in the admin console (browser and server, `instrumentation*.ts`, build wrapped by `withSentryConfig`) and `@sentry/react-native` in the mobile app (Expo plugin, `getSentryExpoConfig` in Metro, root wrapped); both report through the existing logger sinks, collect no user, cookies, headers, bodies or query strings, drop console breadcrumbs and cut URL queries; source maps upload only with `SENTRY_AUTH_TOKEN`; DSNs `NEXT_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_SENTRY_DSN` |
 | #62 | `chore/api-types-sync` | `@civic/api-types` regenerated for backend #62 (`/api/v1/sync`); the offline queue already sends timestamps with a timezone |
 | #60 | `chore/api-types-admin-map-public-setup` | `@civic/api-types` regenerated for backend #60 (`/api/v1/admin/flags`, `/heatmap`, `/sos`) and #61 (`/api/v1/public`, `/api/v1/setup`); `derive-endpoint-access.py` also scans `app/api`, where the health probes now live |
