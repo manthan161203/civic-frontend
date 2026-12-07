@@ -67,6 +67,8 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #75 | `feat/mobile-v1-notifications-rewards` | Mobile notifications, announcements, ward subscriptions, rewards, badges and leaderboards on `/api/v1` (`src/features/{notifications,announcements,rewards}`) |
+| #74 | `feat/admin-v1-overrides-messages` | Admin overrides and messages on `/api/v1/admin` (`src/features/adminOversight`); the admin console calls no legacy backend path, `adminApi` is gone; the leaderboard page fixed |
 | #73 | `feat/admin-v1-comms` | Admin flags, announcements, geofences and geofence broadcasts on `/api/v1/admin` (`src/features/adminComms`) |
 | #72 | `feat/admin-v1-people` | Admin citizens, sub-admins and account deletion on `/api/v1/admin` (`src/features/adminPeople`); capabilities name v1 endpoints; the access map no longer opens paged admin lists to every role |
 | #71 | `feat/admin-v1-workers` | Admin workers, worker leaderboard and worker complaints on `/api/v1/admin` (`src/features/adminWorkers`); a failed invitation email now shows the temporary password instead of losing it |

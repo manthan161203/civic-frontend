@@ -218,7 +218,10 @@ def collect_calls(app_dir: str) -> set[tuple[str, str]]:
 
     calls: set[tuple[str, str]] = set()
     for dirpath, _, files in os.walk(app_dir):
-        if "node_modules" in dirpath or "__tests__" in dirpath:
+        # Build output (`next build`, `expo export`) holds compiled copies of older source, whose
+        # calls would be counted as the app's own.
+        parts = set(dirpath.split(os.sep))
+        if parts & {"node_modules", "__tests__", ".next", ".expo", "dist", "web-build", "build"}:
             continue
         for f in files:
             if not f.endswith((".js", ".jsx", ".ts", ".tsx")) or "example" in f:

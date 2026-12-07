@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminOversightApi } from '@/features/adminOversight/adminOversight.api';
 import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
@@ -91,14 +91,12 @@ function GrantOverrideModal({ open, onClose }) {
       duration_minutes: '',
     },
     onSubmit: (values) =>
-      adminApi
-        .grantOverride({
-          ...values,
-          // An empty string is not "no limit" to the backend, it is a validation
-          // error. Null is the documented way to say permanent.
-          duration_minutes: values.duration_minutes ? Number(values.duration_minutes) : null,
-        })
-        .then((r) => r.data),
+      adminOversightApi.grantOverride({
+        ...values,
+        // An empty string is not "no limit" to the backend, it is a validation
+        // error. Null is the documented way to say permanent.
+        duration_minutes: values.duration_minutes ? Number(values.duration_minutes) : null,
+      }),
     onSuccess: () => {
       addToast('Override granted', 'success');
       queryClient.invalidateQueries({ queryKey: ['admin', 'overrides'] });
@@ -210,23 +208,19 @@ export default function AdminOverridesPage() {
   const activeQuery = useQuery({
     queryKey: ['admin', 'overrides', 'active', activePaged.page, activePaged.pageSize],
     queryFn: ({ signal }) =>
-      adminApi
-        .getActiveOverrides(activePaged.page, activePaged.pageSize, { signal })
-        .then((r) => r.data),
+      adminOversightApi.listOverrides(activePaged.page, activePaged.pageSize, { signal }),
     enabled: tab === 'active',
   });
 
   const auditQuery = useQuery({
     queryKey: ['admin', 'overrides', 'audit', auditPaged.page, auditPaged.pageSize],
     queryFn: ({ signal }) =>
-      adminApi
-        .getOverrideAuditLog(auditPaged.page, auditPaged.pageSize, { signal })
-        .then((r) => r.data),
+      adminOversightApi.listOverrideAudit(auditPaged.page, auditPaged.pageSize, { signal }),
     enabled: tab === 'audit',
   });
 
   const revoke = useMutation({
-    mutationFn: (id) => adminApi.revokeOverride(id),
+    mutationFn: (id) => adminOversightApi.revokeOverride(id),
     onSuccess: () => {
       addToast('Override revoked', 'success');
       queryClient.invalidateQueries({ queryKey: ['admin', 'overrides'] });
@@ -241,7 +235,11 @@ export default function AdminOverridesPage() {
         header: 'Admin',
         render: (o) => <span className="font-medium text-ink">{o.admin_name || 'Unknown'}</span>,
       },
-      { key: 'target_scope', header: 'Scope', render: (o) => <ScopeCell scope={o.target_scope} /> },
+      {
+        key: 'target_scope',
+        header: 'Scope',
+        render: (o) => <ScopeCell scope={`${o.scope_level}:${o.target_scope_id}`} />,
+      },
       {
         key: 'reason',
         header: 'Reason',
