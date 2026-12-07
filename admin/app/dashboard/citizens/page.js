@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
@@ -53,7 +53,7 @@ export default function CitizensPage() {
 
   const citizensQuery = useQuery({
     queryKey: qk.citizens.list(listParams),
-    queryFn: ({ signal }) => adminApi.getCitizens(listParams, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminPeopleApi.listCitizens(listParams, { signal }),
   });
 
   const { tree: locationTree } = useLocationTree();
@@ -62,7 +62,7 @@ export default function CitizensPage() {
   // summary and the detail endpoint carries more.
   const detailQuery = useQuery({
     queryKey: ['admin', 'citizens', 'detail', detailId],
-    queryFn: () => adminApi.getCitizen(detailId).then((r) => r.data),
+    queryFn: ({ signal }) => adminPeopleApi.getCitizen(detailId, { signal }),
     enabled: Boolean(detailId),
   });
 
@@ -71,7 +71,7 @@ export default function CitizensPage() {
 
   const toggleActive = useMutation({
     mutationFn: ({ id, isActive }) =>
-      isActive ? adminApi.deactivateCitizen(id) : adminApi.reactivateCitizen(id),
+      isActive ? adminPeopleApi.deactivateCitizen(id) : adminPeopleApi.reactivateCitizen(id),
     onSuccess: (_r, { isActive }) => {
       addToast(isActive ? 'Citizen deactivated' : 'Citizen reactivated', 'success');
       queryClient.invalidateQueries({ queryKey: qk.citizens.all });

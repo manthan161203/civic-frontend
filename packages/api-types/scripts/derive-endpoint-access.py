@@ -180,7 +180,13 @@ def parse_routes(backend: str) -> list[dict]:
     return found
 
 
+# Dependencies that read paging or filter parameters; they say nothing about who may call.
+# Counting them as "any signed-in user" widened every admin list to citizens and workers.
+QUERY_PARAMETER_DEPENDENCY = re.compile(r"^get_\w*(params|filters)$")
+
+
 def roles_for(deps: list[str]) -> list[str] | None:
+    deps = [dep for dep in deps if not QUERY_PARAMETER_DEPENDENCY.match(dep)]
     if not deps:
         return None  # unauthenticated
     out: set[str] = set()

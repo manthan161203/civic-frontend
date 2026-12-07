@@ -84,14 +84,14 @@ export function canCall(user, endpoint) {
  * inside the handler and cannot be predicted from here.
  */
 export const CAPABILITY_ENDPOINTS = {
-  manageAdmins: 'POST /admin/admins',
-  changeUserRole: 'PATCH /admin/users/{user_id}/role',
-  deleteUser: 'DELETE /admin/users/{user_id}',
+  manageAdmins: 'POST /api/v1/admin/admins',
+  changeUserRole: 'PATCH /api/v1/admin/users/{user_id}/role',
+  deleteUser: 'DELETE /api/v1/admin/users/{user_id}',
   grantOverride: 'POST /admin/overrides/grant',
   viewOverrideAudit: 'GET /admin/overrides/audit-log',
-  manageWorkers: 'POST /admin/workers',
-  manageIssues: 'GET /admin/issues',
-  deleteIssue: 'DELETE /admin/issues/{issue_id}',
+  manageWorkers: 'POST /api/v1/admin/workers',
+  manageIssues: 'GET /api/v1/admin/issues',
+  deleteIssue: 'DELETE /api/v1/admin/issues/{issue_id}',
   manageAnnouncements: 'POST /admin/announcements',
   manageGeofences: 'POST /admin/geofences',
   sendGeofenceNotification: 'POST /admin/notifications/geofence',

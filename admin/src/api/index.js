@@ -35,7 +35,7 @@
  * @see ./permissions.js  role checks
  */
 
-import { get, post, put, patch, del } from './http';
+import { get, post, patch, del } from './http';
 
 /**
  * @typedef {import('@civic/api-types').UserResponse} UserResponse
@@ -43,8 +43,6 @@ import { get, post, put, patch, del } from './http';
  * @typedef {import('@civic/api-types').SendOTPResponse} SendOTPResponse
  * @typedef {import('@civic/api-types').UpdateProfileRequest} UpdateProfileRequest
  * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
- * @typedef {import('@civic/api-types').SubAdminCreateRequest} CreateSubAdminRequest
- * @typedef {import('@civic/api-types').SubAdminUpdateRequest} UpdateSubAdmin
  * @typedef {import('@civic/api-types').AnnouncementCreateRequest} AnnouncementCreateRequest
  * @typedef {import('@civic/api-types').GeofenceCreateRequest} GeofenceCreateRequest
  * @typedef {import('@civic/api-types').GeofenceUpdateRequest} GeofenceUpdateRequest
@@ -70,56 +68,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 
 export const adminApi = {
-  /* ── Citizens ────────────────────────────────────────────────────────── */
-
-  /** @param {{ page?: number, size?: number, search?: string, ward?: string }} [params] */
-  getCitizens: (params, config) => wrap(get('/admin/citizens', { params, ...config })),
-
-  /** @param {string} id */
-  getCitizen: (id) => wrap(get(`/admin/citizens/${id}`)),
-
-  /** @param {string} id */
-  deactivateCitizen: (id) => wrap(post(`/admin/citizens/${id}/deactivate`)),
-
-  /** @param {string} id */
-  reactivateCitizen: (id) => wrap(post(`/admin/citizens/${id}/reactivate`)),
-
-  /** @param {string} search */
-  searchCitizens: (search) => wrap(get('/admin/citizens', { params: { search, size: 10, page: 1 } })),
-
-
-  /* ── Sub-admins ──────────────────────────────────────────────────────── */
-
-  /** @param {{ role?: string, page?: number, size?: number }} [params] */
-  getAdmins: (params, config) => wrap(get('/admin/admins', { params, ...config })),
-
-  /**
-   * @param {CreateSubAdminRequest} data
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  createAdmin: (data) => wrap(post('/admin/admins', data)),
-
-  /**
-   * @param {string} id
-   * @param {UpdateSubAdmin} data
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  updateAdmin: (id, data) => wrap(put(`/admin/admins/${id}`, data)),
-
-  /**
-   * @param {string} user_id
-   * @param {string} role
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  changeUserRole: (user_id, role) =>
-    wrap(patch(`/admin/users/${user_id}/role`, null, { params: { role } })),
-
-  /**
-   * Super-admin only. Not previously reachable from the UI.
-   * @param {string} user_id
-   */
-  deleteUser: (user_id) => wrap(del(`/admin/users/${user_id}`)),
-
   /* ── Flags ───────────────────────────────────────────────────────────── */
 
   /** @param {{ status?: string, page?: number, size?: number }} [params] */
