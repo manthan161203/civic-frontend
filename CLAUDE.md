@@ -114,6 +114,10 @@ server first.
   cannot be navigated to, and a redirect to one froze sign-in. ESLint refuses `href: null` in `app/`.
 - **Mobile config:** `APP_ENV` (development, staging, production) selects names, bundle id, API URL
   and cleartext in `mobile/app.config.js`; values reach code only through `mobile/src/config/env.js`.
+- **Push:** the FCM token comes only from `mobile/src/features/notifications/pushToken` (React
+  Native Firebase on native, loaded lazily so Expo Go keeps working; nothing on web), never from
+  `getDevicePushTokenAsync`, which returns Apple's raw token on iOS. `expo-notifications` keeps
+  permissions and foreground display. Firebase files come from `credentials/` or EAS file variables.
 - **Mobile offline:** `mobile/src/api/offlineQueue.js` queues actions in AsyncStorage and replays
   them to `POST /sync`, deduplicated by `client_id`.
 - **Styling:** every token comes from `@civic/ui-tokens`. Admin reads them as Tailwind v4 classes
@@ -256,6 +260,8 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 
 ## 10. Rule history
 
+- 2026-12-07: push tokens from React Native Firebase (`pushToken.native.ts`), from the user; Firebase
+  project `civic-517005`; `expo-build-properties` with dynamic iOS frameworks.
 - 2026-12-07: web maps on Google Maps when configured, from the user, with MapLibre + OpenFreeMap
   kept as the no-key fallback; `@vis.gl/react-google-maps` added to admin and mobile.
 - 2026-12-07: hidden tabs use `HIDDEN_TAB_OPTIONS`, never `href: null` (it froze mobile web sign-in);

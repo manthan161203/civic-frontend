@@ -35,6 +35,26 @@ EAS profiles are in `eas.json`: `development` (dev client), `staging` and `produ
 `npx eas-cli build -p android --profile staging`. Before a release, walk through
 [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md) on a real device.
 
+### Push notifications
+
+The backend sends with Firebase Cloud Messaging (Firebase project `civic-517005`), so the app
+registers an FCM token from `@react-native-firebase/messaging`
+(`src/features/notifications/pushToken.native.ts`); `expo-notifications` still asks for
+permission and shows notifications while the app is open. Push needs a development or store
+build: Expo Go has no Firebase, so there the app runs without a token, and the web build has none.
+
+Firebase config files live in `../credentials/` (git-ignored): `google-services.json` (all three
+Android packages) and `GoogleService-Info.<APP_ENV>.plist` (one per iOS bundle ID). EAS cloud
+builds do not upload git-ignored files, so create them as EAS file variables once per environment:
+
+```bash
+npx eas-cli env:create --type file --name GOOGLE_SERVICES_JSON --value ../credentials/google-services.json --environment development
+npx eas-cli env:create --type file --name GOOGLE_SERVICE_INFO_PLIST --value ../credentials/GoogleService-Info.development.plist --environment development
+```
+
+iOS push also needs an APNs key (Apple Developer account) uploaded to the Firebase project under
+Project settings → Cloud Messaging.
+
 ## Where things are
 
 ```
