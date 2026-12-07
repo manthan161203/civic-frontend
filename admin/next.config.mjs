@@ -46,9 +46,92 @@ function buildImageRemotePatterns() {
   return patterns;
 }
 
+/** The origin of a URL, or null when it is missing or malformed. */
+function originOf(url) {
+  try {
+    return url ? new URL(url).origin : null;
+  } catch {
+    return null;
+  }
+}
+
+const isDevelopment = process.env.NODE_ENV !== 'production';
+const apiOrigin = originOf(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000');
+const mapStyleOrigin = originOf(process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty');
+const usesGoogleMaps = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY);
+const GOOGLE_MAPS_HOSTS = ['https://*.googleapis.com', 'https://*.gstatic.com', 'https://*.google.com'];
+const GOOGLE_SIGN_IN = 'https://accounts.google.com';
+
+/**
+ * The Content-Security-Policy, built from the hosts this console really uses: the API (calls
+ * and `/uploads` photos), Cloudinary photos, the MapLibre style host or Google Maps, and
+ * Google sign-in. Sentry goes through the console's own `/monitoring` route.
+ *
+ * Scripts keep 'unsafe-inline': Next.js writes inline scripts into every page (and the theme
+ * boot script in app/layout.js runs before paint); nonces would make every page dynamic.
+ * Google Maps needs 'unsafe-eval', so it is allowed only when a Maps key is built in.
+ * Development adds eval and the hot-reload socket.
+ */
+function buildContentSecurityPolicy() {
+  const googleMaps = usesGoogleMaps ? GOOGLE_MAPS_HOSTS : [];
+  const sources = {
+    'default-src': ["'self'"],
+    'script-src': [
+      "'self'",
+      "'unsafe-inline'",
+      GOOGLE_SIGN_IN,
+      ...googleMaps,
+      ...(usesGoogleMaps || isDevelopment ? ["'unsafe-eval'"] : []),
+    ],
+    'style-src': ["'self'", "'unsafe-inline'", GOOGLE_SIGN_IN, ...(usesGoogleMaps ? ['https://fonts.googleapis.com'] : [])],
+    'img-src': [
+      "'self'",
+      'data:',
+      'blob:',
+      'https://res.cloudinary.com',
+      apiOrigin,
+      mapStyleOrigin,
+      ...googleMaps,
+      ...(usesGoogleMaps ? ['https://*.googleusercontent.com'] : []),
+    ],
+    'font-src': ["'self'", 'data:', ...(usesGoogleMaps ? ['https://fonts.gstatic.com'] : [])],
+    'connect-src': [
+      "'self'",
+      apiOrigin,
+      mapStyleOrigin,
+      GOOGLE_SIGN_IN,
+      ...googleMaps,
+      ...(isDevelopment ? ['ws:', 'wss:'] : []),
+    ],
+    'worker-src': ["'self'", 'blob:'],
+    'frame-src': [GOOGLE_SIGN_IN],
+    'frame-ancestors': ["'none'"],
+    'object-src': ["'none'"],
+    'base-uri': ["'self'"],
+    'form-action': ["'self'"],
+  };
+  return Object.entries(sources)
+    .map(([directive, values]) => [directive, ...new Set(values.filter(Boolean))].join(' '))
+    .join('; ');
+}
+
+/** Sent with every page and asset. HSTS only from a production build, which is served over HTTPS. */
+const securityHeaders = [
+  { key: 'Content-Security-Policy', value: buildContentSecurityPolicy() },
+  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self), payment=()' },
+  ...(isDevelopment ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' }]),
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: devOrigins,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: '/:path*', headers: securityHeaders }];
+  },
   images: { remotePatterns: buildImageRemotePatterns() },
   turbopack: {
     // Must match outputFileTracingRoot or Next warns and picks one — they
