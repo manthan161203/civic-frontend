@@ -10,6 +10,13 @@ import { post } from '@/api/http';
 export const authApi = {
   sendSignInCode: (phone: string) => post<SendOTPResponse>('/api/v1/auth/send-otp', { phone }),
 
+  /**
+   * Sign in with a Google ID token. `create_account: false`: a Google account no admin uses is
+   * refused (401) instead of becoming a citizen account.
+   */
+  signInWithGoogle: (idToken: string) =>
+    post<TokenResponse>('/api/v1/auth/google', { id_token: idToken, create_account: false }),
+
   signInWithCode: (phone: string, code: string) =>
     post<TokenResponse>('/api/v1/auth/verify-otp', { phone, code }),
 

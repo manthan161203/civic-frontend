@@ -55,6 +55,22 @@ npx eas-cli env:create --type file --name GOOGLE_SERVICE_INFO_PLIST --value ../c
 iOS push also needs an APNs key (Apple Developer account) uploaded to the Firebase project under
 Project settings → Cloud Messaging.
 
+### Google sign-in
+
+The login screen shows Google's own button (`src/features/auth/GoogleSignInButton.*`). On Android
+and iOS it uses `@react-native-google-signin/google-signin`, so it needs a development or store
+build and is hidden in Expo Go; on the web build it uses Google Identity Services. The ID token
+goes to `POST /api/v1/auth/google`.
+
+- `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`: the web OAuth client (the backend's `GOOGLE_CLIENT_ID`).
+  Blank hides the button everywhere.
+- `EXPO_PUBLIC_GOOGLE_iOS_CLIENT_ID`: the iOS client for this build's bundle ID. The config
+  plugin turns it into the app's URL scheme; blank hides the button on iOS.
+- Android needs no variable, but Google Cloud must have an Android client for the package and
+  the signing key's SHA-1 (`eas credentials`), or sign-in fails with `DEVELOPER_ERROR`.
+- Web: the site's address (`http://localhost:8081` locally) must be an authorised JavaScript
+  origin of the web client.
+
 ## Where things are
 
 ```

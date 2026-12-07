@@ -924,7 +924,10 @@ export const ENDPOINT_ACCESS = {
   },
   "POST /api/v1/auth/google": {
     "roles": null,
-    "surfaces": [],
+    "surfaces": [
+      "admin",
+      "mobile"
+    ],
     "router": "v1/auth_routes"
   },
   "POST /api/v1/auth/login": {
