@@ -855,6 +855,14 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "features"
   },
+  "POST /api/v1/ai/report-assist": {
+    "roles": [
+      "citizen",
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/ai_routes"
+  },
   "POST /api/v1/ai/transcriptions": {
     "roles": [
       "citizen",

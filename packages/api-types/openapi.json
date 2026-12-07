@@ -3654,6 +3654,50 @@
         "title": "ApiResponse[PhoneRegistrationResponse]",
         "type": "object"
       },
+      "ApiResponse_ReportAssistResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportAssistResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[ReportAssistResponse]",
+        "type": "object"
+      },
       "ApiResponse_RewardSummaryResponse_": {
         "properties": {
           "data": {
@@ -6208,6 +6252,61 @@
           "photos"
         ],
         "title": "Body_add_photos_api_v1_issues__issue_id__photos_post",
+        "type": "object"
+      },
+      "Body_create_report_draft_api_v1_ai_report_assist_post": {
+        "properties": {
+          "audio": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A voice note describing it",
+            "title": "Audio"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The language to write the draft in; the user's own when left out"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A photo of the problem",
+            "title": "Photo"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "title": "Body_create_report_draft_api_v1_ai_report_assist_post",
         "type": "object"
       },
       "Body_create_transcription_api_v1_ai_transcriptions_post": {
@@ -11927,6 +12026,84 @@
           "type"
         ],
         "title": "RelatedResource",
+        "type": "object"
+      },
+      "ReportAssistResponse": {
+        "description": "Nothing is filed: the app fills the report form with ``suggestion`` for the citizen.",
+        "properties": {
+          "is_available": {
+            "description": "False when AI is off, has no key, is over budget or failed; fill the form by hand",
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportSuggestion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transcript": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The voice note's words, if any",
+            "title": "Transcript"
+          }
+        },
+        "required": [
+          "is_available",
+          "language"
+        ],
+        "title": "ReportAssistResponse",
+        "type": "object"
+      },
+      "ReportSuggestion": {
+        "description": "A draft report from a photo, voice note or text; the citizen edits and files it.",
+        "properties": {
+          "confidence": {
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Confidence",
+            "type": "number"
+          },
+          "description": {
+            "description": "A first line that sums the problem up, then the details, in the citizen's language",
+            "maxLength": 1000,
+            "title": "Description",
+            "type": "string"
+          },
+          "issue_type": {
+            "$ref": "#/components/schemas/IssueTypeEnum"
+          },
+          "severity": {
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "title": "Severity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issue_type",
+          "severity",
+          "description",
+          "confidence"
+        ],
+        "title": "ReportSuggestion",
         "type": "object"
       },
       "ResetPasswordRequest": {
@@ -25318,6 +25495,56 @@
         "summary": "A worker's issues created in the period, finished counted as on every board",
         "tags": [
           "Admin: workers"
+        ]
+      }
+    },
+    "/api/v1/ai/report-assist": {
+      "post": {
+        "operationId": "create_report_draft_api_v1_ai_report_assist_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_report_draft_api_v1_ai_report_assist_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_ReportAssistResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a citizen or the super admin"
+          },
+          "413": {
+            "description": "The upload is larger than the request size limit"
+          },
+          "422": {
+            "description": "Nothing to draft from, or a photo or audio that is not accepted"
+          },
+          "429": {
+            "description": "Today's drafts are used up"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft a report from a photo, a voice note or text; nothing is filed",
+        "tags": [
+          "AI"
         ]
       }
     },
