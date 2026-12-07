@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #62 | `chore/api-types-sync` | `@civic/api-types` regenerated for backend #62 (`/api/v1/sync`); the offline queue already sends timestamps with a timezone |
 | #60 | `chore/api-types-admin-map-public-setup` | `@civic/api-types` regenerated for backend #60 (`/api/v1/admin/flags`, `/heatmap`, `/sos`) and #61 (`/api/v1/public`, `/api/v1/setup`); `derive-endpoint-access.py` also scans `app/api`, where the health probes now live |
 | #59 | `feat/google-sign-in` | Google sign-in: Google's own button on the mobile login screen (native SDK on Android and iOS, hidden in Expo Go; Google Identity Services on mobile web) and on the admin console login (`create_account: false`, so only an existing admin gets in); the iOS URL scheme now comes from the `@react-native-google-signin` plugin with the reversed client ID (the hand-written one used the whole ID and never matched); placeholder client IDs removed from `mobile/.env.example`; `@civic/api-types` regenerated for the backend's `create_account` |
 | #58 | `chore/api-types-admin-issue-operations` | `@civic/api-types` regenerated for backend #58 (`/api/v1/admin/issues/bulk`, `/auto-assign-open`, `/export`, `/{issue_id}/squad`); the console's bulk typedef points at `BulkIssueActionRequest` |
