@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #72 | `feat/admin-v1-people` | Admin citizens, sub-admins and account deletion on `/api/v1/admin` (`src/features/adminPeople`); capabilities name v1 endpoints; the access map no longer opens paged admin lists to every role |
 | #71 | `feat/admin-v1-workers` | Admin workers, worker leaderboard and worker complaints on `/api/v1/admin` (`src/features/adminWorkers`); a failed invitation email now shows the temporary password instead of losing it |
 | #70 | `feat/admin-v1-issues` | Admin issues, blocked tasks and squads on `/api/v1/admin/issues` (`src/features/adminIssues`); blocked tasks loses the Order select the server ignored |
 | #69 | `feat/admin-v1-insights-map` | Admin dashboard, analytics, AI insights, map data, SOS banner and sidebar scope on `/api/v1/admin` (`src/features/insights`, `src/features/map`); dashboard and analytics on TanStack Query; endpoint access now covers the v1 admin routes |
