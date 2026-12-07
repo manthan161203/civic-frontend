@@ -59,7 +59,7 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').SendMessageRequest} SendMessageRequest
  * @typedef {import('@civic/api-types').GrantOverrideRequest} GrantOverrideRequest
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
- * @typedef {import('@civic/api-types').ComplaintResponse} ComplaintResponse
+ * @typedef {import('@civic/api-types').WorkerComplaintResponse} ComplaintResponse
  */
 
 /**
