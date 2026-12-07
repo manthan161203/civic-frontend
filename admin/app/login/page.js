@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { isAdminUser, getErrorMessage } from '../../src/api/index';
 import { authApi } from '@/features/auth/auth.api';
+import GoogleSignInButton, { GOOGLE_CLIENT_ID } from '@/features/auth/GoogleSignInButton';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import CivicLogo from '../../src/components/ui/CivicLogo';
@@ -65,39 +66,46 @@ export default function LoginPage() {
     if (otp.length !== 6) { setError('Enter the 6-digit OTP.'); return; }
     setLoading(true);
     try {
-      const data = await authApi.signInWithCode(phone, otp);
-
-      // `TokenResponse` already carries the user, so the second round-trip this
-      // used to make — a raw `fetch` to /auth/me with a hand-built base URL and
-      // its own Authorization header — was redundant and bypassed the client.
-      const user = data.user;
-
-      if (!isAdminUser(user)) {
-        setError('Access denied. Administrator accounts only.');
-        setLoading(false);
-        return;
-      }
-
-      setSession(data.access_token, data.refresh_token, user);
-
-      // The backend returns this when an account was bootstrapped or reset and
-      // the password has not been rotated yet. The admin app has no
-      // change-password screen, so say so rather than dropping the flag.
-      if (data.must_change_password) {
-        addToast(
-          'Your password must be changed. Use the mobile app to set a new one.',
-          'warning',
-        );
-      } else {
-        addToast('Signed in successfully', 'success');
-      }
-      router.push('/dashboard');
+      finishSignIn(await authApi.signInWithCode(phone, otp));
     } catch (err) {
       const msg = getErrorMessage(err, 'Invalid OTP.');
       setError(msg);
       addToast(msg, 'error');
     }
     setLoading(false);
+  };
+
+  const signInWithGoogle = async (idToken) => {
+    setError('');
+    setLoading(true);
+    try {
+      finishSignIn(await authApi.signInWithGoogle(idToken));
+    } catch (err) {
+      const msg = getErrorMessage(err, 'Google sign-in failed.');
+      setError(msg);
+      addToast(msg, 'error');
+    }
+    setLoading(false);
+  };
+
+  // The steps after any sign-in. `TokenResponse` already carries the user, so there is no
+  // second round-trip to /auth/me.
+  const finishSignIn = (data) => {
+    const user = data.user;
+    if (!isAdminUser(user)) {
+      setError('Access denied. Administrator accounts only.');
+      return;
+    }
+    setSession(data.access_token, data.refresh_token, user);
+    // The backend returns this when an account was bootstrapped or reset and
+    // the password has not been rotated yet. The admin app has no
+    // change-password screen, so say so rather than dropping the flag.
+    if (data.must_change_password) {
+      addToast('Your password must be changed. Use the mobile app to set a new one.', 'warning');
+    } else {
+      addToast('Signed in successfully', 'success');
+    }
+    router.push('/dashboard');
   };
 
   const bgClass = 'bg-canvas';
@@ -183,6 +191,17 @@ export default function LoginPage() {
             >
               Get OTP
             </LoadingButton>
+
+            {GOOGLE_CLIENT_ID && (
+              <>
+                <div className="flex items-center gap-3" aria-hidden="true">
+                  <div className="flex-1 h-px bg-border" />
+                  <span className="text-xs text-ink-subtle">or</span>
+                  <div className="flex-1 h-px bg-border" />
+                </div>
+                <GoogleSignInButton onIdToken={signInWithGoogle} onError={setError} />
+              </>
+            )}
 
             <p className={`text-xs text-ink-subtle text-center`}>
               Admin-only login. Your credentials are secure.
