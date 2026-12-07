@@ -3,7 +3,7 @@
 import { FormProvider } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
@@ -38,7 +38,7 @@ const DEPARTMENTS = ['water', 'roads', 'electricity', 'sanitation', 'parks', 'ot
   label: d[0].toUpperCase() + d.slice(1),
 }));
 
-export default function WorkerFormModal({ open, worker, onClose }) {
+export default function WorkerFormModal({ open, worker, onClose, onInvitationNotSent }) {
   const addToast = useUiStore((s) => s.addToast);
   const queryClient = useQueryClient();
   const wards = useWardOptions();
@@ -62,23 +62,16 @@ export default function WorkerFormModal({ open, worker, onClose }) {
         department: values.department || null,
       };
 
-      if (editing) return adminApi.updateWorker(worker.id, payload).then((r) => r.data);
+      if (editing) return adminWorkersApi.update(worker.id, payload);
 
-      return adminApi
-        .createWorker({ ...payload, email: values.email.trim(), role: 'worker' })
-        .then((r) => r.data);
+      return adminWorkersApi.create({ ...payload, email: values.email.trim() });
     },
     onSuccess: (data) => {
       if (editing) {
         addToast('Worker updated', 'success');
-      } else if (data?.email_sent === false) {
-        // The temporary password only exists in this response. Saying "created"
-        // and moving on strands the worker with a credential nobody has.
-        addToast(
-          'Worker created, but the invitation email could not be sent. Use “Resend invite” once mail is configured.',
-          'warning',
-          8000,
-        );
+      } else if (data?.invitation_email_sent === false) {
+        // The temporary password only exists in this response; the page shows it.
+        onInvitationNotSent?.(data);
       } else {
         addToast('Worker created and invitation sent', 'success');
       }

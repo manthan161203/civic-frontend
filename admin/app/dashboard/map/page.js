@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { ISSUE_TYPES, getIssueTypeLabel } from '@civic/domain';
 import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
 import { issueTypeColor, statusColor } from '@/lib/chartColors';
-import { adminApi } from '../../../src/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { mapApi } from '@/features/map/map.api';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
@@ -313,8 +313,8 @@ export default function MapPage() {
   const fetchWorkers = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await adminApi.getWorkerLocations({ online_only: onlineOnly });
-      setWorkerPoints((data || []).filter((w) => w.latitude && w.longitude));
+      const locations = await adminWorkersApi.listLocations(onlineOnly);
+      setWorkerPoints(locations.filter((w) => w.latitude && w.longitude));
       setLastRefreshed(new Date());
     } catch (err) {
       logger.error('Map', 'Worker locations fetch failed', err);

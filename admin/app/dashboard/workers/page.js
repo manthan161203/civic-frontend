@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
@@ -25,6 +25,7 @@ import Badge, { StatusBadge } from '@/components/ui/Badge';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
 import WorkerFormModal from './WorkerFormModal';
+import TemporaryPasswordNotice from './TemporaryPasswordNotice';
 import WorkerReportModal from './WorkerReportModal';
 import WorkerMapTab from './WorkerMapTab';
 import LeaderboardTab from './LeaderboardTab';
@@ -103,6 +104,7 @@ function WorkerList({ mode }) {
   const [onlineOnly, setOnlineOnly] = useState(false);
   const [formWorker, setFormWorker] = useState(null); // a worker, or 'new'
   const [reportWorker, setReportWorker] = useState(null);
+  const [unsentInvitation, setUnsentInvitation] = useState(null);
 
   const invited = mode === 'invited';
   const search = useDebouncedValue(searchInput, 350);
@@ -124,15 +126,15 @@ function WorkerList({ mode }) {
 
   const workersQuery = useQuery({
     queryKey: qk.workers.list(listParams),
-    queryFn: ({ signal }) => adminApi.getWorkers(listParams, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminWorkersApi.list(listParams, { signal }),
   });
 
-  const rows = workersQuery.data?.items ?? workersQuery.data ?? [];
-  const total = workersQuery.data?.total ?? rows.length;
+  const rows = useMemo(() => workersQuery.data?.items ?? [], [workersQuery.data]);
+  const total = workersQuery.data?.total ?? 0;
 
   const setActive = useMutation({
     mutationFn: ({ id, isActive }) =>
-      isActive ? adminApi.deactivateWorker(id) : adminApi.reactivateWorker(id),
+      isActive ? adminWorkersApi.deactivate(id) : adminWorkersApi.reactivate(id),
     onSuccess: (_r, { isActive }) => {
       addToast(isActive ? 'Worker deactivated' : 'Worker reactivated', 'success');
       queryClient.invalidateQueries({ queryKey: qk.workers.all });
@@ -143,21 +145,19 @@ function WorkerList({ mode }) {
   /*
    * Re-send a worker's invitation.
    *
-   * `POST /admin/workers/{id}/resend-invitation` existed on the backend the
+   * `POST /api/v1/admin/workers/{id}/invitation` existed on the backend the
    * whole time with nothing calling it, so a bounced or expired invitation left
    * the account permanently unreachable.
    */
   const resend = useMutation({
-    mutationFn: (id) => adminApi.resendWorkerInvitation(id).then((r) => r.data),
+    mutationFn: (id) => adminWorkersApi.resendInvitation(id),
     onSuccess: (data, id) => {
       const worker = rows.find((w) => w.id === id);
-      addToast(
-        data?.email_sent === false
-          ? 'Invitation recorded, but the email could not be delivered. Check the mail configuration.'
-          : `Invitation re-sent to ${worker?.email || worker?.name || 'the worker'}.`,
-        data?.email_sent === false ? 'warning' : 'success',
-        6000,
-      );
+      if (data.invitation_email_sent) {
+        addToast(`Invitation re-sent to ${worker?.email || worker?.name || 'the worker'}.`, 'success', 6000);
+      } else {
+        setUnsentInvitation(data);
+      }
       queryClient.invalidateQueries({ queryKey: qk.workers.all });
     },
     onError: (e) => addToast(getErrorMessage(e, 'Could not re-send the invitation'), 'error'),
@@ -453,8 +453,11 @@ function WorkerList({ mode }) {
           open
           worker={formWorker === 'new' ? null : formWorker}
           onClose={() => setFormWorker(null)}
+          onInvitationNotSent={setUnsentInvitation}
         />
       )}
+
+      <TemporaryPasswordNotice invitation={unsentInvitation} onClose={() => setUnsentInvitation(null)} />
 
       {reportWorker && (
         <WorkerReportModal worker={reportWorker} onClose={() => setReportWorker(null)} />

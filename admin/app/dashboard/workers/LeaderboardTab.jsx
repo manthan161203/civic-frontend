@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 
 import Card from '@/components/ui/Card';
@@ -42,16 +42,11 @@ function RateBar({ value }) {
 export default function LeaderboardTab() {
   const leaderboardQuery = useQuery({
     queryKey: qk.workers.leaderboard({ limit: 50 }),
-    queryFn: ({ signal }) => adminApi.getWorkerLeaderboard(50, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminWorkersApi.getLeaderboard(50, { signal }),
     staleTime: 60_000,
   });
 
-  // `List[Dict]` from the API, but the loader has historically also seen an
-  // `{items}` envelope; accept both rather than rendering nothing.
-  const rows = useMemo(() => {
-    const data = leaderboardQuery.data;
-    return Array.isArray(data) ? data : (data?.items ?? []);
-  }, [leaderboardQuery.data]);
+  const rows = useMemo(() => leaderboardQuery.data?.items ?? [], [leaderboardQuery.data]);
 
   const columns = useMemo(
     () => [
@@ -60,7 +55,7 @@ export default function LeaderboardTab() {
         header: '#',
         width: '3rem',
         align: 'right',
-        render: (_w, i) => <span className="tabular text-xs text-ink-subtle">{i + 1}</span>,
+        render: (w) => <span className="tabular text-xs text-ink-subtle">{w.rank}</span>,
       },
       {
         key: 'name',
@@ -90,13 +85,13 @@ export default function LeaderboardTab() {
         ),
       },
       {
-        key: 'tasks_resolved',
+        key: 'tasks_completed',
         header: 'Resolved',
         sortable: true,
         align: 'right',
         width: '6rem',
         render: (w) => (
-          <span className="tabular font-medium text-success">{w.tasks_resolved ?? 0}</span>
+          <span className="tabular font-medium text-success">{w.tasks_completed ?? 0}</span>
         ),
       },
       {
@@ -140,14 +135,14 @@ export default function LeaderboardTab() {
           ),
       },
       {
-        key: 'score',
-        header: 'Score',
+        key: 'total_points',
+        header: 'Points',
         sortable: true,
         align: 'right',
         width: '5.5rem',
         render: (w) => (
           <Badge tone="primary">
-            <span className="tabular">{w.score ?? 0}</span>
+            <span className="tabular">{w.total_points ?? 0}</span>
           </Badge>
         ),
       },
@@ -159,12 +154,12 @@ export default function LeaderboardTab() {
     <Card
       flush
       title="Worker leaderboard"
-      subtitle="Ranked by score — tasks resolved weighted by citizen rating. Top 50."
+      subtitle="Ranked by points earned for resolved work. Top 50."
     >
       <DataTable
         rows={rows}
         columns={columns}
-        getRowId={(w) => w.worker_id ?? w.id ?? w.name}
+        getRowId={(w) => w.user_id}
         caption="Worker performance leaderboard"
         density="sm"
         loading={leaderboardQuery.isPending}

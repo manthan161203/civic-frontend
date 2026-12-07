@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { adminApi } from '@/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
@@ -35,8 +35,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
 
   const workersQuery = useQuery({
     queryKey: qk.workers.list({ size: 50, is_active: true }),
-    queryFn: ({ signal }) =>
-      adminApi.getWorkers({ size: 50, is_active: true }, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminWorkersApi.list({ size: 50, is_active: true }, { signal }),
     enabled: open,
   });
 
@@ -54,7 +53,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
     return names;
   }, [treeQuery.data]);
 
-  const workers = workersQuery.data?.items ?? workersQuery.data ?? [];
+  const workers = useMemo(() => workersQuery.data?.items ?? [], [workersQuery.data]);
 
   const filtered = useMemo(() => {
     if (!search) return workers;

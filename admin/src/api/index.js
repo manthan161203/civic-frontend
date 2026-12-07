@@ -42,8 +42,6 @@ import { get, post, put, patch, del } from './http';
  * @typedef {import('@civic/api-types').TokenResponse} TokenResponse
  * @typedef {import('@civic/api-types').SendOTPResponse} SendOTPResponse
  * @typedef {import('@civic/api-types').UpdateProfileRequest} UpdateProfileRequest
- * @typedef {import('@civic/api-types').WorkerCreateRequest} CreateWorker
- * @typedef {import('@civic/api-types').WorkerUpdateRequest} UpdateWorker
  * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
  * @typedef {import('@civic/api-types').SubAdminCreateRequest} CreateSubAdminRequest
  * @typedef {import('@civic/api-types').SubAdminUpdateRequest} UpdateSubAdmin
@@ -56,7 +54,6 @@ import { get, post, put, patch, del } from './http';
  * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
- * @typedef {import('@civic/api-types').WorkerComplaintResponse} ComplaintResponse
  */
 
 /**
@@ -73,69 +70,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 
 export const adminApi = {
-  /* ── Workers ─────────────────────────────────────────────────────────── */
-
-  /**
-   * @param {{ page?: number, size?: number, is_online?: boolean, is_active?: boolean,
-   *           ward?: string, department?: string, search?: string }} [params]
-   */
-  getWorkers: (params, config) => wrap(get('/admin/workers', { params, ...config })),
-
-  /** @param {string} id */
-  getWorker: (id) => wrap(get(`/admin/workers/${id}`)),
-
-  /**
-   * @param {CreateWorker} data
-   * @returns {Promise<{ data: WorkerInvitationResult }>}
-   */
-  createWorker: (data) => wrap(post('/admin/workers', data)),
-
-  /**
-   * @param {string} id
-   * @param {UpdateWorker} data
-   * @returns {Promise<{ data: UserResponse }>}
-   */
-  updateWorker: (id, data) => wrap(put(`/admin/workers/${id}`, data)),
-
-  /** @param {string} id @returns {Promise<{ data: UserResponse }>} */
-  deactivateWorker: (id) => wrap(post(`/admin/workers/${id}/deactivate`)),
-
-  /** @param {string} id @returns {Promise<{ data: UserResponse }>} */
-  reactivateWorker: (id) => wrap(post(`/admin/workers/${id}/reactivate`)),
-
-  /**
-   * Re-send a lapsed worker invitation. The backend has supported this all
-   * along; nothing in the UI called it.
-   * @param {string} id
-   * @returns {Promise<{ data: WorkerInvitationResult }>}
-   */
-  resendWorkerInvitation: (id) => wrap(post(`/admin/workers/${id}/resend-invitation`)),
-
-  /** @param {{ online_only?: boolean }} [params] */
-  getWorkerLocations: (params, config) =>
-    wrap(get('/admin/workers/locations', { params, ...config })),
-
-  /** @param {string} id */
-  getWorkerLocation: (id) => wrap(get(`/admin/workers/${id}/location`)),
-
-  /**
-   * Scoped worker leaderboard.
-   *
-   * `limit` is the only parameter the backend accepts — there is no period
-   * filter, so weekly/monthly/all-time cannot be answered server-side today.
-   * @param {number} [limit]
-   */
-  getWorkerLeaderboard: (limit = 50, config) =>
-    // `limit` is capped at 50 server-side (422 above that).
-    wrap(get('/admin/workers/leaderboard', { params: { limit: Math.min(limit, 50) }, ...config })),
-
-  /** @param {string} id @param {number} [days] */
-  getWorkerReport: (id, days = 30, config) =>
-    wrap(get(`/admin/workers/${id}/report`, { params: { days }, ...config })),
-
-  /** @param {string} workerId */
-  getWorkerComplaintSummary: (workerId) => wrap(get(`/admin/workers/${workerId}/complaints`)),
-
   /* ── Citizens ────────────────────────────────────────────────────────── */
 
   /** @param {{ page?: number, size?: number, search?: string, ward?: string }} [params] */
@@ -153,8 +87,6 @@ export const adminApi = {
   /** @param {string} search */
   searchCitizens: (search) => wrap(get('/admin/citizens', { params: { search, size: 10, page: 1 } })),
 
-  /** @param {string} search */
-  searchWorkers: (search) => wrap(get('/admin/workers', { params: { search, size: 10, page: 1 } })),
 
   /* ── Sub-admins ──────────────────────────────────────────────────────── */
 
@@ -242,21 +174,6 @@ export const adminApi = {
         params: { latitude, longitude, radius_km, title, body },
       }),
     ),
-
-  /* ── Worker complaints ───────────────────────────────────────────────── */
-
-  /** @param {{ status?: string, worker_id?: string, page?: number, size?: number }} [params]
-   *  @returns {Promise<{ data: ComplaintResponse[] }>} */
-  getComplaints: (params) => wrap(get('/admin/complaints', { params })),
-
-  /**
-   * @param {string} id
-   * @param {string} status
-   * @param {string} admin_notes
-   * @returns {Promise<{ data: ComplaintResponse }>}
-   */
-  resolveComplaint: (id, status, admin_notes) =>
-    wrap(post(`/admin/complaints/${id}/resolve`, { status, admin_notes })),
 
   /* ── Geofences ───────────────────────────────────────────────────────── */
 
