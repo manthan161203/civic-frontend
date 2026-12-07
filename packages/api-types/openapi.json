@@ -15755,6 +15755,18 @@
       },
       "WorkerSuggestionsResponse": {
         "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "With ?explain=true: the ranking in a few sentences, workers named #1, #2 by their place in the list; None when not asked for or AI is unavailable",
+            "title": "Explanation"
+          },
           "issue_id": {
             "format": "uuid",
             "title": "Issue Id",
@@ -23625,6 +23637,18 @@
               "format": "uuid",
               "title": "Issue Id",
               "type": "string"
+            }
+          },
+          {
+            "description": "Add a written explanation of the ranking",
+            "in": "query",
+            "name": "explain",
+            "required": false,
+            "schema": {
+              "default": false,
+              "description": "Add a written explanation of the ranking",
+              "title": "Explain",
+              "type": "boolean"
             }
           }
         ],
