@@ -288,3 +288,68 @@ describe('request decoration', () => {
     expect(requests[0].headers['X-Request-ID']).toMatch(/^test-/);
   });
 });
+
+describe('cookie mode (the admin console)', () => {
+  const setCsrfCookie = (value) => {
+    document.cookie = `civic_csrf=${value}; path=/`;
+  };
+
+  afterEach(() => {
+    document.cookie = 'civic_csrf=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+  });
+
+  it('sends credentials and the cookie header, never a bearer token', async () => {
+    const { client, requests } = buildClient((config) => respond(config, 200, {}), { authMode: 'cookie' });
+
+    await client.get('/api/v1/me');
+
+    expect(requests[0].withCredentials).toBe(true);
+    expect(requests[0].headers['X-Auth-Mode']).toBe('cookie');
+    expect(requests[0].headers.Authorization).toBeUndefined();
+    expect(requests[0].headers['X-CSRF-Token']).toBeUndefined();
+  });
+
+  it('echoes the CSRF cookie on a write', async () => {
+    setCsrfCookie('csrf-1');
+    const { client, requests } = buildClient((config) => respond(config, 200, {}), { authMode: 'cookie' });
+
+    await client.patch('/api/v1/me', { name: 'A' });
+
+    expect(requests[0].headers['X-CSRF-Token']).toBe('csrf-1');
+  });
+
+  it('refreshes from the cookie and replays the write with the new CSRF token', async () => {
+    setCsrfCookie('csrf-old');
+    const refresh = jest.spyOn(axios, 'post').mockImplementation(async () => {
+      setCsrfCookie('csrf-new');
+      return { data: { success: true, data: { access_token: '', refresh_token: '' } } };
+    });
+    const { client, requests } = buildClient(
+      (config, count) => (count === 1 ? respond(config, 401, { detail: 'expired' }) : respond(config, 200, { ok: true })),
+      { authMode: 'cookie' },
+    );
+
+    await expect(client.patch('/api/v1/me', { name: 'A' })).resolves.toEqual({ ok: true });
+
+    expect(refresh).toHaveBeenCalledWith(
+      `${BASE_URL}/api/v1/auth/refresh`,
+      {},
+      expect.objectContaining({
+        withCredentials: true,
+        headers: expect.objectContaining({ 'X-Auth-Mode': 'cookie', 'X-CSRF-Token': 'csrf-old' }),
+      }),
+    );
+    expect(requests[1].headers['X-CSRF-Token']).toBe('csrf-new');
+    expect(requests[1].headers.Authorization).toBeUndefined();
+  });
+
+  it('ends the session when the cookie refresh fails', async () => {
+    jest.spyOn(axios, 'post').mockRejectedValue(new Error('refresh rejected'));
+    const { client } = buildClient((config) => respond(config, 401, { detail: 'expired' }), { authMode: 'cookie' });
+    const onEnded = jest.fn();
+    client.onSessionEnded(onEnded);
+
+    await expect(client.get('/api/v1/me')).rejects.toMatchObject({ kind: 'unauthenticated' });
+    expect(onEnded).toHaveBeenCalledTimes(1);
+  });
+});

@@ -7986,6 +7986,7 @@ export interface components {
         Body_create_transcription_api_v1_ai_transcriptions_post: {
             /**
              * Audio
+             * Format: binary
              * @description The voice note: WAV, MP3, M4A, AAC, OGG, FLAC or WebM
              */
             audio: string;
@@ -7994,14 +7995,20 @@ export interface components {
         };
         /** Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post */
         Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post: {
-            /** After Photo */
+            /**
+             * After Photo
+             * Format: binary
+             */
             after_photo: string;
             /** Resolution Notes */
             resolution_notes?: string | null;
         };
         /** Body_resolve_task_workers_tasks__issue_id__resolve_post */
         Body_resolve_task_workers_tasks__issue_id__resolve_post: {
-            /** After Photo */
+            /**
+             * After Photo
+             * Format: binary
+             */
             after_photo: string;
             /** Resolution Notes */
             resolution_notes?: string | null;
@@ -8010,6 +8017,7 @@ export interface components {
         Body_transcribe_audio_issues_transcribe_post: {
             /**
              * Audio
+             * Format: binary
              * @description WAV, MP3, M4A, AAC, OGG, FLAC or WebM audio
              */
             audio: string;
@@ -8026,7 +8034,10 @@ export interface components {
         };
         /** Body_upload_my_photo_api_v1_me_photo_post */
         Body_upload_my_photo_api_v1_me_photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** Body_upload_photos_issues__issue_id__photos_post */
@@ -8036,7 +8047,10 @@ export interface components {
         };
         /** Body_upload_profile_photo_auth_profile_photo_post */
         Body_upload_profile_photo_auth_profile_photo_post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /** BookmarkResponse */
@@ -10628,6 +10642,18 @@ export interface components {
              * @description The OTP itself. Present only when OTP_ECHO_IN_RESPONSE is enabled (development only) — never populated in production.
              */
             dev_otp?: string | null;
+        };
+        /**
+         * SessionTokenRequest
+         * @description Body of ``/api/v1/auth/refresh`` and ``/logout``; a console signed in with cookies sends
+         *     no token (the refresh cookie and the CSRF header are used instead).
+         */
+        SessionTokenRequest: {
+            /**
+             * Refresh Token
+             * @description Refresh token; leave out when signed in with cookies
+             */
+            refresh_token?: string | null;
         };
         /** SetupStatusResponse */
         SetupStatusResponse: {
@@ -18584,9 +18610,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshTokenRequest"];
+                "application/json": components["schemas"]["SessionTokenRequest"];
             };
         };
         responses: {
@@ -18624,9 +18650,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshTokenRequest"];
+                "application/json": components["schemas"]["SessionTokenRequest"];
             };
         };
         responses: {

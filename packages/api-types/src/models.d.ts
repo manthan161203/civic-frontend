@@ -277,6 +277,7 @@ export type RewardSummaryResponse = Schemas["RewardSummaryResponse"];
 export type RewardTransactionResponse = Schemas["RewardTransactionResponse"];
 export type SendOTPRequest = Schemas["SendOTPRequest"];
 export type SendOTPResponse = Schemas["SendOTPResponse"];
+export type SessionTokenRequest = Schemas["SessionTokenRequest"];
 export type SetupStatusResponse = Schemas["SetupStatusResponse"];
 export type ShiftUpsert = Schemas["ShiftUpsert"];
 export type SlaCompliance = Schemas["SlaCompliance"];

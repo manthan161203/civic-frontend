@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { authApi } from '../features/auth/auth.api';
 import { profileApi } from '../features/profile/profile.api';
-import { tokens } from '../api/http';
+import { hasStoredSession, tokens } from '../api/http';
 import { toApiError } from '@civic/api-client';
 import { isAdminUser } from '../api/permissions';
 
@@ -20,7 +20,7 @@ export const useAuthStore = create((set, get) => ({
 
   /** Restore a session from storage on first mount. */
   init: async () => {
-    if (!tokens.getAccess()) {
+    if (!hasStoredSession()) {
       set({ isLoading: false });
       return;
     }
@@ -32,6 +32,8 @@ export const useAuthStore = create((set, get) => ({
       // `*_admin` by luck of naming — a role called `admin_assistant` would
       // have been let straight in.
       if (!isAdminUser(data)) {
+        // Ends the session on the server too, which clears the sign-in cookies.
+        await authApi.signOut(tokens.getRefresh() ?? undefined).catch(() => {});
         tokens.clear();
         set({
           isLoading: false,
@@ -77,8 +79,10 @@ export const useAuthStore = create((set, get) => ({
   },
 
   logout: async () => {
+    // Bearer mode sends the stored refresh token; cookie mode sends none and the backend
+    // reads its refresh cookie, then clears the cookies.
     const refresh = tokens.getRefresh();
-    if (refresh) await authApi.signOut(refresh).catch(() => {});
+    if (refresh || hasStoredSession()) await authApi.signOut(refresh ?? undefined).catch(() => {});
     get().clearSession();
   },
 }));

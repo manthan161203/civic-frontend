@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #67 | `feat/admin-cookie-auth` | The admin console signs in with the backend's httpOnly cookies and echoes the CSRF cookie on writes (`authMode: 'cookie'` in `@civic/api-client`; `NEXT_PUBLIC_AUTH_MODE=bearer` keeps localStorage); the backend's `CORS_ORIGINS` must list the console |
 | #66 | `chore/api-types-suggestion-explanation` | `@civic/api-types` regenerated for backend #69 (`?explain=true` and `explanation` on the worker suggestions) |
 | #65 | `chore/api-types-moderation-translation` | `@civic/api-types` regenerated for backend #66 (admin flags: `source`, nullable `reporter_id`) and #67 (`/api/v1/ai/issues/{issue_id}/translation`) |
 | #64 | `fix/sentry-tunnel-spans` | Sentry checked end to end, three fixes: admin reports go through the console's own `/monitoring` route because content blockers dropped requests to sentry.io; Sentry 11 skips `beforeSendTransaction` for streamed spans, so `beforeSendSpan` now cuts query strings from span names and URLs; both apps ask Sentry not to infer the sender's IP |

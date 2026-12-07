@@ -79,7 +79,7 @@ server first.
 
 ## 4. Architecture (current)
 
-- **API client:** `@civic/api-client` (`createApiClient`) holds the axios instance, the Bearer token,
+- **API client:** `@civic/api-client` (`createApiClient`) holds the axios instance, the Bearer token or the cookie mode,
   `X-Request-ID`, one shared refresh call on 401 (never on the auth paths), an `onSessionEnded` event,
   retries with backoff only for repeatable requests (GET, HEAD, OPTIONS, PUT, or a write with an
   `Idempotency-Key`; every `/api/v1` write gets one generated, legacy writes none), and the
@@ -87,8 +87,11 @@ server first.
   `mobile/src/api/client.js` only configure it (base URL, token storage, mobile offline hooks).
   Errors are always `ApiError` from `@civic/api-client`; show them with `getErrorMessage` /
   `getFieldErrors`.
-- **Token storage:** admin uses `localStorage`; mobile uses `mobile/src/api/secureStorage.js`
-  (expo-secure-store on devices, `sessionStorage` on web).
+- **Token storage:** admin keeps no token: it signs in with the backend's httpOnly cookies
+  (`authMode: 'cookie'`, `X-Auth-Mode: cookie`, the `civic_csrf` cookie echoed in `X-CSRF-Token`
+  on writes; `NEXT_PUBLIC_AUTH_MODE=bearer` falls back to `localStorage`). The backend's
+  `CORS_ORIGINS` must list the console's origin. Mobile uses bearer tokens in
+  `mobile/src/api/secureStorage.js` (expo-secure-store on devices, `sessionStorage` on web).
 - **Domain API modules:** admin `admin/src/api/index.js` (`adminApi`, `publicApi`); mobile
   `mobile/src/api/<domain>.js`. Admin query keys live in `admin/src/api/queryKeys.js`. Domains
   already on `/api/v1` live in `src/features/<domain>/` instead, return payloads (no `{ data }`):

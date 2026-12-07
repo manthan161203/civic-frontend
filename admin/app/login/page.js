@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { isAdminUser, getErrorMessage } from '../../src/api/index';
+import { AUTH_MODE } from '@/api/http';
 import { authApi } from '@/features/auth/auth.api';
 import GoogleSignInButton, { GOOGLE_CLIENT_ID } from '@/features/auth/GoogleSignInButton';
 import { useAuthStore } from '../../src/store/authStore';
@@ -93,6 +94,8 @@ export default function LoginPage() {
   const finishSignIn = (data) => {
     const user = data.user;
     if (!isAdminUser(user)) {
+      // A cookie sign-in already set the cookies; end that session so none are left behind.
+      if (AUTH_MODE === 'cookie') authApi.signOut().catch(() => {});
       setError('Access denied. Administrator accounts only.');
       return;
     }

@@ -4,7 +4,9 @@
  * Each app supplies what differs (where tokens live, the base URL, how to wait
  * out an offline spell) and gets back the same behaviour:
  *
- * - a bearer token on every request and an `X-Request-ID` the backend logs;
+ * - a bearer token on every request, or in cookie mode (the admin console) the
+ *   backend's httpOnly cookies plus the CSRF token on writes, and an
+ *   `X-Request-ID` the backend logs;
  * - on 401, one refresh shared by every request that is waiting, then a replay;
  *   only a refresh that fails ends the session, and 403 never does;
  * - retries with backoff for transient failures, and only for requests that are
@@ -43,10 +45,19 @@ export interface ApiClientHooks {
   waitBeforeRetry?(delayMs: number): Promise<boolean>;
 }
 
+/**
+ * `bearer`: tokens from `tokenStorage` in the Authorization header (mobile).
+ * `cookie`: the backend keeps the tokens in httpOnly cookies the page cannot read; every
+ * request is sent with credentials and `X-Auth-Mode: cookie`, and every write echoes the
+ * readable `civic_csrf` cookie in `X-CSRF-Token` (the admin console).
+ */
+export type AuthMode = 'bearer' | 'cookie';
+
 export interface ApiClientOptions {
   baseUrl: string;
   timeoutMs: number;
   tokenStorage: TokenStorage;
+  authMode?: AuthMode;
   /** Prefixes the generated X-Request-ID, so logs show which app sent a request. */
   requestIdPrefix: string;
   /** Total attempts for a retryable request, the first one included. */
@@ -63,6 +74,21 @@ export interface ApiClientOptions {
 export interface RequestOptions extends Omit<AxiosRequestConfig, 'url' | 'method' | 'data'> {
   /** Overrides the client's attempt count for this request. */
   maxAttempts?: number;
+}
+
+export const AUTH_MODE_HEADER = 'X-Auth-Mode';
+export const CSRF_COOKIE = 'civic_csrf';
+export const CSRF_HEADER = 'X-CSRF-Token';
+const SAFE_METHODS = new Set(['get', 'head', 'options']);
+
+/** The CSRF cookie's value, readable by the page because the backend sets it without httpOnly. */
+export function readCsrfToken(): string | null {
+  const cookieJar = (globalThis as { document?: { cookie?: string } }).document?.cookie ?? '';
+  for (const part of cookieJar.split(';')) {
+    const [name, ...value] = part.trim().split('=');
+    if (name === CSRF_COOKIE) return decodeURIComponent(value.join('='));
+  }
+  return null;
 }
 
 const DEFAULT_MAX_ATTEMPTS = 3;
@@ -134,6 +160,7 @@ export function createApiClient(options: ApiClientOptions) {
     baseUrl,
     timeoutMs,
     tokenStorage,
+    authMode = 'bearer',
     requestIdPrefix,
     maxAttempts: defaultMaxAttempts = DEFAULT_MAX_ATTEMPTS,
     baseDelayMs = DEFAULT_BASE_DELAY_MS,
@@ -143,11 +170,23 @@ export function createApiClient(options: ApiClientOptions) {
     hooks = {},
   } = options;
 
+  const usesCookies = authMode === 'cookie';
+  const authHeaders: Record<string, string> = usesCookies ? { [AUTH_MODE_HEADER]: 'cookie' } : {};
+
   const http: AxiosInstance = axios.create({
     baseURL: baseUrl,
     timeout: timeoutMs,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders },
+    // Cookies go to the API's origin only with credentials, and only then are the ones it sets kept.
+    withCredentials: usesCookies,
   });
+
+  /** The CSRF header a cookie-authenticated write needs; none for reads or bearer clients. */
+  function csrfHeaders(method: string | undefined): Record<string, string> {
+    if (!usesCookies || SAFE_METHODS.has((method ?? 'get').toLowerCase())) return {};
+    const csrfToken = readCsrfToken();
+    return csrfToken ? { [CSRF_HEADER]: csrfToken } : {};
+  }
 
   /* Session-ended notification. The client never navigates; the auth store listens. */
 
@@ -181,8 +220,9 @@ export function createApiClient(options: ApiClientOptions) {
   let requestCounter = 0;
 
   http.interceptors.request.use(async (config) => {
-    const accessToken = await tokenStorage.getAccess();
+    const accessToken = usesCookies ? null : await tokenStorage.getAccess();
     if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
+    for (const [name, value] of Object.entries(csrfHeaders(config.method))) config.headers[name] = value;
     if (!config.headers['X-Request-ID']) {
       requestCounter += 1;
       config.headers['X-Request-ID'] = `${requestIdPrefix}-${Date.now().toString(36)}-${requestCounter.toString(36)}`;
@@ -198,6 +238,19 @@ export function createApiClient(options: ApiClientOptions) {
   function refreshAccessToken(): Promise<string> {
     if (refreshInFlight) return refreshInFlight;
     refreshInFlight = (async () => {
+      if (usesCookies) {
+        // The refresh cookie is sent by the browser; the new tokens come back as cookies.
+        await axios.post(
+          `${baseUrl}${refreshPath}`,
+          {},
+          {
+            timeout: timeoutMs,
+            withCredentials: true,
+            headers: { 'Content-Type': 'application/json', ...authHeaders, ...csrfHeaders('post') },
+          },
+        );
+        return '';
+      }
       const refreshToken = await tokenStorage.getRefresh();
       if (!refreshToken) throw new Error('no refresh token');
       // A bare axios call: going through `http` would re-enter the interceptors
@@ -259,7 +312,9 @@ export function createApiClient(options: ApiClientOptions) {
             cause: error,
           });
         }
-        original.headers.Authorization = `Bearer ${accessToken}`;
+        if (accessToken) original.headers.Authorization = `Bearer ${accessToken}`;
+        // The refresh set a new CSRF cookie; the replayed write must carry it.
+        for (const [name, value] of Object.entries(csrfHeaders(original.method))) original.headers[name] = value;
         return http(original);
       }
 
