@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #49 | `chore/api-types-admin-issues` | `@civic/api-types` regenerated for backend #48 (`/api/v1/admin/issues` and `/api/v1/admin/me/scope`); no type the apps use changed |
 | #48 | `chore/api-types-wave-8` | `@civic/api-types` regenerated for backend #41-#46 (worker tasks, settings, complaints, rewards, notifications on `/api/v1`), so the "API types match the backend" check passes again; renamed types in the API wrappers; the worker leaderboard keys rows by `worker_id`, as the backend no longer sends `phone` |
 | #45 | `feat/redesign-sign-in` | Mobile login, OTP, register and Aadhaar redesigned: inline errors, six-box code with paste and autofill, shared form primitives |
 | #44 | `feat/redesign-admin-issues` | Admin issue detail as a side sheet with history and comments; SLA page rebuilt (past SLA, at risk, compliance by priority) |

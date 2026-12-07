@@ -94,6 +94,89 @@
         "title": "AadharVerifyRequest",
         "type": "object"
       },
+      "AdminScopeResponse": {
+        "description": "The admin's place in the district → taluka → ward hierarchy, for the console's badge.",
+        "properties": {
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "district_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "taluka_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Name"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          },
+          "ward_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Name"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "AdminScopeResponse",
+        "type": "object"
+      },
       "AdminSetupRequest": {
         "description": "Request body for ``POST /setup/admin``.\n\nAttributes:\n    phone:    Admin's phone number with country code.\n    name:     Admin's display name.\n    ward:     Optional ward/area assignment.\n    language: Preferred language — ``\"en\"`` | ``\"hi\"`` | ``\"gu\"``. Defaults to ``\"en\"``.",
         "properties": {
@@ -427,6 +510,50 @@
         "title": "ApiResponse[AadharSendOTPResponse]",
         "type": "object"
       },
+      "ApiResponse_AdminScopeResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminScopeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminScopeResponse]",
+        "type": "object"
+      },
       "ApiResponse_AuthProvidersResponse_": {
         "properties": {
           "data": {
@@ -513,6 +640,50 @@
           }
         },
         "title": "ApiResponse[BookmarkStateResponse]",
+        "type": "object"
+      },
+      "ApiResponse_BulkUnblockResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BulkUnblockResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[BulkUnblockResponse]",
         "type": "object"
       },
       "ApiResponse_ChatResponse_": {
@@ -733,6 +904,50 @@
           }
         },
         "title": "ApiResponse[FlagResponse]",
+        "type": "object"
+      },
+      "ApiResponse_IssueAdminResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueAdminResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IssueAdminResponse]",
         "type": "object"
       },
       "ApiResponse_IssueCommentResponse_": {
@@ -1167,6 +1382,50 @@
           }
         },
         "title": "ApiResponse[PageResponse[DisputeResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_IssueAdminResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_IssueAdminResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[IssueAdminResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_IssueResponse__": {
@@ -3204,6 +3463,39 @@
         "title": "BadgeDefinitionResponse",
         "type": "object"
       },
+      "BlockResponseRequest": {
+        "description": "A reply to the worker that leaves the task blocked.",
+        "properties": {
+          "can_proceed": {
+            "default": false,
+            "title": "Can Proceed",
+            "type": "boolean"
+          },
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "resources_provided": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resources Provided"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "BlockResponseRequest",
+        "type": "object"
+      },
       "Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post": {
         "properties": {
           "photos": {
@@ -3522,6 +3814,59 @@
           "action"
         ],
         "title": "BulkIssueRequest",
+        "type": "object"
+      },
+      "BulkUnblockRequest": {
+        "properties": {
+          "admin_notes": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Admin Notes",
+            "type": "string"
+          },
+          "issue_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Issue Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "issue_ids",
+          "admin_notes"
+        ],
+        "title": "BulkUnblockRequest",
+        "type": "object"
+      },
+      "BulkUnblockResponse": {
+        "properties": {
+          "errors": {
+            "description": "One line per issue that was not unblocked",
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "total_requested": {
+            "title": "Total Requested",
+            "type": "integer"
+          },
+          "unblocked_count": {
+            "title": "Unblocked Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unblocked_count",
+          "total_requested",
+          "errors"
+        ],
+        "title": "BulkUnblockResponse",
         "type": "object"
       },
       "ChangePasswordRequest": {
@@ -6004,6 +6349,21 @@
         "title": "IssueAdminResponse",
         "type": "object"
       },
+      "IssueAssignRequest": {
+        "properties": {
+          "worker_id": {
+            "description": "An active worker inside your area",
+            "format": "uuid",
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id"
+        ],
+        "title": "IssueAssignRequest",
+        "type": "object"
+      },
       "IssueCommentAuthor": {
         "description": "Embedded author info within ``IssueCommentResponse``.\n\nAttributes:\n    id:   Author's user UUID.\n    name: Author's display name.\n    role: Author's role — ``\"citizen\"`` | ``\"worker\"`` | ``\"admin\"``.",
         "properties": {
@@ -6873,6 +7233,16 @@
         "title": "IssueResponse",
         "type": "object"
       },
+      "IssueSeverity": {
+        "description": "Postgres ``issue_severity``.",
+        "enum": [
+          "high",
+          "medium",
+          "low"
+        ],
+        "title": "IssueSeverity",
+        "type": "string"
+      },
       "IssueSeverityEnum": {
         "description": "Issue severity levels",
         "enum": [
@@ -7022,6 +7392,22 @@
         ],
         "title": "IssueTypeEnum",
         "type": "string"
+      },
+      "IssueUnblockRequest": {
+        "properties": {
+          "admin_notes": {
+            "description": "Why work can go on",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Admin Notes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "admin_notes"
+        ],
+        "title": "IssueUnblockRequest",
+        "type": "object"
       },
       "IssueUpdate": {
         "description": "Request body for ``PATCH /issues/{id}``.\n\nRole-based field restrictions:\n- **Citizens**: can only set ``citizen_rating`` on their own resolved issues.\n- **Workers/Admins**: can update ``status`` and ``resolution_notes``.\n- **Admins only**: can set ``assigned_worker_id`` (triggers reassignment),\n  ``priority`` and ``department``.\n\nFields the caller is not entitled to set are ignored rather than rejected.\n\nAttributes:\n    status:             New status value.\n    resolution_notes:   Notes from the worker about the resolution.\n    assigned_worker_id: UUID of the worker to assign (admin only).\n    citizen_rating:     Satisfaction rating 1-5 (citizen only, on resolved issues).\n    priority:           Re-triaged priority (admin only). Applied before any\n                        status change in the same request, because the\n                        after-photo requirement is keyed on it.\n    department:         Owning department (admin only). Changing it does not\n                        reassign an already-assigned worker.",
@@ -7574,6 +7960,37 @@
           "size"
         ],
         "title": "PageResponse[DisputeResponse]",
+        "type": "object"
+      },
+      "PageResponse_IssueAdminResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IssueAdminResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[IssueAdminResponse]",
         "type": "object"
       },
       "PageResponse_IssueResponse_": {
@@ -10988,7 +11405,6 @@
     },
     "/admin/blocked-tasks": {
       "get": {
-        "description": "List all blocked tasks in admin's jurisdiction.\n\nFilters: is_blocked=true\nSorting: by block duration (oldest first) or other fields\n\n**Roles**: any admin.",
         "operationId": "list_blocked_tasks_admin_blocked_tasks_get",
         "parameters": [
           {
@@ -11015,13 +11431,13 @@
             }
           },
           {
-            "description": "blocked_duration | blocked_at | status",
+            "description": "Ignored: always blocked longest first",
             "in": "query",
             "name": "sort",
             "required": false,
             "schema": {
               "default": "blocked_duration",
-              "description": "blocked_duration | blocked_at | status",
+              "description": "Ignored: always blocked longest first",
               "title": "Sort",
               "type": "string"
             }
@@ -11054,7 +11470,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Blocked Tasks",
+        "summary": "Legacy: use GET /api/v1/admin/issues/blocked",
         "tags": [
           "Admin"
         ]
@@ -11062,7 +11478,6 @@
     },
     "/admin/blocked-tasks/bulk-unblock": {
       "post": {
-        "description": "Bulk unblock multiple tasks at once.\n\nUse for:\n- Disaster scenarios (e.g., \"equipment now available for all\")\n- Policy changes\n- Bulk resource allocation\n\nValidates each issue is:\n- In admin's jurisdiction\n- Currently blocked\n\nReturns count of successfully unblocked tasks.\n\n**Roles**: any admin.",
         "operationId": "bulk_unblock_tasks_admin_blocked_tasks_bulk_unblock_post",
         "parameters": [
           {
@@ -11072,7 +11487,9 @@
             "required": true,
             "schema": {
               "description": "List of issue IDs to unblock",
-              "items": {},
+              "items": {
+                "type": "string"
+              },
               "title": "Issue Ids",
               "type": "array"
             }
@@ -11120,7 +11537,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Bulk Unblock Tasks",
+        "summary": "Legacy: use POST /api/v1/admin/issues/bulk-unblock",
         "tags": [
           "Admin"
         ]
@@ -12504,7 +12921,7 @@
     },
     "/admin/issues": {
       "get": {
-        "description": "List all issues in the admin's scope with optional filters (paginated).\n\n``ai_flag`` exists so the AI-insights screen can page its drill-down lists\nserver-side. It previously fetched up to 2,000 issues and filtered them in\nthe browser, which both truncated the result and made the counts a sample.\n\n``is_escalated`` / ``is_blocked`` are separate from ``status`` on purpose,\nbecause that is how the data is actually shaped. ``Issue.status`` is a\nPostgres enum of exactly five values and escalation and blocking are\nboolean columns alongside it — an issue can be `in_progress` *and*\nescalated. The console offered \"escalated\" as a status for a long time,\nwhich produced a 500 rather than an empty list (see the guard below), and\nleft no way to list escalated issues at all.\n\n**Roles**: any admin.",
+        "description": "``status`` is the five-value enum; escalation and blocking are their own flags, so\n\"escalated\" or \"blocked\" as a status is a 422 that names ``is_escalated``/``is_blocked``.\nAn unknown severity or priority reached the database enum and answered 500; it is a 422.",
         "operationId": "list_all_issues_admin_issues_get",
         "parameters": [
           {
@@ -12731,7 +13148,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List All Issues",
+        "summary": "Legacy: use GET /api/v1/admin/issues",
         "tags": [
           "Admin"
         ]
@@ -12936,7 +13353,6 @@
     },
     "/admin/issues/{issue_id}": {
       "delete": {
-        "description": "Soft-delete an issue (hides it from all views but retains the record).\n\nThe citizen retains a record of their report; data is preserved for audit.\nOnly super-admin can permanently see/restore deleted issues.\n\n**Roles**: any admin (scoped to their area).",
         "operationId": "delete_issue_admin_issues__issue_id__delete",
         "parameters": [
           {
@@ -12970,7 +13386,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Issue",
+        "summary": "Legacy: use DELETE /api/v1/admin/issues/{issue_id}",
         "tags": [
           "Admin"
         ]
@@ -12978,7 +13394,6 @@
     },
     "/admin/issues/{issue_id}/assign": {
       "post": {
-        "description": "Manually assign a worker to an issue.\n\nValidates:\n- Worker role must be 'worker'\n- Worker must be active, online, and accepting tasks\n- Worker must be in admin's jurisdiction\n- Worker workload < 100 active tasks\n\n**Roles**: any admin.",
         "operationId": "assign_worker_admin_issues__issue_id__assign_post",
         "parameters": [
           {
@@ -13029,7 +13444,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Assign Worker",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/assign",
         "tags": [
           "Admin"
         ]
@@ -13037,7 +13452,6 @@
     },
     "/admin/issues/{issue_id}/escalate": {
       "post": {
-        "description": "Manually escalate an issue. **Roles**: any admin.",
         "operationId": "escalate_issue_admin_issues__issue_id__escalate_post",
         "parameters": [
           {
@@ -13078,7 +13492,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Escalate Issue",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/escalate",
         "tags": [
           "Admin"
         ]
@@ -13086,7 +13500,6 @@
     },
     "/admin/issues/{issue_id}/reassign": {
       "post": {
-        "description": "Reassign an issue to a different worker.\n\nValidates:\n- Worker role must be 'worker'\n- Worker must be active, online, and accepting tasks\n- Worker must be in admin's jurisdiction\n- Worker workload < 100 active tasks\n- Worker must NOT be in the issue's rejected_by_ids list\n\n**Roles**: any admin.",
         "operationId": "reassign_worker_admin_issues__issue_id__reassign_post",
         "parameters": [
           {
@@ -13137,7 +13550,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Reassign Worker",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/assign",
         "tags": [
           "Admin"
         ]
@@ -13145,7 +13558,6 @@
     },
     "/admin/issues/{issue_id}/respond-to-block": {
       "post": {
-        "description": "Admin responds to a blocked task without clearing the block.\n\nUse this endpoint when:\n- Acknowledging the block\n- Informing worker of provided resources\n- Providing partial resolution\n- Asking for more information\n\nDoes NOT clear is_blocked flag. Worker can still call unblock if resolved.\n\n**Roles**: any admin.",
         "operationId": "respond_to_block_admin_issues__issue_id__respond_to_block_post",
         "parameters": [
           {
@@ -13223,7 +13635,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Respond To Block",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/block-responses",
         "tags": [
           "Admin"
         ]
@@ -13231,7 +13643,6 @@
     },
     "/admin/issues/{issue_id}/unblock": {
       "post": {
-        "description": "Admin unblocks a task and clears the blocked flag.\n\nUpdates:\n- is_blocked → false\n- unblocked_at → now\n- unblocked_by_id → current admin\n- admin_unblock_note → provided reason\n- block_resolved_by → 'unblock'\n\nNotifies assigned worker that block is cleared.\n\n**Roles**: any admin.",
         "operationId": "unblock_task_admin_issues__issue_id__unblock_post",
         "parameters": [
           {
@@ -13285,7 +13696,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Unblock Task",
+        "summary": "Legacy: use POST /api/v1/admin/issues/{issue_id}/unblock",
         "tags": [
           "Admin"
         ]
@@ -13293,13 +13704,14 @@
     },
     "/admin/me/scope": {
       "get": {
-        "description": "Return the current admin's geographic scope context.\n\nUsed by the frontend to display the admin's scope badge and to restrict\nwhich location management actions are visible.\n\n**Optimization**: Batch-load all location models instead of sequential queries.\n\nReturns::\n\n    {\n        \"role\": \"district_admin\",\n        \"district_id\": \"...\", \"district_name\": \"Rajkot\",\n        \"taluka_id\": null, \"taluka_name\": null,\n        \"ward_id\": null, \"ward_name\": null,\n    }",
         "operationId": "get_my_scope_admin_me_scope_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AdminScopeResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -13310,7 +13722,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get My Scope",
+        "summary": "Legacy: use GET /api/v1/admin/me/scope",
         "tags": [
           "Admin"
         ]
@@ -15478,6 +15890,722 @@
         "summary": "Start reviewing a dispute, or accept or reject it",
         "tags": [
           "Admin: disputes"
+        ]
+      }
+    },
+    "/api/v1/admin/issues": {
+      "get": {
+        "operationId": "list_issues_api_v1_admin_issues_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ward",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueSeverity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssuePriority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_escalated",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Escalated"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_blocked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Blocked"
+            }
+          },
+          {
+            "description": "The insights screen's drill-down",
+            "in": "query",
+            "name": "ai_flag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low_confidence",
+                    "poor_resolution"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The insights screen's drill-down",
+              "title": "Ai Flag"
+            }
+          },
+          {
+            "description": "Description, address or ward",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Description, address or ward",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueAdminResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "An unknown status, severity, priority or AI flag"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Live issues in your area, newest first, with filters and search",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/blocked": {
+      "get": {
+        "operationId": "list_blocked_issues_api_v1_admin_issues_blocked_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueAdminResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Blocked issues in your area, blocked longest first",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/bulk-unblock": {
+      "post": {
+        "operationId": "bulk_unblock_api_v1_admin_issues_bulk_unblock_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUnblockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_BulkUnblockResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "No ids, more than 500, or no notes"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unblock many blocked issues in your area at once; each worker is told",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}": {
+      "delete": {
+        "operationId": "delete_issue_api_v1_admin_issues__issue_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hide the issue everywhere; the record stays for the audit trail",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}/assign": {
+      "post": {
+        "operationId": "assign_worker_api_v1_admin_issues__issue_id__assign_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueAssignRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueAdminResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is finished, or the worker is offline, unavailable, full, or turned it down"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or the worker is outside your area"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Assign or reassign the issue to a worker in your area",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}/block-responses": {
+      "post": {
+        "operationId": "respond_to_block_api_v1_admin_issues__issue_id__block_responses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BlockResponseRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueAdminResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is not blocked"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reply to the worker about the block; the issue stays blocked",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}/escalate": {
+      "post": {
+        "operationId": "escalate_issue_api_v1_admin_issues__issue_id__escalate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueAdminResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Already escalated"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Escalate the issue",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/issues/{issue_id}/unblock": {
+      "post": {
+        "operationId": "unblock_issue_api_v1_admin_issues__issue_id__unblock_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueUnblockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueAdminResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The issue is not blocked"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Clear the block on the issue and tell its worker",
+        "tags": [
+          "Admin: issues"
+        ]
+      }
+    },
+    "/api/v1/admin/me/scope": {
+      "get": {
+        "operationId": "get_my_scope_api_v1_admin_me_scope_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminScopeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your district, taluka and ward, by id and name",
+        "tags": [
+          "Admin: scope"
         ]
       }
     },
