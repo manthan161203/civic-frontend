@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import * as SecureStore from '../utils/secureStoreShim';
+import * as SecureStore from '../api/secureStorage';
 import { authApi } from '../features/auth/auth.api';
 import { profileApi } from '../features/profile/profile.api';
 import { toApiError } from '@civic/api-client';
