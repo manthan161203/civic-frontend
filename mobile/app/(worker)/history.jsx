@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useRouter, useFocusEffect } from 'expo-router';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import { formatDate } from '@civic/domain';
 import { notifyError } from '../../src/lib/notify';
 import { logger } from '../../src/utils/logger';
@@ -117,8 +117,7 @@ export default function TaskHistoryScreen() {
     try {
       const params = { page: p, size: 20 };
       if (filter !== 'all') params.status = filter;
-      const { data } = await workersApi.getTaskHistory(params);
-      const items = Array.isArray(data) ? data : (data.items || []);
+      const { items } = await workersApi.listTaskHistory(params);
       if (reset) {
         setTasks(items);
         pageRef.current = 2;

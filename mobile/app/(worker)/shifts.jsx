@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useFocusEffect } from 'expo-router';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';
 import { Colors } from '../../src/theme';
@@ -163,8 +163,7 @@ export default function ShiftsScreen() {
   const load = useCallback(async () => {
     setLoadError(null);
     try {
-      const { data } = await workersApi.getShifts();
-      setShifts(data.items || data);
+      setShifts(await workersApi.listShifts());
     } catch (err) {
       // The error state below renders the message and a retry, so no toast:
       // announcing the same failure twice is how a screen ends up shouting.

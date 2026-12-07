@@ -18,7 +18,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
 import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 import Ionicons from '@react-native-vector-icons/ionicons';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { flattenComments, issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { BASE_URL } from '../../src/api/client';

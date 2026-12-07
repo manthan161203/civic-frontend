@@ -2589,7 +2589,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_complaint_routes"
   },
   "POST /api/v1/worker-complaints": {
@@ -2601,7 +2603,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_complaint_routes"
   },
   "POST /api/v1/worker-complaints/{complaint_id}/photos": {
@@ -2620,84 +2624,108 @@ export const ENDPOINT_ACCESS = {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_routes"
   },
   "PUT /api/v1/workers/me/location": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_routes"
   },
   "GET /api/v1/workers/me/shifts": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_routes"
   },
   "DELETE /api/v1/workers/me/shifts/{day_of_week}": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_routes"
   },
   "PUT /api/v1/workers/me/shifts/{day_of_week}": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_routes"
   },
   "GET /api/v1/workers/me/stats": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "GET /api/v1/workers/me/tasks": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "GET /api/v1/workers/me/tasks/history": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "POST /api/v1/workers/me/tasks/{issue_id}/accept": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "POST /api/v1/workers/me/tasks/{issue_id}/block": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "POST /api/v1/workers/me/tasks/{issue_id}/reject": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "POST /api/v1/workers/me/tasks/{issue_id}/resolve": {
     "roles": [
       "worker"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/worker_task_routes"
   },
   "POST /auth/aadhar/send-otp": {
@@ -3415,9 +3443,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "complaints"
   },
   "DELETE /me/notifications": {
@@ -3577,9 +3603,7 @@ export const ENDPOINT_ACCESS = {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "POST /workers/complaints": {
@@ -3591,9 +3615,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "complaints"
   },
   "POST /workers/complaints/{complaint_id}/photos": {
@@ -3605,63 +3627,49 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "complaints"
   },
   "GET /workers/leaderboard": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "PUT /workers/location": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "GET /workers/shifts": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "POST /workers/shifts": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "DELETE /workers/shifts/{day_of_week}": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "GET /workers/stats": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "PUT /workers/status": {
@@ -3669,63 +3677,49 @@ export const ENDPOINT_ACCESS = {
       "worker",
       "admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "GET /workers/tasks": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "GET /workers/tasks/history": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "POST /workers/tasks/{issue_id}/accept": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "POST /workers/tasks/{issue_id}/block": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "POST /workers/tasks/{issue_id}/reject": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   },
   "POST /workers/tasks/{issue_id}/resolve": {
     "roles": [
       "worker"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "workers"
   }
 };

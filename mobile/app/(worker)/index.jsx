@@ -7,7 +7,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
 import * as Location from 'expo-location';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import { useAuthStore } from '../../src/store/authStore';
 import ErrorState from '../../src/components/ErrorState';
 import { logger } from '../../src/utils/logger';
@@ -40,11 +40,10 @@ export default function WorkerDashboard() {
     try {
       const [statsRes, tasksRes] = await Promise.all([
         workersApi.getStats(),
-        workersApi.getTasks(),
+        workersApi.listTasks(),
       ]);
-      setStats(statsRes.data);
-      const taskList = tasksRes.data.items || tasksRes.data;
-      setTasks(taskList);
+      setStats(statsRes);
+      setTasks(tasksRes);
       setIsOnline(user?.is_online ?? false);
     } catch (err) {
       setLoadError(err);
@@ -87,7 +86,7 @@ export default function WorkerDashboard() {
   const toggleOnline = async (val) => {
     setToggling(true);
     try {
-      await workersApi.setStatus(val);
+      await workersApi.setOnline(val);
       setIsOnline(val);
       updateUser({ is_online: val });
       notify.success(val ? 'You are online — tasks can be assigned to you.' : 'You are offline.');

@@ -4,7 +4,7 @@ import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from '../../src/components
 import * as Location from 'expo-location';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter } from 'expo-router';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 
 export default function WorkerMapScreen() {
   const router = useRouter();
@@ -36,8 +36,7 @@ export default function WorkerMapScreen() {
           }, 600);
         }, 300);
       }
-      const { data } = await workersApi.getTasks();
-      setTasks(data.items || data);
+      setTasks(await workersApi.listTasks());
     } catch {}
     setLoading(false);
   };

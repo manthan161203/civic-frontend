@@ -17,15 +17,15 @@ import { useFocusEffect } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toApiError } from '@civic/api-client';
 import type {
-  ComplaintCreate,
   FlagReason,
   IssueCommentResponse,
   IssueResponse,
   SurveyCreateRequest,
   SurveyResponse,
+  WorkerComplaintCreateRequest,
 } from '@civic/api-types';
 
-import { workersApi } from '../../../api/workers';
+import { workerComplaintsApi } from '../../workers/workerComplaints.api';
 import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
@@ -228,9 +228,9 @@ export function useIssueDetail(issueId: string) {
     }
   };
 
-  const fileComplaint = async (complaint: ComplaintCreate): Promise<boolean> => {
+  const fileComplaint = async (complaint: WorkerComplaintCreateRequest): Promise<boolean> => {
     try {
-      await workersApi.fileComplaint(complaint);
+      await workerComplaintsApi.file(complaint);
       notify.success('Complaint filed for admin review.');
       return true;
     } catch (error) {
