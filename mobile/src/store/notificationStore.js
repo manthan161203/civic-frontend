@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { notificationsApi } from '../api/notifications';
+import { notificationsApi } from '../features/notifications/notifications.api';
 
 export const useNotificationStore = create((set) => ({
   notifications: [],
@@ -11,12 +11,11 @@ export const useNotificationStore = create((set) => ({
   fetchNotifications: async () => {
     set({ isLoading: true });
     try {
-      const [listRes, countRes] = await Promise.all([
+      const [page, counts] = await Promise.all([
         notificationsApi.list({ page: 1, size: 50 }),
         notificationsApi.count(),
       ]);
-      const items = listRes.data.items || listRes.data;
-      set({ notifications: items, unreadCount: countRes.data.unread ?? 0, isLoading: false });
+      set({ notifications: page.items, unreadCount: counts.unread, isLoading: false });
     } catch {
       set({ isLoading: false });
     }
@@ -66,11 +65,10 @@ export const useNotificationStore = create((set) => ({
 
   fetchAnnouncementBadge: async () => {
     try {
-      const { announcementsApi } = await import('../api/announcements');
+      const { announcementsApi } = await import('../features/announcements/announcements.api');
       const lastSeen = await AsyncStorage.getItem('lastSeenAnnouncement');
       const lastSeenTime = lastSeen ? new Date(lastSeen).getTime() : 0;
-      const { data } = await announcementsApi.getAnnouncements({ page: 1, size: 100 });
-      const announcements = data.items || data;
+      const { items: announcements } = await announcementsApi.list({ page: 1, size: 100 });
       const unread = announcements.filter(
         (a) => new Date(a.created_at).getTime() > lastSeenTime
       ).length;

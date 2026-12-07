@@ -19,7 +19,7 @@ import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/api/workers';
-import { rewardsApi } from '../../src/api/rewards';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
@@ -60,7 +60,7 @@ export default function WorkerProfile() {
       setStats(data);
       setIsAvailable(data.is_available ?? true);
     }).catch(() => {});
-    rewardsApi.getMyRewards().then(({ data }) => setRewards(data)).catch(() => {});
+    rewardsApi.getMine().then(setRewards).catch(() => {});
   }, []);
 
   const loadShifts = useCallback(() => {

@@ -375,9 +375,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "DELETE /admin/issues/{issue_id}": {
@@ -742,9 +740,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "GET /api/v1/admin/admins": {
@@ -1621,7 +1617,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/announcement_routes"
   },
   "POST /api/v1/auth/aadhaar/send-otp": {
@@ -2336,7 +2334,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "GET /api/v1/me/notifications": {
@@ -2348,7 +2348,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "GET /api/v1/me/notifications/count": {
@@ -2360,7 +2362,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "POST /api/v1/me/notifications/read-all": {
@@ -2372,7 +2376,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "DELETE /api/v1/me/notifications/{notification_id}": {
@@ -2384,7 +2390,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "POST /api/v1/me/notifications/{notification_id}/read": {
@@ -2396,7 +2404,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/notification_routes"
   },
   "POST /api/v1/me/phone/send-otp": {
@@ -2473,21 +2483,27 @@ export const ENDPOINT_ACCESS = {
     "roles": [
       "citizen"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/ward_subscription_routes"
   },
   "DELETE /api/v1/me/ward-subscriptions/{ward_id}": {
     "roles": [
       "citizen"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/ward_subscription_routes"
   },
   "PUT /api/v1/me/ward-subscriptions/{ward_id}": {
     "roles": [
       "citizen"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/ward_subscription_routes"
   },
   "GET /api/v1/public/issues/map": {
@@ -2509,7 +2525,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/reward_routes"
   },
   "GET /api/v1/rewards/leaderboard": {
@@ -2521,7 +2539,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/reward_routes"
   },
   "GET /api/v1/rewards/me": {
@@ -2533,7 +2553,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/reward_routes"
   },
   "POST /api/v1/setup/admin": {
@@ -2855,9 +2877,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "rewards"
   },
   "POST /chat": {
@@ -3248,9 +3268,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "rewards"
   },
   "GET /leaderboard/workers": {
@@ -3262,9 +3280,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "rewards"
   },
   "GET /locations/districts": {
@@ -3413,9 +3429,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "GET /me/notifications": {
@@ -3427,9 +3441,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "GET /me/notifications/count": {
@@ -3441,9 +3453,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "POST /me/notifications/read-all": {
@@ -3455,9 +3465,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "DELETE /me/notifications/{notification_id}": {
@@ -3469,9 +3477,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "POST /me/notifications/{notification_id}/read": {
@@ -3483,9 +3489,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "notifications"
   },
   "GET /me/rewards": {
@@ -3497,36 +3501,28 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "rewards"
   },
   "GET /me/subscriptions": {
     "roles": [
       "citizen"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "POST /me/subscriptions": {
     "roles": [
       "citizen"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "DELETE /me/subscriptions/{ward_id}": {
     "roles": [
       "citizen"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "features"
   },
   "GET /me/surveys": {

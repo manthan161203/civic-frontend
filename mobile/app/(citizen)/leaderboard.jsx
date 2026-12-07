@@ -6,7 +6,7 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle, Text as SvgText, Rect } from 'react-native-svg';
 import { useNavigation, useFocusEffect } from 'expo-router';
-import { rewardsApi } from '../../src/api/rewards';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -158,15 +158,15 @@ export default function LeaderboardScreen() {
     setLoadError(null);
     try {
       const [cRes, wRes, bRes, mRes] = await Promise.all([
-        rewardsApi.citizenLeaderboard({ page: 1, size: 50 }),
-        rewardsApi.workerLeaderboard({ page: 1, size: 50 }),
-        rewardsApi.getBadges(),
-        rewardsApi.getMyRewards(),
+        rewardsApi.listLeaderboard('citizen', { page: 1, size: 50 }),
+        rewardsApi.listLeaderboard('worker', { page: 1, size: 50 }),
+        rewardsApi.listBadges(),
+        rewardsApi.getMine(),
       ]);
-      setCitizens(cRes.data.items || cRes.data);
-      setWorkers(wRes.data.items || wRes.data);
-      setBadges(bRes.data.items || bRes.data);
-      setMyRewards(mRes.data);
+      setCitizens(cRes.items);
+      setWorkers(wRes.items);
+      setBadges(bRes);
+      setMyRewards(mRes);
     } catch (err) {
       setLoadError(err);
       // Was `console.warn` only, so a failed load rendered as an empty
