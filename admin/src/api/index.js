@@ -49,14 +49,14 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
  * @typedef {import('@civic/api-types').SubAdminCreateRequest} CreateSubAdminRequest
  * @typedef {import('@civic/api-types').SubAdminUpdateRequest} UpdateSubAdmin
- * @typedef {import('@civic/api-types').CreateAnnouncementRequest} CreateAnnouncementRequest
+ * @typedef {import('@civic/api-types').AnnouncementCreateRequest} AnnouncementCreateRequest
  * @typedef {import('@civic/api-types').CreateGeofenceRequest} CreateGeofenceRequest
  * @typedef {import('@civic/api-types').UpdateGeofenceRequest} UpdateGeofenceRequest
  * @typedef {import('@civic/api-types').GeofenceResponse} GeofenceResponse
  * @typedef {import('@civic/api-types').GeofenceListResponse} GeofenceListResponse
  * @typedef {import('@civic/api-types').AssignWorker} AssignWorker
  * @typedef {import('@civic/api-types').BulkIssueRequest} BulkIssueRequest
- * @typedef {import('@civic/api-types').SendMessageRequest} SendMessageRequest
+ * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
  * @typedef {import('@civic/api-types').WorkerComplaintResponse} ComplaintResponse
@@ -329,7 +329,7 @@ export const adminApi = {
   /** @param {{ page?: number, size?: number, active_only?: boolean }} [params] */
   getAnnouncements: (params) => wrap(get('/admin/announcements', { params })),
 
-  /** @param {CreateAnnouncementRequest} data */
+  /** @param {AnnouncementCreateRequest} data */
   createAnnouncement: (data) => wrap(post('/admin/announcements', data)),
 
   /** @param {string} id */
@@ -445,7 +445,7 @@ export const adminApi = {
 
   /* ── Admin messaging ─────────────────────────────────────────────────── */
 
-  /** @param {SendMessageRequest} data */
+  /** @param {AdminMessageSendRequest} data */
   sendMessage: (data) => wrap(post('/admin/messages', data)),
 
   /** @param {boolean} [unread_only] @param {number} [page] @param {number} [size] */

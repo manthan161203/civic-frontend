@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #56 | `chore/api-types-admin-messages-announcements` | `@civic/api-types` regenerated for backend #54 (`/api/v1/admin/messages`, `/admin/announcements`); the console's message and announcement typedefs point at `AdminMessageSendRequest` and `AnnouncementCreateRequest` |
 | #55 | `feat/firebase-messaging` | Push works on iPhone: the app registers a real FCM token from React Native Firebase instead of `getDevicePushTokenAsync` (Apple's raw token, which FCM rejects) and keeps it fresh; Firebase project `civic-517005`, per-environment config files from `credentials/` or EAS file variables, iOS push entitlement and background mode; Expo Go and web keep working without Firebase |
 | #54 | `chore/api-types-admin-overrides` | `@civic/api-types` regenerated for backend #53 (`/api/v1/admin/overrides`; grants now take effect); the console's grant typedef points at `OverrideGrantRequest` |
 | #53 | `chore/api-types-admin-people` | `@civic/api-types` regenerated for backend #52 (`/api/v1/admin/citizens`, `/admins`, `/users/{id}`); the console's sub-admin typedefs point at `SubAdminCreateRequest` and `SubAdminUpdateRequest` |
