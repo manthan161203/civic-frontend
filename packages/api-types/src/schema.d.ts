@@ -1981,17 +1981,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Grant Override Access
-         * @description Grant an admin temporary access to data outside their normal geographic scope.
-         *
-         *     Incident Response Use Case:
-         *     - Ward 1 admin needs to coordinate with Ward 2 during emergency
-         *     - Super-admin grants temporary override to access Ward 2 data
-         *     - All access is logged for compliance/audit trail
-         *
-         *     **Roles**: super-admin only.
-         */
+        /** Legacy: use POST /api/v1/admin/overrides */
         post: operations["grant_override_access_admin_overrides_grant_post"];
         delete?: never;
         options?: never;
@@ -2006,12 +1996,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Active Overrides
-         * @description List all active override access grants.
-         *
-         *     **Roles**: super-admin only.
-         */
+        /** Legacy: use GET /api/v1/admin/overrides */
         get: operations["list_active_overrides_admin_overrides_active_get"];
         put?: never;
         post?: never;
@@ -2030,12 +2015,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Revoke Admin Override
-         * @description Revoke an active override access grant.
-         *
-         *     **Roles**: super-admin only.
-         */
+        /** Legacy: use POST /api/v1/admin/overrides/{override_id}/revoke */
         post: operations["revoke_admin_override_admin_overrides__override_id__revoke_post"];
         delete?: never;
         options?: never;
@@ -2050,12 +2030,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Override Audit Log
-         * @description Get audit log of all override access (active and revoked).
-         *
-         *     **Roles**: super-admin only.
-         */
+        /** Legacy: use GET /api/v1/admin/overrides/audit-log */
         get: operations["get_override_audit_log_admin_overrides_audit_log_get"];
         put?: never;
         post?: never;
@@ -5261,6 +5236,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/overrides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live grants (not revoked, not expired), newest first */
+        get: operations["list_overrides_api_v1_admin_overrides_get"];
+        put?: never;
+        /** Let a sub-admin act in another ward, taluka or district, for a time or until revoked */
+        post: operations["grant_override_api_v1_admin_overrides_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overrides/{override_id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End a grant now */
+        post: operations["revoke_override_api_v1_admin_overrides__override_id__revoke_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/overrides/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every grant and revocation, newest first */
+        get: operations["list_audit_log_api_v1_admin_overrides_audit_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6063,6 +6090,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[OverrideResponse] */
+        ApiResponse_OverrideResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["OverrideResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[AdminWorkerLeaderboardEntryResponse]] */
         ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__: {
             /**
@@ -6197,6 +6242,42 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PageResponse_NotificationResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[OverrideLogEntryResponse]] */
+        ApiResponse_PageResponse_OverrideLogEntryResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_OverrideLogEntryResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[OverrideResponse]] */
+        ApiResponse_PageResponse_OverrideResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_OverrideResponse_"] | null;
             /**
              * Message
              * @default
@@ -8148,39 +8229,6 @@ export interface components {
              */
             id_token: string;
         };
-        /**
-         * GrantOverrideRequest
-         * @description Request to grant override access to another admin.
-         */
-        GrantOverrideRequest: {
-            /**
-             * Target Admin Id
-             * Format: uuid
-             * @description Admin to grant override to
-             */
-            target_admin_id: string;
-            /**
-             * Scope Level
-             * @description Scope level: 'ward', 'taluka', 'district'
-             */
-            scope_level: string;
-            /**
-             * Target Scope Id
-             * Format: uuid
-             * @description UUID of the location/scope
-             */
-            target_scope_id: string;
-            /**
-             * Reason
-             * @description Reason for override (incident ID, emergency, etc.)
-             */
-            reason: string;
-            /**
-             * Duration Minutes
-             * @description How long override lasts (None = permanent)
-             */
-            duration_minutes?: number | null;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -9155,6 +9203,102 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** OverrideGrantRequest */
+        OverrideGrantRequest: {
+            /**
+             * Target Admin Id
+             * Format: uuid
+             * @description An active ward, taluka or district admin
+             */
+            target_admin_id: string;
+            /**
+             * Scope Level
+             * @enum {string}
+             */
+            scope_level: "ward" | "taluka" | "district";
+            /**
+             * Target Scope Id
+             * Format: uuid
+             * @description The ward, taluka or district granted
+             */
+            target_scope_id: string;
+            /**
+             * Reason
+             * @description An incident id or why
+             */
+            reason: string;
+            /**
+             * Duration Minutes
+             * @description Omit for until revoked
+             */
+            duration_minutes?: number | null;
+        };
+        /** OverrideLogEntryResponse */
+        OverrideLogEntryResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Admin Id
+             * Format: uuid
+             */
+            admin_id: string;
+            /** Admin Role */
+            admin_role: string;
+            /** Target Scope */
+            target_scope: string;
+            /** Accessed Resource Type */
+            accessed_resource_type: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Is Active */
+            is_active: boolean;
+        };
+        /** OverrideResponse */
+        OverrideResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Granted To Admin Id
+             * Format: uuid
+             */
+            granted_to_admin_id: string;
+            /** Admin Name */
+            admin_name: string;
+            /**
+             * Scope Level
+             * @enum {string}
+             */
+            scope_level: "ward" | "taluka" | "district";
+            /**
+             * Target Scope Id
+             * Format: uuid
+             */
+            target_scope_id: string;
+            /** Reason */
+            reason: string;
+            /** Override Until */
+            override_until?: string | null;
+            /** Revoked At */
+            revoked_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** PageResponse[AdminWorkerLeaderboardEntryResponse] */
         PageResponse_AdminWorkerLeaderboardEntryResponse_: {
             /** Items */
@@ -9236,6 +9380,28 @@ export interface components {
         PageResponse_NotificationResponse_: {
             /** Items */
             items: components["schemas"]["NotificationResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[OverrideLogEntryResponse] */
+        PageResponse_OverrideLogEntryResponse_: {
+            /** Items */
+            items: components["schemas"]["OverrideLogEntryResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[OverrideResponse] */
+        PageResponse_OverrideResponse_: {
+            /** Items */
+            items: components["schemas"]["OverrideResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -14814,7 +14980,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GrantOverrideRequest"];
+                "application/json": components["schemas"]["OverrideGrantRequest"];
             };
         };
         responses: {
@@ -14824,7 +14990,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -14860,7 +15028,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -14891,7 +15061,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -14927,7 +15099,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -23928,6 +24102,216 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    list_overrides_api_v1_admin_overrides_get: {
+        parameters: {
+            query?: {
+                /** @description Only this admin's grants */
+                admin_id?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_OverrideResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    grant_override_api_v1_admin_overrides_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideGrantRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_OverrideResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such active sub-admin, or no such place at that level */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown level, a reason too short, or a duration outside 1 min-30 days */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    revoke_override_api_v1_admin_overrides__override_id__revoke_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                override_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_OverrideResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such grant */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already revoked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_log_api_v1_admin_overrides_audit_log_get: {
+        parameters: {
+            query?: {
+                admin_id?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_OverrideLogEntryResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };

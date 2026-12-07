@@ -1847,6 +1847,50 @@
         "title": "ApiResponse[NotificationsChangedResponse]",
         "type": "object"
       },
+      "ApiResponse_OverrideResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OverrideResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[OverrideResponse]",
+        "type": "object"
+      },
       "ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__": {
         "properties": {
           "data": {
@@ -2197,6 +2241,94 @@
           }
         },
         "title": "ApiResponse[PageResponse[NotificationResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_OverrideLogEntryResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_OverrideLogEntryResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[OverrideLogEntryResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_OverrideResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_OverrideResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[OverrideResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_SurveyResponse__": {
@@ -6845,53 +6977,6 @@
         "title": "GoogleLoginRequest",
         "type": "object"
       },
-      "GrantOverrideRequest": {
-        "description": "Request to grant override access to another admin.",
-        "properties": {
-          "duration_minutes": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "How long override lasts (None = permanent)",
-            "title": "Duration Minutes"
-          },
-          "reason": {
-            "description": "Reason for override (incident ID, emergency, etc.)",
-            "title": "Reason",
-            "type": "string"
-          },
-          "scope_level": {
-            "description": "Scope level: 'ward', 'taluka', 'district'",
-            "title": "Scope Level",
-            "type": "string"
-          },
-          "target_admin_id": {
-            "description": "Admin to grant override to",
-            "format": "uuid",
-            "title": "Target Admin Id",
-            "type": "string"
-          },
-          "target_scope_id": {
-            "description": "UUID of the location/scope",
-            "format": "uuid",
-            "title": "Target Scope Id",
-            "type": "string"
-          }
-        },
-        "required": [
-          "target_admin_id",
-          "scope_level",
-          "target_scope_id",
-          "reason"
-        ],
-        "title": "GrantOverrideRequest",
-        "type": "object"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -8933,6 +9018,199 @@
         "title": "NotificationsChangedResponse",
         "type": "object"
       },
+      "OverrideGrantRequest": {
+        "properties": {
+          "duration_minutes": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 43200,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Omit for until revoked",
+            "title": "Duration Minutes"
+          },
+          "reason": {
+            "description": "An incident id or why",
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          },
+          "scope_level": {
+            "enum": [
+              "ward",
+              "taluka",
+              "district"
+            ],
+            "title": "Scope Level",
+            "type": "string"
+          },
+          "target_admin_id": {
+            "description": "An active ward, taluka or district admin",
+            "format": "uuid",
+            "title": "Target Admin Id",
+            "type": "string"
+          },
+          "target_scope_id": {
+            "description": "The ward, taluka or district granted",
+            "format": "uuid",
+            "title": "Target Scope Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target_admin_id",
+          "scope_level",
+          "target_scope_id",
+          "reason"
+        ],
+        "title": "OverrideGrantRequest",
+        "type": "object"
+      },
+      "OverrideLogEntryResponse": {
+        "properties": {
+          "accessed_resource_type": {
+            "title": "Accessed Resource Type",
+            "type": "string"
+          },
+          "admin_id": {
+            "format": "uuid",
+            "title": "Admin Id",
+            "type": "string"
+          },
+          "admin_role": {
+            "title": "Admin Role",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "target_scope": {
+            "title": "Target Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "admin_id",
+          "admin_role",
+          "target_scope",
+          "accessed_resource_type",
+          "reason",
+          "created_at",
+          "is_active"
+        ],
+        "title": "OverrideLogEntryResponse",
+        "type": "object"
+      },
+      "OverrideResponse": {
+        "properties": {
+          "admin_name": {
+            "title": "Admin Name",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "granted_to_admin_id": {
+            "format": "uuid",
+            "title": "Granted To Admin Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "override_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Override Until"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "revoked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revoked At"
+          },
+          "scope_level": {
+            "enum": [
+              "ward",
+              "taluka",
+              "district"
+            ],
+            "title": "Scope Level",
+            "type": "string"
+          },
+          "target_scope_id": {
+            "format": "uuid",
+            "title": "Target Scope Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "granted_to_admin_id",
+          "admin_name",
+          "scope_level",
+          "target_scope_id",
+          "reason",
+          "created_at"
+        ],
+        "title": "OverrideResponse",
+        "type": "object"
+      },
       "PageResponse_AdminWorkerLeaderboardEntryResponse_": {
         "properties": {
           "items": {
@@ -9179,6 +9457,68 @@
           "size"
         ],
         "title": "PageResponse[NotificationResponse]",
+        "type": "object"
+      },
+      "PageResponse_OverrideLogEntryResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverrideLogEntryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[OverrideLogEntryResponse]",
+        "type": "object"
+      },
+      "PageResponse_OverrideResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OverrideResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[OverrideResponse]",
         "type": "object"
       },
       "PageResponse_SurveyResponse_": {
@@ -16182,7 +16522,6 @@
     },
     "/admin/overrides/active": {
       "get": {
-        "description": "List all active override access grants.\n\n**Roles**: super-admin only.",
         "operationId": "list_active_overrides_admin_overrides_active_get",
         "parameters": [
           {
@@ -16236,7 +16575,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Active Overrides Admin Overrides Active Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16257,7 +16600,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Active Overrides",
+        "summary": "Legacy: use GET /api/v1/admin/overrides",
         "tags": [
           "Admin"
         ]
@@ -16265,7 +16608,6 @@
     },
     "/admin/overrides/audit-log": {
       "get": {
-        "description": "Get audit log of all override access (active and revoked).\n\n**Roles**: super-admin only.",
         "operationId": "get_override_audit_log_admin_overrides_audit_log_get",
         "parameters": [
           {
@@ -16319,7 +16661,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Override Audit Log Admin Overrides Audit Log Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16340,7 +16686,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Override Audit Log",
+        "summary": "Legacy: use GET /api/v1/admin/overrides/audit-log",
         "tags": [
           "Admin"
         ]
@@ -16348,13 +16694,12 @@
     },
     "/admin/overrides/grant": {
       "post": {
-        "description": "Grant an admin temporary access to data outside their normal geographic scope.\n\nIncident Response Use Case:\n- Ward 1 admin needs to coordinate with Ward 2 during emergency\n- Super-admin grants temporary override to access Ward 2 data\n- All access is logged for compliance/audit trail\n\n**Roles**: super-admin only.",
         "operationId": "grant_override_access_admin_overrides_grant_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/GrantOverrideRequest"
+                "$ref": "#/components/schemas/OverrideGrantRequest"
               }
             }
           },
@@ -16364,7 +16709,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Grant Override Access Admin Overrides Grant Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16385,7 +16734,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Grant Override Access",
+        "summary": "Legacy: use POST /api/v1/admin/overrides",
         "tags": [
           "Admin"
         ]
@@ -16393,7 +16742,6 @@
     },
     "/admin/overrides/{override_id}/revoke": {
       "post": {
-        "description": "Revoke an active override access grant.\n\n**Roles**: super-admin only.",
         "operationId": "revoke_admin_override_admin_overrides__override_id__revoke_post",
         "parameters": [
           {
@@ -16411,7 +16759,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Revoke Admin Override Admin Overrides  Override Id  Revoke Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16432,7 +16784,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Revoke Admin Override",
+        "summary": "Legacy: use POST /api/v1/admin/overrides/{override_id}/revoke",
         "tags": [
           "Admin"
         ]
@@ -19399,6 +19751,290 @@
         "summary": "Your district, taluka and ward, by id and name",
         "tags": [
           "Admin: scope"
+        ]
+      }
+    },
+    "/api/v1/admin/overrides": {
+      "get": {
+        "operationId": "list_overrides_api_v1_admin_overrides_get",
+        "parameters": [
+          {
+            "description": "Only this admin's grants",
+            "in": "query",
+            "name": "admin_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only this admin's grants",
+              "title": "Admin Id"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_OverrideResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the super admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Live grants (not revoked, not expired), newest first",
+        "tags": [
+          "Admin: overrides"
+        ]
+      },
+      "post": {
+        "operationId": "grant_override_api_v1_admin_overrides_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideGrantRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OverrideResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the super admin"
+          },
+          "404": {
+            "description": "No such active sub-admin, or no such place at that level"
+          },
+          "422": {
+            "description": "Unknown level, a reason too short, or a duration outside 1 min-30 days"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Let a sub-admin act in another ward, taluka or district, for a time or until revoked",
+        "tags": [
+          "Admin: overrides"
+        ]
+      }
+    },
+    "/api/v1/admin/overrides/audit-log": {
+      "get": {
+        "operationId": "list_audit_log_api_v1_admin_overrides_audit_log_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "admin_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Admin Id"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_OverrideLogEntryResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the super admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Every grant and revocation, newest first",
+        "tags": [
+          "Admin: overrides"
+        ]
+      }
+    },
+    "/api/v1/admin/overrides/{override_id}/revoke": {
+      "post": {
+        "operationId": "revoke_override_api_v1_admin_overrides__override_id__revoke_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "override_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Override Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_OverrideResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the super admin"
+          },
+          "404": {
+            "description": "No such grant"
+          },
+          "409": {
+            "description": "Already revoked"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "End a grant now",
+        "tags": [
+          "Admin: overrides"
         ]
       }
     },
