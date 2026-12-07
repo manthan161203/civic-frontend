@@ -67,7 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| #55 | `chore/api-types-admin-messages-announcements` | `@civic/api-types` regenerated for backend #54 (`/api/v1/admin/messages`, `/admin/announcements`); the console's message and announcement typedefs point at `AdminMessageSendRequest` and `AnnouncementCreateRequest` |
+| #56 | `chore/api-types-admin-messages-announcements` | `@civic/api-types` regenerated for backend #54 (`/api/v1/admin/messages`, `/admin/announcements`); the console's message and announcement typedefs point at `AdminMessageSendRequest` and `AnnouncementCreateRequest` |
 | #54 | `chore/api-types-admin-overrides` | `@civic/api-types` regenerated for backend #53 (`/api/v1/admin/overrides`; grants now take effect); the console's grant typedef points at `OverrideGrantRequest` |
 | #53 | `chore/api-types-admin-people` | `@civic/api-types` regenerated for backend #52 (`/api/v1/admin/citizens`, `/admins`, `/users/{id}`); the console's sub-admin typedefs point at `SubAdminCreateRequest` and `SubAdminUpdateRequest` |
 | #52 | `chore/api-types-admin-workers` | `@civic/api-types` regenerated for backend #51 (`/api/v1/admin/workers` and worker suggestions); the console's worker typedefs point at `WorkerCreateRequest`, `WorkerUpdateRequest` and `WorkerInvitationResponse` |
