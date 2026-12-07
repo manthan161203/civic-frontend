@@ -304,6 +304,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         `/api/v1/admin` (`src/features/insights`, `src/features/map`); the dashboard and
         analytics pages are on TanStack Query (the dashboard polls with `refetchInterval`). The
         map page's own layout is still to be redesigned.
+  - [x] issues, blocked tasks and squads on `/api/v1/admin/issues` (`src/features/adminIssues`):
+        one assign call for assign and reassign, bulk unblock and the block reply as JSON bodies,
+        the CSV export as a Blob; the blocked-tasks "Order" select is gone (the server ignored
+        it), and the issues page derives the `?issue_id=` sheet instead of setting it in an effect
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.

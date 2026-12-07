@@ -35,11 +35,9 @@
  * @see ./permissions.js  role checks
  */
 
-import { get, post, put, patch, del, http } from './http';
+import { get, post, put, patch, del } from './http';
 
 /**
- * @typedef {import('@civic/api-types').IssueResponse} IssueResponse
- * @typedef {import('@civic/api-types').IssueListResponse} IssueListResponse
  * @typedef {import('@civic/api-types').UserResponse} UserResponse
  * @typedef {import('@civic/api-types').TokenResponse} TokenResponse
  * @typedef {import('@civic/api-types').SendOTPResponse} SendOTPResponse
@@ -54,7 +52,6 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').GeofenceUpdateRequest} GeofenceUpdateRequest
  * @typedef {import('@civic/api-types').GeofenceResponse} GeofenceResponse
  * @typedef {import('@civic/api-types').PageResponse_GeofenceResponse_} GeofenceListResponse
- * @typedef {import('@civic/api-types').AssignWorker} AssignWorker
  * @typedef {import('@civic/api-types').BulkIssueActionRequest} BulkIssueActionRequest
  * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
@@ -76,105 +73,6 @@ const wrap = (promise) => promise.then((data) => ({ data }));
 /* ══ Admin ══════════════════════════════════════════════════════════════════ */
 
 export const adminApi = {
-  /* ── Issues ──────────────────────────────────────────────────────────── */
-
-  /**
-   * Paginated, scoped to the caller's jurisdiction.
-   *
-   * Takes `page`/`size` — `size` is capped at 200 server-side. Passing
-   * `limit`/`skip` silently yields page 1 at the default size of 20, which is
-   * how the AI insights screen ended up computing "totals" from 20 rows.
-   *
-   * @param {{ page?: number, size?: number, status?: string, issue_type?: string,
-   *           ward?: string, severity?: string, priority?: string, department?: string }} [params]
-   * @returns {Promise<{ data: IssueListResponse }>}
-   */
-  getIssues: (params, config) => wrap(get('/admin/issues', { params, ...config })),
-
-  /** @param {string} id */
-  deleteIssue: (id) => wrap(del(`/admin/issues/${id}`)),
-
-  /**
-   * @param {string} id
-   * @param {string} worker_id
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  assignIssue: (id, worker_id) =>
-    wrap(post(`/admin/issues/${id}/assign`, /** @type {AssignWorker} */ ({ worker_id }))),
-
-  /**
-   * @param {string} id
-   * @param {string} worker_id
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  reassignIssue: (id, worker_id) =>
-    wrap(post(`/admin/issues/${id}/reassign`, /** @type {AssignWorker} */ ({ worker_id }))),
-
-  /**
-   * @param {string} id
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  escalateIssue: (id) => wrap(post(`/admin/issues/${id}/escalate`)),
-
-  /**
-   * @param {string[]} issue_ids
-   * @param {BulkIssueActionRequest['action']} action
-   * @param {{ worker_id?: string, priority?: string }} [payload]
-   */
-  bulkAction: (issue_ids, action, payload) =>
-    wrap(post('/admin/issues/bulk', { issue_ids, action, ...payload })),
-
-  /** @param {{ status?: string, issue_type?: string, ward?: string, days?: number }} [params] */
-  exportIssues: (params) =>
-    http.get('/admin/issues/export', { params, responseType: 'blob' }),
-
-  /** @param {number} [limit] */
-  autoAssignOpen: (limit = 50) =>
-    wrap(post('/admin/issues/auto-assign-open', null, { params: { limit } })),
-
-  /* ── Blocked tasks ───────────────────────────────────────────────────── */
-
-  /**
-   * Note this one takes `limit`/`offset`, not `page`/`size` — the backend is
-   * inconsistent between routers here.
-   * @param {{ limit?: number, offset?: number, sort?: string }} [params]
-   * @returns {Promise<{ data: IssueListResponse }>}
-   */
-  getBlockedTasks: (params, config) => wrap(get('/admin/blocked-tasks', { params, ...config })),
-
-  /**
-   * @param {string} id
-   * @param {string} admin_notes required by the backend
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  unblockTask: (id, admin_notes) =>
-    wrap(post(`/admin/issues/${id}/unblock`, null, { params: { admin_notes } })),
-
-  /**
-   * @param {string} id
-   * @param {string} message
-   * @param {string} [resources_provided]
-   * @param {boolean} [can_proceed]
-   * @returns {Promise<{ data: IssueResponse }>}
-   */
-  respondToBlock: (id, message, resources_provided = '', can_proceed = false) =>
-    wrap(
-      post(`/admin/issues/${id}/respond-to-block`, null, {
-        params: { message, resources_provided, can_proceed },
-      }),
-    ),
-
-  /**
-   * @param {string[]} issue_ids
-   * @param {string} admin_notes
-   */
-  bulkUnblockTasks: (issue_ids, admin_notes) =>
-    wrap(
-      post('/admin/blocked-tasks/bulk-unblock', null, {
-        params: { issue_ids: issue_ids.join(','), admin_notes },
-      }),
-    ),
-
   /* ── Workers ─────────────────────────────────────────────────────────── */
 
   /**
@@ -327,14 +225,6 @@ export const adminApi = {
    *           location_lat?: number|null, location_lng?: number|null }} data
    */
   updateAnnouncement: (id, data) => wrap(patch(`/admin/announcements/${id}`, data)),
-
-  /* ── Squads ──────────────────────────────────────────────────────────── */
-
-  /** @param {{ issue_id: string, lead_worker_id: string, assistant_ids?: string, notes?: string }} params */
-  createSquad: (params) => wrap(post('/admin/squads', null, { params })),
-
-  /** @param {string} issueId */
-  getSquad: (issueId) => wrap(get(`/admin/squads/${issueId}`)),
 
   /* ── Notifications ───────────────────────────────────────────────────── */
 

@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
@@ -17,7 +17,6 @@ import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
-import Toolbar, { FilterSelect } from '@/components/ui/Toolbar';
 import Badge from '@/components/ui/Badge';
 import { TextField, TextAreaField, ChoiceField, FormError } from '@/components/ui/form';
 
@@ -32,19 +31,9 @@ import { TextField, TextAreaField, ChoiceField, FormError } from '@/components/u
  * cosmetic gap in the numbers rather than lost records. `Pagination` slides its
  * window instead, and the last page is always one click away.
  *
- * ── Why there are no sort arrows on the headers ──────────────────────────────
- *
- * This is the one endpoint in the console that sorts server-side, but its `sort`
- * parameter is a three-value enum — `blocked_duration | blocked_at | status` —
- * with no direction. A clickable header implies ascending/descending, which the
- * API cannot do, so the control stays a select that says exactly what it offers.
+ * The list is always blocked longest first. It once had an "Order" select, but the server
+ * ignored its `sort` value, so every choice showed the same order; it is gone.
  */
-
-const SORTS = [
-  { value: 'blocked_duration', label: 'Longest blocked first' },
-  { value: 'blocked_at', label: 'Recently blocked' },
-  { value: 'status', label: 'By status' },
-];
 
 /**
  * Hours blocked, coloured by how bad it has got.
@@ -80,8 +69,8 @@ function UnblockModal({ open, task, ids, onClose, onDone }) {
     defaultValues: { admin_notes: '' },
     onSubmit: (values) =>
       bulk
-        ? adminApi.bulkUnblockTasks(ids, values.admin_notes.trim()).then((r) => r.data)
-        : adminApi.unblockTask(task.id, values.admin_notes.trim()).then((r) => r.data),
+        ? adminIssuesApi.unblockMany(ids, values.admin_notes.trim())
+        : adminIssuesApi.unblock(task.id, values.admin_notes.trim()),
     onSuccess: () => {
       addToast(bulk ? `${ids.length} tasks unblocked` : 'Task unblocked', 'success');
       queryClient.invalidateQueries({ queryKey: qk.issues.all });
@@ -163,15 +152,12 @@ function RespondModal({ task, open, onClose }) {
   const form = useApiForm({
     defaultValues: { message: '', resources_provided: '', can_proceed: 'no' },
     onSubmit: (values) =>
-      adminApi
-        .respondToBlock(
-          task.id,
-          values.message.trim(),
-          values.resources_provided.trim(),
-          // ChoiceField is a radio group, so this is the string 'yes' or 'no'.
-          values.can_proceed === 'yes',
-        )
-        .then((r) => r.data),
+      adminIssuesApi.respondToBlock(task.id, {
+        message: values.message.trim(),
+        resources_provided: values.resources_provided.trim() || null,
+        // ChoiceField is a radio group, so this is the string 'yes' or 'no'.
+        can_proceed: values.can_proceed === 'yes',
+      }),
     onSuccess: () => {
       addToast('Response sent to the worker', 'success');
       queryClient.invalidateQueries({ queryKey: qk.issues.all });
@@ -246,25 +232,19 @@ function RespondModal({ task, open, onClose }) {
 }
 
 export default function BlockedTasksPage() {
-  const [sort, setSort] = useState('blocked_duration');
   const [selectedIds, setSelectedIds] = useState([]);
   const [unblockTask, setUnblockTask] = useState(null);
   const [respondTask, setRespondTask] = useState(null);
   const [bulkOpen, setBulkOpen] = useState(false);
 
   const paged = usePagedList({
-    // This endpoint is the console's one `limit`/`offset` exception.
-    mode: 'offset',
     initialPageSize: 50,
-    resetOn: [sort],
     onReset: () => setSelectedIds([]),
   });
 
-  const params = useMemo(() => ({ ...paged.params, sort }), [paged.params, sort]);
-
   const tasksQuery = useQuery({
-    queryKey: qk.issues.blocked(params),
-    queryFn: ({ signal }) => adminApi.getBlockedTasks(params, { signal }).then((r) => r.data),
+    queryKey: qk.issues.blocked(paged.params),
+    queryFn: ({ signal }) => adminIssuesApi.listBlocked(paged.params, { signal }),
   });
 
   const rows = tasksQuery.data?.items ?? [];
@@ -347,18 +327,6 @@ export default function BlockedTasksPage() {
         count={tasksQuery.isPending ? undefined : total}
         subtitle="Work a field worker has stopped on, waiting for a decision or a resource"
       />
-
-      <Toolbar>
-        <FilterSelect
-          value={sort}
-          onChange={setSort}
-          options={SORTS}
-          // Not a filter — there is no "all" here, the list is always ordered
-          // somehow — so the placeholder never applies.
-          placeholder="Longest blocked first"
-          label="Order"
-        />
-      </Toolbar>
 
       <Card flush>
         <DataTable

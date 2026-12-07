@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 
@@ -24,13 +24,15 @@ export default function SquadsPage() {
     setResult(null);
     setLoading(true);
     try {
-      const { data } = await adminApi.createSquad({
-        issue_id: issueId.trim(),
+      const squad = await adminIssuesApi.createSquad(issueId.trim(), {
         lead_worker_id: leadWorkerId.trim(),
-        assistant_ids: assistantIds.trim(),
+        assistant_ids: assistantIds
+          .split(',')
+          .map((assistantId) => assistantId.trim())
+          .filter(Boolean),
         ...(notes.trim() && { notes: notes.trim() }),
       });
-      setResult(data);
+      setResult(squad);
       useUiStore.getState().addToast('Squad created successfully!', 'success');
       setIssueId('');
       setLeadWorkerId('');
@@ -49,8 +51,7 @@ export default function SquadsPage() {
     setLookupError('');
     setSquad(null);
     try {
-      const { data } = await adminApi.getSquad(lookupId.trim());
-      setSquad(data);
+      setSquad(await adminIssuesApi.getSquad(lookupId.trim()));
     } catch (err) {
       setLookupError(getErrorMessage(err, 'Squad not found'));
     }

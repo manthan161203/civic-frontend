@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
@@ -98,6 +98,7 @@ export default function IssuesPage() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [assignIssue, setAssignIssue] = useState(null);
   const [detailIssue, setDetailIssue] = useState(null);
+  const [isDeepLinkDismissed, setIsDeepLinkDismissed] = useState(false);
 
   const search = useDebouncedValue(filters.search, 350);
 
@@ -109,6 +110,7 @@ export default function IssuesPage() {
       // bulk action touch rows that are no longer on screen.
       setSelectedIds([]);
       setDetailIssue(null);
+      setIsDeepLinkDismissed(true);
     },
   });
 
@@ -126,10 +128,10 @@ export default function IssuesPage() {
 
   const issuesQuery = useQuery({
     queryKey: qk.issues.list(listParams),
-    queryFn: ({ signal }) => adminApi.getIssues(listParams, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminIssuesApi.list(listParams, { signal }),
   });
 
-  const rows = issuesQuery.data?.items ?? [];
+  const rows = useMemo(() => issuesQuery.data?.items ?? [], [issuesQuery.data]);
   const total = issuesQuery.data?.total ?? 0;
 
   const { tree: locationTree } = useLocationTree();
@@ -139,7 +141,7 @@ export default function IssuesPage() {
   /* ── Mutations ──────────────────────────────────────────────────────────── */
 
   const escalate = useMutation({
-    mutationFn: (id) => adminApi.escalateIssue(id),
+    mutationFn: (id) => adminIssuesApi.escalate(id),
     onSuccess: () => {
       addToast('Issue escalated', 'success');
       invalidate();
@@ -148,7 +150,7 @@ export default function IssuesPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => adminApi.deleteIssue(id),
+    mutationFn: (id) => adminIssuesApi.remove(id),
     onSuccess: () => {
       addToast('Issue deleted', 'success');
       invalidate();
@@ -157,7 +159,7 @@ export default function IssuesPage() {
   });
 
   const bulk = useMutation({
-    mutationFn: (action) => adminApi.bulkAction(selectedIds, action, {}),
+    mutationFn: (action) => adminIssuesApi.actOnMany({ issue_ids: selectedIds, action }),
     onSuccess: (_result, action) => {
       addToast(`${selectedIds.length} issue(s) ${action}d`, 'success');
       setSelectedIds([]);
@@ -167,7 +169,7 @@ export default function IssuesPage() {
   });
 
   const autoAssign = useMutation({
-    mutationFn: () => adminApi.autoAssignOpen(100).then((r) => r.data),
+    mutationFn: () => adminIssuesApi.autoAssignOpen(100),
     onSuccess: (data) => {
       addToast(
         `Assigned ${data.assigned} of ${data.total_open} open issues (${data.skipped} skipped)`,
@@ -180,12 +182,17 @@ export default function IssuesPage() {
 
   /* ── Deep link from the SLA dashboard ───────────────────────────────────── */
 
-  useEffect(() => {
-    const id = searchParams.get('issue_id');
-    if (!id || rows.length === 0) return;
-    const found = rows.find((i) => i.id === id);
-    if (found) setDetailIssue(found);
-  }, [searchParams, rows]);
+  // `?issue_id=` opens that issue's sheet once it is on the loaded page, until it is closed.
+  const linkedIssueId = searchParams.get('issue_id');
+  const linkedIssue = useMemo(
+    () => (linkedIssueId ? rows.find((issue) => issue.id === linkedIssueId) ?? null : null),
+    [linkedIssueId, rows],
+  );
+  const shownIssue = detailIssue ?? (isDeepLinkDismissed ? null : linkedIssue);
+  const closeDetail = () => {
+    setDetailIssue(null);
+    setIsDeepLinkDismissed(true);
+  };
 
   /* ── Columns ────────────────────────────────────────────────────────────── */
 
@@ -324,8 +331,8 @@ export default function IssuesPage() {
 
   const handleExport = async () => {
     try {
-      const res = await adminApi.exportIssues();
-      const url = URL.createObjectURL(new Blob([res.data]));
+      const csv = await adminIssuesApi.exportCsv();
+      const url = URL.createObjectURL(csv);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'issues.csv';
@@ -491,12 +498,12 @@ export default function IssuesPage() {
       />
 
       <IssueDetailSheet
-        open={Boolean(detailIssue)}
-        issue={detailIssue}
-        workerName={detailIssue?.assigned_worker_name ?? undefined}
-        onClose={() => setDetailIssue(null)}
+        open={Boolean(shownIssue)}
+        issue={shownIssue}
+        workerName={shownIssue?.assigned_worker_name ?? undefined}
+        onClose={closeDetail}
         onAssign={(issue) => {
-          setDetailIssue(null);
+          closeDetail();
           setAssignIssue(issue);
         }}
       />
