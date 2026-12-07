@@ -30,7 +30,7 @@ the console hides what would be refused.
 app/                    one folder per page (app/dashboard/<page>/page.js); a new page also
                         goes into a group in src/components/layout/navigation.constants.ts
 src/api/http.js         the shared @civic/api-client with this app's URL and token storage
-src/api/index.js        older per-domain API objects (authApi, adminApi, ...), being replaced
+src/api/index.js        re-exports: errors, permissions, session helpers (calls live in src/features)
 src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
 src/api/queryKeys.js    TanStack Query keys
 src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)

@@ -323,6 +323,11 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
   - [x] flags, announcements, geofences and geofence broadcasts on `/api/v1/admin`
         (`src/features/adminComms`); the broadcast result reads `recipients_notified` (people a
         push was queued for), and the announcements list shows up to 100 instead of 20
+  - [x] overrides and admin messages on `/api/v1/admin` (`src/features/adminOversight`); the
+        standalone leaderboard page moves to the v1 worker leaderboard. **The admin console now
+        calls no legacy backend path**; `adminApi` and `publicApi` are gone and every capability
+        names a v1 endpoint. The access-map script skips build output, which had counted
+        `.next`'s compiled copies of old calls as the console's own
 
 - [ ] When the last legacy admin page is on TanStack Query, set
       `react-hooks/set-state-in-effect` back to `error` in `admin/eslint.config.mjs`.
