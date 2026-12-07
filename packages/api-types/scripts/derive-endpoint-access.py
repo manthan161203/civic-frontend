@@ -52,10 +52,23 @@ def _route_modules(backend: str) -> list[tuple[str, str, str]]:
         routes_dir = os.path.join(backend, directory)
         if not os.path.isdir(routes_dir):
             continue
-        for fn in sorted(os.listdir(routes_dir)):
-            if fn.endswith(".py") and fn != "__init__.py":
-                modules.append((os.path.join(routes_dir, fn), path_prefix, label_prefix))
+        # v1 keeps its admin routers in a subfolder (app/api/v1/routes/admin/); app/api itself is
+        # read flat, because v1 is one of its subfolders and has its own entry above.
+        is_versioned = path_prefix == "/api/v1"
+        for subfolder in sorted(_subfolders(routes_dir) if is_versioned else [routes_dir]):
+            for fn in sorted(os.listdir(subfolder)):
+                if fn.endswith(".py") and fn != "__init__.py":
+                    modules.append((os.path.join(subfolder, fn), path_prefix, label_prefix))
     return modules
+
+
+def _subfolders(routes_dir: str) -> list[str]:
+    """``routes_dir`` and every folder under it that holds Python route modules."""
+    return [
+        dirpath
+        for dirpath, _, files in os.walk(routes_dir)
+        if "__pycache__" not in dirpath and any(f.endswith(".py") for f in files)
+    ]
 
 
 def _module_name(path: str) -> str:

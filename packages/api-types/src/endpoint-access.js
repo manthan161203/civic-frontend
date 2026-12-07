@@ -61,9 +61,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/announcements": {
@@ -237,9 +235,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/disputes": {
@@ -361,9 +357,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/heatmap/timemachine": {
@@ -373,9 +367,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/insights": {
@@ -385,9 +377,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/issues": {
@@ -517,9 +507,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/messages": {
@@ -637,9 +625,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/squads": {
@@ -854,6 +840,797 @@ export const ENDPOINT_ACCESS = {
       "mobile"
     ],
     "router": "features"
+  },
+  "GET /api/v1/admin/admins": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
+  "POST /api/v1/admin/admins": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
+  "PATCH /api/v1/admin/admins/{admin_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
+  "GET /api/v1/admin/analytics": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/insight_routes"
+  },
+  "GET /api/v1/admin/announcements": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/announcement_routes"
+  },
+  "POST /api/v1/admin/announcements": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/announcement_routes"
+  },
+  "DELETE /api/v1/admin/announcements/{announcement_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/announcement_routes"
+  },
+  "PATCH /api/v1/admin/announcements/{announcement_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/announcement_routes"
+  },
+  "GET /api/v1/admin/citizens": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/citizen_routes"
+  },
+  "GET /api/v1/admin/citizens/{citizen_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/citizen_routes"
+  },
+  "POST /api/v1/admin/citizens/{citizen_id}/deactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/citizen_routes"
+  },
+  "POST /api/v1/admin/citizens/{citizen_id}/reactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/citizen_routes"
+  },
+  "GET /api/v1/admin/custom-issue-types": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "POST /api/v1/admin/custom-issue-types/{type_id}/approve": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "GET /api/v1/admin/dashboard": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/insight_routes"
+  },
+  "GET /api/v1/admin/disputes": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/dispute_routes"
+  },
+  "PATCH /api/v1/admin/disputes/{dispute_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/dispute_routes"
+  },
+  "GET /api/v1/admin/flags": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/flag_routes"
+  },
+  "PATCH /api/v1/admin/flags/{flag_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/flag_routes"
+  },
+  "POST /api/v1/admin/geofence-alerts": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "GET /api/v1/admin/geofences": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "POST /api/v1/admin/geofences": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "DELETE /api/v1/admin/geofences/{geofence_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "PATCH /api/v1/admin/geofences/{geofence_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "GET /api/v1/admin/geofences/{geofence_id}/alerts": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "GET /api/v1/admin/geofences/{geofence_id}/workers": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/geofence_routes"
+  },
+  "GET /api/v1/admin/heatmap": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/map_routes"
+  },
+  "GET /api/v1/admin/heatmap/time-machine": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/map_routes"
+  },
+  "GET /api/v1/admin/insights": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/insight_routes"
+  },
+  "GET /api/v1/admin/insights/sla-risks": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/insight_routes"
+  },
+  "GET /api/v1/admin/insights/ward-digest": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/insight_routes"
+  },
+  "GET /api/v1/admin/issues": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/auto-assign-open": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "GET /api/v1/admin/issues/blocked": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/bulk": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/bulk-unblock": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "GET /api/v1/admin/issues/export": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "DELETE /api/v1/admin/issues/{issue_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/{issue_id}/assign": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/{issue_id}/block-responses": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/{issue_id}/escalate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "GET /api/v1/admin/issues/{issue_id}/squad": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/{issue_id}/squad": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "POST /api/v1/admin/issues/{issue_id}/unblock": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "GET /api/v1/admin/issues/{issue_id}/worker-suggestions": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
+  "GET /api/v1/admin/me/scope": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/scope_routes"
+  },
+  "POST /api/v1/admin/messages": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/inbox": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/sent": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/unread-count": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/{message_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/overrides": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/override_routes"
+  },
+  "POST /api/v1/admin/overrides": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/override_routes"
+  },
+  "GET /api/v1/admin/overrides/audit-log": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/override_routes"
+  },
+  "POST /api/v1/admin/overrides/{override_id}/revoke": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/override_routes"
+  },
+  "GET /api/v1/admin/sos": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/map_routes"
+  },
+  "GET /api/v1/admin/surveys": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/survey_routes"
+  },
+  "GET /api/v1/admin/surveys/stats": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/survey_routes"
+  },
+  "DELETE /api/v1/admin/users/{user_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
+  "PATCH /api/v1/admin/users/{user_id}/role": {
+    "roles": [
+      "admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
+  "GET /api/v1/admin/worker-complaints": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_complaint_routes"
+  },
+  "PATCH /api/v1/admin/worker-complaints/{complaint_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_complaint_routes"
+  },
+  "GET /api/v1/admin/workers": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "POST /api/v1/admin/workers": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "GET /api/v1/admin/workers/leaderboard": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/reward_routes"
+  },
+  "GET /api/v1/admin/workers/locations": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "GET /api/v1/admin/workers/{worker_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "PATCH /api/v1/admin/workers/{worker_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "GET /api/v1/admin/workers/{worker_id}/complaint-summary": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_complaint_routes"
+  },
+  "POST /api/v1/admin/workers/{worker_id}/deactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "POST /api/v1/admin/workers/{worker_id}/invitation": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "GET /api/v1/admin/workers/{worker_id}/location": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "POST /api/v1/admin/workers/{worker_id}/reactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
+  },
+  "GET /api/v1/admin/workers/{worker_id}/report": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/worker_routes"
   },
   "GET /api/v1/ai/issues/{issue_id}/translation": {
     "roles": [
