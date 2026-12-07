@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { adminApi } from '@/api/index';
+import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
@@ -69,11 +70,8 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
   }, [workers, search, wardNames]);
 
   const assign = useMutation({
-    mutationFn: (workerId) =>
-      (issue.assigned_worker_id ? adminApi.reassignIssue : adminApi.assignIssue)(
-        issue.id,
-        workerId,
-      ),
+    // One route assigns and reassigns.
+    mutationFn: (workerId) => adminIssuesApi.assign(issue.id, workerId),
     onSuccess: () => {
       addToast(issue.assigned_worker_id ? 'Issue reassigned' : 'Issue assigned', 'success');
       onAssigned?.();

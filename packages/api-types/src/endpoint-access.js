@@ -119,9 +119,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/blocked-tasks/bulk-unblock": {
@@ -131,9 +129,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/citizens": {
@@ -387,9 +383,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/auto-assign-open": {
@@ -399,9 +393,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/bulk": {
@@ -411,9 +403,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/issues/export": {
@@ -435,9 +425,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/assign": {
@@ -447,9 +435,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/escalate": {
@@ -459,9 +445,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/reassign": {
@@ -471,9 +455,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/respond-to-block": {
@@ -483,9 +465,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/issues/{issue_id}/unblock": {
@@ -495,9 +475,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/me/scope": {
@@ -635,9 +613,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/squads/{issue_id}": {
@@ -647,9 +623,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/surveys/stats": {
@@ -1192,7 +1166,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/auto-assign-open": {
@@ -1202,7 +1178,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/issues/blocked": {
@@ -1214,7 +1192,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/bulk": {
@@ -1224,7 +1204,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/bulk-unblock": {
@@ -1234,7 +1216,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/issues/export": {
@@ -1244,7 +1228,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "DELETE /api/v1/admin/issues/{issue_id}": {
@@ -1254,7 +1240,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/{issue_id}/assign": {
@@ -1264,7 +1252,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/{issue_id}/block-responses": {
@@ -1274,7 +1264,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/{issue_id}/escalate": {
@@ -1284,7 +1276,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/issues/{issue_id}/squad": {
@@ -1294,7 +1288,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/{issue_id}/squad": {
@@ -1304,7 +1300,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "POST /api/v1/admin/issues/{issue_id}/unblock": {
@@ -1314,7 +1312,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/issues/{issue_id}/worker-suggestions": {

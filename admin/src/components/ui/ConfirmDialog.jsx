@@ -17,12 +17,12 @@ import Button from './Button';
  * all fourteen call sites are inside `async` handlers already shaped like:
  *
  *     if (!confirm('Delete this issue?')) return;
- *     await adminApi.deleteIssue(id);
+ *     await adminIssuesApi.remove(id);
  *
  * which becomes:
  *
  *     if (!(await confirm({ title: 'Delete this issue?' }))) return;
- *     await adminApi.deleteIssue(id);
+ *     await adminIssuesApi.remove(id);
  *
  * A controlled component would force every one of those handlers to be split
  * in two around a piece of state, which is how confirmation dialogs end up

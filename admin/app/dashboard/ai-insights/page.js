@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { insightsApi } from '@/features/insights/insights.api';
 import { qk } from '@/api/queryKeys';
 import { formatDateTime } from '@civic/domain';
@@ -65,7 +65,7 @@ export default function AIInsightsPage() {
 
   const issuesQuery = useQuery({
     queryKey: qk.issues.list(listParams),
-    queryFn: ({ signal }) => adminApi.getIssues(listParams, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminIssuesApi.list(listParams, { signal }),
   });
 
   const insights = insightsQuery.data;
