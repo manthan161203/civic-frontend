@@ -1569,21 +1569,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Bulk Issue Action
-         * @description Perform bulk actions on multiple issues.
-         *
-         *     Actions:
-         *     - ``close``        — set status to ``closed``
-         *     - ``escalate``     — set ``is_escalated=true``
-         *     - ``assign``       — assign all to a specific worker (requires ``worker_id``)
-         *     - ``set_priority`` — update priority (requires ``priority``)
-         *
-         *     **Roles**: any admin (scoped to their area).
-         *
-         *     Returns:
-         *         ``{"processed": int, "skipped": int}``
-         */
+        /** Legacy: use POST /api/v1/admin/issues/bulk */
         post: operations["bulk_issue_action_admin_issues_bulk_post"];
         delete?: never;
         options?: never;
@@ -1600,18 +1586,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Auto Assign Open Issues
-         * @description Trigger geo-routing auto-assignment for all unassigned open issues in the admin's scope.
-         *
-         *     Useful after workers come online, or after a batch import of issues.
-         *     Processes up to ``limit`` issues per call (default 50) to avoid timeouts.
-         *
-         *     Returns:
-         *         ``{"assigned": int, "skipped": int, "total_open": int}``
-         *
-         *     **Roles**: any admin (scoped to their area).
-         */
+        /** Legacy: use POST /api/v1/admin/issues/auto-assign-open */
         post: operations["auto_assign_open_issues_admin_issues_auto_assign_open_post"];
         delete?: never;
         options?: never;
@@ -1660,10 +1635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Export Issues
-         * @description Export issues as a downloadable CSV file (admin-scoped). **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/issues/export */
         get: operations["export_issues_admin_issues_export_get"];
         put?: never;
         post?: never;
@@ -2288,13 +2260,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create Squad
-         * @description Create a multi-worker squad for a large issue.
-         *
-         *     Assigns a lead worker and optional assistants to collaboratively resolve
-         *     complex issues like fallen trees or major pipe bursts.
-         *
-         *     **Roles**: any admin.
+         * Legacy: use POST /api/v1/admin/issues/{issue_id}/squad
+         * @description The old shape: member ids, not people; a malformed assistant id is a 400.
          */
         post: operations["create_squad_admin_squads_post"];
         delete?: never;
@@ -2310,10 +2277,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Squad
-         * @description Get squad details for an issue. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/issues/{issue_id}/squad */
         get: operations["get_squad_admin_squads__issue_id__get"];
         put?: never;
         post?: never;
@@ -2330,49 +2294,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Geofences
-         * @description List geofences in the admin's jurisdiction, paginated.
-         *
-         *     - super-admin:    every zone, including state-level ones
-         *     - district_admin: zones in their district
-         *     - taluka_admin:   zones in their taluka
-         *     - ward_admin:     zones in their ward
-         *
-         *     Zones with no jurisdiction (all three ids NULL) are state-level and appear
-         *     only for a super-admin. Every geofence created before ``a9b0c1d2e3`` is in
-         *     that category — there was no boundary geometry to derive a jurisdiction
-         *     from, so they were left for a super-admin to assign rather than guessed at.
-         *
-         *     **Roles**: any admin.
-         *
-         *     Args:
-         *         page: Page number (1-indexed), default 1
-         *         size: Items per page (1-200), default 20
-         *
-         *     Returns:
-         *         GeofenceListResponse with items, total, page, size
-         */
+        /** Legacy: use GET /api/v1/admin/geofences */
         get: operations["list_geofences_admin_geofences_get"];
         put?: never;
-        /**
-         * Create Geofence
-         * @description Create a new geofence zone.
-         *
-         *     The zone is stamped with the caller's own jurisdiction. A scoped admin
-         *     cannot choose one — supplying ``ward_id``/``taluka_id``/``district_id`` is
-         *     honoured only for a super-admin, because an admin able to nominate a scope
-         *     could create, and thereafter manage, a zone anywhere in the state.
-         *
-         *     **Roles**: any admin.
-         *
-         *     Args:
-         *         body: CreateGeofenceRequest with name, latitude, longitude, radius_km,
-         *               and optionally a jurisdiction (super-admin only).
-         *
-         *     Returns:
-         *         Created GeofenceResponse
-         */
+        /** Legacy: use POST /api/v1/admin/geofences */
         post: operations["create_geofence_admin_geofences_post"];
         delete?: never;
         options?: never;
@@ -2390,43 +2315,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Geofence
-         * @description Delete a geofence zone.
-         *
-         *     Restricted to zones inside the caller's jurisdiction. This is the endpoint
-         *     the missing check mattered most on: a single-ward admin could delete any
-         *     zone in the state, and the deletion is not recoverable.
-         *
-         *     **Roles**: any admin, within their own jurisdiction.
-         *
-         *     Args:
-         *         geofence_id: UUID of the geofence to delete
-         */
+        /** Legacy: use DELETE /api/v1/admin/geofences/{geofence_id} */
         delete: operations["delete_geofence_admin_geofences__geofence_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update Geofence
-         * @description Update a geofence zone (all fields optional).
-         *
-         *     Restricted to zones inside the caller's jurisdiction. Until this check
-         *     existed, any admin tier could edit any zone in the state.
-         *
-         *     A zone's jurisdiction is not editable here — moving a zone between wards is
-         *     a transfer of ownership, not a field update, and re-scoping it out from
-         *     under its current admin should be a deliberate super-admin act rather than a
-         *     side effect of nudging a radius.
-         *
-         *     **Roles**: any admin, within their own jurisdiction.
-         *
-         *     Args:
-         *         geofence_id: UUID of the geofence to update
-         *         body: UpdateGeofenceRequest with optional fields
-         *
-         *     Returns:
-         *         Updated GeofenceResponse
-         */
+        /** Legacy: use PATCH /api/v1/admin/geofences/{geofence_id} */
         patch: operations["update_geofence_admin_geofences__geofence_id__patch"];
         trace?: never;
     };
@@ -2438,25 +2331,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Geofence Workers
-         * @description Which workers are currently inside this zone.
-         *
-         *     ``User.latitude``/``longitude`` is a **single mutable point**, not a track —
-         *     it is overwritten on each location update and there is no history table. So
-         *     this answers "where was each worker when they last reported", which is not
-         *     the same as "where are they now".
-         *
-         *     That distinction matters enough to be in the payload rather than only in
-         *     this docstring: ``location_updated_at`` and ``location_age_minutes`` are
-         *     returned per worker, and ``stale`` marks anyone whose fix predates the
-         *     threshold below. Without it, a worker whose phone died three hours ago in
-         *     the zone reads as present.
-         *
-         *     Workers are restricted to the caller's jurisdiction by the same
-         *     ``user_scope_filter`` used elsewhere, so this cannot be used to locate
-         *     another district's staff.
-         *
-         *     **Roles**: any admin, for zones within their own jurisdiction.
+         * Legacy: use GET /api/v1/admin/geofences/{geofence_id}/workers
+         * @description The old shape: each worker's flag is ``stale``.
          */
         get: operations["geofence_workers_admin_geofences__geofence_id__workers_get"];
         put?: never;
@@ -2474,17 +2350,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Geofence Alerts
-         * @description Broadcast history for a zone, newest first.
-         *
-         *     History starts at migration ``b0c1d2e3f4``. Before it, ``POST
-         *     /admin/notifications/geofence`` persisted nothing at all, so there is no
-         *     earlier data and none was invented — an empty list on an old zone means "not
-         *     recorded", not "never alerted".
-         *
-         *     **Roles**: any admin, for zones within their own jurisdiction.
-         */
+        /** Legacy: use GET /api/v1/admin/geofences/{geofence_id}/alerts */
         get: operations["geofence_alerts_admin_geofences__geofence_id__alerts_get"];
         put?: never;
         post?: never;
@@ -2541,29 +2407,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Send Geofence Notification
-         * @description Send bulk push notification to all citizens and workers within a geofence.
-         *
-         *     Notifies users who have:
-         *     1. Location data (latitude/longitude from app)
-         *     2. FCM token registered
-         *     3. Active account
-         *
-         *     **Two ways to aim it:**
-         *
-         *     - ``geofence_id`` — broadcast to a saved zone. The centre and radius come
-         *       from the zone, and the resulting record is **linked** to it, which is what
-         *       makes ``GET /admin/geofences/{id}/alerts`` show a history. The zone must
-         *       be within your jurisdiction.
-         *     - ``latitude`` + ``longitude`` + ``radius_km`` — an ad-hoc circle, for a
-         *       one-off that does not correspond to a saved zone. Recorded with the circle
-         *       but no zone link, because attributing it to one would be a guess.
-         *
-         *     Either way the dispatch is written to ``geofence_alerts``. It previously
-         *     existed only as this response and a log line, so a broadcast that reached
-         *     nobody looked exactly like one that reached everybody.
-         *
-         *     **Returns**: Count of users notified, plus the id of the recorded alert.
+         * Legacy: use POST /api/v1/admin/geofence-alerts
+         * @description The old shape, from query parameters; supplying both or neither aim is a 400.
          */
         post: operations["send_geofence_notification_admin_notifications_geofence_post"];
         delete?: never;
@@ -4609,6 +4454,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/issues/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close, escalate, assign or reprioritise many issues in your area at once */
+        post: operations["act_on_many_issues_api_v1_admin_issues_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/auto-assign-open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Route open, unassigned issues in your area to workers, escalated first */
+        post: operations["auto_assign_open_issues_api_v1_admin_issues_auto_assign_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live issues in your area as CSV, newest first (at most 50,000 rows) */
+        get: operations["export_issues_api_v1_admin_issues_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues/{issue_id}/assign": {
         parameters: {
             query?: never;
@@ -4706,6 +4602,24 @@ export interface paths {
         post?: never;
         /** Hide the issue everywhere; the record stays for the audit trail */
         delete: operations["delete_issue_api_v1_admin_issues__issue_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/squad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's squad */
+        get: operations["get_squad_api_v1_admin_issues__issue_id__squad_get"];
+        put?: never;
+        /** Put a lead worker and assistants from your area on the issue; the lead takes it */
+        post: operations["create_squad_api_v1_admin_issues__issue_id__squad_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -5344,6 +5258,93 @@ export interface paths {
         head?: never;
         /** Edit the text, expiry or map pin; nobody is notified again */
         patch: operations["update_announcement_api_v1_admin_announcements__announcement_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/geofences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Zones in your area, newest first; state-level zones only for the super admin */
+        get: operations["list_geofences_api_v1_admin_geofences_get"];
+        put?: never;
+        /** Draw a zone in your area (the super admin may choose its place) */
+        post: operations["create_geofence_api_v1_admin_geofences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/geofences/{geofence_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a zone in your area; its broadcast history is kept */
+        delete: operations["delete_geofence_api_v1_admin_geofences__geofence_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename, move or resize a zone in your area */
+        patch: operations["update_geofence_api_v1_admin_geofences__geofence_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/geofences/{geofence_id}/workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workers in your area last seen inside the zone, nearest first, with fix age */
+        get: operations["list_workers_in_geofence_api_v1_admin_geofences__geofence_id__workers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/geofences/{geofence_id}/alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Broadcasts sent to a zone, newest first */
+        get: operations["list_geofence_alerts_api_v1_admin_geofences__geofence_id__alerts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/geofence-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notify citizens and workers inside a zone or a circle, within your area */
+        post: operations["send_geofence_alert_api_v1_admin_geofence_alerts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
 }
@@ -6046,6 +6047,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[AutoAssignOpenResponse] */
+        ApiResponse_AutoAssignOpenResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AutoAssignOpenResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[BookmarkStateResponse] */
         ApiResponse_BookmarkStateResponse_: {
             /**
@@ -6054,6 +6073,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["BookmarkStateResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[BulkIssueActionResponse] */
+        ApiResponse_BulkIssueActionResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["BulkIssueActionResponse"] | null;
             /**
              * Message
              * @default
@@ -6180,6 +6217,60 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["FlagResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[GeofenceAlertResponse] */
+        ApiResponse_GeofenceAlertResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["GeofenceAlertResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[GeofenceResponse] */
+        ApiResponse_GeofenceResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["GeofenceResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[GeofenceWorkersResponse] */
+        ApiResponse_GeofenceWorkersResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["GeofenceWorkersResponse"] | null;
             /**
              * Message
              * @default
@@ -6461,6 +6552,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[GeofenceAlertResponse]] */
+        ApiResponse_PageResponse_GeofenceAlertResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_GeofenceAlertResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[GeofenceResponse]] */
+        ApiResponse_PageResponse_GeofenceResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_GeofenceResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[IssueAdminResponse]] */
         ApiResponse_PageResponse_IssueAdminResponse__: {
             /**
@@ -6703,6 +6830,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["SlaRiskResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SquadResponse] */
+        ApiResponse_SquadResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SquadResponse"] | null;
             /**
              * Message
              * @default
@@ -7488,6 +7633,21 @@ export interface components {
             /** Aadhar Verified */
             aadhar_verified: boolean;
         };
+        /** AutoAssignOpenResponse */
+        AutoAssignOpenResponse: {
+            /** Assigned */
+            assigned: number;
+            /**
+             * Skipped
+             * @description Issues tried that no worker could take
+             */
+            skipped: number;
+            /**
+             * Total Open
+             * @description Open, unassigned issues in your area before the run
+             */
+            total_open: number;
+        };
         /** AvailabilityResponse */
         AvailabilityResponse: {
             /** Worker Id */
@@ -7643,30 +7803,33 @@ export interface components {
             user_bookmarked: boolean;
         };
         /**
-         * BulkIssueRequest
-         * @description Bulk operation request body.
+         * BulkIssueActionRequest
+         * @description One action on many issues; ``assign`` needs ``worker_id``, ``set_priority`` needs ``priority``.
          */
-        BulkIssueRequest: {
-            /**
-             * Issue Ids
-             * @description List of issue UUIDs
-             */
+        BulkIssueActionRequest: {
+            /** Issue Ids */
             issue_ids: string[];
             /**
              * Action
-             * @description Action: close | escalate | assign
+             * @enum {string}
              */
-            action: string;
-            /**
-             * Worker Id
-             * @description Required for 'assign' action
-             */
+            action: "close" | "escalate" | "assign" | "set_priority";
+            /** Worker Id */
             worker_id?: string | null;
+            priority?: components["schemas"]["IssuePriority"] | null;
+        };
+        /** BulkIssueActionResponse */
+        BulkIssueActionResponse: {
             /**
-             * Priority
-             * @description For 'set_priority' action: urgent/high/medium/low
+             * Processed
+             * @description Issues the action changed
              */
-            priority?: string | null;
+            processed: number;
+            /**
+             * Skipped
+             * @description Issues not found in your area, deleted, or already in that state
+             */
+            skipped: number;
         };
         /** BulkUnblockRequest */
         BulkUnblockRequest: {
@@ -7928,52 +8091,6 @@ export interface components {
             key: string;
             /** Count */
             count: number;
-        };
-        /**
-         * CreateGeofenceRequest
-         * @description Request body for ``POST /admin/geofences``.
-         *
-         *     FIX HIGH PRIORITY BUG #12 & MEDIUM PRIORITY BUG #4: Comprehensive geofence validation
-         *     - Validates coordinate ranges
-         *     - Enforces radius limits (0.1 km to 100 km)
-         *     - Prevents invalid/unsafe geofences
-         */
-        CreateGeofenceRequest: {
-            /**
-             * Name
-             * @description Zone name
-             */
-            name: string;
-            /**
-             * Latitude
-             * @description Latitude (-90 to 90)
-             */
-            latitude: number;
-            /**
-             * Longitude
-             * @description Longitude (-180 to 180)
-             */
-            longitude: number;
-            /**
-             * Radius Km
-             * @description Radius in km (0.1 to 50)
-             */
-            radius_km: number;
-            /**
-             * Ward Id
-             * @description Owning ward (super-admin only)
-             */
-            ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description Owning taluka (super-admin only)
-             */
-            taluka_id?: string | null;
-            /**
-             * District Id
-             * @description Owning district (super-admin only)
-             */
-            district_id?: string | null;
         };
         /** CustomIssueTypeResponse */
         CustomIssueTypeResponse: {
@@ -8389,82 +8506,201 @@ export interface components {
             state?: string | null;
         };
         /**
-         * GeofenceListResponse
-         * @description Paginated list of geofences.
-         *
-         *     Attributes:
-         *         items: List of geofences for the current page.
-         *         total: Total number of geofences.
-         *         page:  Current page number (1-indexed).
-         *         size:  Number of items per page.
+         * GeofenceAlertCreateRequest
+         * @description A broadcast to a saved zone (``geofence_id``) or to an ad-hoc circle, not both.
          */
-        GeofenceListResponse: {
-            /** Items */
-            items: components["schemas"]["GeofenceResponse"][];
-            /** Total */
-            total: number;
-            /** Page */
-            page: number;
-            /** Size */
-            size: number;
+        GeofenceAlertCreateRequest: {
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Geofence Id */
+            geofence_id?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Radius Km */
+            radius_km?: number | null;
+            /**
+             * Location Lat
+             * @description Map pin in the notification; the centre if unset
+             */
+            location_lat?: number | null;
+            /** Location Lng */
+            location_lng?: number | null;
+        };
+        /**
+         * GeofenceAlertResponse
+         * @description One broadcast. The push is queued in the same transaction and sent by the jobs process.
+         */
+        GeofenceAlertResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Geofence Id */
+            geofence_id?: string | null;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Radius Km */
+            radius_km: number;
+            /**
+             * Recipients Notified
+             * @description People a notification was queued for
+             */
+            recipients_notified: number;
+            /** Recipients Failed */
+            recipients_failed: number;
+            /** Sent By Id */
+            sent_by_id?: string | null;
+            /** Sent By Name */
+            sent_by_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
+         * GeofenceCreateRequest
+         * @description A new zone. Only the super admin chooses its place; anyone else gets their own area.
+         */
+        GeofenceCreateRequest: {
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Radius Km */
+            radius_km: number;
+            /**
+             * Ward Id
+             * @description Super admin only
+             */
+            ward_id?: string | null;
+            /**
+             * Taluka Id
+             * @description Super admin only
+             */
+            taluka_id?: string | null;
+            /**
+             * District Id
+             * @description Super admin only
+             */
+            district_id?: string | null;
         };
         /**
          * GeofenceResponse
-         * @description Response model for geofence endpoints.
+         * @description A zone. Ward, taluka and district all null means a state-level zone.
          */
         GeofenceResponse: {
             /**
              * Id
              * Format: uuid
-             * @description Geofence UUID
              */
             id: string;
-            /**
-             * Name
-             * @description Zone name
-             */
+            /** Name */
             name: string;
-            /**
-             * Latitude
-             * @description Latitude
-             */
+            /** Latitude */
             latitude: number;
-            /**
-             * Longitude
-             * @description Longitude
-             */
+            /** Longitude */
             longitude: number;
-            /**
-             * Radius Km
-             * @description Radius in kilometers
-             */
+            /** Radius Km */
             radius_km: number;
-            /**
-             * Created By Name
-             * @description Name of admin who created this geofence
-             */
+            /** Created By Name */
             created_by_name?: string | null;
             /**
              * Created At
              * Format: date-time
-             * @description Creation timestamp
              */
             created_at: string;
-            /**
-             * Ward Id
-             * @description Owning ward, if any
-             */
+            /** Ward Id */
             ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description Owning taluka, if any
-             */
+            /** Taluka Id */
             taluka_id?: string | null;
-            /**
-             * District Id
-             * @description Owning district, if any
-             */
+            /** District Id */
             district_id?: string | null;
+        };
+        /** GeofenceSummary */
+        GeofenceSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Radius Km */
+            radius_km: number;
+        };
+        /**
+         * GeofenceUpdateRequest
+         * @description Name, centre or radius; the place a zone belongs to is not editable.
+         */
+        GeofenceUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Radius Km */
+            radius_km?: number | null;
+        };
+        /**
+         * GeofenceWorkerResponse
+         * @description A worker whose last reported location is inside the zone.
+         */
+        GeofenceWorkerResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Is Online */
+            is_online: boolean;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /** Distance Km */
+            distance_km: number;
+            /** Location Updated At */
+            location_updated_at?: string | null;
+            /** Location Age Minutes */
+            location_age_minutes?: number | null;
+            /**
+             * Is Stale
+             * @description No location fix, or one older than stale_after_minutes
+             */
+            is_stale: boolean;
+        };
+        /** GeofenceWorkersResponse */
+        GeofenceWorkersResponse: {
+            geofence: components["schemas"]["GeofenceSummary"];
+            /** Total */
+            total: number;
+            /** Fresh */
+            fresh: number;
+            /** Stale After Minutes */
+            stale_after_minutes: number;
+            /** Workers */
+            workers: components["schemas"]["GeofenceWorkerResponse"][];
         };
         /**
          * GoogleLoginRequest
@@ -9631,6 +9867,28 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PageResponse[GeofenceAlertResponse] */
+        PageResponse_GeofenceAlertResponse_: {
+            /** Items */
+            items: components["schemas"]["GeofenceAlertResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[GeofenceResponse] */
+        PageResponse_GeofenceResponse_: {
+            /** Items */
+            items: components["schemas"]["GeofenceResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[IssueAdminResponse] */
         PageResponse_IssueAdminResponse_: {
             /** Items */
@@ -10129,6 +10387,61 @@ export interface components {
             explanation_generated_at?: string | null;
         };
         /**
+         * SquadCreateRequest
+         * @description Every member must be an active worker inside your area; the lead takes the issue.
+         */
+        SquadCreateRequest: {
+            /**
+             * Lead Worker Id
+             * Format: uuid
+             */
+            lead_worker_id: string;
+            /** Assistant Ids */
+            assistant_ids?: string[];
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * SquadMember
+         * @description Admin view: the phone is there so the admin can call the crew.
+         */
+        SquadMember: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** SquadResponse */
+        SquadResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            lead_worker?: components["schemas"]["SquadMember"] | null;
+            /** Assistants */
+            assistants: components["schemas"]["SquadMember"][];
+            /** Status */
+            status: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
          * SubAdminCreateRequest
          * @description The place that matches the role is required: a ward for a ward admin, a taluka for a
          *     taluka admin, a district for a district admin. The places above it are filled in.
@@ -10499,34 +10812,6 @@ export interface components {
         UnreadCountResponse: {
             /** Unread Count */
             unread_count: number;
-        };
-        /**
-         * UpdateGeofenceRequest
-         * @description Request body for ``PATCH /admin/geofences/{id}`` (all fields optional).
-         *
-         *     FIX HIGH PRIORITY BUG #12: Geofence validation with radius limits
-         */
-        UpdateGeofenceRequest: {
-            /**
-             * Name
-             * @description Zone name
-             */
-            name?: string | null;
-            /**
-             * Latitude
-             * @description Latitude (-90 to 90)
-             */
-            latitude?: number | null;
-            /**
-             * Longitude
-             * @description Longitude (-180 to 180)
-             */
-            longitude?: number | null;
-            /**
-             * Radius Km
-             * @description Radius in km (0.1 to 50)
-             */
-            radius_km?: number | null;
         };
         /**
          * UpdateProfileRequest
@@ -14389,7 +14674,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BulkIssueRequest"];
+                "application/json": components["schemas"]["BulkIssueActionRequest"];
             };
         };
         responses: {
@@ -14399,7 +14684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["BulkIssueActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14431,9 +14716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AutoAssignOpenResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14508,7 +14791,7 @@ export interface operations {
     export_issues_admin_issues_export_get: {
         parameters: {
             query?: {
-                status?: string | null;
+                status?: components["schemas"]["IssueStatus"] | null;
                 issue_type?: string | null;
                 ward?: string | null;
                 days?: number;
@@ -14524,9 +14807,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -15813,7 +16094,7 @@ export interface operations {
                 issue_id: string;
                 /** @description Lead worker UUID */
                 lead_worker_id: string;
-                /** @description Comma-separated assistant worker UUIDs */
+                /** @description Comma-separated worker UUIDs */
                 assistant_ids?: string;
                 /** @description Squad notes */
                 notes?: string | null;
@@ -15863,9 +16144,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SquadResponse"];
                 };
             };
             /** @description Validation Error */
@@ -15897,7 +16176,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["GeofenceListResponse"];
+                    "application/json": components["schemas"]["PageResponse_GeofenceResponse_"];
                 };
             };
             /** @description Validation Error */
@@ -15920,7 +16199,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateGeofenceRequest"];
+                "application/json": components["schemas"]["GeofenceCreateRequest"];
             };
         };
         responses: {
@@ -15984,7 +16263,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateGeofenceRequest"];
+                "application/json": components["schemas"]["GeofenceUpdateRequest"];
             };
         };
         responses: {
@@ -16149,21 +16428,13 @@ export interface operations {
     send_geofence_notification_admin_notifications_geofence_post: {
         parameters: {
             query: {
-                /** @description Notification title */
                 title: string;
-                /** @description Notification body */
                 body: string;
-                /** @description Broadcast to a saved zone. Supply this OR latitude/longitude/radius_km. */
                 geofence_id?: string | null;
-                /** @description Center latitude (ad-hoc circle) */
                 latitude?: number | null;
-                /** @description Center longitude (ad-hoc circle) */
                 longitude?: number | null;
-                /** @description Radius in km (max 50) */
                 radius_km?: number | null;
-                /** @description Clickable map location latitude (defaults to center) */
                 location_lat?: number | null;
-                /** @description Clickable map location longitude (defaults to center) */
                 location_lng?: number | null;
             };
             header?: never;
@@ -22387,6 +22658,164 @@ export interface operations {
             };
         };
     };
+    act_on_many_issues_api_v1_admin_issues_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkIssueActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BulkIssueActionResponse_"];
+                };
+            };
+            /** @description The worker is offline or not taking work */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the worker is outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such active worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing one of these issues right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No ids, more than 100, an unknown action or priority */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auto_assign_open_issues_api_v1_admin_issues_auto_assign_open_post: {
+        parameters: {
+            query?: {
+                /** @description Most issues to try in one call */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AutoAssignOpenResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_issues_api_v1_admin_issues_export_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["IssueStatus"] | null;
+                issue_type?: string | null;
+                ward?: string | null;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description X-Export-Truncated: true when there were more rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown status, or days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     assign_worker_api_v1_admin_issues__issue_id__assign_post: {
         parameters: {
             query?: never;
@@ -22776,6 +23205,126 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_squad_api_v1_admin_issues__issue_id__squad_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SquadResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue in your area, or no squad */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_squad_api_v1_admin_issues__issue_id__squad_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SquadCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SquadResponse_"];
+                };
+            };
+            /** @description The issue is resolved or closed, or the lead turned it down */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue in your area, or a member is not an active worker in it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue already has a squad, or is being changed right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker listed twice, or more than 10 assistants */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -25010,6 +25559,403 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_geofences_api_v1_admin_geofences_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_GeofenceResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_geofence_api_v1_admin_geofences_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeofenceCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_GeofenceResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward, taluka or district */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Overlaps a zone in your area */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_geofence_api_v1_admin_geofences__geofence_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                geofence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such zone in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_geofence_api_v1_admin_geofences__geofence_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                geofence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeofenceUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_GeofenceResponse_"];
+                };
+            };
+            /** @description No fields to change */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such zone in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The moved or resized zone overlaps another in your area */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_workers_in_geofence_api_v1_admin_geofences__geofence_id__workers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                geofence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_GeofenceWorkersResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such zone in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_geofence_alerts_api_v1_admin_geofences__geofence_id__alerts_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path: {
+                geofence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_GeofenceAlertResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such zone in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_geofence_alert_api_v1_admin_geofence_alerts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeofenceAlertCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_GeofenceAlertResponse_"];
+                };
+            };
+            /** @description The zone is larger than the broadcast limit */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or an admin with no area assigned */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such zone in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Neither a zone nor a full circle, or both */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

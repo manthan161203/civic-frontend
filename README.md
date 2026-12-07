@@ -67,6 +67,8 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #58 | `chore/api-types-admin-issue-operations` | `@civic/api-types` regenerated for backend #58 (`/api/v1/admin/issues/bulk`, `/auto-assign-open`, `/export`, `/{issue_id}/squad`); the console's bulk typedef points at `BulkIssueActionRequest` |
+| #57 | `chore/api-types-admin-geofences` | `@civic/api-types` regenerated for backend #57 (`/api/v1/admin/geofences`, `/admin/geofence-alerts`); the console's geofence typedefs point at `GeofenceCreateRequest`, `GeofenceUpdateRequest` and `PageResponse_GeofenceResponse_` |
 | #56 | `chore/api-types-admin-messages-announcements` | `@civic/api-types` regenerated for backend #54 (`/api/v1/admin/messages`, `/admin/announcements`); the console's message and announcement typedefs point at `AdminMessageSendRequest` and `AnnouncementCreateRequest` |
 | #55 | `feat/firebase-messaging` | Push works on iPhone: the app registers a real FCM token from React Native Firebase instead of `getDevicePushTokenAsync` (Apple's raw token, which FCM rejects) and keeps it fresh; Firebase project `civic-517005`, per-environment config files from `credentials/` or EAS file variables, iOS push entitlement and background mode; Expo Go and web keep working without Firebase |
 | #54 | `chore/api-types-admin-overrides` | `@civic/api-types` regenerated for backend #53 (`/api/v1/admin/overrides`; grants now take effect); the console's grant typedef points at `OverrideGrantRequest` |

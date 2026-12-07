@@ -50,12 +50,12 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').SubAdminCreateRequest} CreateSubAdminRequest
  * @typedef {import('@civic/api-types').SubAdminUpdateRequest} UpdateSubAdmin
  * @typedef {import('@civic/api-types').AnnouncementCreateRequest} AnnouncementCreateRequest
- * @typedef {import('@civic/api-types').CreateGeofenceRequest} CreateGeofenceRequest
- * @typedef {import('@civic/api-types').UpdateGeofenceRequest} UpdateGeofenceRequest
+ * @typedef {import('@civic/api-types').GeofenceCreateRequest} GeofenceCreateRequest
+ * @typedef {import('@civic/api-types').GeofenceUpdateRequest} GeofenceUpdateRequest
  * @typedef {import('@civic/api-types').GeofenceResponse} GeofenceResponse
- * @typedef {import('@civic/api-types').GeofenceListResponse} GeofenceListResponse
+ * @typedef {import('@civic/api-types').PageResponse_GeofenceResponse_} GeofenceListResponse
  * @typedef {import('@civic/api-types').AssignWorker} AssignWorker
- * @typedef {import('@civic/api-types').BulkIssueRequest} BulkIssueRequest
+ * @typedef {import('@civic/api-types').BulkIssueActionRequest} BulkIssueActionRequest
  * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
@@ -144,7 +144,7 @@ export const adminApi = {
 
   /**
    * @param {string[]} issue_ids
-   * @param {BulkIssueRequest['action']} action
+   * @param {BulkIssueActionRequest['action']} action
    * @param {{ worker_id?: string, priority?: string }} [payload]
    */
   bulkAction: (issue_ids, action, payload) =>
@@ -417,10 +417,10 @@ export const adminApi = {
    *  @returns {Promise<{ data: GeofenceListResponse }>} */
   getGeofences: (page = 1, size = 20) => wrap(get('/admin/geofences', { params: { page, size } })),
 
-  /** @param {CreateGeofenceRequest} data @returns {Promise<{ data: GeofenceResponse }>} */
+  /** @param {GeofenceCreateRequest} data @returns {Promise<{ data: GeofenceResponse }>} */
   createGeofence: (data) => wrap(post('/admin/geofences', data)),
 
-  /** @param {string} id @param {UpdateGeofenceRequest} data
+  /** @param {string} id @param {GeofenceUpdateRequest} data
    *  @returns {Promise<{ data: GeofenceResponse }>} */
   updateGeofence: (id, data) => wrap(patch(`/admin/geofences/${id}`, data)),
 
