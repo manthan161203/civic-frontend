@@ -12080,6 +12080,11 @@ export interface components {
              * @description Best first
              */
             suggestions: components["schemas"]["WorkerSuggestion"][];
+            /**
+             * Explanation
+             * @description With ?explain=true: the ranking in a few sentences, workers named #1, #2 by their place in the list; None when not asked for or AI is unavailable
+             */
+            explanation?: string | null;
         };
         /** WorkerTaskStats */
         WorkerTaskStats: {
@@ -23672,7 +23677,10 @@ export interface operations {
     };
     suggest_workers_api_v1_admin_issues__issue_id__worker_suggestions_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Add a written explanation of the ranking */
+                explain?: boolean;
+            };
             header?: never;
             path: {
                 issue_id: string;

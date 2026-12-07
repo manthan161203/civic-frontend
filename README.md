@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #66 | `chore/api-types-suggestion-explanation` | `@civic/api-types` regenerated for backend #69 (`?explain=true` and `explanation` on the worker suggestions) |
 | #65 | `chore/api-types-moderation-translation` | `@civic/api-types` regenerated for backend #66 (admin flags: `source`, nullable `reporter_id`) and #67 (`/api/v1/ai/issues/{issue_id}/translation`) |
 | #64 | `fix/sentry-tunnel-spans` | Sentry checked end to end, three fixes: admin reports go through the console's own `/monitoring` route because content blockers dropped requests to sentry.io; Sentry 11 skips `beforeSendTransaction` for streamed spans, so `beforeSendSpan` now cuts query strings from span names and URLs; both apps ask Sentry not to infer the sender's IP |
 | #63 | `chore/api-types-report-assist` | `@civic/api-types` regenerated for backend #64 (`POST /api/v1/ai/report-assist`: `ReportAssistResponse`, `ReportSuggestion`) |
