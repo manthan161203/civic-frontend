@@ -12,6 +12,9 @@
 // versions are needed. Turning it on stops Metro walking up for those nested
 // dependencies, and the bundle fails on things like `semver/functions/satisfies`
 // inside react-native-reanimated.
-const { getDefaultConfig } = require('expo/metro-config');
+//
+// getSentryExpoConfig is Expo's default config plus debug IDs, which tie each bundle to the
+// source map Sentry uses to show the original code in a stack trace.
+const { getSentryExpoConfig } = require('@sentry/react-native/metro');
 
-module.exports = getDefaultConfig(__dirname);
+module.exports = getSentryExpoConfig(__dirname);

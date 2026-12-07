@@ -188,6 +188,17 @@ module.exports = () => ({
       ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
       // Google Sign-In (src/features/auth/GoogleSignInButton.native.tsx). iOS returns to the app
       // through a URL scheme made from the iOS client ID, so the plugin is added only with one.
+      // Sentry: native crash reporting and, with SENTRY_AUTH_TOKEN in the build environment,
+      // source map and debug symbol upload. Without the token the build uploads nothing.
+      [
+        '@sentry/react-native/expo',
+        {
+          organization: process.env.SENTRY_ORG,
+          project: process.env.SENTRY_PROJECT || 'civic-mobile',
+          url: 'https://sentry.io/',
+          disableAutoUpload: !process.env.SENTRY_AUTH_TOKEN,
+        },
+      ],
       ...(GOOGLE_IOS_URL_SCHEME
         ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]]
         : []),

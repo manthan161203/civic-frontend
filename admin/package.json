@@ -21,6 +21,7 @@
     "@civic/api-types": "file:../packages/api-types",
     "@civic/domain": "^0.1.0",
     "@civic/ui-tokens": "^0.1.0",
+    "@sentry/nextjs": "^11.23.0",
     "@tanstack/react-query": "^5.95.2",
     "@vis.gl/react-google-maps": "^1.10.2",
     "axios": "^1.14.0",

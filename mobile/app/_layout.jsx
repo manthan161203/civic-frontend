@@ -18,7 +18,11 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import Toast from '../src/components/Toast';
 import { queryClient, wireQueryLifecycle } from '../src/lib/queryClient';
 import { logger } from '../src/utils/logger';
+import { initSentry, wrapRootComponent } from '../src/lib/sentry';
 import { Colors } from '../src/theme';
+
+// Error reporting first, so a failure anywhere below is reported (src/lib/sentry.ts).
+initSentry();
 
 SplashScreen.preventAutoHideAsync();
 
@@ -74,7 +78,7 @@ const errorStyles = StyleSheet.create({
   buttonText: { color: Colors.white, fontWeight: '600' },
 });
 
-export default function RootLayout() {
+function RootLayout() {
   const { isLoading, isAuthenticated, mustChangePassword, initSession } = useAuthStore();
   const router = useRouter();
   const segments = useSegments();
@@ -293,3 +297,5 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+export default wrapRootComponent(RootLayout);

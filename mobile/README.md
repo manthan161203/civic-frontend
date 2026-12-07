@@ -71,6 +71,14 @@ goes to `POST /api/v1/auth/google`.
 - Web: the site's address (`http://localhost:8081` locally) must be an authorised JavaScript
   origin of the web client.
 
+### Sentry
+
+`src/lib/sentry.ts` starts `@sentry/react-native` when `EXPO_PUBLIC_SENTRY_DSN` is set; every
+`logger.error` becomes a Sentry event. It sends no user, headers, bodies, query strings,
+screenshots or console output. In Expo Go only JavaScript errors are caught; native crashes need
+a development or store build. Readable stack traces need the source maps: set `SENTRY_AUTH_TOKEN`
+and `SENTRY_ORG` as EAS secrets and the build uploads them (without them it uploads nothing).
+
 ## Where things are
 
 ```

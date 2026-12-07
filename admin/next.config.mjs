@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { withSentryConfig } from '@sentry/nextjs/config';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -62,4 +63,18 @@ const nextConfig = {
   outputFileTracingRoot: join(__dirname, '..'),
 };
 
-export default nextConfig;
+/**
+ * Sentry's build step. Source maps are uploaded only with SENTRY_AUTH_TOKEN (a secret, set in
+ * the build environment, never in a file), so errors show the original code; without it the
+ * build is unchanged apart from Sentry's own wiring. Sentry's build telemetry is off.
+ */
+const hasSentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
+export default withSentryConfig(nextConfig, {
+  org: process.env.SENTRY_ORG,
+  project: process.env.SENTRY_PROJECT || 'civic-admin',
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: { disable: hasSentryUpload ? false : 'disable-upload' },
+});

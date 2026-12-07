@@ -1,0 +1,107 @@
+/**
+ * Error reporting to Sentry for the admin console, in the browser and in Next's server.
+ *
+ * Civic handles phone numbers, one-time codes, Aadhaar numbers and tokens, and the console shows
+ * citizens' details, so Sentry is told where an error happened and nothing more (the user's
+ * decision, 2026-12-07): no request bodies, cookies, query strings or user, only plain headers,
+ * no console output as breadcrumbs, and URL queries cut from every breadcrumb. No session replay.
+ *
+ * Off without NEXT_PUBLIC_SENTRY_DSN. Errors reach Sentry through the logger (src/lib/logger.js),
+ * so every `logger.error` call site reports without changing.
+ */
+
+import * as Sentry from '@sentry/nextjs';
+
+import { consoleSink, setSink } from './logger';
+
+const SENTRY_DSN = process.env.NEXT_PUBLIC_SENTRY_DSN || '';
+const TRACES_SAMPLE_RATE = 0.1;
+const KEPT_REQUEST_HEADERS = new Set(['user-agent', 'content-type', 'x-request-id']);
+const URL_KEYS = ['url', 'from', 'to'] as const;
+
+type LooseRecord = Record<string, unknown>;
+
+function withoutQuery(url: string): string {
+  return url.replace(/[?#].*$/, '');
+}
+
+function stripUrls(data: LooseRecord | undefined): void {
+  if (!data) return;
+  for (const key of URL_KEYS) {
+    if (typeof data[key] === 'string') data[key] = withoutQuery(data[key] as string);
+  }
+  delete data['http.query'];
+  delete data['http.fragment'];
+}
+
+export function scrubBreadcrumb(crumb: Sentry.Breadcrumb): Sentry.Breadcrumb | null {
+  // Console output can carry whatever was logged, including people's details.
+  if (crumb.category === 'console') return null;
+  stripUrls(crumb.data as LooseRecord | undefined);
+  return crumb;
+}
+
+export function scrubEvent<T extends Sentry.Event>(event: T): T {
+  const request = event.request;
+  if (request) {
+    delete request.data;
+    delete request.cookies;
+    delete request.query_string;
+    if (request.url) request.url = withoutQuery(request.url);
+    request.headers = Object.fromEntries(
+      Object.entries(request.headers ?? {}).filter(([name]) => KEPT_REQUEST_HEADERS.has(name.toLowerCase())),
+    );
+  }
+  delete event.user;
+  for (const crumb of event.breadcrumbs ?? []) stripUrls(crumb.data as LooseRecord | undefined);
+  for (const span of event.spans ?? []) stripUrls(span.data as LooseRecord | undefined);
+  return event;
+}
+
+/** Start Sentry in whichever runtime calls it (browser, Node or edge). */
+export function initSentry(): void {
+  if (!SENTRY_DSN) return;
+  Sentry.init({
+    dsn: SENTRY_DSN,
+    environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT || process.env.NODE_ENV,
+    tracesSampleRate: TRACES_SAMPLE_RATE,
+    // Sentry 11 collects all of these by default; every category is switched off.
+    dataCollection: {
+      userInfo: false,
+      cookies: false,
+      httpHeaders: { allow: [...KEPT_REQUEST_HEADERS] },
+      httpBodies: [],
+      urlQueryParams: false,
+      graphQL: { document: false, variables: false },
+      genAI: { inputs: false, outputs: false },
+    },
+    beforeBreadcrumb: scrubBreadcrumb,
+    beforeSend: scrubEvent,
+    beforeSendTransaction: scrubEvent,
+  });
+}
+
+/** Send `logger.error` records to Sentry and keep the rest as breadcrumbs; console as before. */
+export function forwardLogsToSentry(): void {
+  if (!SENTRY_DSN) return;
+  setSink((record) => {
+    consoleSink(record);
+    if (record.level === 'error') {
+      const error = new Error(record.error?.message ?? record.message);
+      if (record.error) {
+        error.name = record.error.name;
+        if (record.error.stack) error.stack = record.error.stack;
+      }
+      // Only the context and request id: `meta` can hold the details of whoever was on screen.
+      Sentry.captureException(error, {
+        tags: { context: record.context, request_id: record.requestId },
+      });
+    } else if (record.level !== 'debug') {
+      Sentry.addBreadcrumb({
+        category: record.context,
+        message: record.message,
+        level: record.level === 'warn' ? 'warning' : 'info',
+      });
+    }
+  });
+}

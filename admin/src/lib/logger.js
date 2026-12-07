@@ -67,7 +67,7 @@ const CONSOLE_METHOD = { debug: 'debug', info: 'info', warn: 'warn', error: 'err
  *
  * @param {LogRecord} record
  */
-function consoleSink(record) {
+export function consoleSink(record) {
   const method = CONSOLE_METHOD[record.level] ?? 'log';
   const prefix = `[${record.context}]`;
   // eslint-disable-next-line no-console
@@ -77,20 +77,8 @@ function consoleSink(record) {
 let sink = consoleSink;
 
 /**
- * Replace the destination. This is the whole Sentry integration:
- *
- *   import * as Sentry from '@sentry/nextjs';
- *   setSink((record) => {
- *     if (record.level === 'error') {
- *       Sentry.captureException(record.error ?? new Error(record.message), {
- *         tags: { context: record.context, request_id: record.requestId },
- *         extra: record.meta,
- *       });
- *     } else {
- *       Sentry.addBreadcrumb({ category: record.context, message: record.message,
- *                              level: record.level, data: record.meta });
- *     }
- *   });
+ * Replace the destination. src/lib/sentry.ts uses it to send errors to Sentry when
+ * NEXT_PUBLIC_SENTRY_DSN is set, and keeps writing to the console through `consoleSink`.
  *
  * @param {(record: LogRecord) => void} next
  */
