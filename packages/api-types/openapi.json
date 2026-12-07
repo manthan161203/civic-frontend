@@ -175,6 +175,136 @@
         "title": "AdminAnalyticsResponse",
         "type": "object"
       },
+      "AdminAnnouncementResponse": {
+        "properties": {
+          "author_id": {
+            "format": "uuid",
+            "title": "Author Id",
+            "type": "string"
+          },
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lat"
+          },
+          "location_lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lng"
+          },
+          "push_dispatched_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set once the push went out; an edit after it reaches no one again",
+            "title": "Push Dispatched At"
+          },
+          "scope": {
+            "title": "Scope",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "scope",
+          "created_at",
+          "updated_at",
+          "author_id"
+        ],
+        "title": "AdminAnnouncementResponse",
+        "type": "object"
+      },
       "AdminDashboardResponse": {
         "properties": {
           "avg_resolution_hours": {
@@ -293,6 +423,166 @@
           "anomalies"
         ],
         "title": "AdminInsightsResponse",
+        "type": "object"
+      },
+      "AdminMessageResponse": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_read": {
+            "title": "Is Read",
+            "type": "boolean"
+          },
+          "is_urgent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Urgent"
+          },
+          "message_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Type"
+          },
+          "preview": {
+            "description": "The first 100 characters of the body",
+            "title": "Preview",
+            "type": "string"
+          },
+          "receiver": {
+            "$ref": "#/components/schemas/MessagePerson"
+          },
+          "related_resource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RelatedResource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sender": {
+            "$ref": "#/components/schemas/MessagePerson"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sender",
+          "receiver",
+          "subject",
+          "body",
+          "preview",
+          "is_read",
+          "created_at"
+        ],
+        "title": "AdminMessageResponse",
+        "type": "object"
+      },
+      "AdminMessageSendRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "is_urgent": {
+            "default": "normal",
+            "enum": [
+              "normal",
+              "urgent",
+              "critical"
+            ],
+            "title": "Is Urgent",
+            "type": "string"
+          },
+          "message_type": {
+            "default": "general",
+            "enum": [
+              "general",
+              "issue",
+              "worker",
+              "incident",
+              "escalation"
+            ],
+            "title": "Message Type",
+            "type": "string"
+          },
+          "receiver_id": {
+            "description": "An active admin other than you",
+            "format": "uuid",
+            "title": "Receiver Id",
+            "type": "string"
+          },
+          "related_resource_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Resource Id"
+          },
+          "related_resource_type": {
+            "anyOf": [
+              {
+                "enum": [
+                  "issue",
+                  "worker",
+                  "incident"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related Resource Type"
+          },
+          "subject": {
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Subject",
+            "type": "string"
+          }
+        },
+        "required": [
+          "receiver_id",
+          "subject",
+          "body"
+        ],
+        "title": "AdminMessageSendRequest",
         "type": "object"
       },
       "AdminScopeResponse": {
@@ -674,6 +964,114 @@
         "title": "AiQualityFigures",
         "type": "object"
       },
+      "AnnouncementCreateRequest": {
+        "description": "The place matching the scope is required (none for state) and must lie in your area;\nthe places above it are filled in. Only the super admin posts state-wide.",
+        "properties": {
+          "body": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          },
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "location_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lat"
+          },
+          "location_lng": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lng"
+          },
+          "scope": {
+            "enum": [
+              "ward",
+              "taluka",
+              "district",
+              "state"
+            ],
+            "title": "Scope",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          }
+        },
+        "required": [
+          "title",
+          "body",
+          "scope"
+        ],
+        "title": "AnnouncementCreateRequest",
+        "type": "object"
+      },
       "AnnouncementResponse": {
         "properties": {
           "body": {
@@ -795,6 +1193,77 @@
           "updated_at"
         ],
         "title": "AnnouncementResponse",
+        "type": "object"
+      },
+      "AnnouncementUpdateRequest": {
+        "description": "Text, expiry and map pin only. Re-scoping is a delete and a new post; an explicit null\nclears the expiry or the pin. Editing never notifies anyone again.",
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "maxLength": 5000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "location_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lat"
+          },
+          "location_lng": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lng"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "AnnouncementUpdateRequest",
         "type": "object"
       },
       "ApiResponse_AadharSendOTPResponse_": {
@@ -929,6 +1398,50 @@
         "title": "ApiResponse[AdminAnalyticsResponse]",
         "type": "object"
       },
+      "ApiResponse_AdminAnnouncementResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminAnnouncementResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminAnnouncementResponse]",
+        "type": "object"
+      },
       "ApiResponse_AdminDashboardResponse_": {
         "properties": {
           "data": {
@@ -1015,6 +1528,50 @@
           }
         },
         "title": "ApiResponse[AdminInsightsResponse]",
+        "type": "object"
+      },
+      "ApiResponse_AdminMessageResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminMessageResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminMessageResponse]",
         "type": "object"
       },
       "ApiResponse_AdminScopeResponse_": {
@@ -1889,6 +2446,94 @@
           }
         },
         "title": "ApiResponse[OverrideResponse]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_AdminAnnouncementResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_AdminAnnouncementResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[AdminAnnouncementResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_AdminMessageResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_AdminMessageResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[AdminMessageResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__": {
@@ -2989,6 +3634,50 @@
           }
         },
         "title": "ApiResponse[Union[NearestWardResponse, NoneType]]",
+        "type": "object"
+      },
+      "ApiResponse_UnreadCountResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UnreadCountResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[UnreadCountResponse]",
         "type": "object"
       },
       "ApiResponse_UpvoteStateResponse_": {
@@ -5472,111 +6161,6 @@
           "count"
         ],
         "title": "CountByKey",
-        "type": "object"
-      },
-      "CreateAnnouncementRequest": {
-        "description": "Request body for creating an announcement.",
-        "properties": {
-          "body": {
-            "maxLength": 5000,
-            "minLength": 1,
-            "title": "Body",
-            "type": "string"
-          },
-          "district_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for scope=district",
-            "title": "District Id"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional expiry datetime (UTC)",
-            "title": "Expires At"
-          },
-          "location_lat": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Latitude of a location citizens can view on map",
-            "title": "Location Lat"
-          },
-          "location_lng": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Longitude of a location citizens can view on map",
-            "title": "Location Lng"
-          },
-          "scope": {
-            "description": "ward | taluka | district | state",
-            "title": "Scope",
-            "type": "string"
-          },
-          "taluka_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for scope=taluka",
-            "title": "Taluka Id"
-          },
-          "title": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Title",
-            "type": "string"
-          },
-          "ward_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for scope=ward",
-            "title": "Ward Id"
-          }
-        },
-        "required": [
-          "title",
-          "body",
-          "scope"
-        ],
-        "title": "CreateAnnouncementRequest",
         "type": "object"
       },
       "CreateGeofenceRequest": {
@@ -8818,6 +9402,42 @@
         "title": "LocationSuggestion",
         "type": "object"
       },
+      "MessagePerson": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "MessagePerson",
+        "type": "object"
+      },
       "MyDataExport": {
         "description": "Everything the platform holds about one user (the right of access).",
         "properties": {
@@ -9209,6 +9829,68 @@
           "created_at"
         ],
         "title": "OverrideResponse",
+        "type": "object"
+      },
+      "PageResponse_AdminAnnouncementResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminAnnouncementResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[AdminAnnouncementResponse]",
+        "type": "object"
+      },
+      "PageResponse_AdminMessageResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminMessageResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[AdminMessageResponse]",
         "type": "object"
       },
       "PageResponse_AdminWorkerLeaderboardEntryResponse_": {
@@ -9787,6 +10469,31 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "RelatedResource": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "title": "RelatedResource",
+        "type": "object"
+      },
       "ResetPasswordRequest": {
         "description": "Request body for ``POST /auth/reset-password``.\n\nVerifies the OTP sent to the phone and sets a new password.\nOn success, automatically logs in the user (returns tokens).\n\nAttributes:\n    phone: The phone number that received the reset OTP.\n    code: The 6-digit OTP code received via SMS.\n    new_password: The new password (minimum 8 characters).\n    confirm_password: Must match new_password.",
         "properties": {
@@ -9925,73 +10632,6 @@
           "earned_at"
         ],
         "title": "RewardTransactionResponse",
-        "type": "object"
-      },
-      "SendMessageRequest": {
-        "description": "Request to send a message between admins.",
-        "properties": {
-          "body": {
-            "maxLength": 5000,
-            "minLength": 1,
-            "title": "Body",
-            "type": "string"
-          },
-          "is_urgent": {
-            "default": "normal",
-            "description": "normal | urgent | critical",
-            "title": "Is Urgent",
-            "type": "string"
-          },
-          "message_type": {
-            "default": "general",
-            "description": "general | issue | worker | incident | escalation",
-            "title": "Message Type",
-            "type": "string"
-          },
-          "receiver_id": {
-            "description": "ID of receiving admin",
-            "format": "uuid",
-            "title": "Receiver Id",
-            "type": "string"
-          },
-          "related_resource_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "ID of related resource",
-            "title": "Related Resource Id"
-          },
-          "related_resource_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "issue | worker | incident",
-            "title": "Related Resource Type"
-          },
-          "subject": {
-            "maxLength": 255,
-            "minLength": 1,
-            "title": "Subject",
-            "type": "string"
-          }
-        },
-        "required": [
-          "receiver_id",
-          "subject",
-          "body"
-        ],
-        "title": "SendMessageRequest",
         "type": "object"
       },
       "SendOTPRequest": {
@@ -11182,74 +11822,17 @@
         "title": "TranscriptionResponse",
         "type": "object"
       },
-      "UpdateAnnouncementRequest": {
-        "description": "Request body for editing an announcement. All fields optional.\n\n``scope`` and its three target ids are deliberately absent. Re-scoping a\ndelivered announcement is not an edit — the citizens who received it are not\nthe citizens who would receive it now — so that is a delete plus a new post,\nwhich is also what keeps the push audit honest.",
+      "UnreadCountResponse": {
         "properties": {
-          "body": {
-            "anyOf": [
-              {
-                "maxLength": 5000,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Body"
-          },
-          "expires_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New expiry datetime (UTC)",
-            "title": "Expires At"
-          },
-          "location_lat": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Latitude citizens can view on map",
-            "title": "Location Lat"
-          },
-          "location_lng": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Longitude citizens can view on map",
-            "title": "Location Lng"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
+          "unread_count": {
+            "title": "Unread Count",
+            "type": "integer"
           }
         },
-        "title": "UpdateAnnouncementRequest",
+        "required": [
+          "unread_count"
+        ],
+        "title": "UnreadCountResponse",
         "type": "object"
       },
       "UpdateGeofenceRequest": {
@@ -13568,7 +14151,6 @@
     },
     "/admin/announcements": {
       "get": {
-        "description": "List announcements in the admin's scope. **Roles**: any admin.",
         "operationId": "list_announcements_admin_announcements_get",
         "parameters": [
           {
@@ -13611,7 +14193,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Announcements Admin Announcements Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13632,19 +14218,18 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Announcements",
+        "summary": "Legacy: use GET /api/v1/admin/announcements",
         "tags": [
           "Admin"
         ]
       },
       "post": {
-        "description": "Broadcast an announcement to citizens.\n\nScope rules:\n- ``ward``     → citizens in a specific ward\n- ``taluka``   → all citizens in a taluka\n- ``district`` → all citizens in a district\n- ``state``    → everyone (super-admin only)\n\nPush notifications are queued, not sent inline: the `jobs` service picks\nthe announcement up on its next cycle and fans out to matching citizens.\nSending here meant one commit and one blocking FCM call per recipient\ninside this handler, and a delivery failure was swallowed behind a 201.\n\n**Roles**: any admin.",
         "operationId": "create_announcement_admin_announcements_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateAnnouncementRequest"
+                "$ref": "#/components/schemas/AnnouncementCreateRequest"
               }
             }
           },
@@ -13654,7 +14239,11 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Create Announcement Admin Announcements Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13675,7 +14264,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Announcement",
+        "summary": "Legacy: use POST /api/v1/admin/announcements",
         "tags": [
           "Admin"
         ]
@@ -13683,7 +14272,6 @@
     },
     "/admin/announcements/{announcement_id}": {
       "delete": {
-        "description": "Delete an announcement. **Roles**: any admin (must be author or super-admin).",
         "operationId": "delete_announcement_admin_announcements__announcement_id__delete",
         "parameters": [
           {
@@ -13717,13 +14305,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Announcement",
+        "summary": "Legacy: use DELETE /api/v1/admin/announcements/{announcement_id}",
         "tags": [
           "Admin"
         ]
       },
       "patch": {
-        "description": "Edit an announcement's text, expiry or map pin.\n\nAuthorization matches ``DELETE``: author, or super-admin.\n\n**Editing never re-notifies.** ``push_dispatched_at`` is the latch the\n``jobs`` service reads to decide who still needs a push; clearing it here\nwould re-deliver the announcement to every matching citizen, so a typo fix\nwould buzz an entire district a second time. It is therefore left untouched,\nand returned in the response so the console can say plainly that the edit\nwill not reach anyone who already received the original.\n\nRe-scoping is not offered — see ``UpdateAnnouncementRequest``.\n\n**Roles**: any admin (must be author or super-admin).",
         "operationId": "update_announcement_admin_announcements__announcement_id__patch",
         "parameters": [
           {
@@ -13741,7 +14328,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateAnnouncementRequest"
+                "$ref": "#/components/schemas/AnnouncementUpdateRequest"
               }
             }
           },
@@ -13751,7 +14338,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Update Announcement Admin Announcements  Announcement Id  Patch",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13772,7 +14363,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Announcement",
+        "summary": "Legacy: use PATCH /api/v1/admin/announcements/{announcement_id}",
         "tags": [
           "Admin"
         ]
@@ -16099,13 +16690,12 @@
     },
     "/admin/messages": {
       "post": {
-        "description": "Send a message to another admin.\n\n**Roles**: any admin.",
         "operationId": "send_message_admin_messages_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SendMessageRequest"
+                "$ref": "#/components/schemas/AdminMessageSendRequest"
               }
             }
           },
@@ -16115,7 +16705,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Send Message Admin Messages Post",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16136,7 +16730,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Send Message",
+        "summary": "Legacy: use POST /api/v1/admin/messages",
         "tags": [
           "Admin"
         ]
@@ -16144,7 +16738,6 @@
     },
     "/admin/messages/inbox": {
       "get": {
-        "description": "Get inbox messages for current admin.\n\n**Roles**: any admin.",
         "operationId": "get_inbox_messages_admin_messages_inbox_get",
         "parameters": [
           {
@@ -16187,7 +16780,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Inbox Messages Admin Messages Inbox Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16208,7 +16805,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Inbox Messages",
+        "summary": "Legacy: use GET /api/v1/admin/messages/inbox",
         "tags": [
           "Admin"
         ]
@@ -16216,7 +16813,6 @@
     },
     "/admin/messages/sent": {
       "get": {
-        "description": "Get sent messages for current admin.\n\n**Roles**: any admin.",
         "operationId": "get_sent_messages_admin_messages_sent_get",
         "parameters": [
           {
@@ -16247,7 +16843,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Sent Messages Admin Messages Sent Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16268,7 +16868,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Sent Messages",
+        "summary": "Legacy: use GET /api/v1/admin/messages/sent",
         "tags": [
           "Admin"
         ]
@@ -16276,13 +16876,16 @@
     },
     "/admin/messages/unread/count": {
       "get": {
-        "description": "Get unread message count.\n\n**Roles**: any admin.",
         "operationId": "get_unread_count_admin_messages_unread_count_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Unread Count Admin Messages Unread Count Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16293,7 +16896,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Unread Count",
+        "summary": "Legacy: use GET /api/v1/admin/messages/unread-count",
         "tags": [
           "Admin"
         ]
@@ -16301,7 +16904,6 @@
     },
     "/admin/messages/{message_id}": {
       "get": {
-        "description": "Get full message details.\n\n**Roles**: any admin.",
         "operationId": "get_message_admin_messages__message_id__get",
         "parameters": [
           {
@@ -16319,7 +16921,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Get Message Admin Messages  Message Id  Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16340,7 +16946,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Message",
+        "summary": "Legacy: use GET /api/v1/admin/messages/{message_id}",
         "tags": [
           "Admin"
         ]
@@ -18243,6 +18849,253 @@
         ]
       }
     },
+    "/api/v1/admin/announcements": {
+      "get": {
+        "operationId": "list_announcements_api_v1_admin_announcements_get",
+        "parameters": [
+          {
+            "description": "Leave out expired ones",
+            "in": "query",
+            "name": "active_only",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Leave out expired ones",
+              "title": "Active Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AdminAnnouncementResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "State-wide announcements and those for your area, newest first",
+        "tags": [
+          "Admin: announcements"
+        ]
+      },
+      "post": {
+        "operationId": "create_announcement_api_v1_admin_announcements_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminAnnouncementResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The place is outside your area, or state-wide and not super admin"
+          },
+          "404": {
+            "description": "No such ward, taluka or district"
+          },
+          "422": {
+            "description": "The place matching the scope is missing"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Post an announcement to a place in your area; citizens there get a push",
+        "tags": [
+          "Admin: announcements"
+        ]
+      }
+    },
+    "/api/v1/admin/announcements/{announcement_id}": {
+      "delete": {
+        "operationId": "delete_announcement_api_v1_admin_announcements__announcement_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "announcement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Announcement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or not the author (the super admin may)"
+          },
+          "404": {
+            "description": "No such announcement"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete an announcement",
+        "tags": [
+          "Admin: announcements"
+        ]
+      },
+      "patch": {
+        "operationId": "update_announcement_api_v1_admin_announcements__announcement_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "announcement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Announcement Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnnouncementUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminAnnouncementResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "No fields to change"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or not the author (the super admin may)"
+          },
+          "404": {
+            "description": "No such announcement"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit the text, expiry or map pin; nobody is notified again",
+        "tags": [
+          "Admin: announcements"
+        ]
+      }
+    },
     "/api/v1/admin/citizens": {
       "get": {
         "operationId": "list_citizens_api_v1_admin_citizens_get",
@@ -19751,6 +20604,295 @@
         "summary": "Your district, taluka and ward, by id and name",
         "tags": [
           "Admin: scope"
+        ]
+      }
+    },
+    "/api/v1/admin/messages": {
+      "post": {
+        "operationId": "send_message_api_v1_admin_messages_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminMessageSendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminMessageResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such active admin"
+          },
+          "422": {
+            "description": "Yourself, or a type, urgency or resource outside the listed values"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send a message to another admin",
+        "tags": [
+          "Admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/inbox": {
+      "get": {
+        "operationId": "list_inbox_api_v1_admin_messages_inbox_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unread_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unread Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AdminMessageResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Messages you received, newest first",
+        "tags": [
+          "Admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/sent": {
+      "get": {
+        "operationId": "list_sent_api_v1_admin_messages_sent_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AdminMessageResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Messages you sent, newest first",
+        "tags": [
+          "Admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/unread-count": {
+      "get": {
+        "operationId": "count_unread_api_v1_admin_messages_unread_count_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UnreadCountResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "How many received messages are unread",
+        "tags": [
+          "Admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/{message_id}": {
+      "get": {
+        "operationId": "read_message_api_v1_admin_messages__message_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "message_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Message Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminMessageResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such message of yours"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A message you sent or received; opening a received one marks it read",
+        "tags": [
+          "Admin: messages"
         ]
       }
     },

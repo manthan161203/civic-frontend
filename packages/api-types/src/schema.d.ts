@@ -2049,12 +2049,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Send Message
-         * @description Send a message to another admin.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/messages */
         post: operations["send_message_admin_messages_post"];
         delete?: never;
         options?: never;
@@ -2069,12 +2064,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Inbox Messages
-         * @description Get inbox messages for current admin.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/messages/inbox */
         get: operations["get_inbox_messages_admin_messages_inbox_get"];
         put?: never;
         post?: never;
@@ -2091,12 +2081,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Unread Count
-         * @description Get unread message count.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/messages/unread-count */
         get: operations["get_unread_count_admin_messages_unread_count_get"];
         put?: never;
         post?: never;
@@ -2113,12 +2098,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Sent Messages
-         * @description Get sent messages for current admin.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/messages/sent */
         get: operations["get_sent_messages_admin_messages_sent_get"];
         put?: never;
         post?: never;
@@ -2135,12 +2115,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Message
-         * @description Get full message details.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/messages/{message_id} */
         get: operations["get_message_admin_messages__message_id__get"];
         put?: never;
         post?: never;
@@ -2157,29 +2132,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Announcements
-         * @description List announcements in the admin's scope. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/announcements */
         get: operations["list_announcements_admin_announcements_get"];
         put?: never;
-        /**
-         * Create Announcement
-         * @description Broadcast an announcement to citizens.
-         *
-         *     Scope rules:
-         *     - ``ward``     → citizens in a specific ward
-         *     - ``taluka``   → all citizens in a taluka
-         *     - ``district`` → all citizens in a district
-         *     - ``state``    → everyone (super-admin only)
-         *
-         *     Push notifications are queued, not sent inline: the `jobs` service picks
-         *     the announcement up on its next cycle and fans out to matching citizens.
-         *     Sending here meant one commit and one blocking FCM call per recipient
-         *     inside this handler, and a delivery failure was swallowed behind a 201.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/announcements */
         post: operations["create_announcement_admin_announcements_post"];
         delete?: never;
         options?: never;
@@ -2197,30 +2153,11 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Announcement
-         * @description Delete an announcement. **Roles**: any admin (must be author or super-admin).
-         */
+        /** Legacy: use DELETE /api/v1/admin/announcements/{announcement_id} */
         delete: operations["delete_announcement_admin_announcements__announcement_id__delete"];
         options?: never;
         head?: never;
-        /**
-         * Update Announcement
-         * @description Edit an announcement's text, expiry or map pin.
-         *
-         *     Authorization matches ``DELETE``: author, or super-admin.
-         *
-         *     **Editing never re-notifies.** ``push_dispatched_at`` is the latch the
-         *     ``jobs`` service reads to decide who still needs a push; clearing it here
-         *     would re-deliver the announcement to every matching citizen, so a typo fix
-         *     would buzz an entire district a second time. It is therefore left untouched,
-         *     and returned in the response so the console can say plainly that the edit
-         *     will not reach anyone who already received the original.
-         *
-         *     Re-scoping is not offered — see ``UpdateAnnouncementRequest``.
-         *
-         *     **Roles**: any admin (must be author or super-admin).
-         */
+        /** Legacy: use PATCH /api/v1/admin/announcements/{announcement_id} */
         patch: operations["update_announcement_admin_announcements__announcement_id__patch"];
         trace?: never;
     };
@@ -5288,6 +5225,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a message to another admin */
+        post: operations["send_message_api_v1_admin_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/messages/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages you received, newest first */
+        get: operations["list_inbox_api_v1_admin_messages_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/messages/sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Messages you sent, newest first */
+        get: operations["list_sent_api_v1_admin_messages_sent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/messages/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many received messages are unread */
+        get: operations["count_unread_api_v1_admin_messages_unread_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A message you sent or received; opening a received one marks it read */
+        get: operations["read_message_api_v1_admin_messages__message_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** State-wide announcements and those for your area, newest first */
+        get: operations["list_announcements_api_v1_admin_announcements_get"];
+        put?: never;
+        /** Post an announcement to a place in your area; citizens there get a push */
+        post: operations["create_announcement_api_v1_admin_announcements_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/announcements/{announcement_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an announcement */
+        delete: operations["delete_announcement_api_v1_admin_announcements__announcement_id__delete"];
+        options?: never;
+        head?: never;
+        /** Edit the text, expiry or map pin; nobody is notified again */
+        patch: operations["update_announcement_api_v1_admin_announcements__announcement_id__patch"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5410,6 +5468,52 @@ export interface components {
             /** Top Wards */
             top_wards: components["schemas"]["CountByKey"][];
         };
+        /** AdminAnnouncementResponse */
+        AdminAnnouncementResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /** Scope */
+            scope: string;
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Push Dispatched At
+             * @description Set once the push went out; an edit after it reaches no one again
+             */
+            push_dispatched_at?: string | null;
+            /**
+             * Author Id
+             * Format: uuid
+             */
+            author_id: string;
+            /** Location Lat */
+            location_lat?: number | null;
+            /** Location Lng */
+            location_lng?: number | null;
+        };
         /** AdminDashboardResponse */
         AdminDashboardResponse: {
             /** Total Open */
@@ -5461,6 +5565,66 @@ export interface components {
             narrative?: string | null;
             /** Narrative Generated At */
             narrative_generated_at?: string | null;
+        };
+        /** AdminMessageResponse */
+        AdminMessageResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            sender: components["schemas"]["MessagePerson"];
+            receiver: components["schemas"]["MessagePerson"];
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /**
+             * Preview
+             * @description The first 100 characters of the body
+             */
+            preview: string;
+            /** Message Type */
+            message_type?: string | null;
+            /** Is Urgent */
+            is_urgent?: string | null;
+            /** Is Read */
+            is_read: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            related_resource?: components["schemas"]["RelatedResource"] | null;
+        };
+        /** AdminMessageSendRequest */
+        AdminMessageSendRequest: {
+            /**
+             * Receiver Id
+             * Format: uuid
+             * @description An active admin other than you
+             */
+            receiver_id: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /**
+             * Message Type
+             * @default general
+             * @enum {string}
+             */
+            message_type: "general" | "issue" | "worker" | "incident" | "escalation";
+            /**
+             * Is Urgent
+             * @default normal
+             * @enum {string}
+             */
+            is_urgent: "normal" | "urgent" | "critical";
+            /** Related Resource Type */
+            related_resource_type?: ("issue" | "worker" | "incident") | null;
+            /** Related Resource Id */
+            related_resource_id?: string | null;
         };
         /**
          * AdminScopeResponse
@@ -5616,6 +5780,34 @@ export interface components {
             /** Low Confidence Threshold */
             low_confidence_threshold: number;
         };
+        /**
+         * AnnouncementCreateRequest
+         * @description The place matching the scope is required (none for state) and must lie in your area;
+         *     the places above it are filled in. Only the super admin posts state-wide.
+         */
+        AnnouncementCreateRequest: {
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "ward" | "taluka" | "district" | "state";
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Location Lat */
+            location_lat?: number | null;
+            /** Location Lng */
+            location_lng?: number | null;
+        };
         /** AnnouncementResponse */
         AnnouncementResponse: {
             /**
@@ -5656,6 +5848,23 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /**
+         * AnnouncementUpdateRequest
+         * @description Text, expiry and map pin only. Re-scoping is a delete and a new post; an explicit null
+         *     clears the expiry or the pin. Editing never notifies anyone again.
+         */
+        AnnouncementUpdateRequest: {
+            /** Title */
+            title?: string | null;
+            /** Body */
+            body?: string | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /** Location Lat */
+            location_lat?: number | null;
+            /** Location Lng */
+            location_lng?: number | null;
         };
         /** ApiResponse[AadharSendOTPResponse] */
         ApiResponse_AadharSendOTPResponse_: {
@@ -5711,6 +5920,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[AdminAnnouncementResponse] */
+        ApiResponse_AdminAnnouncementResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminAnnouncementResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[AdminDashboardResponse] */
         ApiResponse_AdminDashboardResponse_: {
             /**
@@ -5737,6 +5964,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AdminInsightsResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminMessageResponse] */
+        ApiResponse_AdminMessageResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminMessageResponse"] | null;
             /**
              * Message
              * @default
@@ -6098,6 +6343,42 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["OverrideResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[AdminAnnouncementResponse]] */
+        ApiResponse_PageResponse_AdminAnnouncementResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_AdminAnnouncementResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[AdminMessageResponse]] */
+        ApiResponse_PageResponse_AdminMessageResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_AdminMessageResponse_"] | null;
             /**
              * Message
              * @default
@@ -6548,6 +6829,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["NearestWardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[UnreadCountResponse] */
+        ApiResponse_UnreadCountResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["UnreadCountResponse"] | null;
             /**
              * Message
              * @default
@@ -7629,51 +7928,6 @@ export interface components {
             key: string;
             /** Count */
             count: number;
-        };
-        /**
-         * CreateAnnouncementRequest
-         * @description Request body for creating an announcement.
-         */
-        CreateAnnouncementRequest: {
-            /** Title */
-            title: string;
-            /** Body */
-            body: string;
-            /**
-             * Scope
-             * @description ward | taluka | district | state
-             */
-            scope: string;
-            /**
-             * Ward Id
-             * @description Required for scope=ward
-             */
-            ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description Required for scope=taluka
-             */
-            taluka_id?: string | null;
-            /**
-             * District Id
-             * @description Required for scope=district
-             */
-            district_id?: string | null;
-            /**
-             * Expires At
-             * @description Optional expiry datetime (UTC)
-             */
-            expires_at?: string | null;
-            /**
-             * Location Lat
-             * @description Latitude of a location citizens can view on map
-             */
-            location_lat?: number | null;
-            /**
-             * Location Lng
-             * @description Longitude of a location citizens can view on map
-             */
-            location_lng?: number | null;
         };
         /**
          * CreateGeofenceRequest
@@ -9116,6 +9370,18 @@ export interface components {
             /** Ward Number */
             ward_number?: number | null;
         };
+        /** MessagePerson */
+        MessagePerson: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role?: string | null;
+        };
         /**
          * MyDataExport
          * @description Everything the platform holds about one user (the right of access).
@@ -9298,6 +9564,28 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** PageResponse[AdminAnnouncementResponse] */
+        PageResponse_AdminAnnouncementResponse_: {
+            /** Items */
+            items: components["schemas"]["AdminAnnouncementResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[AdminMessageResponse] */
+        PageResponse_AdminMessageResponse_: {
+            /** Items */
+            items: components["schemas"]["AdminMessageResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
         };
         /** PageResponse[AdminWorkerLeaderboardEntryResponse] */
         PageResponse_AdminWorkerLeaderboardEntryResponse_: {
@@ -9565,6 +9853,13 @@ export interface components {
              */
             confirm_password: string;
         };
+        /** RelatedResource */
+        RelatedResource: {
+            /** Type */
+            type: string;
+            /** Id */
+            id?: string | null;
+        };
         /**
          * ResetPasswordRequest
          * @description Request body for ``POST /auth/reset-password``.
@@ -9646,44 +9941,6 @@ export interface components {
              * Format: date-time
              */
             earned_at: string;
-        };
-        /**
-         * SendMessageRequest
-         * @description Request to send a message between admins.
-         */
-        SendMessageRequest: {
-            /**
-             * Receiver Id
-             * Format: uuid
-             * @description ID of receiving admin
-             */
-            receiver_id: string;
-            /** Subject */
-            subject: string;
-            /** Body */
-            body: string;
-            /**
-             * Message Type
-             * @description general | issue | worker | incident | escalation
-             * @default general
-             */
-            message_type: string;
-            /**
-             * Is Urgent
-             * @description normal | urgent | critical
-             * @default normal
-             */
-            is_urgent: string;
-            /**
-             * Related Resource Type
-             * @description issue | worker | incident
-             */
-            related_resource_type?: string | null;
-            /**
-             * Related Resource Id
-             * @description ID of related resource
-             */
-            related_resource_id?: string | null;
         };
         /**
          * SendOTPRequest
@@ -10238,35 +10495,10 @@ export interface components {
             /** @description The language the audio was transcribed as */
             language: components["schemas"]["Language"];
         };
-        /**
-         * UpdateAnnouncementRequest
-         * @description Request body for editing an announcement. All fields optional.
-         *
-         *     ``scope`` and its three target ids are deliberately absent. Re-scoping a
-         *     delivered announcement is not an edit — the citizens who received it are not
-         *     the citizens who would receive it now — so that is a delete plus a new post,
-         *     which is also what keeps the push audit honest.
-         */
-        UpdateAnnouncementRequest: {
-            /** Title */
-            title?: string | null;
-            /** Body */
-            body?: string | null;
-            /**
-             * Expires At
-             * @description New expiry datetime (UTC)
-             */
-            expires_at?: string | null;
-            /**
-             * Location Lat
-             * @description Latitude citizens can view on map
-             */
-            location_lat?: number | null;
-            /**
-             * Location Lng
-             * @description Longitude citizens can view on map
-             */
-            location_lng?: number | null;
+        /** UnreadCountResponse */
+        UnreadCountResponse: {
+            /** Unread Count */
+            unread_count: number;
         };
         /**
          * UpdateGeofenceRequest
@@ -15124,7 +15356,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SendMessageRequest"];
+                "application/json": components["schemas"]["AdminMessageSendRequest"];
             };
         };
         responses: {
@@ -15134,7 +15366,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15168,7 +15402,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15197,7 +15433,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -15220,7 +15458,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15251,7 +15491,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15285,7 +15527,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15308,7 +15552,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateAnnouncementRequest"];
+                "application/json": components["schemas"]["AnnouncementCreateRequest"];
             };
         };
         responses: {
@@ -15318,7 +15562,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15372,7 +15618,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateAnnouncementRequest"];
+                "application/json": components["schemas"]["AnnouncementUpdateRequest"];
             };
         };
         responses: {
@@ -15382,7 +15628,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -24299,6 +24547,456 @@ export interface operations {
             };
             /** @description Not the super admin */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_message_api_v1_admin_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminMessageSendRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminMessageResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such active admin */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Yourself, or a type, urgency or resource outside the listed values */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_inbox_api_v1_admin_messages_inbox_get: {
+        parameters: {
+            query?: {
+                unread_only?: boolean;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AdminMessageResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sent_api_v1_admin_messages_sent_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AdminMessageResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    count_unread_api_v1_admin_messages_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UnreadCountResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    read_message_api_v1_admin_messages__message_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminMessageResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such message of yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_announcements_api_v1_admin_announcements_get: {
+        parameters: {
+            query?: {
+                /** @description Leave out expired ones */
+                active_only?: boolean;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AdminAnnouncementResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_announcement_api_v1_admin_announcements_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminAnnouncementResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The place is outside your area, or state-wide and not super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward, taluka or district */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The place matching the scope is missing */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_announcement_api_v1_admin_announcements__announcement_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or not the author (the super admin may) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such announcement */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_announcement_api_v1_admin_announcements__announcement_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                announcement_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnnouncementUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminAnnouncementResponse_"];
+                };
+            };
+            /** @description No fields to change */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or not the author (the super admin may) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such announcement */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
