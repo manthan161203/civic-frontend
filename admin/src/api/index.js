@@ -55,7 +55,7 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').GeofenceResponse} GeofenceResponse
  * @typedef {import('@civic/api-types').PageResponse_GeofenceResponse_} GeofenceListResponse
  * @typedef {import('@civic/api-types').AssignWorker} AssignWorker
- * @typedef {import('@civic/api-types').BulkIssueRequest} BulkIssueRequest
+ * @typedef {import('@civic/api-types').BulkIssueActionRequest} BulkIssueActionRequest
  * @typedef {import('@civic/api-types').AdminMessageSendRequest} AdminMessageSendRequest
  * @typedef {import('@civic/api-types').OverrideGrantRequest} GrantOverrideRequest
  * @typedef {import('@civic/api-types').ComplaintResolve} ComplaintResolve
@@ -144,7 +144,7 @@ export const adminApi = {
 
   /**
    * @param {string[]} issue_ids
-   * @param {BulkIssueRequest['action']} action
+   * @param {BulkIssueActionRequest['action']} action
    * @param {{ worker_id?: string, priority?: string }} [payload]
    */
   bulkAction: (issue_ids, action, payload) =>

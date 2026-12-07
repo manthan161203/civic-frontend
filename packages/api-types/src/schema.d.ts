@@ -1569,21 +1569,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Bulk Issue Action
-         * @description Perform bulk actions on multiple issues.
-         *
-         *     Actions:
-         *     - ``close``        — set status to ``closed``
-         *     - ``escalate``     — set ``is_escalated=true``
-         *     - ``assign``       — assign all to a specific worker (requires ``worker_id``)
-         *     - ``set_priority`` — update priority (requires ``priority``)
-         *
-         *     **Roles**: any admin (scoped to their area).
-         *
-         *     Returns:
-         *         ``{"processed": int, "skipped": int}``
-         */
+        /** Legacy: use POST /api/v1/admin/issues/bulk */
         post: operations["bulk_issue_action_admin_issues_bulk_post"];
         delete?: never;
         options?: never;
@@ -1600,18 +1586,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Auto Assign Open Issues
-         * @description Trigger geo-routing auto-assignment for all unassigned open issues in the admin's scope.
-         *
-         *     Useful after workers come online, or after a batch import of issues.
-         *     Processes up to ``limit`` issues per call (default 50) to avoid timeouts.
-         *
-         *     Returns:
-         *         ``{"assigned": int, "skipped": int, "total_open": int}``
-         *
-         *     **Roles**: any admin (scoped to their area).
-         */
+        /** Legacy: use POST /api/v1/admin/issues/auto-assign-open */
         post: operations["auto_assign_open_issues_admin_issues_auto_assign_open_post"];
         delete?: never;
         options?: never;
@@ -1660,10 +1635,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Export Issues
-         * @description Export issues as a downloadable CSV file (admin-scoped). **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/issues/export */
         get: operations["export_issues_admin_issues_export_get"];
         put?: never;
         post?: never;
@@ -2288,13 +2260,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Create Squad
-         * @description Create a multi-worker squad for a large issue.
-         *
-         *     Assigns a lead worker and optional assistants to collaboratively resolve
-         *     complex issues like fallen trees or major pipe bursts.
-         *
-         *     **Roles**: any admin.
+         * Legacy: use POST /api/v1/admin/issues/{issue_id}/squad
+         * @description The old shape: member ids, not people; a malformed assistant id is a 400.
          */
         post: operations["create_squad_admin_squads_post"];
         delete?: never;
@@ -2310,10 +2277,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Squad
-         * @description Get squad details for an issue. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/issues/{issue_id}/squad */
         get: operations["get_squad_admin_squads__issue_id__get"];
         put?: never;
         post?: never;
@@ -4490,6 +4454,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/issues/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close, escalate, assign or reprioritise many issues in your area at once */
+        post: operations["act_on_many_issues_api_v1_admin_issues_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/auto-assign-open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Route open, unassigned issues in your area to workers, escalated first */
+        post: operations["auto_assign_open_issues_api_v1_admin_issues_auto_assign_open_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live issues in your area as CSV, newest first (at most 50,000 rows) */
+        get: operations["export_issues_api_v1_admin_issues_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues/{issue_id}/assign": {
         parameters: {
             query?: never;
@@ -4587,6 +4602,24 @@ export interface paths {
         post?: never;
         /** Hide the issue everywhere; the record stays for the audit trail */
         delete: operations["delete_issue_api_v1_admin_issues__issue_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/squad": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's squad */
+        get: operations["get_squad_api_v1_admin_issues__issue_id__squad_get"];
+        put?: never;
+        /** Put a lead worker and assistants from your area on the issue; the lead takes it */
+        post: operations["create_squad_api_v1_admin_issues__issue_id__squad_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6014,6 +6047,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[AutoAssignOpenResponse] */
+        ApiResponse_AutoAssignOpenResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AutoAssignOpenResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[BookmarkStateResponse] */
         ApiResponse_BookmarkStateResponse_: {
             /**
@@ -6022,6 +6073,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["BookmarkStateResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[BulkIssueActionResponse] */
+        ApiResponse_BulkIssueActionResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["BulkIssueActionResponse"] | null;
             /**
              * Message
              * @default
@@ -6761,6 +6830,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["SlaRiskResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SquadResponse] */
+        ApiResponse_SquadResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SquadResponse"] | null;
             /**
              * Message
              * @default
@@ -7546,6 +7633,21 @@ export interface components {
             /** Aadhar Verified */
             aadhar_verified: boolean;
         };
+        /** AutoAssignOpenResponse */
+        AutoAssignOpenResponse: {
+            /** Assigned */
+            assigned: number;
+            /**
+             * Skipped
+             * @description Issues tried that no worker could take
+             */
+            skipped: number;
+            /**
+             * Total Open
+             * @description Open, unassigned issues in your area before the run
+             */
+            total_open: number;
+        };
         /** AvailabilityResponse */
         AvailabilityResponse: {
             /** Worker Id */
@@ -7701,30 +7803,33 @@ export interface components {
             user_bookmarked: boolean;
         };
         /**
-         * BulkIssueRequest
-         * @description Bulk operation request body.
+         * BulkIssueActionRequest
+         * @description One action on many issues; ``assign`` needs ``worker_id``, ``set_priority`` needs ``priority``.
          */
-        BulkIssueRequest: {
-            /**
-             * Issue Ids
-             * @description List of issue UUIDs
-             */
+        BulkIssueActionRequest: {
+            /** Issue Ids */
             issue_ids: string[];
             /**
              * Action
-             * @description Action: close | escalate | assign
+             * @enum {string}
              */
-            action: string;
-            /**
-             * Worker Id
-             * @description Required for 'assign' action
-             */
+            action: "close" | "escalate" | "assign" | "set_priority";
+            /** Worker Id */
             worker_id?: string | null;
+            priority?: components["schemas"]["IssuePriority"] | null;
+        };
+        /** BulkIssueActionResponse */
+        BulkIssueActionResponse: {
             /**
-             * Priority
-             * @description For 'set_priority' action: urgent/high/medium/low
+             * Processed
+             * @description Issues the action changed
              */
-            priority?: string | null;
+            processed: number;
+            /**
+             * Skipped
+             * @description Issues not found in your area, deleted, or already in that state
+             */
+            skipped: number;
         };
         /** BulkUnblockRequest */
         BulkUnblockRequest: {
@@ -10280,6 +10385,61 @@ export interface components {
             explanation?: string | null;
             /** Explanation Generated At */
             explanation_generated_at?: string | null;
+        };
+        /**
+         * SquadCreateRequest
+         * @description Every member must be an active worker inside your area; the lead takes the issue.
+         */
+        SquadCreateRequest: {
+            /**
+             * Lead Worker Id
+             * Format: uuid
+             */
+            lead_worker_id: string;
+            /** Assistant Ids */
+            assistant_ids?: string[];
+            /** Notes */
+            notes?: string | null;
+        };
+        /**
+         * SquadMember
+         * @description Admin view: the phone is there so the admin can call the crew.
+         */
+        SquadMember: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** SquadResponse */
+        SquadResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            lead_worker?: components["schemas"]["SquadMember"] | null;
+            /** Assistants */
+            assistants: components["schemas"]["SquadMember"][];
+            /** Status */
+            status: string;
+            /** Notes */
+            notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /**
          * SubAdminCreateRequest
@@ -14514,7 +14674,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["BulkIssueRequest"];
+                "application/json": components["schemas"]["BulkIssueActionRequest"];
             };
         };
         responses: {
@@ -14524,7 +14684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["BulkIssueActionResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14556,9 +14716,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["AutoAssignOpenResponse"];
                 };
             };
             /** @description Validation Error */
@@ -14633,7 +14791,7 @@ export interface operations {
     export_issues_admin_issues_export_get: {
         parameters: {
             query?: {
-                status?: string | null;
+                status?: components["schemas"]["IssueStatus"] | null;
                 issue_type?: string | null;
                 ward?: string | null;
                 days?: number;
@@ -14649,9 +14807,7 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": unknown;
-                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -15938,7 +16094,7 @@ export interface operations {
                 issue_id: string;
                 /** @description Lead worker UUID */
                 lead_worker_id: string;
-                /** @description Comma-separated assistant worker UUIDs */
+                /** @description Comma-separated worker UUIDs */
                 assistant_ids?: string;
                 /** @description Squad notes */
                 notes?: string | null;
@@ -15988,9 +16144,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["SquadResponse"];
                 };
             };
             /** @description Validation Error */
@@ -22504,6 +22658,164 @@ export interface operations {
             };
         };
     };
+    act_on_many_issues_api_v1_admin_issues_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkIssueActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BulkIssueActionResponse_"];
+                };
+            };
+            /** @description The worker is offline or not taking work */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the worker is outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such active worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing one of these issues right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No ids, more than 100, an unknown action or priority */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    auto_assign_open_issues_api_v1_admin_issues_auto_assign_open_post: {
+        parameters: {
+            query?: {
+                /** @description Most issues to try in one call */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AutoAssignOpenResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_issues_api_v1_admin_issues_export_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["IssueStatus"] | null;
+                issue_type?: string | null;
+                ward?: string | null;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description X-Export-Truncated: true when there were more rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown status, or days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     assign_worker_api_v1_admin_issues__issue_id__assign_post: {
         parameters: {
             query?: never;
@@ -22893,6 +23205,126 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_squad_api_v1_admin_issues__issue_id__squad_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SquadResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue in your area, or no squad */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_squad_api_v1_admin_issues__issue_id__squad_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SquadCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SquadResponse_"];
+                };
+            };
+            /** @description The issue is resolved or closed, or the lead turned it down */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue in your area, or a member is not an active worker in it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The issue already has a squad, or is being changed right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A worker listed twice, or more than 10 assistants */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
