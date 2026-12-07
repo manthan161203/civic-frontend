@@ -94,6 +94,25 @@
         "title": "AadharVerifyRequest",
         "type": "object"
       },
+      "AccountActiveResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "is_active"
+        ],
+        "title": "AccountActiveResponse",
+        "type": "object"
+      },
       "AdminAnalyticsResponse": {
         "properties": {
           "by_priority": {
@@ -822,6 +841,50 @@
         "title": "ApiResponse[AadharSendOTPResponse]",
         "type": "object"
       },
+      "ApiResponse_AccountActiveResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AccountActiveResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AccountActiveResponse]",
+        "type": "object"
+      },
       "ApiResponse_AdminAnalyticsResponse_": {
         "properties": {
           "data": {
@@ -1216,6 +1279,50 @@
           }
         },
         "title": "ApiResponse[ChatResponse]",
+        "type": "object"
+      },
+      "ApiResponse_CitizenProfileResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CitizenProfileResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[CitizenProfileResponse]",
         "type": "object"
       },
       "ApiResponse_CustomIssueTypeResponse_": {
@@ -1826,6 +1933,50 @@
           }
         },
         "title": "ApiResponse[PageResponse[AnnouncementResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_CitizenSummaryResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_CitizenSummaryResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[CitizenSummaryResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_DisputeResponse__": {
@@ -4880,6 +5031,209 @@
         "title": "ChatResponse",
         "type": "object"
       },
+      "CitizenIssueStats": {
+        "properties": {
+          "total_open": {
+            "title": "Total Open",
+            "type": "integer"
+          },
+          "total_reported": {
+            "title": "Total Reported",
+            "type": "integer"
+          },
+          "total_resolved": {
+            "description": "Resolved or closed",
+            "title": "Total Resolved",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_reported",
+          "total_resolved",
+          "total_open"
+        ],
+        "title": "CitizenIssueStats",
+        "type": "object"
+      },
+      "CitizenProfileResponse": {
+        "properties": {
+          "aadhar_verified": {
+            "title": "Aadhar Verified",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "google_linked": {
+            "title": "Google Linked",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/CitizenIssueStats"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "is_active",
+          "google_linked",
+          "aadhar_verified",
+          "created_at",
+          "stats"
+        ],
+        "title": "CitizenProfileResponse",
+        "type": "object"
+      },
+      "CitizenSummaryResponse": {
+        "description": "A citizen for admins: their contact details are shown here on purpose.",
+        "properties": {
+          "aadhar_verified": {
+            "title": "Aadhar Verified",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "google_linked": {
+            "title": "Google Linked",
+            "type": "boolean"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "total_issues_reported": {
+            "description": "Live issues the citizen reported",
+            "title": "Total Issues Reported",
+            "type": "integer"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "required": [
+          "id",
+          "language",
+          "is_active",
+          "google_linked",
+          "aadhar_verified",
+          "total_issues_reported",
+          "created_at"
+        ],
+        "title": "CitizenSummaryResponse",
+        "type": "object"
+      },
       "ComplaintCreate": {
         "properties": {
           "description": {
@@ -5171,79 +5525,6 @@
           "radius_km"
         ],
         "title": "CreateGeofenceRequest",
-        "type": "object"
-      },
-      "CreateSubAdminRequest": {
-        "description": "Request body for creating a sub-admin account.",
-        "properties": {
-          "district_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for district_admin+",
-            "title": "District Id"
-          },
-          "language": {
-            "default": "en",
-            "title": "Language",
-            "type": "string"
-          },
-          "name": {
-            "minLength": 2,
-            "title": "Name",
-            "type": "string"
-          },
-          "phone": {
-            "examples": [
-              "+919876543210"
-            ],
-            "title": "Phone",
-            "type": "string"
-          },
-          "role": {
-            "description": "ward_admin | taluka_admin | district_admin",
-            "title": "Role",
-            "type": "string"
-          },
-          "taluka_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for taluka_admin/ward_admin",
-            "title": "Taluka Id"
-          },
-          "ward_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Required for ward_admin",
-            "title": "Ward Id"
-          }
-        },
-        "required": [
-          "phone",
-          "name",
-          "role"
-        ],
-        "title": "CreateSubAdminRequest",
         "type": "object"
       },
       "CustomIssueTypeResponse": {
@@ -8714,6 +8995,37 @@
         "title": "PageResponse[AnnouncementResponse]",
         "type": "object"
       },
+      "PageResponse_CitizenSummaryResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CitizenSummaryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[CitizenSummaryResponse]",
+        "type": "object"
+      },
       "PageResponse_DisputeResponse_": {
         "properties": {
           "items": {
@@ -9706,6 +10018,159 @@
         "title": "SlaRiskResponse",
         "type": "object"
       },
+      "SubAdminCreateRequest": {
+        "description": "The place that matches the role is required: a ward for a ward admin, a taluka for a\ntaluka admin, a district for a district admin. The places above it are filled in.",
+        "properties": {
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
+          },
+          "name": {
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "pattern": "^\\+91\\d{10}$",
+            "title": "Phone",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "ward_admin",
+              "taluka_admin",
+              "district_admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          }
+        },
+        "required": [
+          "phone",
+          "name",
+          "role"
+        ],
+        "title": "SubAdminCreateRequest",
+        "type": "object"
+      },
+      "SubAdminUpdateRequest": {
+        "description": "Only the fields sent change. A new place must lie inside the caller's area.",
+        "properties": {
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "pattern": "^\\+91\\d{10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ward_admin",
+                  "taluka_admin",
+                  "district_admin"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          }
+        },
+        "title": "SubAdminUpdateRequest",
+        "type": "object"
+      },
       "SubscribeRequest": {
         "properties": {
           "ward_id": {
@@ -10630,88 +11095,6 @@
         "title": "UpdateProfileRequest",
         "type": "object"
       },
-      "UpdateSubAdmin": {
-        "description": "Request body for ``PUT /admin/admins/{id}``.\n\nAll fields are optional — only provided fields are updated.",
-        "properties": {
-          "district_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New district UUID",
-            "title": "District Id"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New display name",
-            "title": "Name"
-          },
-          "phone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New phone number (must be unique if changed)",
-            "title": "Phone"
-          },
-          "role": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "ward_admin | taluka_admin | district_admin",
-            "title": "Role"
-          },
-          "taluka_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New taluka UUID",
-            "title": "Taluka Id"
-          },
-          "ward_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "New ward UUID",
-            "title": "Ward Id"
-          }
-        },
-        "title": "UpdateSubAdmin",
-        "type": "object"
-      },
       "UpvoteCountResponse": {
         "properties": {
           "issue_id": {
@@ -10944,6 +11327,31 @@
           "created_at"
         ],
         "title": "UserResponse",
+        "type": "object"
+      },
+      "UserRole": {
+        "description": "Postgres ``user_role``, lowest to highest privilege.",
+        "enum": [
+          "citizen",
+          "worker",
+          "ward_admin",
+          "taluka_admin",
+          "district_admin",
+          "admin"
+        ],
+        "title": "UserRole",
+        "type": "string"
+      },
+      "UserRoleChangeRequest": {
+        "properties": {
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          }
+        },
+        "required": [
+          "role"
+        ],
+        "title": "UserRoleChangeRequest",
         "type": "object"
       },
       "ValidationError": {
@@ -12584,7 +12992,6 @@
     },
     "/admin/admins": {
       "get": {
-        "description": "List sub-admins in the current admin's scope. **Roles**: admin, district_admin, taluka_admin.",
         "operationId": "list_sub_admins_admin_admins_get",
         "parameters": [
           {
@@ -12658,19 +13065,18 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Sub Admins",
+        "summary": "Legacy: use GET /api/v1/admin/admins",
         "tags": [
           "Admin"
         ]
       },
       "post": {
-        "description": "Create a sub-admin (ward_admin / taluka_admin / district_admin).\n\nHierarchy rules:\n- ``admin`` (super) can create any sub-admin role.\n- ``district_admin`` can create ``taluka_admin`` and ``ward_admin`` in their district.\n- ``taluka_admin`` can create ``ward_admin`` in their taluka.\n- ``ward_admin`` cannot create any admins.\n\nADMIN ROLES AUDIT - GAP #2: Sub-Admin Creation Validation\nEnforces strict role hierarchy to prevent privilege escalation.\n\n**Roles**: admin, district_admin, taluka_admin.",
         "operationId": "create_sub_admin_admin_admins_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateSubAdminRequest"
+                "$ref": "#/components/schemas/SubAdminCreateRequest"
               }
             }
           },
@@ -12703,7 +13109,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Sub Admin",
+        "summary": "Legacy: use POST /api/v1/admin/admins",
         "tags": [
           "Admin"
         ]
@@ -12711,7 +13117,6 @@
     },
     "/admin/admins/{admin_id}": {
       "put": {
-        "description": "Update an admin's profile (name, phone, role, scope). **Roles**: admin and above.",
         "operationId": "update_admin_admin_admins__admin_id__put",
         "parameters": [
           {
@@ -12729,7 +13134,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateSubAdmin"
+                "$ref": "#/components/schemas/SubAdminUpdateRequest"
               }
             }
           },
@@ -12762,7 +13167,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Admin",
+        "summary": "Legacy: use PATCH /api/v1/admin/admins/{admin_id}",
         "tags": [
           "Admin"
         ]
@@ -13175,7 +13580,6 @@
     },
     "/admin/citizens": {
       "get": {
-        "description": "List citizens in the admin's scope (paginated). **Roles**: any admin.",
         "operationId": "list_citizens_admin_citizens_get",
         "parameters": [
           {
@@ -13263,7 +13667,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Citizens",
+        "summary": "Legacy: use GET /api/v1/admin/citizens",
         "tags": [
           "Admin"
         ]
@@ -13271,7 +13675,6 @@
     },
     "/admin/citizens/{citizen_id}": {
       "get": {
-        "description": "Get citizen profile with issue statistics. **Roles**: any admin (scoped).",
         "operationId": "get_citizen_admin_citizens__citizen_id__get",
         "parameters": [
           {
@@ -13314,7 +13717,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Citizen",
+        "summary": "Legacy: use GET /api/v1/admin/citizens/{citizen_id}",
         "tags": [
           "Admin"
         ]
@@ -13322,7 +13725,6 @@
     },
     "/admin/citizens/{citizen_id}/deactivate": {
       "post": {
-        "description": "Deactivate a citizen account. **Roles**: any admin.",
         "operationId": "deactivate_citizen_admin_citizens__citizen_id__deactivate_post",
         "parameters": [
           {
@@ -13365,7 +13767,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Deactivate Citizen",
+        "summary": "Legacy: use POST /api/v1/admin/citizens/{citizen_id}/deactivate",
         "tags": [
           "Admin"
         ]
@@ -13373,7 +13775,6 @@
     },
     "/admin/citizens/{citizen_id}/reactivate": {
       "post": {
-        "description": "Reactivate a citizen account. **Roles**: any admin.",
         "operationId": "reactivate_citizen_admin_citizens__citizen_id__reactivate_post",
         "parameters": [
           {
@@ -13416,7 +13817,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Reactivate Citizen",
+        "summary": "Legacy: use POST /api/v1/admin/citizens/{citizen_id}/reactivate",
         "tags": [
           "Admin"
         ]
@@ -16270,7 +16671,6 @@
     },
     "/admin/users/{user_id}": {
       "delete": {
-        "description": "Delete a user account (soft-delete/deactivation).\n\nFIX HIGH PRIORITY BUG #8: Admin can delete any user - Add role-based deletion checks\n\nAuthorization rules:\n- super_admin: can delete any user\n- district_admin: can delete users in their district (workers and ward_admins)\n- taluka_admin: can delete users in their taluka (workers and ward_admins)\n- ward_admin: can delete workers in their ward only\n- Cannot delete other admins of equal or higher rank\n\n**Roles**: any admin.",
         "operationId": "delete_user_admin_users__user_id__delete",
         "parameters": [
           {
@@ -16304,7 +16704,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete User",
+        "summary": "Legacy: use DELETE /api/v1/admin/users/{user_id}",
         "tags": [
           "Admin"
         ]
@@ -16312,7 +16712,6 @@
     },
     "/admin/users/{user_id}/role": {
       "patch": {
-        "description": "Change a user's role. **Roles**: super-admin only.",
         "operationId": "change_user_role_admin_users__user_id__role_patch",
         "parameters": [
           {
@@ -16364,7 +16763,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Change User Role",
+        "summary": "Legacy: use PATCH /api/v1/admin/users/{user_id}/role",
         "tags": [
           "Admin"
         ]
@@ -17237,6 +17636,210 @@
         ]
       }
     },
+    "/api/v1/admin/admins": {
+      "get": {
+        "operationId": "list_sub_admins_api_v1_admin_admins_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "ward_admin",
+                    "taluka_admin",
+                    "district_admin"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_UserResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a taluka, district or super admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admin accounts below you, in your area",
+        "tags": [
+          "Admin: accounts"
+        ]
+      },
+      "post": {
+        "operationId": "create_sub_admin_api_v1_admin_admins_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubAdminCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the place is outside what you may manage"
+          },
+          "404": {
+            "description": "No such ward, taluka or district"
+          },
+          "409": {
+            "description": "The phone is already registered"
+          },
+          "422": {
+            "description": "The place that matches the role is missing"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create an admin below you, placed inside your area",
+        "tags": [
+          "Admin: accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/admins/{admin_id}": {
+      "patch": {
+        "operationId": "update_sub_admin_api_v1_admin_admins__admin_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admin_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admin Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubAdminUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "The role or the place is outside what you may manage"
+          },
+          "404": {
+            "description": "No such admin in your area"
+          },
+          "409": {
+            "description": "The phone is already registered"
+          },
+          "422": {
+            "description": "The place that matches the role is missing"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change an admin below you: name, phone, role or place",
+        "tags": [
+          "Admin: accounts"
+        ]
+      }
+    },
     "/api/v1/admin/analytics": {
       "get": {
         "operationId": "get_analytics_api_v1_admin_analytics_get",
@@ -17285,6 +17888,283 @@
         "summary": "Issues reported in the period by local day, type, status, priority and ward",
         "tags": [
           "Admin: dashboard and insights"
+        ]
+      }
+    },
+    "/api/v1/admin/citizens": {
+      "get": {
+        "operationId": "list_citizens_api_v1_admin_citizens_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ward",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward"
+            }
+          },
+          {
+            "description": "Name, phone or email",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Name, phone or email",
+              "title": "Search"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_CitizenSummaryResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Citizens in your area, newest first, with their reported-issue counts",
+        "tags": [
+          "Admin: citizens"
+        ]
+      }
+    },
+    "/api/v1/admin/citizens/{citizen_id}": {
+      "get": {
+        "operationId": "get_citizen_api_v1_admin_citizens__citizen_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "citizen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Citizen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CitizenProfileResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such citizen in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "A citizen's profile and issue counts",
+        "tags": [
+          "Admin: citizens"
+        ]
+      }
+    },
+    "/api/v1/admin/citizens/{citizen_id}/deactivate": {
+      "post": {
+        "operationId": "deactivate_citizen_api_v1_admin_citizens__citizen_id__deactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "citizen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Citizen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AccountActiveResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such citizen in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Deactivate a citizen; every session ends and pushes stop",
+        "tags": [
+          "Admin: citizens"
+        ]
+      }
+    },
+    "/api/v1/admin/citizens/{citizen_id}/reactivate": {
+      "post": {
+        "operationId": "reactivate_citizen_api_v1_admin_citizens__citizen_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "citizen_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Citizen Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AccountActiveResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such citizen in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reactivate a citizen",
+        "tags": [
+          "Admin: citizens"
         ]
       }
     },
@@ -18712,6 +19592,109 @@
         "summary": "Survey totals over the last `days` days",
         "tags": [
           "Admin: surveys"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}": {
+      "delete": {
+        "operationId": "delete_user_api_v1_admin_users__user_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or the user is above you or outside your area"
+          },
+          "404": {
+            "description": "No such user"
+          },
+          "422": {
+            "description": "Your own account"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Deactivate an account for good; sessions end and a worker's tasks reopen",
+        "tags": [
+          "Admin: accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/users/{user_id}/role": {
+      "patch": {
+        "operationId": "change_role_api_v1_admin_users__user_id__role_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserRoleChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the super admin"
+          },
+          "404": {
+            "description": "No such active user"
+          },
+          "422": {
+            "description": "Your own role, or an unknown role"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change anyone's role but your own (super admin)",
+        "tags": [
+          "Admin: accounts"
         ]
       }
     },

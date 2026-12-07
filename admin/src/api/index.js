@@ -47,8 +47,8 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').WorkerCreateRequest} CreateWorker
  * @typedef {import('@civic/api-types').WorkerUpdateRequest} UpdateWorker
  * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
- * @typedef {import('@civic/api-types').CreateSubAdminRequest} CreateSubAdminRequest
- * @typedef {import('@civic/api-types').UpdateSubAdmin} UpdateSubAdmin
+ * @typedef {import('@civic/api-types').SubAdminCreateRequest} CreateSubAdminRequest
+ * @typedef {import('@civic/api-types').SubAdminUpdateRequest} UpdateSubAdmin
  * @typedef {import('@civic/api-types').CreateAnnouncementRequest} CreateAnnouncementRequest
  * @typedef {import('@civic/api-types').CreateGeofenceRequest} CreateGeofenceRequest
  * @typedef {import('@civic/api-types').UpdateGeofenceRequest} UpdateGeofenceRequest
