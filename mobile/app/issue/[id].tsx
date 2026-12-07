@@ -153,7 +153,6 @@ export default function IssueDetailScreen() {
       {workerId && (
         <ComplaintModal
           isVisible={openSheet === 'complaint'}
-          workerId={workerId}
           issueId={issue.id}
           onClose={closeSheet}
           onSubmit={detail.fileComplaint}

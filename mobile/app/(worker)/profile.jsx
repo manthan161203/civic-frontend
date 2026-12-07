@@ -18,7 +18,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { compressImage } from '../../src/utils/imageUtils';
@@ -56,16 +56,13 @@ export default function WorkerProfile() {
   const [saving, setSaving] = useState(false);
 
   const loadStats = useCallback(() => {
-    workersApi.getStats().then(({ data }) => {
-      setStats(data);
-      setIsAvailable(data.is_available ?? true);
-    }).catch(() => {});
+    workersApi.getStats().then(setStats).catch(() => {});
     rewardsApi.getMine().then(setRewards).catch(() => {});
   }, []);
 
   const loadShifts = useCallback(() => {
-    workersApi.getShifts()
-      .then(({ data }) => setShifts(data.items || data))
+    workersApi.listShifts()
+      .then(setShifts)
       .catch((err) => {
         logger.warn('Failed to load shifts in profile', err);
         setShifts([]);
@@ -236,7 +233,7 @@ export default function WorkerProfile() {
             const prev = isAvailable;
             setIsAvailable(val);
             try {
-              await workersApi.setAvailability(val);
+              await workersApi.setAvailable(val);
             } catch {
               setIsAvailable(prev);
               notify.error('Could not update your availability. Try again.');

@@ -12,7 +12,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import Svg, { Circle, Path, Polyline, Polygon } from 'react-native-svg';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { logger } from '../../src/utils/logger';
 
@@ -87,6 +88,9 @@ const renderBreakdownIcon = (iconType) => {
 
 const renderRatingIcon = () => <RatingStarSmall />;
 
+// The period tabs, as the number of days of points counted; all time when undefined.
+const PERIOD_DAYS = { weekly: 7, monthly: 30, alltime: undefined };
+
 export default function RewardsPage() {
   const router = useRouter();
   const [profile, setProfile] = useState(null);
@@ -106,14 +110,14 @@ export default function RewardsPage() {
     try {
       const [meRes, leaderRes, statsRes] = await Promise.all([
         profileApi.getMyProfile(),
-        workersApi.getLeaderboard({ period: timePeriod }),
+        rewardsApi.listLeaderboard('worker', { page: 1, size: 50, days: PERIOD_DAYS[timePeriod] }),
         workersApi.getStats(),
       ]);
 
       setProfile(meRes || {});
-      const leaderArray = Array.isArray(leaderRes.data) ? leaderRes.data : leaderRes.data?.items || [];
-      setLeaderboard(leaderArray);
-      setStats(statsRes.data || {});
+      // `is_me` was added by the legacy path; the v1 rows carry `user_id`.
+      setLeaderboard(leaderRes.items.map((entry) => ({ ...entry, is_me: entry.user_id === meRes?.id })));
+      setStats(statsRes);
     } catch (err) {
       logger.error('WorkerRewards', 'Failed to load rewards', err);
       setError('Failed to load rewards data: ' + err.message);
@@ -255,7 +259,7 @@ export default function RewardsPage() {
                 COLORS.white;
               
               return (
-              <View key={entry.worker_id || `${idx}`} style={[styles.leaderboardRow, { backgroundColor }]}>
+              <View key={entry.user_id || `${idx}`} style={[styles.leaderboardRow, { backgroundColor }]}>
                 <Text style={[styles.rankNumber, getRankColor(idx)]}>
                   {idx + 1}
                 </Text>

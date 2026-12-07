@@ -8,7 +8,7 @@ import Ionicons from '@react-native-vector-icons/ionicons';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUiStore } from '../../src/store/uiStore';
 import { getErrorMessage } from '@civic/api-client';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import { Colors, PriorityColors, StatusColors, Typography, Radius, Spacing, Shadow } from '../../src/theme';
 import { IssueListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -270,11 +270,11 @@ export default function TasksScreen() {
     setLoadError(null);
     try {
       const [activeRes, histRes] = await Promise.all([
-        workersApi.getTasks(),
-        workersApi.getTaskHistory({ page: 1, size: 50 }),
+        workersApi.listTasks(),
+        workersApi.listTaskHistory({ page: 1, size: 50 }),
       ]);
-      setTasks(activeRes.data.items || activeRes.data);
-      setHistory(histRes.data.items || histRes.data);
+      setTasks(activeRes);
+      setHistory(histRes.items);
     } catch (err) {
       setLoadError(err);
       // Was `console.warn` only, so a failed load rendered as an empty

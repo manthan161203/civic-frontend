@@ -5,7 +5,7 @@ import { View, Text, AppState } from 'react-native';
 import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { workersApi } from '../../src/api/workers';
+import { workersApi } from '../../src/features/workers/workers.api';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import { Colors } from '../../src/theme';
 import { logger } from '../../src/utils/logger';

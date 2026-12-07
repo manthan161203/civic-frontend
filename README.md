@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #76 | `feat/mobile-v1-workers` | Mobile worker screens, worker complaints and offline sync on `/api/v1` (`src/features/workers`, `src/features/sync`); neither app calls a legacy backend path any more |
 | #75 | `feat/mobile-v1-notifications-rewards` | Mobile notifications, announcements, ward subscriptions, rewards, badges and leaderboards on `/api/v1` (`src/features/{notifications,announcements,rewards}`) |
 | #74 | `feat/admin-v1-overrides-messages` | Admin overrides and messages on `/api/v1/admin` (`src/features/adminOversight`); the admin console calls no legacy backend path, `adminApi` is gone; the leaderboard page fixed |
 | #73 | `feat/admin-v1-comms` | Admin flags, announcements, geofences and geofence broadcasts on `/api/v1/admin` (`src/features/adminComms`) |

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import type { ComplaintCreate } from '@civic/api-types';
+import type { ComplaintReason, WorkerComplaintCreateRequest } from '@civic/api-types';
 
 import { haptics } from '../../../lib/haptics';
 import ActionSheet, { Choice, describeShortfall, FieldError, useSheetStyles } from './ActionSheet';
@@ -20,14 +20,13 @@ const MIN_DESCRIPTION_LENGTH = 10;
 
 interface ComplaintModalProps {
   isVisible: boolean;
-  workerId: string;
   issueId: string;
   onClose: () => void;
   /** Resolves true when the complaint was filed. */
-  onSubmit: (complaint: ComplaintCreate) => Promise<boolean>;
+  onSubmit: (complaint: WorkerComplaintCreateRequest) => Promise<boolean>;
 }
 
-export default function ComplaintModal({ isVisible, workerId, issueId, onClose, onSubmit }: ComplaintModalProps) {
+export default function ComplaintModal({ isVisible, issueId, onClose, onSubmit }: ComplaintModalProps) {
   const sheetStyles = useSheetStyles();
   const [reason, setReason] = useState<string>(DEFAULT_REASON);
   const [description, setDescription] = useState('');
@@ -43,10 +42,10 @@ export default function ComplaintModal({ isVisible, workerId, issueId, onClose, 
     }
     setError('');
     setIsSubmitting(true);
+    // The server takes the worker from the issue, which must be the caller's.
     const isFiled = await onSubmit({
-      worker_id: workerId,
       issue_id: issueId,
-      reason,
+      reason: reason as ComplaintReason,
       description: description.trim(),
     });
     setIsSubmitting(false);

@@ -33,7 +33,7 @@
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { syncApi } from './sync';
+import { syncApi } from '../features/sync/sync.api';
 import { subscribeToNetwork, getNetworkState } from './networkStatus';
 import { toApiError } from '@civic/api-client';
 
@@ -240,8 +240,7 @@ export async function flushQueue() {
     // 400 on an action the user cannot correct.
     const wire = queue.map(({ _local, ...action }) => action);
 
-    const { data } = await syncApi.syncOfflineActions(wire);
-    const results = data?.results ?? [];
+    const { results } = await syncApi.syncOfflineActions(wire);
 
     // `duplicate` means the backend had already applied this client_id — a
     // previous flush that succeeded server-side but whose response we never
