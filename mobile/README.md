@@ -19,7 +19,8 @@ make run-mobile           # Expo Go on a phone on the same Wi-Fi (scan the QR co
 |---|---|
 | `APP_ENV` | `development`, `staging` or `production`; picks the config in `app.config.js` |
 | `EXPO_PUBLIC_API_URL` | The backend. On a phone use your computer's LAN address, not `localhost` |
-| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Native maps; the web build uses Leaflet and does not need it |
+| `EXPO_PUBLIC_GOOGLE_MAPS_API_KEY` | Native maps (Maps SDK for Android and iOS); the web build does not use it |
+| `EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY`, `EXPO_PUBLIC_GOOGLE_MAPS_MAP_ID` | Optional. The web build's map: a browser key restricted to the Maps JavaScript API and a JavaScript Map ID. Without both, web uses MapLibre with OpenFreeMap tiles (no key) |
 | `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`, `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` | Google sign-in |
 
 Release builds refuse an `http://` or local API address, so a debug URL cannot ship by mistake.

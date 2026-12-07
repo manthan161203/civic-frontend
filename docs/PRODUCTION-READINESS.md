@@ -37,6 +37,8 @@ transitions use Motion.
 Decided 2026-12-04 (the owner delegated these choices):
 - English UI for now; i18n stays out of scope.
 - Maps: MapLibre + OpenFreeMap on the web; native keeps `react-native-maps`, which runs in Expo Go.
+  Revised 2026-12-07 by the owner: the web maps use Google Maps when a browser key and a Map ID
+  are configured, and MapLibre + OpenFreeMap stays as the fallback when they are not.
 - Every citizen who can read an issue reads and posts public comments. Workers keep their internal
   notes in the worker app; `is_internal` is never offered to citizens.
 - No realtime (SSE) for now; push notifications and refresh are enough.

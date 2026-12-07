@@ -1,0 +1,169 @@
+'use client';
+
+import { useMemo, useSyncExternalStore } from 'react';
+import {
+  AdvancedMarker,
+  AdvancedMarkerAnchorPoint,
+  APIProvider,
+  ColorScheme,
+  Map as GoogleMap,
+  useMap,
+} from '@vis.gl/react-google-maps';
+
+import IconButton from '@/components/ui/IconButton';
+import type { ResolvedTheme } from '@/lib/theme';
+
+import { FIT_MAX_ZOOM, GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID } from './civicMap.constants';
+import type {
+  CivicMapCamera,
+  CivicMapProps,
+  LatLng,
+  MapMarkerProps,
+  MapPopupProps,
+} from './civicMap.types';
+
+/**
+ * The console's maps on Google Maps, used when the browser key and Map ID are both set
+ * (civicMap.constants.ts). The pages see the same components and props as on MapLibre.
+ */
+
+// Popups sit above every marker, whatever order React mounted them in.
+const POPUP_Z_INDEX = 1000;
+
+function subscribeToDocumentTheme(onThemeChange: () => void): () => void {
+  const observer = new MutationObserver(onThemeChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}
+
+function readDocumentTheme(): ResolvedTheme {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+/** The theme the console is showing, which the boot script and the theme switch keep on <html>. */
+function useDocumentTheme(): ResolvedTheme {
+  return useSyncExternalStore(subscribeToDocumentTheme, readDocumentTheme, () => 'light');
+}
+
+export function GoogleCivicMap({
+  defaultCenter,
+  defaultZoom,
+  onClick,
+  showControls = true,
+  className,
+  style,
+  children,
+}: CivicMapProps) {
+  const theme = useDocumentTheme();
+  return (
+    <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
+      <GoogleMap
+        // Google fixes the colour scheme when it creates the map, so a theme change makes a new one.
+        key={theme}
+        mapId={GOOGLE_MAPS_MAP_ID}
+        colorScheme={theme === 'dark' ? ColorScheme.DARK : ColorScheme.LIGHT}
+        defaultCenter={defaultCenter}
+        defaultZoom={defaultZoom}
+        disableDefaultUI
+        zoomControl={showControls}
+        clickableIcons={false}
+        // Scroll zooms the map, as it did on MapLibre, instead of asking for Ctrl + scroll.
+        gestureHandling="greedy"
+        draggableCursor={onClick ? 'crosshair' : undefined}
+        onClick={
+          onClick
+            ? (event) => {
+                const position = event.detail.latLng;
+                if (position) onClick({ lat: position.lat, lng: position.lng });
+              }
+            : undefined
+        }
+        className={className}
+        style={{ width: '100%', height: '100%', ...style }}
+      >
+        {children}
+      </GoogleMap>
+    </APIProvider>
+  );
+}
+
+export function GoogleMapMarker({
+  position,
+  onClick,
+  draggable,
+  onDragEnd,
+  title,
+  children,
+}: MapMarkerProps) {
+  return (
+    <AdvancedMarker
+      position={position}
+      title={title}
+      draggable={draggable}
+      clickable={Boolean(onClick)}
+      anchorPoint={children ? AdvancedMarkerAnchorPoint.CENTER : AdvancedMarkerAnchorPoint.BOTTOM_CENTER}
+      onClick={onClick ? () => onClick() : undefined}
+      onDragEnd={
+        onDragEnd
+          ? (event) => {
+              if (event.latLng) onDragEnd({ lat: event.latLng.lat(), lng: event.latLng.lng() });
+            }
+          : undefined
+      }
+    >
+      {children}
+    </AdvancedMarker>
+  );
+}
+
+/**
+ * A card above the point, drawn with the console's own tokens. Google's InfoWindow is always
+ * white, which would put the pages' theme-coloured text on white in dark mode.
+ */
+export function GoogleMapPopup({ position, onClose, children }: MapPopupProps) {
+  return (
+    <AdvancedMarker
+      position={position}
+      anchorPoint={AdvancedMarkerAnchorPoint.BOTTOM_CENTER}
+      zIndex={POPUP_Z_INDEX}
+      // Google turns off pointer events in a marker that is not clickable, which would leave the
+      // close button and anything the page puts in the card dead.
+      clickable
+    >
+      <div className="relative mb-4 max-w-80 rounded-card border border-border bg-surface-raised p-3 pr-10 text-ink shadow-elevation-2">
+        <div className="absolute right-1 top-1">
+          <IconButton icon="close" label="Close" size="sm" onClick={onClose} />
+        </div>
+        {children}
+      </div>
+    </AdvancedMarker>
+  );
+}
+
+/** Camera moves for the map these components sit inside; the same object until the map changes. */
+export function useGoogleMapCamera(): CivicMapCamera {
+  const map = useMap();
+  return useMemo(
+    () => ({
+      isReady: Boolean(map),
+      panTo(position: LatLng, minimumZoom?: number) {
+        if (!map) return;
+        map.panTo(position);
+        const zoom = map.getZoom();
+        if (minimumZoom && (zoom === undefined || zoom < minimumZoom)) map.setZoom(minimumZoom);
+      },
+      fitToPoints(points: readonly LatLng[], padding = 50) {
+        if (!map || points.length === 0) return;
+        const bounds = new google.maps.LatLngBounds();
+        for (const point of points) bounds.extend(point);
+        map.fitBounds(bounds, padding);
+        // fitBounds has no maximum zoom, so cap it once the camera has settled.
+        google.maps.event.addListenerOnce(map, 'idle', () => {
+          const zoom = map.getZoom();
+          if (zoom !== undefined && zoom > FIT_MAX_ZOOM) map.setZoom(FIT_MAX_ZOOM);
+        });
+      },
+    }),
+    [map],
+  );
+}
