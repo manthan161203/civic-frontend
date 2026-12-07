@@ -6,7 +6,7 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { rewardsApi } from '../../src/api/rewards';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -166,11 +166,11 @@ export default function PerformanceScreen() {
     setLoadError(null);
     try {
       const [rRes, lRes] = await Promise.all([
-        rewardsApi.getMyRewards(),
-        rewardsApi.workerLeaderboard({ page: 1, size: 20 }),
+        rewardsApi.getMine(),
+        rewardsApi.listLeaderboard('worker', { page: 1, size: 20 }),
       ]);
-      setRewards(rRes.data);
-      setLeaderboard(lRes.data.items || lRes.data);
+      setRewards(rRes);
+      setLeaderboard(lRes.items);
     } catch (err) {
       setLoadError(err);
       // Was `console.warn` only, so a failed load rendered as an empty

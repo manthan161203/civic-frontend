@@ -6,7 +6,7 @@ import {
 import Ionicons from '@react-native-vector-icons/ionicons';
 import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
-import { rewardsApi } from '../../src/api/rewards';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
@@ -166,14 +166,14 @@ export default function CitizenPerformanceScreen() {
     setLoadError(null);
     try {
       const [rRes, lRes, allRes, resolvedRes, closedRes] = await Promise.all([
-        rewardsApi.getMyRewards(),
-        rewardsApi.citizenLeaderboard({ page: 1, size: 20 }),
+        rewardsApi.getMine(),
+        rewardsApi.listLeaderboard('citizen', { page: 1, size: 20 }),
         issuesApi.list({ page: 1, size: 1 }),
         issuesApi.list({ page: 1, size: 1, status: 'resolved' }),
         issuesApi.list({ page: 1, size: 1, status: 'closed' }),
       ]);
-      setRewards(rRes.data);
-      setLeaderboard(lRes.data.items || lRes.data);
+      setRewards(rRes);
+      setLeaderboard(lRes.items);
       const total = allRes.total;
       const resolved = resolvedRes.total;
       const closed = closedRes.total;

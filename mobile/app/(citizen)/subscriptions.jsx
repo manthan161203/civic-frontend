@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import Ionicons from '@react-native-vector-icons/ionicons';
 import { useNavigation, useFocusEffect } from 'expo-router';
-import { announcementsApi } from '../../src/api/announcements';
+import { announcementsApi } from '../../src/features/announcements/announcements.api';
 import { locationsApi } from '../../src/features/locations/locations.api';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -38,11 +38,10 @@ export default function SubscriptionsScreen() {
     try {
       const [treeRes, subRes] = await Promise.all([
         locationsApi.listTree(),
-        announcementsApi.getSubscriptions(),
+        announcementsApi.listSubscriptions(),
       ]);
       setTree(treeRes);
-      const subs = subRes.data.items || subRes.data;
-      setSubscriptions(subs.map((s) => s.ward_id ?? s.id));
+      setSubscriptions(subRes.map((subscription) => subscription.ward_id));
     } catch (err) {
       setLoadError(err);
       // Was `console.warn` only, so a failed load rendered as an empty

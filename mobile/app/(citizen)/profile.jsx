@@ -8,7 +8,7 @@ import { getImageUrl } from '@civic/domain';
 import { BASE_URL } from '../../src/api/client';
 import { workersApi } from '../../src/api/workers';
 import { issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
-import { rewardsApi } from '../../src/api/rewards';
+import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
 import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
 import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
@@ -46,8 +46,8 @@ export default function ProfileScreen() {
 
   const loadRewards = useCallback(() => {
     rewardsApi
-      .getMyRewards()
-      .then(({ data }) => setRewards(data))
+      .getMine()
+      .then(setRewards)
       .catch(() => {});
   }, []);
 

@@ -297,6 +297,9 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 - [ ] notifications, announcements, rewards: share `performance` between citizen and worker (today
       they differ by 43 lines), and share the layouts' `BadgeIcon`; every worker screen shows the same
       points and completed counts.
+  - [x] mobile notifications, announcements, ward subscriptions, rewards, badges and both
+        leaderboards on `/api/v1` (`src/features/{notifications,announcements,rewards}`); following
+        a ward is now a `PUT`, so following it twice is no longer an error
 - [ ] admin: dashboard, analytics, map (690), announcements (759, with Create and Edit merged into one
       form), locations (669), messages, overrides, geofence, bulk notifications, squads, moderation.
       Each admin PR also fixes the ESLint errors in the pages it moves.
