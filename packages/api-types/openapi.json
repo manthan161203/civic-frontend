@@ -94,6 +94,188 @@
         "title": "AadharVerifyRequest",
         "type": "object"
       },
+      "AdminAnalyticsResponse": {
+        "properties": {
+          "by_priority": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Priority",
+            "type": "object"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "by_type": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Type",
+            "type": "object"
+          },
+          "daily_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Reported per local calendar day",
+            "propertyNames": {
+              "format": "date"
+            },
+            "title": "Daily Counts",
+            "type": "object"
+          },
+          "period_days": {
+            "title": "Period Days",
+            "type": "integer"
+          },
+          "top_wards": {
+            "items": {
+              "$ref": "#/components/schemas/CountByKey"
+            },
+            "title": "Top Wards",
+            "type": "array"
+          },
+          "total_in_period": {
+            "title": "Total In Period",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period_days",
+          "total_in_period",
+          "daily_counts",
+          "by_type",
+          "by_status",
+          "by_priority",
+          "top_wards"
+        ],
+        "title": "AdminAnalyticsResponse",
+        "type": "object"
+      },
+      "AdminDashboardResponse": {
+        "properties": {
+          "avg_resolution_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolution Hours"
+          },
+          "total_in_progress": {
+            "description": "Assigned or in progress",
+            "title": "Total In Progress",
+            "type": "integer"
+          },
+          "total_issues": {
+            "title": "Total Issues",
+            "type": "integer"
+          },
+          "total_open": {
+            "title": "Total Open",
+            "type": "integer"
+          },
+          "total_resolved_today": {
+            "description": "Resolved or closed since local midnight",
+            "title": "Total Resolved Today",
+            "type": "integer"
+          },
+          "total_workers_online": {
+            "description": "Workers in your area who are online",
+            "title": "Total Workers Online",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_open",
+          "total_in_progress",
+          "total_resolved_today",
+          "total_issues",
+          "total_workers_online"
+        ],
+        "title": "AdminDashboardResponse",
+        "type": "object"
+      },
+      "AdminInsightsResponse": {
+        "properties": {
+          "ai_quality": {
+            "$ref": "#/components/schemas/AiQualityFigures"
+          },
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/WardAnomaly"
+            },
+            "title": "Anomalies",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "movement": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryMovement"
+            },
+            "title": "Movement",
+            "type": "array"
+          },
+          "narrative": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None without AI, or when it failed",
+            "title": "Narrative"
+          },
+          "narrative_generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narrative Generated At"
+          },
+          "period_days": {
+            "title": "Period Days",
+            "type": "integer"
+          },
+          "period_start": {
+            "format": "date-time",
+            "title": "Period Start",
+            "type": "string"
+          },
+          "throughput": {
+            "$ref": "#/components/schemas/ThroughputFigures"
+          }
+        },
+        "required": [
+          "period_days",
+          "period_start",
+          "generated_at",
+          "ai_quality",
+          "throughput",
+          "movement",
+          "anomalies"
+        ],
+        "title": "AdminInsightsResponse",
+        "type": "object"
+      },
       "AdminScopeResponse": {
         "description": "The admin's place in the district → taluka → ward hierarchy, for the console's badge.",
         "properties": {
@@ -343,6 +525,50 @@
         "title": "AdminWorkerLeaderboardEntryResponse",
         "type": "object"
       },
+      "AiQualityFigures": {
+        "properties": {
+          "analysed": {
+            "title": "Analysed",
+            "type": "integer"
+          },
+          "avg_confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Confidence"
+          },
+          "low_confidence": {
+            "title": "Low Confidence",
+            "type": "integer"
+          },
+          "low_confidence_threshold": {
+            "title": "Low Confidence Threshold",
+            "type": "number"
+          },
+          "poor_resolutions": {
+            "title": "Poor Resolutions",
+            "type": "integer"
+          },
+          "total_issues": {
+            "title": "Total Issues",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_issues",
+          "analysed",
+          "low_confidence",
+          "poor_resolutions",
+          "low_confidence_threshold"
+        ],
+        "title": "AiQualityFigures",
+        "type": "object"
+      },
       "AnnouncementResponse": {
         "properties": {
           "body": {
@@ -508,6 +734,138 @@
           }
         },
         "title": "ApiResponse[AadharSendOTPResponse]",
+        "type": "object"
+      },
+      "ApiResponse_AdminAnalyticsResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminAnalyticsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminAnalyticsResponse]",
+        "type": "object"
+      },
+      "ApiResponse_AdminDashboardResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminDashboardResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminDashboardResponse]",
+        "type": "object"
+      },
+      "ApiResponse_AdminInsightsResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminInsightsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminInsightsResponse]",
         "type": "object"
       },
       "ApiResponse_AdminScopeResponse_": {
@@ -1824,6 +2182,50 @@
         "title": "ApiResponse[SlaDashboardResponse]",
         "type": "object"
       },
+      "ApiResponse_SlaRiskResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SlaRiskResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SlaRiskResponse]",
+        "type": "object"
+      },
       "ApiResponse_SurveyResponse_": {
         "properties": {
           "data": {
@@ -2218,6 +2620,50 @@
           }
         },
         "title": "ApiResponse[UserResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WardDigestResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WardDigestResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WardDigestResponse]",
         "type": "object"
       },
       "ApiResponse_WardHealthResponse_": {
@@ -3869,6 +4315,50 @@
         "title": "BulkUnblockResponse",
         "type": "object"
       },
+      "CategoryMovement": {
+        "properties": {
+          "change_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Pct"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "delta": {
+            "title": "Delta",
+            "type": "integer"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "notable": {
+            "title": "Notable",
+            "type": "boolean"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "issue_type",
+          "current",
+          "previous",
+          "delta",
+          "notable"
+        ],
+        "title": "CategoryMovement",
+        "type": "object"
+      },
       "ChangePasswordRequest": {
         "description": "Request body for ``POST /auth/change-password`` (authenticated).\n\nChanges the password for the currently authenticated user.\n\nWhen ``must_change_password`` is True (worker's first login):\n    - ``current_password`` should be None or empty (the temp password was already verified).\n    - The endpoint will not ask for the current password.\n\nWhen ``must_change_password`` is False (voluntary password change):\n    - ``current_password`` is required for security verification.\n\nAttributes:\n    current_password: Current password (required for voluntary changes, optional for forced).\n    new_password: The new password (minimum 8 characters).\n    confirm_password: Must match new_password.",
         "properties": {
@@ -4081,6 +4571,24 @@
         ],
         "title": "ComplaintStatus",
         "type": "string"
+      },
+      "CountByKey": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ],
+        "title": "CountByKey",
+        "type": "object"
       },
       "CreateAnnouncementRequest": {
         "description": "Request body for creating an announcement.",
@@ -4486,52 +4994,6 @@
           "created_at"
         ],
         "title": "CustomIssueTypeResponse",
-        "type": "object"
-      },
-      "DashboardStats": {
-        "description": "Response model for ``GET /admin/dashboard``.\n\nLive statistics for the admin dashboard overview.\n\nAttributes:\n    total_open:            Number of issues with status ``\"open\"`` (unassigned).\n    total_in_progress:     Number of issues with status ``\"assigned\"`` or ``\"in_progress\"``.\n    total_resolved_today:  Number of issues resolved today.\n    total_issues:          Total number of issues in the system.\n    avg_resolution_hours:  Average time to resolve issues (in hours), null if no resolved issues.\n    total_workers_online:  Number of workers currently online and available.",
-        "properties": {
-          "avg_resolution_hours": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Average resolution time in hours",
-            "title": "Avg Resolution Hours"
-          },
-          "total_in_progress": {
-            "title": "Total In Progress",
-            "type": "integer"
-          },
-          "total_issues": {
-            "title": "Total Issues",
-            "type": "integer"
-          },
-          "total_open": {
-            "title": "Total Open",
-            "type": "integer"
-          },
-          "total_resolved_today": {
-            "title": "Total Resolved Today",
-            "type": "integer"
-          },
-          "total_workers_online": {
-            "title": "Total Workers Online",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total_open",
-          "total_in_progress",
-          "total_resolved_today",
-          "total_issues",
-          "total_workers_online"
-        ],
-        "title": "DashboardStats",
         "type": "object"
       },
       "DepartmentEnum": {
@@ -8773,6 +9235,125 @@
         "title": "SlaIssueSummary",
         "type": "object"
       },
+      "SlaRiskItem": {
+        "properties": {
+          "hours_remaining": {
+            "description": "Negative: already past the deadline",
+            "title": "Hours Remaining",
+            "type": "number"
+          },
+          "id_short": {
+            "title": "Id Short",
+            "type": "string"
+          },
+          "is_blocked": {
+            "title": "Is Blocked",
+            "type": "boolean"
+          },
+          "is_unassigned": {
+            "title": "Is Unassigned",
+            "type": "boolean"
+          },
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "string"
+          },
+          "reassignment_count": {
+            "title": "Reassignment Count",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          },
+          "worker_open_tasks": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The assigned worker's open tasks",
+            "title": "Worker Open Tasks"
+          }
+        },
+        "required": [
+          "issue_id",
+          "id_short",
+          "issue_type",
+          "priority",
+          "status",
+          "hours_remaining",
+          "is_unassigned",
+          "is_blocked",
+          "reassignment_count"
+        ],
+        "title": "SlaRiskItem",
+        "type": "object"
+      },
+      "SlaRiskResponse": {
+        "properties": {
+          "explanation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None without AI or when switched off",
+            "title": "Explanation"
+          },
+          "explanation_generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Explanation Generated At"
+          },
+          "items": {
+            "description": "Closest to the deadline first",
+            "items": {
+              "$ref": "#/components/schemas/SlaRiskItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "SlaRiskResponse",
+        "type": "object"
+      },
       "SubscribeRequest": {
         "properties": {
           "ward_id": {
@@ -9355,6 +9936,41 @@
           }
         },
         "title": "TaskRejectRequest",
+        "type": "object"
+      },
+      "ThroughputFigures": {
+        "properties": {
+          "backlog_ratio": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Above 1: the backlog grew",
+            "title": "Backlog Ratio"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "resolved_previous": {
+            "title": "Resolved Previous",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "opened",
+          "resolved",
+          "resolved_previous"
+        ],
+        "title": "ThroughputFigures",
         "type": "object"
       },
       "TokenResponse": {
@@ -10125,6 +10741,40 @@
         "title": "VerifyOTPRequest",
         "type": "object"
       },
+      "WardAnomaly": {
+        "properties": {
+          "change_pct": {
+            "title": "Change Pct",
+            "type": "number"
+          },
+          "current": {
+            "title": "Current",
+            "type": "integer"
+          },
+          "direction": {
+            "description": "up | down",
+            "title": "Direction",
+            "type": "string"
+          },
+          "previous": {
+            "title": "Previous",
+            "type": "integer"
+          },
+          "ward": {
+            "title": "Ward",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ward",
+          "current",
+          "previous",
+          "change_pct",
+          "direction"
+        ],
+        "title": "WardAnomaly",
+        "type": "object"
+      },
       "WardCreateRequest": {
         "properties": {
           "centroid_lat": {
@@ -10170,6 +10820,116 @@
           "ward_number"
         ],
         "title": "WardCreateRequest",
+        "type": "object"
+      },
+      "WardDigestFigures": {
+        "properties": {
+          "avg_resolution_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolution Hours"
+          },
+          "open_now": {
+            "title": "Open Now",
+            "type": "integer"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "integer"
+          },
+          "opened_previous": {
+            "title": "Opened Previous",
+            "type": "integer"
+          },
+          "overdue_now": {
+            "description": "Open issues already past their SLA deadline",
+            "title": "Overdue Now",
+            "type": "integer"
+          },
+          "period_days": {
+            "title": "Period Days",
+            "type": "integer"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "resolved_previous": {
+            "title": "Resolved Previous",
+            "type": "integer"
+          },
+          "top_issue_types": {
+            "items": {
+              "$ref": "#/components/schemas/CountByKey"
+            },
+            "title": "Top Issue Types",
+            "type": "array"
+          },
+          "ward_id": {
+            "format": "uuid",
+            "title": "Ward Id",
+            "type": "string"
+          },
+          "ward_name": {
+            "title": "Ward Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ward_id",
+          "ward_name",
+          "period_days",
+          "opened",
+          "opened_previous",
+          "resolved",
+          "resolved_previous",
+          "open_now",
+          "overdue_now",
+          "top_issue_types"
+        ],
+        "title": "WardDigestFigures",
+        "type": "object"
+      },
+      "WardDigestResponse": {
+        "properties": {
+          "figures": {
+            "$ref": "#/components/schemas/WardDigestFigures"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None without AI or when switched off",
+            "title": "Summary"
+          },
+          "summary_generated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary Generated At"
+          }
+        },
+        "required": [
+          "figures"
+        ],
+        "title": "WardDigestResponse",
         "type": "object"
       },
       "WardHealthResponse": {
@@ -11140,7 +11900,7 @@
     },
     "/admin/analytics": {
       "get": {
-        "description": "Trend data for dashboard charts (scoped). **Roles**: any admin.",
+        "description": "The old shape: ``top_wards`` items are ``{\"ward\", \"count\"}``.",
         "operationId": "get_analytics_admin_analytics_get",
         "parameters": [
           {
@@ -11185,7 +11945,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Analytics",
+        "summary": "Legacy: use GET /api/v1/admin/analytics",
         "tags": [
           "Admin"
         ]
@@ -12067,14 +12827,13 @@
     },
     "/admin/dashboard": {
       "get": {
-        "description": "Get live dashboard statistics scoped to the admin's geographic area.\n\n**Roles**: any admin.",
         "operationId": "get_dashboard_admin_dashboard_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DashboardStats"
+                  "$ref": "#/components/schemas/AdminDashboardResponse"
                 }
               }
             },
@@ -12086,7 +12845,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Dashboard",
+        "summary": "Legacy: use GET /api/v1/admin/dashboard",
         "tags": [
           "Admin"
         ]
@@ -12854,7 +13613,6 @@
     },
     "/admin/insights": {
       "get": {
-        "description": "Aggregate insights for the admin's jurisdiction.\n\nThis replaces what the console was doing in the browser: paging through\n``/admin/issues`` 200 rows at a time up to a 2,000-row ceiling, aggregating\nclient-side, and rendering an amber banner admitting the figures were a\nsample rather than a total. Every count below is computed in SQL over the\nwhole scoped dataset, so it is a total.\n\nThree blocks:\n\n* ``ai_quality`` — how much the classifier is producing, how confident it\n  is, and how much it has flagged as poorly resolved. This is the data the\n  AI-insights screen displays.\n* ``movement`` — each issue type this period against the one before it.\n  Guarded twice, by percentage *and* by absolute base, because a category\n  going 1 → 3 is not a 200% surge worth an admin's attention.\n* ``anomalies`` — wards whose share of reports moved sharply.\n\n``narrative`` is best-effort. If no provider key is configured, or the call\nfails, the field is ``null`` and every number above is still returned — a\ndashboard must not go blank because a third party is down.\n\n**Roles**: any admin (scoped).",
         "operationId": "get_insights_admin_insights_get",
         "parameters": [
           {
@@ -12913,7 +13671,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Insights",
+        "summary": "Legacy: use GET /api/v1/admin/insights",
         "tags": [
           "Admin"
         ]
@@ -15619,6 +16377,57 @@
         ]
       }
     },
+    "/api/v1/admin/analytics": {
+      "get": {
+        "operationId": "get_analytics_api_v1_admin_analytics_get",
+        "parameters": [
+          {
+            "description": "Length of the period, in days",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Length of the period, in days",
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminAnalyticsResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "days outside 7-90"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Issues reported in the period by local day, type, status, priority and ward",
+        "tags": [
+          "Admin: dashboard and insights"
+        ]
+      }
+    },
     "/api/v1/admin/custom-issue-types": {
       "get": {
         "operationId": "list_custom_types_api_v1_admin_custom_issue_types_get",
@@ -15733,6 +16542,38 @@
         "summary": "Approve a custom issue type for every citizen (state admin only)",
         "tags": [
           "Admin: issue types"
+        ]
+      }
+    },
+    "/api/v1/admin/dashboard": {
+      "get": {
+        "operationId": "get_dashboard_api_v1_admin_dashboard_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminDashboardResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open, in progress, finished today and online workers in your area",
+        "tags": [
+          "Admin: dashboard and insights"
         ]
       }
     },
@@ -15890,6 +16731,158 @@
         "summary": "Start reviewing a dispute, or accept or reject it",
         "tags": [
           "Admin: disputes"
+        ]
+      }
+    },
+    "/api/v1/admin/insights": {
+      "get": {
+        "operationId": "get_insights_api_v1_admin_insights_get",
+        "parameters": [
+          {
+            "description": "Length of the period, in days",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Length of the period, in days",
+              "maximum": 90,
+              "minimum": 7,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Add a written summary if AI is available",
+            "in": "query",
+            "name": "narrative",
+            "required": false,
+            "schema": {
+              "default": true,
+              "description": "Add a written summary if AI is available",
+              "title": "Narrative",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminInsightsResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "days outside 7-90"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "AI quality, category and ward movement and throughput, with a written summary",
+        "tags": [
+          "Admin: dashboard and insights"
+        ]
+      }
+    },
+    "/api/v1/admin/insights/sla-risks": {
+      "get": {
+        "operationId": "get_sla_risks_api_v1_admin_insights_sla_risks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SlaRiskResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open issues closest to their SLA deadline and why (AI_SLA_RISK_ENABLED)",
+        "tags": [
+          "Admin: dashboard and insights"
+        ]
+      }
+    },
+    "/api/v1/admin/insights/ward-digest": {
+      "get": {
+        "operationId": "get_ward_digest_api_v1_admin_insights_ward_digest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardDigestResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such ward in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One ward's last week against the week before, written up (AI_WARD_DIGEST_ENABLED)",
+        "tags": [
+          "Admin: dashboard and insights"
         ]
       }
     },

@@ -1409,12 +1409,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Dashboard
-         * @description Get live dashboard statistics scoped to the admin's geographic area.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/dashboard */
         get: operations["get_dashboard_admin_dashboard_get"];
         put?: never;
         post?: never;
@@ -2713,8 +2708,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Analytics
-         * @description Trend data for dashboard charts (scoped). **Roles**: any admin.
+         * Legacy: use GET /api/v1/admin/analytics
+         * @description The old shape: ``top_wards`` items are ``{"ward", "count"}``.
          */
         get: operations["get_analytics_admin_analytics_get"];
         put?: never;
@@ -2732,32 +2727,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Insights
-         * @description Aggregate insights for the admin's jurisdiction.
-         *
-         *     This replaces what the console was doing in the browser: paging through
-         *     ``/admin/issues`` 200 rows at a time up to a 2,000-row ceiling, aggregating
-         *     client-side, and rendering an amber banner admitting the figures were a
-         *     sample rather than a total. Every count below is computed in SQL over the
-         *     whole scoped dataset, so it is a total.
-         *
-         *     Three blocks:
-         *
-         *     * ``ai_quality`` — how much the classifier is producing, how confident it
-         *       is, and how much it has flagged as poorly resolved. This is the data the
-         *       AI-insights screen displays.
-         *     * ``movement`` — each issue type this period against the one before it.
-         *       Guarded twice, by percentage *and* by absolute base, because a category
-         *       going 1 → 3 is not a 200% surge worth an admin's attention.
-         *     * ``anomalies`` — wards whose share of reports moved sharply.
-         *
-         *     ``narrative`` is best-effort. If no provider key is configured, or the call
-         *     fails, the field is ``null`` and every number above is still returned — a
-         *     dashboard must not go blank because a third party is down.
-         *
-         *     **Roles**: any admin (scoped).
-         */
+        /** Legacy: use GET /api/v1/admin/insights */
         get: operations["get_insights_admin_insights_get"];
         put?: never;
         post?: never;
@@ -4709,6 +4679,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open, in progress, finished today and online workers in your area */
+        get: operations["get_dashboard_api_v1_admin_dashboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues reported in the period by local day, type, status, priority and ward */
+        get: operations["get_analytics_api_v1_admin_analytics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** AI quality, category and ward movement and throughput, with a written summary */
+        get: operations["get_insights_api_v1_admin_insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/insights/ward-digest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One ward's last week against the week before, written up (AI_WARD_DIGEST_ENABLED) */
+        get: operations["get_ward_digest_api_v1_admin_insights_ward_digest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/insights/sla-risks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open issues closest to their SLA deadline and why (AI_SLA_RISK_ENABLED) */
+        get: operations["get_sla_risks_api_v1_admin_insights_sla_risks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues": {
         parameters: {
             query?: never;
@@ -5116,6 +5171,86 @@ export interface components {
              */
             txn_id: string;
         };
+        /** AdminAnalyticsResponse */
+        AdminAnalyticsResponse: {
+            /** Period Days */
+            period_days: number;
+            /** Total In Period */
+            total_in_period: number;
+            /**
+             * Daily Counts
+             * @description Reported per local calendar day
+             */
+            daily_counts: {
+                [key: string]: number;
+            };
+            /** By Type */
+            by_type: {
+                [key: string]: number;
+            };
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** By Priority */
+            by_priority: {
+                [key: string]: number;
+            };
+            /** Top Wards */
+            top_wards: components["schemas"]["CountByKey"][];
+        };
+        /** AdminDashboardResponse */
+        AdminDashboardResponse: {
+            /** Total Open */
+            total_open: number;
+            /**
+             * Total In Progress
+             * @description Assigned or in progress
+             */
+            total_in_progress: number;
+            /**
+             * Total Resolved Today
+             * @description Resolved or closed since local midnight
+             */
+            total_resolved_today: number;
+            /** Total Issues */
+            total_issues: number;
+            /** Avg Resolution Hours */
+            avg_resolution_hours?: number | null;
+            /**
+             * Total Workers Online
+             * @description Workers in your area who are online
+             */
+            total_workers_online: number;
+        };
+        /** AdminInsightsResponse */
+        AdminInsightsResponse: {
+            /** Period Days */
+            period_days: number;
+            /**
+             * Period Start
+             * Format: date-time
+             */
+            period_start: string;
+            /**
+             * Generated At
+             * Format: date-time
+             */
+            generated_at: string;
+            ai_quality: components["schemas"]["AiQualityFigures"];
+            throughput: components["schemas"]["ThroughputFigures"];
+            /** Movement */
+            movement: components["schemas"]["CategoryMovement"][];
+            /** Anomalies */
+            anomalies: components["schemas"]["WardAnomaly"][];
+            /**
+             * Narrative
+             * @description None without AI, or when it failed
+             */
+            narrative?: string | null;
+            /** Narrative Generated At */
+            narrative_generated_at?: string | null;
+        };
         /**
          * AdminScopeResponse
          * @description The admin's place in the district → taluka → ward hierarchy, for the console's badge.
@@ -5228,6 +5363,21 @@ export interface components {
              */
             resolution_rate: number;
         };
+        /** AiQualityFigures */
+        AiQualityFigures: {
+            /** Total Issues */
+            total_issues: number;
+            /** Analysed */
+            analysed: number;
+            /** Low Confidence */
+            low_confidence: number;
+            /** Poor Resolutions */
+            poor_resolutions: number;
+            /** Avg Confidence */
+            avg_confidence?: number | null;
+            /** Low Confidence Threshold */
+            low_confidence_threshold: number;
+        };
         /** AnnouncementResponse */
         AnnouncementResponse: {
             /**
@@ -5277,6 +5427,60 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AadharSendOTPResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminAnalyticsResponse] */
+        ApiResponse_AdminAnalyticsResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminAnalyticsResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminDashboardResponse] */
+        ApiResponse_AdminDashboardResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminDashboardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminInsightsResponse] */
+        ApiResponse_AdminInsightsResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminInsightsResponse"] | null;
             /**
              * Message
              * @default
@@ -5828,6 +6032,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[SlaRiskResponse] */
+        ApiResponse_SlaRiskResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SlaRiskResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[SurveyResponse] */
         ApiResponse_SurveyResponse_: {
             /**
@@ -5980,6 +6202,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["UserResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WardDigestResponse] */
+        ApiResponse_WardDigestResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WardDigestResponse"] | null;
             /**
              * Message
              * @default
@@ -6675,6 +6915,21 @@ export interface components {
              */
             errors: string[];
         };
+        /** CategoryMovement */
+        CategoryMovement: {
+            /** Issue Type */
+            issue_type: string;
+            /** Current */
+            current: number;
+            /** Previous */
+            previous: number;
+            /** Delta */
+            delta: number;
+            /** Change Pct */
+            change_pct?: number | null;
+            /** Notable */
+            notable: boolean;
+        };
         /**
          * ChangePasswordRequest
          * @description Request body for ``POST /auth/change-password`` (authenticated).
@@ -6816,6 +7071,13 @@ export interface components {
          * @enum {string}
          */
         ComplaintStatus: "pending" | "investigating" | "resolved" | "dismissed";
+        /** CountByKey */
+        CountByKey: {
+            /** Key */
+            key: string;
+            /** Count */
+            count: number;
+        };
         /**
          * CreateAnnouncementRequest
          * @description Request body for creating an announcement.
@@ -7018,37 +7280,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-        };
-        /**
-         * DashboardStats
-         * @description Response model for ``GET /admin/dashboard``.
-         *
-         *     Live statistics for the admin dashboard overview.
-         *
-         *     Attributes:
-         *         total_open:            Number of issues with status ``"open"`` (unassigned).
-         *         total_in_progress:     Number of issues with status ``"assigned"`` or ``"in_progress"``.
-         *         total_resolved_today:  Number of issues resolved today.
-         *         total_issues:          Total number of issues in the system.
-         *         avg_resolution_hours:  Average time to resolve issues (in hours), null if no resolved issues.
-         *         total_workers_online:  Number of workers currently online and available.
-         */
-        DashboardStats: {
-            /** Total Open */
-            total_open: number;
-            /** Total In Progress */
-            total_in_progress: number;
-            /** Total Resolved Today */
-            total_resolved_today: number;
-            /** Total Issues */
-            total_issues: number;
-            /**
-             * Avg Resolution Hours
-             * @description Average resolution time in hours
-             */
-            avg_resolution_hours?: number | null;
-            /** Total Workers Online */
-            total_workers_online: number;
         };
         /**
          * DepartmentEnum
@@ -9011,6 +9242,55 @@ export interface components {
             /** Escalated At */
             escalated_at?: string | null;
         };
+        /** SlaRiskItem */
+        SlaRiskItem: {
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** Id Short */
+            id_short: string;
+            /** Issue Type */
+            issue_type: string;
+            /** Priority */
+            priority: string;
+            /** Status */
+            status: string;
+            /** Ward */
+            ward?: string | null;
+            /**
+             * Hours Remaining
+             * @description Negative: already past the deadline
+             */
+            hours_remaining: number;
+            /** Is Unassigned */
+            is_unassigned: boolean;
+            /** Is Blocked */
+            is_blocked: boolean;
+            /**
+             * Worker Open Tasks
+             * @description The assigned worker's open tasks
+             */
+            worker_open_tasks?: number | null;
+            /** Reassignment Count */
+            reassignment_count: number;
+        };
+        /** SlaRiskResponse */
+        SlaRiskResponse: {
+            /**
+             * Items
+             * @description Closest to the deadline first
+             */
+            items: components["schemas"]["SlaRiskItem"][];
+            /**
+             * Explanation
+             * @description None without AI or when switched off
+             */
+            explanation?: string | null;
+            /** Explanation Generated At */
+            explanation_generated_at?: string | null;
+        };
         /** SubscribeRequest */
         SubscribeRequest: {
             /**
@@ -9280,6 +9560,20 @@ export interface components {
              * @description Why the worker turns the task down
              */
             reason?: string | null;
+        };
+        /** ThroughputFigures */
+        ThroughputFigures: {
+            /** Opened */
+            opened: number;
+            /** Resolved */
+            resolved: number;
+            /** Resolved Previous */
+            resolved_previous: number;
+            /**
+             * Backlog Ratio
+             * @description Above 1: the backlog grew
+             */
+            backlog_ratio?: number | null;
         };
         /**
          * TokenResponse
@@ -9668,6 +9962,22 @@ export interface components {
              */
             code: string;
         };
+        /** WardAnomaly */
+        WardAnomaly: {
+            /** Ward */
+            ward: string;
+            /** Current */
+            current: number;
+            /** Previous */
+            previous: number;
+            /** Change Pct */
+            change_pct: number;
+            /**
+             * Direction
+             * @description up | down
+             */
+            direction: string;
+        };
         /** WardCreateRequest */
         WardCreateRequest: {
             /** Name */
@@ -9678,6 +9988,48 @@ export interface components {
             centroid_lat?: number | null;
             /** Centroid Lon */
             centroid_lon?: number | null;
+        };
+        /** WardDigestFigures */
+        WardDigestFigures: {
+            /**
+             * Ward Id
+             * Format: uuid
+             */
+            ward_id: string;
+            /** Ward Name */
+            ward_name: string;
+            /** Period Days */
+            period_days: number;
+            /** Opened */
+            opened: number;
+            /** Opened Previous */
+            opened_previous: number;
+            /** Resolved */
+            resolved: number;
+            /** Resolved Previous */
+            resolved_previous: number;
+            /** Open Now */
+            open_now: number;
+            /**
+             * Overdue Now
+             * @description Open issues already past their SLA deadline
+             */
+            overdue_now: number;
+            /** Avg Resolution Hours */
+            avg_resolution_hours?: number | null;
+            /** Top Issue Types */
+            top_issue_types: components["schemas"]["CountByKey"][];
+        };
+        /** WardDigestResponse */
+        WardDigestResponse: {
+            figures: components["schemas"]["WardDigestFigures"];
+            /**
+             * Summary
+             * @description None without AI or when switched off
+             */
+            summary?: string | null;
+            /** Summary Generated At */
+            summary_generated_at?: string | null;
         };
         /**
          * WardHealthResponse
@@ -12729,7 +13081,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DashboardStats"];
+                    "application/json": components["schemas"]["AdminDashboardResponse"];
                 };
             };
         };
@@ -20644,6 +20996,216 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    get_dashboard_api_v1_admin_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminDashboardResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_analytics_api_v1_admin_analytics_get: {
+        parameters: {
+            query?: {
+                /** @description Length of the period, in days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminAnalyticsResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description days outside 7-90 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_insights_api_v1_admin_insights_get: {
+        parameters: {
+            query?: {
+                /** @description Length of the period, in days */
+                days?: number;
+                /** @description Add a written summary if AI is available */
+                narrative?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminInsightsResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description days outside 7-90 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_ward_digest_api_v1_admin_insights_ward_digest_get: {
+        parameters: {
+            query: {
+                ward_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardDigestResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sla_risks_api_v1_admin_insights_sla_risks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SlaRiskResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
