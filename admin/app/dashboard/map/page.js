@@ -83,7 +83,7 @@ function IssueMarkers({ points }) {
                     backgroundColor: issueTypeColor(selected.issue_type),
                   }} />
                 )}
-                <span style={{ fontWeight: 700, fontSize: 13, color: '#111827' }}>
+                <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--color-ink)' }}>
                   {getIssueTypeLabel(selected.issue_type)}
                 </span>
               </div>
@@ -97,7 +97,7 @@ function IssueMarkers({ points }) {
               )}
             </div>
             {selected.description && (
-              <p style={{ fontSize: 12, color: '#374151', marginBottom: 4, lineHeight: 1.4 }}>
+              <p style={{ fontSize: 12, color: 'var(--color-ink-muted)', marginBottom: 4, lineHeight: 1.4 }}>
                 {selected.description.slice(0, 100)}{selected.description.length > 100 ? '…' : ''}
               </p>
             )}
@@ -109,7 +109,7 @@ function IssueMarkers({ points }) {
               }}>
                 {(selected.status || 'open').replace('_', ' ')}
               </span>
-              <span style={{ color: '#6b7280', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ color: 'var(--color-ink-muted)', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: 4 }}>
                 <span>Severity:</span>
                 {selected.weight === 3 ? (
                   <svg viewBox="0 0 24 24" fill="#ef4444" style={{ width: 12, height: 12 }}><circle cx="12" cy="12" r="10" /></svg>
@@ -122,16 +122,16 @@ function IssueMarkers({ points }) {
               </span>
             </div>
             {selected.address && (
-              <p style={{ fontSize: 11, color: '#6b7280', marginBottom: 2, display: 'flex', alignItems: 'start', gap: 4 }}>
-                <svg viewBox="0 0 24 24" fill="#6b7280" style={{ width: 12, height: 12, marginTop: 1, flexShrink: 0 }}>
+              <p style={{ fontSize: 11, color: 'var(--color-ink-muted)', marginBottom: 2, display: 'flex', alignItems: 'start', gap: 4 }}>
+                <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12, marginTop: 1, flexShrink: 0 }}>
                   <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
                 </svg>
                 <span>{selected.address}</span>
               </p>
             )}
             {selected.ward_name && (
-              <p style={{ fontSize: 11, color: '#9ca3af' }}>
-                Ward: <strong style={{ color: '#6b7280' }}>{selected.ward_name}</strong>
+              <p style={{ fontSize: 11, color: 'var(--color-ink-subtle)' }}>
+                Ward: <strong style={{ color: 'var(--color-ink-muted)' }}>{selected.ward_name}</strong>
               </p>
             )}
           </div>
@@ -195,7 +195,7 @@ function WorkerMarkers({ workers }) {
                 {(selected.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
               </div>
               <div>
-                <div style={{ fontWeight: 700, fontSize: 13, color: '#111827' }}>{selected.name}</div>
+                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--color-ink)' }}>{selected.name}</div>
                 <div style={{ fontSize: 11, color: selected.is_online ? '#16a34a' : '#9ca3af', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
                   <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 8, height: 8 }}>
                     <circle cx="12" cy="12" r="10" />
@@ -204,28 +204,28 @@ function WorkerMarkers({ workers }) {
                 </div>
               </div>
             </div>
-            <div style={{ fontSize: 11, color: '#6b7280', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div style={{ fontSize: 11, color: 'var(--color-ink-muted)', display: 'flex', flexDirection: 'column', gap: 2 }}>
               {selected.phone && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="#6b7280" style={{ width: 12, height: 12 }}><path d="M17.92 7.02C17.45 6.18 16.51 5.55 15.43 5.55c-1.08 0-2.02.63-2.49 1.47C12.25 5.82 11.01 5 9.5 5C7.57 5 6 6.57 6 8.5c0 5.08 5.25 9.5 9.5 9.5s9.5-4.42 9.5-9.5c0-1.25-.25-2.45-.58-3.48zM9.5 17c-4 0-7.5-3-7.5-7.5C2 8.04 4.5 5.5 8 5.5c1.5 0 2.8.5 3.8 1.3-.5.6-.8 1.4-.8 2.2 0 2.2 1.8 4 4 4s4-1.8 4-4c0-.8-.3-1.6-.8-2.2 1 1 1.8 2.3 1.8 3.9 0 4.5-3.5 7.5-7.5 7.5z" /></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M17.92 7.02C17.45 6.18 16.51 5.55 15.43 5.55c-1.08 0-2.02.63-2.49 1.47C12.25 5.82 11.01 5 9.5 5C7.57 5 6 6.57 6 8.5c0 5.08 5.25 9.5 9.5 9.5s9.5-4.42 9.5-9.5c0-1.25-.25-2.45-.58-3.48zM9.5 17c-4 0-7.5-3-7.5-7.5C2 8.04 4.5 5.5 8 5.5c1.5 0 2.8.5 3.8 1.3-.5.6-.8 1.4-.8 2.2 0 2.2 1.8 4 4 4s4-1.8 4-4c0-.8-.3-1.6-.8-2.2 1 1 1.8 2.3 1.8 3.9 0 4.5-3.5 7.5-7.5 7.5z" /></svg>
                   {selected.phone}
                 </span>
               )}
               {selected.department && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="#6b7280" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" /></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" /></svg>
                   {selected.department}
                 </span>
               )}
               {selected.ward && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="#6b7280" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" /></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" /></svg>
                   {selected.ward}
                 </span>
               )}
               {selected.location_updated_at && (
                 <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="#6b7280" style={{ width: 12, height: 12 }}><path d="M11.99 5V1h2v4h4v2h-4v4h-2V7h-4V5h4zm-7 8.5c0-2.64 2.05-4.78 4.65-4.99V7c-3.87.22-7 3.68-7 7.5s3.13 7.28 7 7.5v-1.51c-2.6-.21-4.65-2.35-4.65-4.99zm7 4.99v1.51c3.87-.22 7-3.63 7-7.5s-3.13-7.28-7-7.5V5c2.6.21 4.65 2.35 4.65 4.99 0 2.64-2.05 4.78-4.65 4.99z" /></svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M11.99 5V1h2v4h4v2h-4v4h-2V7h-4V5h4zm-7 8.5c0-2.64 2.05-4.78 4.65-4.99V7c-3.87.22-7 3.68-7 7.5s3.13 7.28 7 7.5v-1.51c-2.6-.21-4.65-2.35-4.65-4.99zm7 4.99v1.51c3.87-.22 7-3.63 7-7.5s-3.13-7.28-7-7.5V5c2.6.21 4.65 2.35 4.65 4.99 0 2.64-2.05 4.78-4.65 4.99z" /></svg>
                   Updated {new Date(selected.location_updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}

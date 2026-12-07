@@ -2,7 +2,7 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { useMemo, type CSSProperties, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import MapGL, {
   Marker,
   NavigationControl,
@@ -11,18 +11,22 @@ import MapGL, {
   type MarkerDragEvent,
 } from 'react-map-gl/maplibre';
 
+import { FIT_MAX_ZOOM, MAP_STYLE_URL } from './civicMap.constants';
+import type {
+  CivicMapCamera,
+  CivicMapProps,
+  LatLng,
+  MapMarkerProps,
+  MapPopupProps,
+} from './civicMap.types';
+
 /**
- * Every map in the console: MapLibre with OpenFreeMap tiles, which need no key and allow
- * commercial use with attribution (openfreemap.org). The attribution control stays on, as the
- * tile and OpenStreetMap licences require. OpenFreeMap has no SLA; production can point
- * MAP_STYLE_URL at a paid or self-hosted style without touching the pages.
- *
- * Positions are `{ lat, lng }` throughout, as the pages already held them.
+ * The console's maps when Google Maps is not configured: MapLibre with OpenFreeMap tiles, which
+ * need no key and allow commercial use with attribution (openfreemap.org). The attribution
+ * control stays on, as the tile and OpenStreetMap licences require. OpenFreeMap has no SLA;
+ * MAP_STYLE_URL can point at a paid or self-hosted style without touching the pages.
  */
 
-export const MAP_STYLE_URL =
-  process.env.NEXT_PUBLIC_MAP_STYLE_URL || 'https://tiles.openfreemap.org/styles/liberty';
-const FIT_MAX_ZOOM = 15;
 // Served from public/ by the repository's scripts/copy-maplibre-worker.mjs; see that file for why.
 const MAPLIBRE_WORKER_PATH = '/maplibre/maplibre-gl-worker.mjs';
 
@@ -39,23 +43,7 @@ function loadMapLib(): Promise<MapLibreModule> | undefined {
   return mapLibPromise;
 }
 
-export interface LatLng {
-  lat: number;
-  lng: number;
-}
-
-interface CivicMapProps {
-  defaultCenter: LatLng;
-  defaultZoom: number;
-  onClick?: (position: LatLng) => void;
-  /** Hide the zoom buttons, for small inline maps. */
-  showControls?: boolean;
-  className?: string;
-  style?: CSSProperties;
-  children?: ReactNode;
-}
-
-export function CivicMap({
+export function MapLibreCivicMap({
   defaultCenter,
   defaultZoom,
   onClick,
@@ -84,17 +72,14 @@ export function CivicMap({
   );
 }
 
-interface MapMarkerProps {
-  position: LatLng;
-  onClick?: () => void;
-  draggable?: boolean;
-  onDragEnd?: (position: LatLng) => void;
-  title?: string;
-  /** A custom marker; without one, MapLibre's default pin. */
-  children?: ReactNode;
-}
-
-export function MapMarker({ position, onClick, draggable, onDragEnd, title, children }: MapMarkerProps) {
+export function MapLibreMapMarker({
+  position,
+  onClick,
+  draggable,
+  onDragEnd,
+  title,
+  children,
+}: MapMarkerProps) {
   return (
     <Marker
       latitude={position.lat}
@@ -125,13 +110,7 @@ export function MapMarker({ position, onClick, draggable, onDragEnd, title, chil
   );
 }
 
-interface MapPopupProps {
-  position: LatLng;
-  onClose: () => void;
-  children: ReactNode;
-}
-
-export function MapPopup({ position, onClose, children }: MapPopupProps) {
+export function MapLibreMapPopup({ position, onClose, children }: MapPopupProps) {
   return (
     <Popup
       latitude={position.lat}
@@ -141,6 +120,8 @@ export function MapPopup({ position, onClose, children }: MapPopupProps) {
       anchor="bottom"
       offset={16}
       maxWidth="320px"
+      // Themed in app/globals.css, to match the Google Maps popup card.
+      className="civic-map-popup"
     >
       {children}
     </Popup>
@@ -148,18 +129,16 @@ export function MapPopup({ position, onClose, children }: MapPopupProps) {
 }
 
 /** Camera moves for the map these components sit inside; the same object until the map changes. */
-export function useCivicMap() {
+export function useMapLibreCamera(): CivicMapCamera {
   const { current: map } = useMap();
   return useMemo(
     () => ({
       isReady: Boolean(map),
-      /** Centre on ``position``, zooming in to ``minimumZoom`` if the map is further out. */
       panTo(position: LatLng, minimumZoom?: number) {
         if (!map) return;
         const zoom = minimumZoom && map.getZoom() < minimumZoom ? minimumZoom : map.getZoom();
         map.flyTo({ center: [position.lng, position.lat], zoom });
       },
-      /** Frame every point, with ``padding`` pixels around them. */
       fitToPoints(points: readonly LatLng[], padding = 50) {
         if (!map || points.length === 0) return;
         const lngs = points.map((point) => point.lng);
