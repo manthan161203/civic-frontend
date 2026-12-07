@@ -87,6 +87,10 @@ server first.
   `mobile/src/api/client.js` only configure it (base URL, token storage, mobile offline hooks).
   Errors are always `ApiError` from `@civic/api-client`; show them with `getErrorMessage` /
   `getFieldErrors`.
+- **Security headers:** `admin/next.config.mjs` sends a CSP built from the hosts the console
+  uses, plus frame, sniffing, referrer and permissions headers. A new third-party host (map
+  tiles, a script, an image CDN) must be added to `buildContentSecurityPolicy` or the browser
+  blocks it.
 - **Token storage:** admin keeps no token: it signs in with the backend's httpOnly cookies
   (`authMode: 'cookie'`, `X-Auth-Mode: cookie`, the `civic_csrf` cookie echoed in `X-CSRF-Token`
   on writes; `NEXT_PUBLIC_AUTH_MODE=bearer` falls back to `localStorage`). The backend's
