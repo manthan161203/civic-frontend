@@ -11,11 +11,76 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Health Check
-         * @description Health check — pings the database to confirm connectivity.
-         */
-        get: operations["health_check__get"];
+        /** The API is up and its database answers */
+        get: operations["root__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Liveness: the process is running */
+        get: operations["live_health_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness: the database answers */
+        get: operations["ready_health_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overall: live, and whether the database answers */
+        get: operations["overall_health__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Super admin: rows that break a data invariant (scans whole tables) */
+        get: operations["integrity_health_integrity_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -32,151 +97,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Pool Health Check
-         * @description Detailed connection pool health check — includes statistics and recommendations.
-         *
-         *     Returns detailed pool statistics and health assessment. Useful for:
-         *     - Monitoring connection pool usage
-         *     - Debugging connection issues
-         *     - Capacity planning
-         *
-         *     Gated on POOL_HEALTH_ENDPOINT_ENABLED, which defaults off in production.
+         * Connection pool statistics, when enabled
+         * @description Gated on POOL_HEALTH_ENDPOINT_ENABLED, which defaults off in production.
          */
-        get: operations["pool_health_check_health_pool_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/ready": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Health Ready
-         * @description Readiness probe for Kubernetes/Docker orchestration.
-         *
-         *     Returns 200 if the service is ready to accept traffic.
-         *     Returns 503 if dependencies are not available (database, etc).
-         *
-         *     Response:
-         *         {
-         *             "status": "ready" | "not_ready",
-         *             "timestamp": "2026-04-08T10:30:00Z",
-         *             "database": "connected" | "disconnected"
-         *         }
-         */
-        get: operations["health_ready_health_ready_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/live": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Health Live
-         * @description Liveness probe for Kubernetes/Docker orchestration.
-         *
-         *     Returns 200 if the service is still running.
-         *     Doesn't check dependencies - just confirms the process is alive.
-         *
-         *     Response:
-         *         {
-         *             "status": "alive",
-         *             "timestamp": "2026-04-08T10:30:00Z"
-         *         }
-         */
-        get: operations["health_live_health_live_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/integrity": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Health Integrity
-         * @description Detailed integrity check - verifies database consistency. **Roles**: super-admin.
-         *
-         *     Not a probe. Unlike ``/health/live`` and ``/health/ready`` this runs four
-         *     full table scans, so it is authenticated and rate-limited: it was previously
-         *     open to the internet with ``@limiter.exempt``, which let anyone saturate the
-         *     database by looping it. It also returned raw ``str(e)`` from SQLAlchemy —
-         *     connection parameters, table names and SQL fragments — to whoever called it.
-         *     Failures are now logged with the detail and reported to the caller as a
-         *     fixed string.
-         *
-         *     Runs checks on:
-         *     - Database connection
-         *     - Key table accessibility
-         *     - Orphaned records
-         *     - Soft-delete consistency
-         *
-         *     Response:
-         *         {
-         *             "status": "healthy" | "degraded",
-         *             "database": {...},
-         *             "tables": {...},
-         *             "checks": {...},
-         *             "timestamp": "2026-04-08T10:30:00Z"
-         *         }
-         */
-        get: operations["health_integrity_health_integrity_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Health Overall
-         * @description Overall health status - combines all checks.
-         *
-         *     Simple endpoint that returns a quick system status.
-         *
-         *     Response:
-         *         {
-         *             "status": "healthy" | "degraded" | "unhealthy",
-         *             "checks": {
-         *                 "ready": true/false,
-         *                 "live": true,
-         *                 "database": true/false
-         *             }
-         *         }
-         */
-        get: operations["health_overall_health__get"];
+        get: operations["pool_health_pool_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -192,16 +116,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Setup Status
-         * @description Check whether first-time admin setup is still required.
-         *
-         *     Call this on app launch to decide whether to show the setup screen.
-         *
-         *     Returns:
-         *         ``{"setup_required": true}``  — no admin exists, show setup.
-         *         ``{"setup_required": false}`` — admin exists, go to login.
-         */
+        /** Legacy: use GET /api/v1/setup/status */
         get: operations["setup_status_setup_status_get"];
         put?: never;
         post?: never;
@@ -220,28 +135,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Create First Admin
-         * @description Create the first admin account (one-time setup only).
-         *
-         *     This endpoint is **permanently disabled** once any admin account exists.
-         *     Subsequent calls return ``403 Setup already completed``.
-         *
-         *     Flow:
-         *         1. Call ``GET /setup/status`` — if ``setup_required: false``, skip.
-         *         2. Call this endpoint with admin details.
-         *         3. Log in via ``POST /auth/send-otp`` + ``POST /auth/verify-otp``.
-         *         4. Use the returned JWT to access all admin endpoints.
-         *
-         *     Returns:
-         *         ``UserResponse`` of the newly created admin.
-         *
-         *     Raises:
-         *         403: An admin account already exists (setup is locked), or the
-         *              ``X-Setup-Token`` header is missing/invalid in production.
-         *         409: Phone number is already registered to another account.
-         *         422: Validation error in request body.
-         */
+        /** Legacy: use POST /api/v1/setup/admin */
         post: operations["create_first_admin_setup_admin_post"];
         delete?: never;
         options?: never;
@@ -2140,14 +2034,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Flags
-         * @description List content flags/reports for moderation. **Roles**: any admin (scoped).
-         *
-         *     Scoped to the admin's jurisdiction. This returned every flag in the system
-         *     to any of the four admin roles, so a single-ward moderator saw — and could
-         *     act on — reports from every ward in the state.
-         */
+        /** Legacy: use GET /api/v1/admin/flags */
         get: operations["list_flags_admin_flags_get"];
         put?: never;
         post?: never;
@@ -2171,8 +2058,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Update Flag
-         * @description Mark a flag as reviewed or dismissed. **Roles**: any admin.
+         * Legacy: use PATCH /api/v1/admin/flags/{flag_id}
+         * @description The old contract: the status is a query parameter, and anything else is a 400.
          */
         patch: operations["update_flag_admin_flags__flag_id__patch"];
         trace?: never;
@@ -2184,10 +2071,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Heatmap
-         * @description Heatmap data for admin map visualization. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/heatmap */
         get: operations["get_heatmap_admin_heatmap_get"];
         put?: never;
         post?: never;
@@ -2204,18 +2088,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Heatmap Time Machine
-         * @description Heatmap Time Machine — Returns snapshots of issue state over a date range.
-         *
-         *     Allows admins to visualize how issues appeared and were resolved over time
-         *     (e.g., watching a cluster of potholes disappear over a 2-week period).
-         *
-         *     **Roles**: any admin.
-         *
-         *     Returns:
-         *         List of snapshots, each containing date and active issue positions.
-         */
+        /** Legacy: use GET /api/v1/admin/heatmap/time-machine */
         get: operations["heatmap_time_machine_admin_heatmap_timemachine_get"];
         put?: never;
         post?: never;
@@ -2232,15 +2105,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Active Sos
-         * @description Get all active SOS / Emergency issues for the red alert banner.
-         *
-         *     **Roles**: any admin.
-         *
-         *     Returns:
-         *         List of active SOS issues with location, type, and time since report.
-         */
+        /** Legacy: use GET /api/v1/admin/sos */
         get: operations["get_active_sos_admin_sos_active_get"];
         put?: never;
         post?: never;
@@ -2910,16 +2775,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Ward Health Leaderboard
-         * @description Public Ward Health Leaderboard.
-         *
-         *     Ranks wards by the ward health score (``app/services/ward_health_service.py``,
-         *     the same formula as ``/issues/ward-health``). Higher is better, 0–100.
-         *
-         *     Returns:
-         *         Sorted list of ward health entries (rank, ward, score breakdown).
-         */
+        /** Legacy: use GET /api/v1/public/leaderboard */
         get: operations["ward_health_leaderboard_public_leaderboard_get"];
         put?: never;
         post?: never;
@@ -2936,16 +2792,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Public Issue Map
-         * @description Public issue map — returns anonymized issue markers (no auth required).
-         *
-         *     Shows active issues on a map for transparency. No personal data is exposed.
-         *     Optionally filter by location (lat/lng + radius), issue_type, or status.
-         *
-         *     Returns:
-         *         List of anonymized issue markers with location, type, severity, and status.
-         */
+        /** Legacy: use GET /api/v1/public/issues/map */
         get: operations["public_issue_map_public_issues_map_get"];
         put?: never;
         post?: never;
@@ -2966,6 +2813,40 @@ export interface paths {
         get: operations["get_api_meta_api_v1_meta_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the first super admin still has to be created */
+        get: operations["get_setup_status_api_v1_setup_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setup/admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create the first super admin; closed for good once any admin exists */
+        post: operations["create_first_admin_api_v1_setup_admin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4318,6 +4199,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Wards with at least 3 recent issues, ranked by ward health score */
+        get: operations["get_leaderboard_api_v1_public_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/issues/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues that are not closed, newest first, without reporters */
+        get: operations["list_map_markers_api_v1_public_issues_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -5347,6 +5262,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Flags on live issues in your area, newest first */
+        get: operations["list_flags_api_v1_admin_flags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/flags/{flag_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Mark a flag in your area reviewed or dismissed */
+        patch: operations["review_flag_api_v1_admin_flags__flag_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/heatmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unfinished issues in your area as weighted map points (at most 5,000) */
+        get: operations["get_heatmap_api_v1_admin_heatmap_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/heatmap/time-machine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issues open at the end of each day in a range of up to 90 days */
+        get: operations["get_time_machine_api_v1_admin_heatmap_time_machine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/sos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unfinished SOS issues in your area, newest first */
+        get: operations["list_active_sos_api_v1_admin_sos_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5539,6 +5539,35 @@ export interface components {
              */
             total_workers_online: number;
         };
+        /** AdminFlagResponse */
+        AdminFlagResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Reporter Id
+             * Format: uuid
+             */
+            reporter_id: string;
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /** Comment Id */
+            comment_id?: string | null;
+            reason: components["schemas"]["FlagReason"];
+            /** Details */
+            details?: string | null;
+            status: components["schemas"]["FlagStatus"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** AdminInsightsResponse */
         AdminInsightsResponse: {
             /** Period Days */
@@ -5649,37 +5678,21 @@ export interface components {
         };
         /**
          * AdminSetupRequest
-         * @description Request body for ``POST /setup/admin``.
-         *
-         *     Attributes:
-         *         phone:    Admin's phone number with country code.
-         *         name:     Admin's display name.
-         *         ward:     Optional ward/area assignment.
-         *         language: Preferred language — ``"en"`` | ``"hi"`` | ``"gu"``. Defaults to ``"en"``.
+         * @description The first super admin. A number without a country code is taken as Indian (+91).
          */
         AdminSetupRequest: {
             /**
              * Phone
-             * @description Phone number with country code
+             * @description 10-15 digits
              * @example +919876543210
              */
             phone: string;
-            /**
-             * Name
-             * @description Admin's display name
-             */
+            /** Name */
             name: string;
-            /**
-             * Ward
-             * @description Ward/area (optional)
-             */
+            /** Ward */
             ward?: string | null;
-            /**
-             * Language
-             * @description Preferred language: en, hi, or gu
-             * @default en
-             */
-            language: string;
+            /** @default en */
+            language: components["schemas"]["Language"];
         };
         /**
          * AdminWorkerLeaderboardEntryResponse
@@ -5947,6 +5960,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AdminDashboardResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminFlagResponse] */
+        ApiResponse_AdminFlagResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminFlagResponse"] | null;
             /**
              * Message
              * @default
@@ -6281,6 +6312,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[HeatmapResponse] */
+        ApiResponse_HeatmapResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["HeatmapResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[IssueAdminResponse] */
         ApiResponse_IssueAdminResponse_: {
             /**
@@ -6452,6 +6501,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PageResponse_AdminAnnouncementResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[AdminFlagResponse]] */
+        ApiResponse_PageResponse_AdminFlagResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_AdminFlagResponse_"] | null;
             /**
              * Message
              * @default
@@ -6804,6 +6871,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[SetupStatusResponse] */
+        ApiResponse_SetupStatusResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SetupStatusResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[SlaDashboardResponse] */
         ApiResponse_SlaDashboardResponse_: {
             /**
@@ -6902,6 +6987,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["TalukaResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[TimeMachineResponse] */
+        ApiResponse_TimeMachineResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["TimeMachineResponse"] | null;
             /**
              * Message
              * @default
@@ -7520,6 +7623,44 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[list[PublicIssueMarker]] */
+        ApiResponse_list_PublicIssueMarker__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["PublicIssueMarker"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[SosIssueResponse]] */
+        ApiResponse_list_SosIssueResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["SosIssueResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[list[TalukaResponse]] */
         ApiResponse_list_TalukaResponse__: {
             /**
@@ -7529,6 +7670,25 @@ export interface components {
             success: boolean;
             /** Data */
             data?: components["schemas"]["TalukaResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[WardLeaderboardEntry]] */
+        ApiResponse_list_WardLeaderboardEntry__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["WardLeaderboardEntry"][] | null;
             /**
              * Message
              * @default
@@ -8452,6 +8612,14 @@ export interface components {
             reason: components["schemas"]["FlagReason"];
             status: components["schemas"]["FlagStatus"];
         };
+        /** FlagReviewRequest */
+        FlagReviewRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "reviewed" | "dismissed";
+        };
         /**
          * FlagStatus
          * @description Postgres ``flag_status``.
@@ -8731,6 +8899,45 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HeatmapPoint */
+        HeatmapPoint: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /**
+             * Weight
+             * @description 3 for high severity, 2 medium, 1 low
+             */
+            weight: number;
+            /** Issue Type */
+            issue_type: string;
+            /** Is Sos */
+            is_sos: boolean;
+            /** Address */
+            address?: string | null;
+            /** Ward Name */
+            ward_name?: string | null;
+            /** Status */
+            status: string;
+            /** Description */
+            description?: string | null;
+        };
+        /** HeatmapResponse */
+        HeatmapResponse: {
+            /** Points */
+            points: components["schemas"]["HeatmapPoint"][];
+            /**
+             * Is Truncated
+             * @description More unfinished issues than the point limit
+             */
+            is_truncated: boolean;
         };
         /**
          * IssueAdminListResponse
@@ -9820,6 +10027,17 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PageResponse[AdminFlagResponse] */
+        PageResponse_AdminFlagResponse_: {
+            /** Items */
+            items: components["schemas"]["AdminFlagResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[AdminMessageResponse] */
         PageResponse_AdminMessageResponse_: {
             /** Items */
@@ -10030,10 +10248,13 @@ export interface components {
         };
         /**
          * PublicIssueMarker
-         * @description Anonymized issue marker for the public map.
+         * @description An issue on the public map, without its reporter or full id.
          */
         PublicIssueMarker: {
-            /** Id */
+            /**
+             * Id
+             * @description The first 8 characters of the issue id
+             */
             id: string;
             /** Issue Type */
             issue_type: string;
@@ -10247,16 +10468,12 @@ export interface components {
              */
             dev_otp?: string | null;
         };
-        /**
-         * SetupStatusResponse
-         * @description Response for ``GET /setup/status``.
-         *
-         *     Attributes:
-         *         setup_required: ``true`` if no admin exists yet — show the setup screen.
-         *                         ``false`` if an admin already exists — skip to login.
-         */
+        /** SetupStatusResponse */
         SetupStatusResponse: {
-            /** Setup Required */
+            /**
+             * Setup Required
+             * @description No admin exists yet: show the setup screen
+             */
             setup_required: boolean;
         };
         /**
@@ -10393,6 +10610,35 @@ export interface components {
             explanation?: string | null;
             /** Explanation Generated At */
             explanation_generated_at?: string | null;
+        };
+        /** SosIssueResponse */
+        SosIssueResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Id Short */
+            id_short: string;
+            /** Issue Type */
+            issue_type: string;
+            /** Status */
+            status: string;
+            /** Address */
+            address?: string | null;
+            /** Ward */
+            ward?: string | null;
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Minutes Ago */
+            minutes_ago: number;
         };
         /**
          * SquadCreateRequest
@@ -10775,6 +11021,47 @@ export interface components {
              */
             backlog_ratio?: number | null;
         };
+        /** TimeMachinePoint */
+        TimeMachinePoint: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lat */
+            lat: number;
+            /** Lng */
+            lng: number;
+            /** Weight */
+            weight: number;
+            /** Issue Type */
+            issue_type: string;
+            /** Status */
+            status: string;
+        };
+        /** TimeMachineResponse */
+        TimeMachineResponse: {
+            /** Snapshots */
+            snapshots: components["schemas"]["TimeMachineSnapshot"][];
+            /**
+             * Is Truncated
+             * @description More issues in the range than the limit
+             */
+            is_truncated: boolean;
+        };
+        /** TimeMachineSnapshot */
+        TimeMachineSnapshot: {
+            /**
+             * Date
+             * Format: date
+             * @description Issues open at the end of this day (UTC)
+             */
+            date: string;
+            /** Active Count */
+            active_count: number;
+            /** Points */
+            points: components["schemas"]["TimeMachinePoint"][];
+        };
         /**
          * TokenResponse
          * @description Returned by all login/verify/refresh endpoints.
@@ -11139,6 +11426,32 @@ export interface components {
             avg_resolution_hours?: number | null;
             /** Avg Citizen Rating */
             avg_citizen_rating?: number | null;
+        };
+        /**
+         * WardLeaderboardEntry
+         * @description One ward's health score (``ward_health_service``, the same as ``/issues/ward-health``).
+         */
+        WardLeaderboardEntry: {
+            /** Rank */
+            rank: number;
+            /** Ward */
+            ward: string;
+            /** Score */
+            score: number;
+            /** Total Issues */
+            total_issues: number;
+            /** Resolved Issues */
+            resolved_issues: number;
+            /** Resolution Rate */
+            resolution_rate: number;
+            /** Avg Resolve Hours */
+            avg_resolve_hours?: number | null;
+            /** Speed Score */
+            speed_score: number;
+            /** Avg Rating */
+            avg_rating?: number | null;
+            /** Rating Score */
+            rating_score: number;
         };
         /** WardResponse */
         WardResponse: {
@@ -11673,7 +11986,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    health_check__get: {
+    root__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11693,7 +12006,29 @@ export interface operations {
             };
         };
     };
-    pool_health_check_health_pool_get: {
+    live_health_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    ready_health_ready_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11711,9 +12046,16 @@ export interface operations {
                     "application/json": unknown;
                 };
             };
+            /** @description The database does not answer */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
-    health_ready_health_ready_get: {
+    overall_health__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11735,7 +12077,7 @@ export interface operations {
             };
         };
     };
-    health_live_health_live_get: {
+    integrity_health_integrity_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11755,31 +12097,23 @@ export interface operations {
                     };
                 };
             };
-        };
-    };
-    health_integrity_health_integrity_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
+            /** @description Not signed in */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                content?: never;
+            };
+            /** @description Not super admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
                 };
+                content?: never;
             };
         };
     };
-    health_overall_health__get: {
+    pool_health_pool_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -11794,9 +12128,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": unknown;
                 };
             };
         };
@@ -11825,7 +12157,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
-                /** @description Required in production; must match SETUP_TOKEN. */
+                /** @description Required in production; must match SETUP_TOKEN */
                 "X-Setup-Token"?: string | null;
             };
             path?: never;
@@ -15936,8 +16268,7 @@ export interface operations {
     list_flags_admin_flags_get: {
         parameters: {
             query?: {
-                /** @description pending|reviewed|dismissed */
-                status?: string | null;
+                status?: components["schemas"]["FlagStatus"] | null;
                 page?: number;
                 size?: number;
             };
@@ -15953,7 +16284,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -15987,7 +16320,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AdminFlagResponse"];
                 };
             };
             /** @description Validation Error */
@@ -16018,9 +16351,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["HeatmapPoint"][];
                 };
             };
             /** @description Validation Error */
@@ -16057,9 +16388,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["TimeMachineSnapshot"][];
                 };
             };
             /** @description Validation Error */
@@ -16088,9 +16417,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["SosIssueResponse"][];
                 };
             };
         };
@@ -17588,9 +17915,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["WardLeaderboardEntry"][];
                 };
             };
             /** @description Validation Error */
@@ -17607,17 +17932,11 @@ export interface operations {
     public_issue_map_public_issues_map_get: {
         parameters: {
             query?: {
-                /** @description Center latitude for bounding box */
                 lat?: number | null;
-                /** @description Center longitude for bounding box */
                 lng?: number | null;
-                /** @description Search radius in km (default 5, max 50) */
                 radius_km?: number;
-                /** @description Filter by issue type */
                 issue_type?: string | null;
-                /** @description Filter by status */
-                status?: string | null;
-                /** @description Max markers to return */
+                status?: components["schemas"]["IssueStatus"] | null;
                 limit?: number;
             };
             header?: never;
@@ -17663,6 +17982,74 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponse_dict_"];
                 };
+            };
+        };
+    };
+    get_setup_status_api_v1_setup_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SetupStatusResponse_"];
+                };
+            };
+        };
+    };
+    create_first_admin_api_v1_setup_admin_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required in production; must match SETUP_TOKEN */
+                "X-Setup-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminSetupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description An admin exists, or the setup token is missing or wrong */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone number is already registered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A malformed phone, name or language */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -22312,6 +22699,84 @@ export interface operations {
             };
         };
     };
+    get_leaderboard_api_v1_public_leaderboard_get: {
+        parameters: {
+            query?: {
+                /** @description Wards to return */
+                limit?: number;
+                /** @description Score window in days */
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_WardLeaderboardEntry__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_map_markers_api_v1_public_issues_map_get: {
+        parameters: {
+            query?: {
+                /** @description Centre latitude */
+                lat?: number | null;
+                /** @description Centre longitude */
+                lng?: number | null;
+                /** @description Radius around the centre */
+                radius_km?: number;
+                issue_type?: string | null;
+                status?: components["schemas"]["IssueStatus"] | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_PublicIssueMarker__"];
+                };
+            };
+            /** @description lat without lng, or lng without lat */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown status, or a radius outside 0-50 km */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     get_dashboard_api_v1_admin_dashboard_get: {
         parameters: {
             query?: never;
@@ -25967,6 +26432,251 @@ export interface operations {
             };
             /** @description Neither a zone nor a full circle, or both */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_flags_api_v1_admin_flags_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["FlagStatus"] | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AdminFlagResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown status */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    review_flag_api_v1_admin_flags__flag_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flag_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlagReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminFlagResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such flag in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this flag right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_heatmap_api_v1_admin_heatmap_get: {
+        parameters: {
+            query?: {
+                issue_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_HeatmapResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_time_machine_api_v1_admin_heatmap_time_machine_get: {
+        parameters: {
+            query: {
+                /** @description YYYY-MM-DD */
+                start_date: string;
+                /** @description YYYY-MM-DD */
+                end_date: string;
+                /** @description Days between snapshots */
+                interval_days?: number;
+                issue_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TimeMachineResponse_"];
+                };
+            };
+            /** @description The range is over 90 days or ends before it starts */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A malformed date, or an interval outside 1-365 days */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_active_sos_api_v1_admin_sos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_SosIssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -19,7 +19,7 @@ export const ENDPOINT_ACCESS = {
   "GET /": {
     "roles": null,
     "surfaces": [],
-    "router": "main"
+    "router": "health_routes"
   },
   "GET /admin/admins": {
     "roles": [
@@ -1747,6 +1747,16 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [],
     "router": "v1/ward_subscription_routes"
   },
+  "GET /api/v1/public/issues/map": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/public_routes"
+  },
+  "GET /api/v1/public/leaderboard": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/public_routes"
+  },
   "GET /api/v1/rewards/badges": {
     "roles": [
       "citizen",
@@ -1782,6 +1792,16 @@ export const ENDPOINT_ACCESS = {
     ],
     "surfaces": [],
     "router": "v1/reward_routes"
+  },
+  "POST /api/v1/setup/admin": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/setup_routes"
+  },
+  "GET /api/v1/setup/status": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/setup_routes"
   },
   "GET /api/v1/worker-complaints": {
     "roles": [
@@ -2105,29 +2125,29 @@ export const ENDPOINT_ACCESS = {
   "GET /health/": {
     "roles": null,
     "surfaces": [],
-    "router": "health"
+    "router": "health_routes"
   },
   "GET /health/integrity": {
     "roles": [
       "admin"
     ],
     "surfaces": [],
-    "router": "health"
+    "router": "health_routes"
   },
   "GET /health/live": {
     "roles": null,
     "surfaces": [],
-    "router": "health"
+    "router": "health_routes"
   },
   "GET /health/pool": {
     "roles": null,
     "surfaces": [],
-    "router": "main"
+    "router": "health_routes"
   },
   "GET /health/ready": {
     "roles": null,
     "surfaces": [],
-    "router": "health"
+    "router": "health_routes"
   },
   "GET /issues": {
     "roles": [

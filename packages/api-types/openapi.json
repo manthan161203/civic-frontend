@@ -352,6 +352,69 @@
         "title": "AdminDashboardResponse",
         "type": "object"
       },
+      "AdminFlagResponse": {
+        "properties": {
+          "comment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Details"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_id": {
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/FlagReason"
+          },
+          "reporter_id": {
+            "format": "uuid",
+            "title": "Reporter Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FlagStatus"
+          }
+        },
+        "required": [
+          "id",
+          "reporter_id",
+          "issue_id",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "title": "AdminFlagResponse",
+        "type": "object"
+      },
       "AdminInsightsResponse": {
         "properties": {
           "ai_quality": {
@@ -669,38 +732,37 @@
         "type": "object"
       },
       "AdminSetupRequest": {
-        "description": "Request body for ``POST /setup/admin``.\n\nAttributes:\n    phone:    Admin's phone number with country code.\n    name:     Admin's display name.\n    ward:     Optional ward/area assignment.\n    language: Preferred language — ``\"en\"`` | ``\"hi\"`` | ``\"gu\"``. Defaults to ``\"en\"``.",
+        "description": "The first super admin. A number without a country code is taken as Indian (+91).",
         "properties": {
           "language": {
-            "default": "en",
-            "description": "Preferred language: en, hi, or gu",
-            "title": "Language",
-            "type": "string"
+            "$ref": "#/components/schemas/Language",
+            "default": "en"
           },
           "name": {
-            "description": "Admin's display name",
+            "maxLength": 100,
             "minLength": 2,
             "title": "Name",
             "type": "string"
           },
           "phone": {
-            "description": "Phone number with country code",
+            "description": "10-15 digits",
             "examples": [
               "+919876543210"
             ],
+            "pattern": "^\\+?[1-9]\\d{9,14}$",
             "title": "Phone",
             "type": "string"
           },
           "ward": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Ward/area (optional)",
             "title": "Ward"
           }
         },
@@ -1484,6 +1546,50 @@
           }
         },
         "title": "ApiResponse[AdminDashboardResponse]",
+        "type": "object"
+      },
+      "ApiResponse_AdminFlagResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdminFlagResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[AdminFlagResponse]",
         "type": "object"
       },
       "ApiResponse_AdminInsightsResponse_": {
@@ -2278,6 +2384,50 @@
         "title": "ApiResponse[GeofenceWorkersResponse]",
         "type": "object"
       },
+      "ApiResponse_HeatmapResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HeatmapResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[HeatmapResponse]",
+        "type": "object"
+      },
       "ApiResponse_IssueAdminResponse_": {
         "properties": {
           "data": {
@@ -2710,6 +2860,50 @@
           }
         },
         "title": "ApiResponse[PageResponse[AdminAnnouncementResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_AdminFlagResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_AdminFlagResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[AdminFlagResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_AdminMessageResponse__": {
@@ -3548,6 +3742,50 @@
         "title": "ApiResponse[SendOTPResponse]",
         "type": "object"
       },
+      "ApiResponse_SetupStatusResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SetupStatusResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SetupStatusResponse]",
+        "type": "object"
+      },
       "ApiResponse_SlaDashboardResponse_": {
         "properties": {
           "data": {
@@ -3810,6 +4048,50 @@
           }
         },
         "title": "ApiResponse[TalukaResponse]",
+        "type": "object"
+      },
+      "ApiResponse_TimeMachineResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeMachineResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[TimeMachineResponse]",
         "type": "object"
       },
       "ApiResponse_TokenResponse_": {
@@ -5310,6 +5592,102 @@
         "title": "ApiResponse[list[LocationSuggestion]]",
         "type": "object"
       },
+      "ApiResponse_list_PublicIssueMarker__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/PublicIssueMarker"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[PublicIssueMarker]]",
+        "type": "object"
+      },
+      "ApiResponse_list_SosIssueResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SosIssueResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[SosIssueResponse]]",
+        "type": "object"
+      },
       "ApiResponse_list_TalukaResponse__": {
         "properties": {
           "data": {
@@ -5356,6 +5734,54 @@
           }
         },
         "title": "ApiResponse[list[TalukaResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_WardLeaderboardEntry__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WardLeaderboardEntry"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[WardLeaderboardEntry]]",
         "type": "object"
       },
       "ApiResponse_list_WardResponse__": {
@@ -7615,6 +8041,23 @@
         "title": "FlagResponse",
         "type": "object"
       },
+      "FlagReviewRequest": {
+        "properties": {
+          "status": {
+            "enum": [
+              "reviewed",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "FlagReviewRequest",
+        "type": "object"
+      },
       "FlagStatus": {
         "description": "Postgres ``flag_status``.",
         "enum": [
@@ -8326,6 +8769,106 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HeatmapPoint": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_sos": {
+            "title": "Is Sos",
+            "type": "boolean"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "title": "Lng",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ward_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Name"
+          },
+          "weight": {
+            "description": "3 for high severity, 2 medium, 1 low",
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lat",
+          "lng",
+          "weight",
+          "issue_type",
+          "is_sos",
+          "status"
+        ],
+        "title": "HeatmapPoint",
+        "type": "object"
+      },
+      "HeatmapResponse": {
+        "properties": {
+          "is_truncated": {
+            "description": "More unfinished issues than the point limit",
+            "title": "Is Truncated",
+            "type": "boolean"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/HeatmapPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "points",
+          "is_truncated"
+        ],
+        "title": "HeatmapResponse",
         "type": "object"
       },
       "IssueAdminListResponse": {
@@ -10616,6 +11159,37 @@
         "title": "PageResponse[AdminAnnouncementResponse]",
         "type": "object"
       },
+      "PageResponse_AdminFlagResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminFlagResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[AdminFlagResponse]",
+        "type": "object"
+      },
       "PageResponse_AdminMessageResponse_": {
         "properties": {
           "items": {
@@ -11151,7 +11725,7 @@
         "type": "object"
       },
       "PublicIssueMarker": {
-        "description": "Anonymized issue marker for the public map.",
+        "description": "An issue on the public map, without its reporter or full id.",
         "properties": {
           "created_at": {
             "format": "date-time",
@@ -11170,6 +11744,7 @@
             "title": "Custom Issue Type Label"
           },
           "id": {
+            "description": "The first 8 characters of the issue id",
             "title": "Id",
             "type": "string"
           },
@@ -11496,9 +12071,9 @@
         "type": "object"
       },
       "SetupStatusResponse": {
-        "description": "Response for ``GET /setup/status``.\n\nAttributes:\n    setup_required: ``true`` if no admin exists yet — show the setup screen.\n                    ``false`` if an admin already exists — skip to login.",
         "properties": {
           "setup_required": {
+            "description": "No admin exists yet: show the setup screen",
             "title": "Setup Required",
             "type": "boolean"
           }
@@ -11812,6 +12387,78 @@
           "items"
         ],
         "title": "SlaRiskResponse",
+        "type": "object"
+      },
+      "SosIssueResponse": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "id_short": {
+            "title": "Id Short",
+            "type": "string"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "minutes_ago": {
+            "title": "Minutes Ago",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "required": [
+          "id",
+          "id_short",
+          "issue_type",
+          "status",
+          "latitude",
+          "longitude",
+          "created_at",
+          "minutes_ago"
+        ],
+        "title": "SosIssueResponse",
         "type": "object"
       },
       "SquadCreateRequest": {
@@ -12719,6 +13366,95 @@
         "title": "ThroughputFigures",
         "type": "object"
       },
+      "TimeMachinePoint": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_type": {
+            "title": "Issue Type",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "title": "Lng",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lat",
+          "lng",
+          "weight",
+          "issue_type",
+          "status"
+        ],
+        "title": "TimeMachinePoint",
+        "type": "object"
+      },
+      "TimeMachineResponse": {
+        "properties": {
+          "is_truncated": {
+            "description": "More issues in the range than the limit",
+            "title": "Is Truncated",
+            "type": "boolean"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/TimeMachineSnapshot"
+            },
+            "title": "Snapshots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "snapshots",
+          "is_truncated"
+        ],
+        "title": "TimeMachineResponse",
+        "type": "object"
+      },
+      "TimeMachineSnapshot": {
+        "properties": {
+          "active_count": {
+            "title": "Active Count",
+            "type": "integer"
+          },
+          "date": {
+            "description": "Issues open at the end of this day (UTC)",
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/TimeMachinePoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "active_count",
+          "points"
+        ],
+        "title": "TimeMachineSnapshot",
+        "type": "object"
+      },
       "TokenResponse": {
         "description": "Returned by all login/verify/refresh endpoints.\n\nAttributes:\n    access_token:  Short-lived JWT (15 min) for API authentication.\n                   Send as ``Authorization: Bearer <access_token>`` header.\n    refresh_token: Long-lived JWT (30 days) for obtaining new access tokens.\n                   Use ``POST /auth/refresh`` to exchange it.\n    token_type:    Always ``\"bearer\"``.\n    user:          The authenticated user's profile.\n    must_change_password: True if the user must change their password before proceeding.\n                         This is set to True for workers on first login.",
         "properties": {
@@ -13495,6 +14231,77 @@
           "resolved_issues"
         ],
         "title": "WardHealthResponse",
+        "type": "object"
+      },
+      "WardLeaderboardEntry": {
+        "description": "One ward's health score (``ward_health_service``, the same as ``/issues/ward-health``).",
+        "properties": {
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rating"
+          },
+          "avg_resolve_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Resolve Hours"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "rating_score": {
+            "title": "Rating Score",
+            "type": "number"
+          },
+          "resolution_rate": {
+            "title": "Resolution Rate",
+            "type": "number"
+          },
+          "resolved_issues": {
+            "title": "Resolved Issues",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "speed_score": {
+            "title": "Speed Score",
+            "type": "number"
+          },
+          "total_issues": {
+            "title": "Total Issues",
+            "type": "integer"
+          },
+          "ward": {
+            "title": "Ward",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "ward",
+          "score",
+          "total_issues",
+          "resolved_issues",
+          "resolution_rate",
+          "speed_score",
+          "rating_score"
+        ],
+        "title": "WardLeaderboardEntry",
         "type": "object"
       },
       "WardResponse": {
@@ -14784,19 +15591,23 @@
   "paths": {
     "/": {
       "get": {
-        "description": "Health check — pings the database to confirm connectivity.",
-        "operationId": "health_check__get",
+        "operationId": "root__get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "title": "Response Root  Get"
+                }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Health Check"
+        "summary": "The API is up and its database answers",
+        "tags": [
+          "Health"
+        ]
       }
     },
     "/admin/admins": {
@@ -16078,24 +16889,21 @@
     },
     "/admin/flags": {
       "get": {
-        "description": "List content flags/reports for moderation. **Roles**: any admin (scoped).\n\nScoped to the admin's jurisdiction. This returned every flag in the system\nto any of the four admin roles, so a single-ward moderator saw — and could\nact on — reports from every ward in the state.",
         "operationId": "list_flags_admin_flags_get",
         "parameters": [
           {
-            "description": "pending|reviewed|dismissed",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/FlagStatus"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "pending|reviewed|dismissed",
               "title": "Status"
             }
           },
@@ -16127,7 +16935,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Flags Admin Flags Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -16148,7 +16960,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Flags",
+        "summary": "Legacy: use GET /api/v1/admin/flags",
         "tags": [
           "Admin"
         ]
@@ -16156,7 +16968,7 @@
     },
     "/admin/flags/{flag_id}": {
       "patch": {
-        "description": "Mark a flag as reviewed or dismissed. **Roles**: any admin.",
+        "description": "The old contract: the status is a query parameter, and anything else is a 400.",
         "operationId": "update_flag_admin_flags__flag_id__patch",
         "parameters": [
           {
@@ -16185,7 +16997,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AdminFlagResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -16206,7 +17020,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Flag",
+        "summary": "Legacy: use PATCH /api/v1/admin/flags/{flag_id}",
         "tags": [
           "Admin"
         ]
@@ -16540,7 +17354,6 @@
     },
     "/admin/heatmap": {
       "get": {
-        "description": "Heatmap data for admin map visualization. **Roles**: any admin.",
         "operationId": "get_heatmap_admin_heatmap_get",
         "parameters": [
           {
@@ -16550,6 +17363,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -16566,8 +17380,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/HeatmapPoint"
                   },
                   "title": "Response Get Heatmap Admin Heatmap Get",
                   "type": "array"
@@ -16592,7 +17405,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Heatmap",
+        "summary": "Legacy: use GET /api/v1/admin/heatmap",
         "tags": [
           "Admin"
         ]
@@ -16600,7 +17413,6 @@
     },
     "/admin/heatmap/timemachine": {
       "get": {
-        "description": "Heatmap Time Machine — Returns snapshots of issue state over a date range.\n\nAllows admins to visualize how issues appeared and were resolved over time\n(e.g., watching a cluster of potholes disappear over a 2-week period).\n\n**Roles**: any admin.\n\nReturns:\n    List of snapshots, each containing date and active issue positions.",
         "operationId": "heatmap_time_machine_admin_heatmap_timemachine_get",
         "parameters": [
           {
@@ -16610,6 +17422,7 @@
             "required": true,
             "schema": {
               "description": "Start date (YYYY-MM-DD)",
+              "format": "date",
               "title": "Start Date",
               "type": "string"
             }
@@ -16621,6 +17434,7 @@
             "required": true,
             "schema": {
               "description": "End date (YYYY-MM-DD)",
+              "format": "date",
               "title": "End Date",
               "type": "string"
             }
@@ -16646,6 +17460,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -16662,8 +17477,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/TimeMachineSnapshot"
                   },
                   "title": "Response Heatmap Time Machine Admin Heatmap Timemachine Get",
                   "type": "array"
@@ -16688,7 +17502,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Heatmap Time Machine",
+        "summary": "Legacy: use GET /api/v1/admin/heatmap/time-machine",
         "tags": [
           "Admin"
         ]
@@ -18269,7 +19083,6 @@
     },
     "/admin/sos/active": {
       "get": {
-        "description": "Get all active SOS / Emergency issues for the red alert banner.\n\n**Roles**: any admin.\n\nReturns:\n    List of active SOS issues with location, type, and time since report.",
         "operationId": "get_active_sos_admin_sos_active_get",
         "responses": {
           "200": {
@@ -18277,8 +19090,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/SosIssueResponse"
                   },
                   "title": "Response Get Active Sos Admin Sos Active Get",
                   "type": "array"
@@ -18293,7 +19105,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Active Sos",
+        "summary": "Legacy: use GET /api/v1/admin/sos",
         "tags": [
           "Admin"
         ]
@@ -20548,6 +21360,156 @@
         ]
       }
     },
+    "/api/v1/admin/flags": {
+      "get": {
+        "operationId": "list_flags_api_v1_admin_flags_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FlagStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AdminFlagResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "An unknown status"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Flags on live issues in your area, newest first",
+        "tags": [
+          "Admin: moderation"
+        ]
+      }
+    },
+    "/api/v1/admin/flags/{flag_id}": {
+      "patch": {
+        "operationId": "review_flag_api_v1_admin_flags__flag_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "flag_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Flag Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlagReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_AdminFlagResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such flag in your area"
+          },
+          "409": {
+            "description": "Someone else is changing this flag right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark a flag in your area reviewed or dismissed",
+        "tags": [
+          "Admin: moderation"
+        ]
+      }
+    },
     "/api/v1/admin/geofence-alerts": {
       "post": {
         "operationId": "send_geofence_alert_api_v1_admin_geofence_alerts_post",
@@ -20985,6 +21947,162 @@
         "summary": "Workers in your area last seen inside the zone, nearest first, with fix age",
         "tags": [
           "Admin: geofences"
+        ]
+      }
+    },
+    "/api/v1/admin/heatmap": {
+      "get": {
+        "operationId": "get_heatmap_api_v1_admin_heatmap_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_HeatmapResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unfinished issues in your area as weighted map points (at most 5,000)",
+        "tags": [
+          "Admin: map"
+        ]
+      }
+    },
+    "/api/v1/admin/heatmap/time-machine": {
+      "get": {
+        "operationId": "get_time_machine_api_v1_admin_heatmap_time_machine_get",
+        "parameters": [
+          {
+            "description": "YYYY-MM-DD",
+            "in": "query",
+            "name": "start_date",
+            "required": true,
+            "schema": {
+              "description": "YYYY-MM-DD",
+              "format": "date",
+              "title": "Start Date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "YYYY-MM-DD",
+            "in": "query",
+            "name": "end_date",
+            "required": true,
+            "schema": {
+              "description": "YYYY-MM-DD",
+              "format": "date",
+              "title": "End Date",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Days between snapshots",
+            "in": "query",
+            "name": "interval_days",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "Days between snapshots",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Interval Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_TimeMachineResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The range is over 90 days or ends before it starts"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "A malformed date, or an interval outside 1-365 days"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issues open at the end of each day in a range of up to 90 days",
+        "tags": [
+          "Admin: map"
         ]
       }
     },
@@ -22814,6 +23932,38 @@
         "summary": "End a grant now",
         "tags": [
           "Admin: overrides"
+        ]
+      }
+    },
+    "/api/v1/admin/sos": {
+      "get": {
+        "operationId": "list_active_sos_api_v1_admin_sos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_SosIssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unfinished SOS issues in your area, newest first",
+        "tags": [
+          "Admin: map"
         ]
       }
     },
@@ -28518,6 +29668,195 @@
         ]
       }
     },
+    "/api/v1/public/issues/map": {
+      "get": {
+        "operationId": "list_map_markers_api_v1_public_issues_map_get",
+        "parameters": [
+          {
+            "description": "Centre latitude",
+            "in": "query",
+            "name": "lat",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 90,
+                  "minimum": -90,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Centre latitude",
+              "title": "Lat"
+            }
+          },
+          {
+            "description": "Centre longitude",
+            "in": "query",
+            "name": "lng",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 180,
+                  "minimum": -180,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Centre longitude",
+              "title": "Lng"
+            }
+          },
+          {
+            "description": "Radius around the centre",
+            "in": "query",
+            "name": "radius_km",
+            "required": false,
+            "schema": {
+              "default": 5,
+              "description": "Radius around the centre",
+              "exclusiveMinimum": 0,
+              "maximum": 50,
+              "title": "Radius Km",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "issue_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Issue Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_PublicIssueMarker__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "lat without lng, or lng without lat"
+          },
+          "422": {
+            "description": "An unknown status, or a radius outside 0-50 km"
+          }
+        },
+        "summary": "Issues that are not closed, newest first, without reporters",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
+    "/api/v1/public/leaderboard": {
+      "get": {
+        "operationId": "get_leaderboard_api_v1_public_leaderboard_get",
+        "parameters": [
+          {
+            "description": "Wards to return",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "description": "Wards to return",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Score window in days",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Score window in days",
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_WardLeaderboardEntry__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Wards with at least 3 recent issues, ranked by ward health score",
+        "tags": [
+          "Public"
+        ]
+      }
+    },
     "/api/v1/rewards/badges": {
       "get": {
         "operationId": "list_badges_api_v1_rewards_badges_get",
@@ -28699,6 +30038,87 @@
         "summary": "Your points, level, rank among your role, recent ledger entries and badges",
         "tags": [
           "Rewards"
+        ]
+      }
+    },
+    "/api/v1/setup/admin": {
+      "post": {
+        "operationId": "create_first_admin_api_v1_setup_admin_post",
+        "parameters": [
+          {
+            "description": "Required in production; must match SETUP_TOKEN",
+            "in": "header",
+            "name": "X-Setup-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Required in production; must match SETUP_TOKEN",
+              "title": "X-Setup-Token"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminSetupRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "description": "An admin exists, or the setup token is missing or wrong"
+          },
+          "409": {
+            "description": "The phone number is already registered"
+          },
+          "422": {
+            "description": "A malformed phone, name or language"
+          }
+        },
+        "summary": "Create the first super admin; closed for good once any admin exists",
+        "tags": [
+          "Setup"
+        ]
+      }
+    },
+    "/api/v1/setup/status": {
+      "get": {
+        "operationId": "get_setup_status_api_v1_setup_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SetupStatusResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Whether the first super admin still has to be created",
+        "tags": [
+          "Setup"
         ]
       }
     },
@@ -30482,15 +31902,14 @@
     },
     "/health/": {
       "get": {
-        "description": "Overall health status - combines all checks.\n\nSimple endpoint that returns a quick system status.\n\nResponse:\n    {\n        \"status\": \"healthy\" | \"degraded\" | \"unhealthy\",\n        \"checks\": {\n            \"ready\": true/false,\n            \"live\": true,\n            \"database\": true/false\n        }\n    }",
-        "operationId": "health_overall_health__get",
+        "operationId": "overall_health__get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Health Overall Health  Get",
+                  "title": "Response Overall Health  Get",
                   "type": "object"
                 }
               }
@@ -30498,28 +31917,33 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Health Overall",
+        "summary": "Overall: live, and whether the database answers",
         "tags": [
-          "health"
+          "Health"
         ]
       }
     },
     "/health/integrity": {
       "get": {
-        "description": "Detailed integrity check - verifies database consistency. **Roles**: super-admin.\n\nNot a probe. Unlike ``/health/live`` and ``/health/ready`` this runs four\nfull table scans, so it is authenticated and rate-limited: it was previously\nopen to the internet with ``@limiter.exempt``, which let anyone saturate the\ndatabase by looping it. It also returned raw ``str(e)`` from SQLAlchemy —\nconnection parameters, table names and SQL fragments — to whoever called it.\nFailures are now logged with the detail and reported to the caller as a\nfixed string.\n\nRuns checks on:\n- Database connection\n- Key table accessibility\n- Orphaned records\n- Soft-delete consistency\n\nResponse:\n    {\n        \"status\": \"healthy\" | \"degraded\",\n        \"database\": {...},\n        \"tables\": {...},\n        \"checks\": {...},\n        \"timestamp\": \"2026-04-08T10:30:00Z\"\n    }",
-        "operationId": "health_integrity_health_integrity_get",
+        "operationId": "integrity_health_integrity_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Health Integrity Health Integrity Get",
+                  "title": "Response Integrity Health Integrity Get",
                   "type": "object"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not super admin"
           }
         },
         "security": [
@@ -30527,23 +31951,22 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Health Integrity",
+        "summary": "Super admin: rows that break a data invariant (scans whole tables)",
         "tags": [
-          "health"
+          "Health"
         ]
       }
     },
     "/health/live": {
       "get": {
-        "description": "Liveness probe for Kubernetes/Docker orchestration.\n\nReturns 200 if the service is still running.\nDoesn't check dependencies - just confirms the process is alive.\n\nResponse:\n    {\n        \"status\": \"alive\",\n        \"timestamp\": \"2026-04-08T10:30:00Z\"\n    }",
-        "operationId": "health_live_health_live_get",
+        "operationId": "live_health_live_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Health Live Health Live Get",
+                  "title": "Response Live Health Live Get",
                   "type": "object"
                 }
               }
@@ -30551,50 +31974,55 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Health Live",
+        "summary": "Liveness: the process is running",
         "tags": [
-          "health"
+          "Health"
         ]
       }
     },
     "/health/pool": {
       "get": {
-        "description": "Detailed connection pool health check — includes statistics and recommendations.\n\nReturns detailed pool statistics and health assessment. Useful for:\n- Monitoring connection pool usage\n- Debugging connection issues\n- Capacity planning\n\nGated on POOL_HEALTH_ENDPOINT_ENABLED, which defaults off in production.",
-        "operationId": "pool_health_check_health_pool_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Pool Health Check"
-      }
-    },
-    "/health/ready": {
-      "get": {
-        "description": "Readiness probe for Kubernetes/Docker orchestration.\n\nReturns 200 if the service is ready to accept traffic.\nReturns 503 if dependencies are not available (database, etc).\n\nResponse:\n    {\n        \"status\": \"ready\" | \"not_ready\",\n        \"timestamp\": \"2026-04-08T10:30:00Z\",\n        \"database\": \"connected\" | \"disconnected\"\n    }",
-        "operationId": "health_ready_health_ready_get",
+        "description": "Gated on POOL_HEALTH_ENDPOINT_ENABLED, which defaults off in production.",
+        "operationId": "pool_health_pool_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Health Ready Health Ready Get",
-                  "type": "object"
+                  "title": "Response Pool Health Pool Get"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "Health Ready",
+        "summary": "Connection pool statistics, when enabled",
         "tags": [
-          "health"
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "title": "Response Ready Health Ready Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "description": "The database does not answer"
+          }
+        },
+        "summary": "Readiness: the database answers",
+        "tags": [
+          "Health"
         ]
       }
     },
@@ -34342,102 +35770,95 @@
     },
     "/public/issues/map": {
       "get": {
-        "description": "Public issue map — returns anonymized issue markers (no auth required).\n\nShows active issues on a map for transparency. No personal data is exposed.\nOptionally filter by location (lat/lng + radius), issue_type, or status.\n\nReturns:\n    List of anonymized issue markers with location, type, severity, and status.",
         "operationId": "public_issue_map_public_issues_map_get",
         "parameters": [
           {
-            "description": "Center latitude for bounding box",
             "in": "query",
             "name": "lat",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 90,
+                  "minimum": -90,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Center latitude for bounding box",
               "title": "Lat"
             }
           },
           {
-            "description": "Center longitude for bounding box",
             "in": "query",
             "name": "lng",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 180,
+                  "minimum": -180,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Center longitude for bounding box",
               "title": "Lng"
             }
           },
           {
-            "description": "Search radius in km (default 5, max 50)",
             "in": "query",
             "name": "radius_km",
             "required": false,
             "schema": {
               "default": 5,
-              "description": "Search radius in km (default 5, max 50)",
+              "exclusiveMinimum": 0,
               "maximum": 50,
               "title": "Radius Km",
               "type": "number"
             }
           },
           {
-            "description": "Filter by issue type",
             "in": "query",
             "name": "issue_type",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Filter by issue type",
               "title": "Issue Type"
             }
           },
           {
-            "description": "Filter by status",
             "in": "query",
             "name": "status",
             "required": false,
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "$ref": "#/components/schemas/IssueStatus"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Filter by status",
               "title": "Status"
             }
           },
           {
-            "description": "Max markers to return",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 200,
-              "description": "Max markers to return",
               "maximum": 500,
               "minimum": 1,
               "title": "Limit",
@@ -34471,7 +35892,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Public Issue Map",
+        "summary": "Legacy: use GET /api/v1/public/issues/map",
         "tags": [
           "Public"
         ]
@@ -34479,7 +35900,6 @@
     },
     "/public/leaderboard": {
       "get": {
-        "description": "Public Ward Health Leaderboard.\n\nRanks wards by the ward health score (``app/services/ward_health_service.py``,\nthe same formula as ``/issues/ward-health``). Higher is better, 0–100.\n\nReturns:\n    Sorted list of ward health entries (rank, ward, score breakdown).",
         "operationId": "ward_health_leaderboard_public_leaderboard_get",
         "parameters": [
           {
@@ -34517,8 +35937,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/WardLeaderboardEntry"
                   },
                   "title": "Response Ward Health Leaderboard Public Leaderboard Get",
                   "type": "array"
@@ -34538,7 +35957,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Ward Health Leaderboard",
+        "summary": "Legacy: use GET /api/v1/public/leaderboard",
         "tags": [
           "Public"
         ]
@@ -34546,11 +35965,10 @@
     },
     "/setup/admin": {
       "post": {
-        "description": "Create the first admin account (one-time setup only).\n\nThis endpoint is **permanently disabled** once any admin account exists.\nSubsequent calls return ``403 Setup already completed``.\n\nFlow:\n    1. Call ``GET /setup/status`` — if ``setup_required: false``, skip.\n    2. Call this endpoint with admin details.\n    3. Log in via ``POST /auth/send-otp`` + ``POST /auth/verify-otp``.\n    4. Use the returned JWT to access all admin endpoints.\n\nReturns:\n    ``UserResponse`` of the newly created admin.\n\nRaises:\n    403: An admin account already exists (setup is locked), or the\n         ``X-Setup-Token`` header is missing/invalid in production.\n    409: Phone number is already registered to another account.\n    422: Validation error in request body.",
         "operationId": "create_first_admin_setup_admin_post",
         "parameters": [
           {
-            "description": "Required in production; must match SETUP_TOKEN.",
+            "description": "Required in production; must match SETUP_TOKEN",
             "in": "header",
             "name": "X-Setup-Token",
             "required": false,
@@ -34563,7 +35981,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Required in production; must match SETUP_TOKEN.",
+              "description": "Required in production; must match SETUP_TOKEN",
               "title": "X-Setup-Token"
             }
           }
@@ -34600,7 +36018,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Create First Admin",
+        "summary": "Legacy: use POST /api/v1/setup/admin",
         "tags": [
           "Setup"
         ]
@@ -34608,7 +36026,6 @@
     },
     "/setup/status": {
       "get": {
-        "description": "Check whether first-time admin setup is still required.\n\nCall this on app launch to decide whether to show the setup screen.\n\nReturns:\n    ``{\"setup_required\": true}``  — no admin exists, show setup.\n    ``{\"setup_required\": false}`` — admin exists, go to login.",
         "operationId": "setup_status_setup_status_get",
         "responses": {
           "200": {
@@ -34622,7 +36039,7 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Setup Status",
+        "summary": "Legacy: use GET /api/v1/setup/status",
         "tags": [
           "Setup"
         ]
