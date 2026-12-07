@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #68 | `feat/admin-security-headers` | Admin sends a CSP listing only the hosts it uses (API, Cloudinary, map style host, Google sign-in, Google Maps with a key), plus frame, nosniff, referrer, permissions and (production) HSTS headers |
 | #67 | `feat/admin-cookie-auth` | The admin console signs in with the backend's httpOnly cookies and echoes the CSRF cookie on writes (`authMode: 'cookie'` in `@civic/api-client`; `NEXT_PUBLIC_AUTH_MODE=bearer` keeps localStorage); the backend's `CORS_ORIGINS` must list the console |
 | #66 | `chore/api-types-suggestion-explanation` | `@civic/api-types` regenerated for backend #69 (`?explain=true` and `explanation` on the worker suggestions) |
 | #65 | `chore/api-types-moderation-translation` | `@civic/api-types` regenerated for backend #66 (admin flags: `source`, nullable `reporter_id`) and #67 (`/api/v1/ai/issues/{issue_id}/translation`) |
