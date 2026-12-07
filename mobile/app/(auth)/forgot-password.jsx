@@ -113,7 +113,7 @@ export default function ForgotPasswordScreen() {
               <Text style={styles.subtitle}>Enter your registered mobile number to receive an OTP</Text>
             )}
             {step === 'otp' && (
-              <Text style={styles.subtitle}>Enter the 6-digit code sent to your phone</Text>
+              <Text style={styles.subtitle}>Enter the 6-digit code we sent you, by text or to your email</Text>
             )}
           </View>
 

@@ -27,7 +27,10 @@ function maskPhone(phone: string): string {
 export default function OtpScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { phone, devOtp, clear: clearHandoff } = useOtpHandoffStore();
+  const { phone, devOtp, deliveryMessage, clear: clearHandoff } = useOtpHandoffStore();
+  // The backend emails the code while SMS sender registration is pending (OTP_DELIVERY); its
+  // message then names the masked address, which is where the user has to look.
+  const wasEmailed = /email/i.test(deliveryMessage ?? '');
   const { setSession, isAuthenticated } = useAuthStore();
   const [digits, setDigits] = useState(emptyOtp);
   const [error, setError] = useState<string | null>(null);
@@ -69,10 +72,14 @@ export default function OtpScreen() {
     if (!phone) return;
     try {
       const sent = await authApi.sendSignInCode(phone);
-      if (sent?.dev_otp) useOtpHandoffStore.getState().start(phone, sent.dev_otp);
+      useOtpHandoffStore.getState().start(phone, sent?.dev_otp, sent?.message);
       setSecondsLeft(RESEND_COOLDOWN_SECONDS);
       setError(null);
-      notify.success(`A new code is on its way to ${maskPhone(phone)}.`);
+      notify.success(
+        /email/i.test(sent?.message ?? '')
+          ? 'A new code is on its way to your email.'
+          : `A new code is on its way to ${maskPhone(phone)}.`,
+      );
     } catch (failure) {
       setError(getErrorMessage(failure, 'A new code could not be sent. Try again in a minute.'));
     }
@@ -93,7 +100,15 @@ export default function OtpScreen() {
           Enter the code
         </Text>
         <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-          We sent a 6-digit code to <Text style={{ color: theme.colors.ink, fontWeight: '700' }}>{maskPhone(phone)}</Text>.
+          {wasEmailed ? (
+            <>
+              {deliveryMessage}. Check your inbox, and the spam folder if it is not there.
+            </>
+          ) : (
+            <>
+              We sent a 6-digit code to <Text style={{ color: theme.colors.ink, fontWeight: '700' }}>{maskPhone(phone)}</Text>.
+            </>
+          )}
         </Text>
 
         {devOtp ? (
