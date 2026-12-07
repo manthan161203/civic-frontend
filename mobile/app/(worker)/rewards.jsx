@@ -255,7 +255,7 @@ export default function RewardsPage() {
                 COLORS.white;
               
               return (
-              <View key={`${idx}-${entry.id || entry.phone}`} style={[styles.leaderboardRow, { backgroundColor }]}>
+              <View key={entry.worker_id || `${idx}`} style={[styles.leaderboardRow, { backgroundColor }]}>
                 <Text style={[styles.rankNumber, getRankColor(idx)]}>
                   {idx + 1}
                 </Text>
