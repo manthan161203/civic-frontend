@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi } from '@/api/index';
+import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
@@ -38,13 +38,13 @@ export default function FlagsPage() {
 
   const flagsQuery = useQuery({
     queryKey: qk.moderation.flags({ status }),
-    queryFn: () => adminApi.getFlags({ status }).then((r) => r.data),
+    queryFn: ({ signal }) => adminCommsApi.listFlags({ status }, { signal }),
   });
 
-  const rows = flagsQuery.data?.items ?? flagsQuery.data ?? [];
+  const rows = flagsQuery.data?.items ?? [];
 
   const resolve = useMutation({
-    mutationFn: ({ id, nextStatus }) => adminApi.resolveFlag(id, nextStatus),
+    mutationFn: ({ id, nextStatus }) => adminCommsApi.reviewFlag(id, nextStatus),
     onSuccess: (_r, { nextStatus }) => {
       addToast(`Flag marked as ${nextStatus}`, 'success');
       queryClient.invalidateQueries({ queryKey: qk.moderation.all });
