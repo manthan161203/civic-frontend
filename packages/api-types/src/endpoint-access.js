@@ -1803,6 +1803,18 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [],
     "router": "v1/setup_routes"
   },
+  "POST /api/v1/sync": {
+    "roles": [
+      "citizen",
+      "worker",
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/sync_routes"
+  },
   "GET /api/v1/worker-complaints": {
     "roles": [
       "citizen",

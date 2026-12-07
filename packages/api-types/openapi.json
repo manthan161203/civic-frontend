@@ -4006,6 +4006,50 @@
         "title": "ApiResponse[SurveyStatsResponse]",
         "type": "object"
       },
+      "ApiResponse_SyncResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[SyncResponse]",
+        "type": "object"
+      },
       "ApiResponse_TalukaResponse_": {
         "properties": {
           "data": {
@@ -12933,15 +12977,18 @@
         "type": "object"
       },
       "SyncAction": {
-        "description": "A single queued offline action.\n\nAttributes:\n    action:    The action type — ``\"create_issue\"``, ``\"accept_task\"``,\n               ``\"start_task\"``, ``\"update_location\"``, ``\"add_note\"``.\n    issue_id:  Related issue UUID (required for task actions).\n    payload:   Action-specific data (e.g. latitude/longitude for location updates).\n    timestamp: When the action was performed offline (ISO 8601).\n    client_id: Client-generated unique ID to prevent duplicate processing.",
+        "description": "One queued action. ``client_id`` makes a replayed batch apply each action once.",
         "properties": {
           "action": {
-            "description": "create_issue | accept_task | start_task | update_location | add_note",
+            "description": "create_issue | accept_task | start_task | update_location | add_note; an unknown one fails alone, not the batch",
+            "maxLength": 50,
+            "minLength": 1,
             "title": "Action",
             "type": "string"
           },
           "client_id": {
-            "description": "Client-generated unique ID for dedup",
+            "maxLength": 128,
+            "minLength": 1,
             "title": "Client Id",
             "type": "string"
           },
@@ -12955,6 +13002,7 @@
                 "type": "null"
               }
             ],
+            "description": "Task actions and add_note",
             "title": "Issue Id"
           },
           "payload": {
@@ -12963,6 +13011,7 @@
             "type": "object"
           },
           "timestamp": {
+            "description": "When it happened offline; at most 7 days ago, with a timezone",
             "format": "date-time",
             "title": "Timestamp",
             "type": "string"
@@ -12979,7 +13028,6 @@
       "SyncRequest": {
         "properties": {
           "actions": {
-            "description": "Queued offline actions (max 50)",
             "items": {
               "$ref": "#/components/schemas/SyncAction"
             },
@@ -13017,7 +13065,7 @@
         "type": "object"
       },
       "SyncResult": {
-        "description": "Outcome of one queued action.\n\nAttributes:\n    client_id:   Echoes the action's client_id so the client can match it up.\n    success:     Whether the action is now applied.\n    duplicate:   True when this action had already been applied by an earlier\n                 call. ``success`` is also True — the requested state holds.\n    error:       A short reason when ``success`` is False.\n    resource_id: UUID of anything the action created. Set for\n                 ``create_issue`` so the client can then upload the photos it\n                 could not send while offline, and open the issue it filed.",
+        "description": "One action's outcome; ``duplicate`` means an earlier call already applied it.",
         "properties": {
           "client_id": {
             "title": "Client Id",
@@ -13049,6 +13097,7 @@
                 "type": "null"
               }
             ],
+            "description": "The issue a create_issue filed, for its photo upload",
             "title": "Resource Id"
           },
           "success": {
@@ -30122,6 +30171,48 @@
         ]
       }
     },
+    "/api/v1/sync": {
+      "post": {
+        "operationId": "sync_actions_api_v1_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_SyncResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "No actions, more than 50, or a malformed action"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply up to 50 queued actions in order; each succeeds or fails on its own",
+        "tags": [
+          "Offline sync"
+        ]
+      }
+    },
     "/api/v1/worker-complaints": {
       "get": {
         "operationId": "list_my_complaints_api_v1_worker_complaints_get",
@@ -36047,7 +36138,6 @@
     },
     "/sync": {
       "post": {
-        "description": "Process batched offline actions from the mobile app.\n\nActions are processed in order. Each action gets an individual\nsuccess/failure result. Failed actions don't block subsequent ones.\n\nSupported actions:\n- ``create_issue``: File a report composed offline (citizen; requires\n  ``payload.issue_type``, ``payload.latitude``, ``payload.longitude``).\n  Returns the new issue id in ``resource_id`` so the client can then upload\n  the photos it could not send while disconnected.\n- ``accept_task``: Accept an assigned task (requires ``issue_id``).\n- ``start_task``: Start working on a task (requires ``issue_id``).\n- ``update_location``: Update worker GPS (requires ``payload.latitude``, ``payload.longitude``).\n- ``add_note``: Post an internal note on a task (requires ``issue_id``,\n  ``payload.notes``). Creates an ``IssueComment`` — the same thing the\n  online path does.\n\n**Roles**: any authenticated user (primarily workers).",
         "operationId": "sync_offline_actions_sync_post",
         "requestBody": {
           "content": {
@@ -36086,7 +36176,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Sync Offline Actions",
+        "summary": "Legacy: use POST /api/v1/sync",
         "tags": [
           "Offline Sync"
         ]

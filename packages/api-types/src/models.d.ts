@@ -99,6 +99,7 @@ export type ApiResponse_SlaRiskResponse_ = Schemas["ApiResponse_SlaRiskResponse_
 export type ApiResponse_SquadResponse_ = Schemas["ApiResponse_SquadResponse_"];
 export type ApiResponse_SurveyResponse_ = Schemas["ApiResponse_SurveyResponse_"];
 export type ApiResponse_SurveyStatsResponse_ = Schemas["ApiResponse_SurveyStatsResponse_"];
+export type ApiResponse_SyncResponse_ = Schemas["ApiResponse_SyncResponse_"];
 export type ApiResponse_TalukaResponse_ = Schemas["ApiResponse_TalukaResponse_"];
 export type ApiResponse_TimeMachineResponse_ = Schemas["ApiResponse_TimeMachineResponse_"];
 export type ApiResponse_TokenResponse_ = Schemas["ApiResponse_TokenResponse_"];
