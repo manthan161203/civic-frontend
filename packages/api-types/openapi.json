@@ -396,8 +396,25 @@
             "$ref": "#/components/schemas/FlagReason"
           },
           "reporter_id": {
-            "format": "uuid",
-            "title": "Reporter Id",
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None for an AI flag",
+            "title": "Reporter Id"
+          },
+          "source": {
+            "description": "Who raised it: a citizen or AI moderation",
+            "enum": [
+              "citizen",
+              "ai"
+            ],
+            "title": "Source",
             "type": "string"
           },
           "status": {
@@ -406,7 +423,7 @@
         },
         "required": [
           "id",
-          "reporter_id",
+          "source",
           "issue_id",
           "reason",
           "status",
@@ -2602,6 +2619,50 @@
           }
         },
         "title": "ApiResponse[IssueSlaResponse]",
+        "type": "object"
+      },
+      "ApiResponse_IssueTranslationResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueTranslationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[IssueTranslationResponse]",
         "type": "object"
       },
       "ApiResponse_MyDataExport_": {
@@ -10553,6 +10614,43 @@
         "title": "IssueTimelineEvent",
         "type": "object"
       },
+      "IssueTranslationResponse": {
+        "description": "The issue's words in ``language``; the originals are unchanged and still served.",
+        "properties": {
+          "comments": {
+            "items": {
+              "$ref": "#/components/schemas/TranslatedComment"
+            },
+            "title": "Comments",
+            "type": "array"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "is_available": {
+            "description": "False when AI is off, has no key or failed",
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "language": {
+            "$ref": "#/components/schemas/Language"
+          }
+        },
+        "required": [
+          "language",
+          "is_available"
+        ],
+        "title": "IssueTranslationResponse",
+        "type": "object"
+      },
       "IssueTypeEnum": {
         "description": "Valid built-in issue types in the system",
         "enum": [
@@ -13731,6 +13829,25 @@
           "language"
         ],
         "title": "TranscriptionResponse",
+        "type": "object"
+      },
+      "TranslatedComment": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "comment_id": {
+            "format": "uuid",
+            "title": "Comment Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "comment_id",
+          "body"
+        ],
+        "title": "TranslatedComment",
         "type": "object"
       },
       "UnreadCountResponse": {
@@ -25495,6 +25612,74 @@
         "summary": "A worker's issues created in the period, finished counted as on every board",
         "tags": [
           "Admin: workers"
+        ]
+      }
+    },
+    "/api/v1/ai/issues/{issue_id}/translation": {
+      "get": {
+        "operationId": "get_issue_translation_api_v1_ai_issues__issue_id__translation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The language to translate into; the user's own when left out",
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Language"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The language to translate into; the user's own when left out",
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueTranslationResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker or admin, or a worker not assigned to the issue"
+          },
+          "404": {
+            "description": "No such issue that you can read"
+          },
+          "422": {
+            "description": "The language is not en, hi or gu"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The issue's description and comments translated; the originals are unchanged",
+        "tags": [
+          "AI"
         ]
       }
     },

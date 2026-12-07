@@ -3697,6 +3697,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai/issues/{issue_id}/translation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The issue's description and comments translated; the originals are unchanged */
+        get: operations["get_issue_translation_api_v1_ai_issues__issue_id__translation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/issues/{issue_id}/disputes": {
         parameters: {
             query?: never;
@@ -5562,9 +5579,15 @@ export interface components {
             id: string;
             /**
              * Reporter Id
-             * Format: uuid
+             * @description None for an AI flag
              */
-            reporter_id: string;
+            reporter_id?: string | null;
+            /**
+             * Source
+             * @description Who raised it: a citizen or AI moderation
+             * @enum {string}
+             */
+            source: "citizen" | "ai";
             /**
              * Issue Id
              * Format: uuid
@@ -6406,6 +6429,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["IssueSlaResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[IssueTranslationResponse] */
+        ApiResponse_IssueTranslationResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["IssueTranslationResponse"] | null;
             /**
              * Message
              * @default
@@ -9753,6 +9794,22 @@ export interface components {
             at?: string | null;
         };
         /**
+         * IssueTranslationResponse
+         * @description The issue's words in ``language``; the originals are unchanged and still served.
+         */
+        IssueTranslationResponse: {
+            language: components["schemas"]["Language"];
+            /**
+             * Is Available
+             * @description False when AI is off, has no key or failed
+             */
+            is_available: boolean;
+            /** Description */
+            description?: string | null;
+            /** Comments */
+            comments?: components["schemas"]["TranslatedComment"][];
+        };
+        /**
          * IssueTypeEnum
          * @description Valid built-in issue types in the system
          * @enum {string}
@@ -11189,6 +11246,16 @@ export interface components {
             text: string;
             /** @description The language the audio was transcribed as */
             language: components["schemas"]["Language"];
+        };
+        /** TranslatedComment */
+        TranslatedComment: {
+            /**
+             * Comment Id
+             * Format: uuid
+             */
+            comment_id: string;
+            /** Body */
+            body: string;
         };
         /** UnreadCountResponse */
         UnreadCountResponse: {
@@ -21188,6 +21255,59 @@ export interface operations {
             };
             /** @description Today's drafts are used up */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_issue_translation_api_v1_ai_issues__issue_id__translation_get: {
+        parameters: {
+            query?: {
+                /** @description The language to translate into; the user's own when left out */
+                language?: components["schemas"]["Language"] | null;
+            };
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueTranslationResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker or admin, or a worker not assigned to the issue */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such issue that you can read */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The language is not en, hi or gu */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };
