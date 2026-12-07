@@ -6269,6 +6269,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6286,6 +6287,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6303,6 +6305,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6321,6 +6324,7 @@
             "anyOf": [
               {
                 "contentMediaType": "application/octet-stream",
+                "format": "binary",
                 "type": "string"
               },
               {
@@ -6345,6 +6349,7 @@
             "anyOf": [
               {
                 "contentMediaType": "application/octet-stream",
+                "format": "binary",
                 "type": "string"
               },
               {
@@ -6375,6 +6380,7 @@
           "audio": {
             "contentMediaType": "application/octet-stream",
             "description": "The voice note: WAV, MP3, M4A, AAC, OGG, FLAC or WebM",
+            "format": "binary",
             "title": "Audio",
             "type": "string"
           },
@@ -6400,6 +6406,7 @@
         "properties": {
           "after_photo": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "After Photo",
             "type": "string"
           },
@@ -6426,6 +6433,7 @@
         "properties": {
           "after_photo": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "After Photo",
             "type": "string"
           },
@@ -6452,6 +6460,7 @@
           "audio": {
             "contentMediaType": "application/octet-stream",
             "description": "WAV, MP3, M4A, AAC, OGG, FLAC or WebM audio",
+            "format": "binary",
             "title": "Audio",
             "type": "string"
           }
@@ -6467,6 +6476,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6484,6 +6494,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6500,6 +6511,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -6515,6 +6527,7 @@
           "photos": {
             "items": {
               "contentMediaType": "application/octet-stream",
+              "format": "binary",
               "type": "string"
             },
             "title": "Photos",
@@ -6531,6 +6544,7 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
+            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -12387,6 +12401,25 @@
           "message"
         ],
         "title": "SendOTPResponse",
+        "type": "object"
+      },
+      "SessionTokenRequest": {
+        "description": "Body of ``/api/v1/auth/refresh`` and ``/logout``; a console signed in with cookies sends\nno token (the refresh cookie and the CSRF header are used instead).",
+        "properties": {
+          "refresh_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Refresh token; leave out when signed in with cookies",
+            "title": "Refresh Token"
+          }
+        },
+        "title": "SessionTokenRequest",
         "type": "object"
       },
       "SetupStatusResponse": {
@@ -26261,11 +26294,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenRequest"
+                "$ref": "#/components/schemas/SessionTokenRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
@@ -26295,11 +26327,10 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RefreshTokenRequest"
+                "$ref": "#/components/schemas/SessionTokenRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
