@@ -310,7 +310,12 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 
 ## P5. Hardening
 
-- [ ] Admin security headers and a CSP in `next.config.mjs`.
+- [x] Admin security headers and a CSP in `next.config.mjs`: the policy names only the hosts the
+      console uses (the API, Cloudinary, the MapLibre style host, Google sign-in, and Google Maps
+      only when a Maps key is built in), with `frame-ancestors 'none'`, `object-src 'none'`,
+      `X-Frame-Options: DENY`, `nosniff`, a referrer policy, a permissions policy and HSTS in
+      production. Scripts keep `'unsafe-inline'` (Next.js inline scripts; nonces would make
+      every page dynamic).
 - [x] Admin tokens move from `localStorage` to httpOnly cookies (backend #76): the console sends
       `X-Auth-Mode: cookie` with credentials, echoes the `civic_csrf` cookie in `X-CSRF-Token`
       on writes and refreshes from the refresh cookie (`authMode: 'cookie'` in
