@@ -9,6 +9,7 @@ import { workersApi } from '../../src/api/workers';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import { Colors } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
+import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
 function BadgeIcon({ name, color, size, count }) {
   return (
@@ -147,9 +148,9 @@ export default function WorkerLayout() {
         }}
       />
       {/* Hidden screens */}
-      <Tabs.Screen name="history" options={{ href: null }} />
-      <Tabs.Screen name="shifts" options={{ href: null }} />
-      <Tabs.Screen name="leaderboard" options={{ href: null }} />
+      <Tabs.Screen name="history" options={HIDDEN_TAB_OPTIONS} />
+      <Tabs.Screen name="shifts" options={HIDDEN_TAB_OPTIONS} />
+      <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
       {/* `task-detail` was removed: it was hidden from the tabs, nothing
           navigated to it, and it called two workersApi methods that do not
           exist (getTaskDetail / updateTaskStatus). The live screen is

@@ -1432,22 +1432,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List All Issues
-         * @description List all issues in the admin's scope with optional filters (paginated).
-         *
-         *     ``ai_flag`` exists so the AI-insights screen can page its drill-down lists
-         *     server-side. It previously fetched up to 2,000 issues and filtered them in
-         *     the browser, which both truncated the result and made the counts a sample.
-         *
-         *     ``is_escalated`` / ``is_blocked`` are separate from ``status`` on purpose,
-         *     because that is how the data is actually shaped. ``Issue.status`` is a
-         *     Postgres enum of exactly five values and escalation and blocking are
-         *     boolean columns alongside it — an issue can be `in_progress` *and*
-         *     escalated. The console offered "escalated" as a status for a long time,
-         *     which produced a 500 rather than an empty list (see the guard below), and
-         *     left no way to list escalated issues at all.
-         *
-         *     **Roles**: any admin.
+         * Legacy: use GET /api/v1/admin/issues
+         * @description ``status`` is the five-value enum; escalation and blocking are their own flags, so
+         *     "escalated" or "blocked" as a status is a 422 that names ``is_escalated``/``is_blocked``.
+         *     An unknown severity or priority reached the database enum and answered 500; it is a 422.
          */
         get: operations["list_all_issues_admin_issues_get"];
         put?: never;
@@ -1467,19 +1455,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reassign Worker
-         * @description Reassign an issue to a different worker.
-         *
-         *     Validates:
-         *     - Worker role must be 'worker'
-         *     - Worker must be active, online, and accepting tasks
-         *     - Worker must be in admin's jurisdiction
-         *     - Worker workload < 100 active tasks
-         *     - Worker must NOT be in the issue's rejected_by_ids list
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/{issue_id}/assign */
         post: operations["reassign_worker_admin_issues__issue_id__reassign_post"];
         delete?: never;
         options?: never;
@@ -1496,21 +1472,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Unblock Task
-         * @description Admin unblocks a task and clears the blocked flag.
-         *
-         *     Updates:
-         *     - is_blocked → false
-         *     - unblocked_at → now
-         *     - unblocked_by_id → current admin
-         *     - admin_unblock_note → provided reason
-         *     - block_resolved_by → 'unblock'
-         *
-         *     Notifies assigned worker that block is cleared.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/{issue_id}/unblock */
         post: operations["unblock_task_admin_issues__issue_id__unblock_post"];
         delete?: never;
         options?: never;
@@ -1525,15 +1487,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Blocked Tasks
-         * @description List all blocked tasks in admin's jurisdiction.
-         *
-         *     Filters: is_blocked=true
-         *     Sorting: by block duration (oldest first) or other fields
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/issues/blocked */
         get: operations["list_blocked_tasks_admin_blocked_tasks_get"];
         put?: never;
         post?: never;
@@ -1552,20 +1506,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Respond To Block
-         * @description Admin responds to a blocked task without clearing the block.
-         *
-         *     Use this endpoint when:
-         *     - Acknowledging the block
-         *     - Informing worker of provided resources
-         *     - Providing partial resolution
-         *     - Asking for more information
-         *
-         *     Does NOT clear is_blocked flag. Worker can still call unblock if resolved.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/{issue_id}/block-responses */
         post: operations["respond_to_block_admin_issues__issue_id__respond_to_block_post"];
         delete?: never;
         options?: never;
@@ -1582,23 +1523,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Bulk Unblock Tasks
-         * @description Bulk unblock multiple tasks at once.
-         *
-         *     Use for:
-         *     - Disaster scenarios (e.g., "equipment now available for all")
-         *     - Policy changes
-         *     - Bulk resource allocation
-         *
-         *     Validates each issue is:
-         *     - In admin's jurisdiction
-         *     - Currently blocked
-         *
-         *     Returns count of successfully unblocked tasks.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/bulk-unblock */
         post: operations["bulk_unblock_tasks_admin_blocked_tasks_bulk_unblock_post"];
         delete?: never;
         options?: never;
@@ -1615,18 +1540,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Assign Worker
-         * @description Manually assign a worker to an issue.
-         *
-         *     Validates:
-         *     - Worker role must be 'worker'
-         *     - Worker must be active, online, and accepting tasks
-         *     - Worker must be in admin's jurisdiction
-         *     - Worker workload < 100 active tasks
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/{issue_id}/assign */
         post: operations["assign_worker_admin_issues__issue_id__assign_post"];
         delete?: never;
         options?: never;
@@ -1643,10 +1557,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Escalate Issue
-         * @description Manually escalate an issue. **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/issues/{issue_id}/escalate */
         post: operations["escalate_issue_admin_issues__issue_id__escalate_post"];
         delete?: never;
         options?: never;
@@ -1754,15 +1665,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Issue
-         * @description Soft-delete an issue (hides it from all views but retains the record).
-         *
-         *     The citizen retains a record of their report; data is preserved for audit.
-         *     Only super-admin can permanently see/restore deleted issues.
-         *
-         *     **Roles**: any admin (scoped to their area).
-         */
+        /** Legacy: use DELETE /api/v1/admin/issues/{issue_id} */
         delete: operations["delete_issue_admin_issues__issue_id__delete"];
         options?: never;
         head?: never;
@@ -1796,24 +1699,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get My Scope
-         * @description Return the current admin's geographic scope context.
-         *
-         *     Used by the frontend to display the admin's scope badge and to restrict
-         *     which location management actions are visible.
-         *
-         *     **Optimization**: Batch-load all location models instead of sequential queries.
-         *
-         *     Returns::
-         *
-         *         {
-         *             "role": "district_admin",
-         *             "district_id": "...", "district_name": "Rajkot",
-         *             "taluka_id": null, "taluka_name": null,
-         *             "ward_id": null, "ward_name": null,
-         *         }
-         */
+        /** Legacy: use GET /api/v1/admin/me/scope */
         get: operations["get_my_scope_admin_me_scope_get"];
         put?: never;
         post?: never;
@@ -4823,6 +4709,159 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live issues in your area, newest first, with filters and search */
+        get: operations["list_issues_api_v1_admin_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Blocked issues in your area, blocked longest first */
+        get: operations["list_blocked_issues_api_v1_admin_issues_blocked_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/bulk-unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unblock many blocked issues in your area at once; each worker is told */
+        post: operations["bulk_unblock_api_v1_admin_issues_bulk_unblock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign or reassign the issue to a worker in your area */
+        post: operations["assign_worker_api_v1_admin_issues__issue_id__assign_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/escalate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Escalate the issue */
+        post: operations["escalate_issue_api_v1_admin_issues__issue_id__escalate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/unblock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear the block on the issue and tell its worker */
+        post: operations["unblock_issue_api_v1_admin_issues__issue_id__unblock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}/block-responses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reply to the worker about the block; the issue stays blocked */
+        post: operations["respond_to_block_api_v1_admin_issues__issue_id__block_responses_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Hide the issue everywhere; the record stays for the audit trail */
+        delete: operations["delete_issue_api_v1_admin_issues__issue_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/me/scope": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your district, taluka and ward, by id and name */
+        get: operations["get_my_scope_api_v1_admin_me_scope_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/disputes": {
         parameters: {
             query?: never;
@@ -5078,6 +5117,26 @@ export interface components {
             txn_id: string;
         };
         /**
+         * AdminScopeResponse
+         * @description The admin's place in the district → taluka → ward hierarchy, for the console's badge.
+         */
+        AdminScopeResponse: {
+            /** Role */
+            role: string;
+            /** District Id */
+            district_id?: string | null;
+            /** District Name */
+            district_name?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** Taluka Name */
+            taluka_name?: string | null;
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Ward Name */
+            ward_name?: string | null;
+        };
+        /**
          * AdminSetupRequest
          * @description Request body for ``POST /setup/admin``.
          *
@@ -5228,6 +5287,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[AdminScopeResponse] */
+        ApiResponse_AdminScopeResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminScopeResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[AuthProvidersResponse] */
         ApiResponse_AuthProvidersResponse_: {
             /**
@@ -5254,6 +5331,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["BookmarkStateResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[BulkUnblockResponse] */
+        ApiResponse_BulkUnblockResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["BulkUnblockResponse"] | null;
             /**
              * Message
              * @default
@@ -5344,6 +5439,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["FlagResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[IssueAdminResponse] */
+        ApiResponse_IssueAdminResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["IssueAdminResponse"] | null;
             /**
              * Message
              * @default
@@ -5525,6 +5638,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PageResponse_DisputeResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[IssueAdminResponse]] */
+        ApiResponse_PageResponse_IssueAdminResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_IssueAdminResponse_"] | null;
             /**
              * Message
              * @default
@@ -6381,6 +6512,21 @@ export interface components {
              */
             role: string;
         };
+        /**
+         * BlockResponseRequest
+         * @description A reply to the worker that leaves the task blocked.
+         */
+        BlockResponseRequest: {
+            /** Message */
+            message: string;
+            /** Resources Provided */
+            resources_provided?: string | null;
+            /**
+             * Can Proceed
+             * @default false
+             */
+            can_proceed: boolean;
+        };
         /** Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post */
         Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post: {
             /** Photos */
@@ -6509,6 +6655,25 @@ export interface components {
              * @description For 'set_priority' action: urgent/high/medium/low
              */
             priority?: string | null;
+        };
+        /** BulkUnblockRequest */
+        BulkUnblockRequest: {
+            /** Issue Ids */
+            issue_ids: string[];
+            /** Admin Notes */
+            admin_notes: string;
+        };
+        /** BulkUnblockResponse */
+        BulkUnblockResponse: {
+            /** Unblocked Count */
+            unblocked_count: number;
+            /** Total Requested */
+            total_requested: number;
+            /**
+             * Errors
+             * @description One line per issue that was not unblocked
+             */
+            errors: string[];
         };
         /**
          * ChangePasswordRequest
@@ -7594,6 +7759,15 @@ export interface components {
              */
             comment_count: number;
         };
+        /** IssueAssignRequest */
+        IssueAssignRequest: {
+            /**
+             * Worker Id
+             * Format: uuid
+             * @description An active worker inside your area
+             */
+            worker_id: string;
+        };
         /**
          * IssueCommentAuthor
          * @description Embedded author info within ``IssueCommentResponse``.
@@ -8069,6 +8243,12 @@ export interface components {
             comment_count: number;
         };
         /**
+         * IssueSeverity
+         * @description Postgres ``issue_severity``.
+         * @enum {string}
+         */
+        IssueSeverity: "high" | "medium" | "low";
+        /**
          * IssueSeverityEnum
          * @description Issue severity levels
          * @enum {string}
@@ -8135,6 +8315,14 @@ export interface components {
          * @enum {string}
          */
         IssueTypeEnum: "garbage" | "pothole" | "streetlight" | "drain" | "water" | "other";
+        /** IssueUnblockRequest */
+        IssueUnblockRequest: {
+            /**
+             * Admin Notes
+             * @description Why work can go on
+             */
+            admin_notes: string;
+        };
         /**
          * IssueUpdate
          * @description Request body for ``PATCH /issues/{id}``.
@@ -8370,6 +8558,17 @@ export interface components {
         PageResponse_DisputeResponse_: {
             /** Items */
             items: components["schemas"]["DisputeResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[IssueAdminResponse] */
+        PageResponse_IssueAdminResponse_: {
+            /** Items */
+            items: components["schemas"]["IssueAdminResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -12657,7 +12856,7 @@ export interface operations {
             query?: {
                 limit?: number;
                 offset?: number;
-                /** @description blocked_duration | blocked_at | status */
+                /** @description Ignored: always blocked longest first */
                 sort?: string;
             };
             header?: never;
@@ -12728,7 +12927,7 @@ export interface operations {
         parameters: {
             query: {
                 /** @description List of issue IDs to unblock */
-                issue_ids: unknown[];
+                issue_ids: string[];
                 /** @description Reason for bulk unblock */
                 admin_notes: string;
             };
@@ -13000,7 +13199,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AdminScopeResponse"];
                 };
             };
         };
@@ -20445,6 +20644,524 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_issues_api_v1_admin_issues_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["IssueStatus"] | null;
+                issue_type?: string | null;
+                ward?: string | null;
+                severity?: components["schemas"]["IssueSeverity"] | null;
+                priority?: components["schemas"]["IssuePriority"] | null;
+                department?: string | null;
+                is_escalated?: boolean | null;
+                is_blocked?: boolean | null;
+                /** @description The insights screen's drill-down */
+                ai_flag?: ("low_confidence" | "poor_resolution") | null;
+                /** @description Description, address or ward */
+                search?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueAdminResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An unknown status, severity, priority or AI flag */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_blocked_issues_api_v1_admin_issues_blocked_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueAdminResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_unblock_api_v1_admin_issues_bulk_unblock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkUnblockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_BulkUnblockResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No ids, more than 500, or no notes */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assign_worker_api_v1_admin_issues__issue_id__assign_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueAssignRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueAdminResponse_"];
+                };
+            };
+            /** @description The issue is finished, or the worker is offline, unavailable, full, or turned it down */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the worker is outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    escalate_issue_api_v1_admin_issues__issue_id__escalate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueAdminResponse_"];
+                };
+            };
+            /** @description Already escalated */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unblock_issue_api_v1_admin_issues__issue_id__unblock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueUnblockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueAdminResponse_"];
+                };
+            };
+            /** @description The issue is not blocked */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    respond_to_block_api_v1_admin_issues__issue_id__block_responses_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BlockResponseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueAdminResponse_"];
+                };
+            };
+            /** @description The issue is not blocked */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_issue_api_v1_admin_issues__issue_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_scope_api_v1_admin_me_scope_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminScopeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

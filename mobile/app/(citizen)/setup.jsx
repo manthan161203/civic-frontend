@@ -56,8 +56,10 @@ export default function SetupScreen() {
   const [homePoint, setHomePoint] = useState(null);
   const [address, setAddress] = useState('');
 
-  // Block hardware back during setup
+  // Block hardware back during setup. Only Android has one; react-native-web reports
+  // BackHandler as unsupported, which showed as an error toast on the web setup screen.
   useEffect(() => {
+    if (Platform.OS !== 'android') return undefined;
     const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
     return () => sub.remove();
   }, []);
