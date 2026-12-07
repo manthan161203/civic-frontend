@@ -74,6 +74,7 @@ export const qk = {
     all: ['admin', 'dashboard'],
     stats: () => ['admin', 'dashboard', 'stats'],
     analytics: (days) => ['admin', 'dashboard', 'analytics', days],
+    heatmap: () => ['admin', 'dashboard', 'heatmap'],
     sos: () => ['admin', 'dashboard', 'sos'],
   },
 

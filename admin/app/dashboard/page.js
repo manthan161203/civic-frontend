@@ -1,5 +1,7 @@
 'use client';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { qk } from '@/api/queryKeys';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { insightsApi } from '@/features/insights/insights.api';
 import { mapApi } from '@/features/map/map.api';
@@ -119,45 +121,46 @@ function DashboardMap({ points }) {
   );
 }
 
+const REFRESH_INTERVAL_MS = 60_000;
+const WEEK_DAYS = 7;
+
 export default function DashboardPage() {
-  const [stats, setStats] = useState(null);
-  const [analytics, setAnalytics] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(null);
-  const [heatmapPoints, setHeatmapPoints] = useState([]);
+  // Stats and the weekly analytics refresh every minute; the heatmap is a secondary panel
+  // whose failure must not take the dashboard down.
+  const statsQuery = useQuery({
+    queryKey: qk.dashboard.stats(),
+    queryFn: insightsApi.getDashboard,
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+  const weeklyQuery = useQuery({
+    queryKey: qk.dashboard.analytics(WEEK_DAYS),
+    queryFn: () => insightsApi.getAnalytics(WEEK_DAYS),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+  const heatmapQuery = useQuery({ queryKey: qk.dashboard.heatmap(), queryFn: () => mapApi.getHeatmap() });
 
-  const loadDashboard = useCallback(async (initial = false) => {
-    try {
-      const [dashboard, weekly] = await Promise.all([
-        insightsApi.getDashboard(),
-        insightsApi.getAnalytics(7),
-      ]);
-      setStats(dashboard);
-      setAnalytics(weekly);
-      setLoadError(null);
-    } catch (err) {
-      // Was `catch {}`. On a 60-second poll that meant the dashboard silently
-      // froze on whatever figures it last managed to fetch — an operator could
-      // be reading hour-old counts with nothing on screen to say so.
-      logger.error('Dashboard', 'Failed to load dashboard', err);
-      setLoadError(toApiError(err));
-    }
-    if (initial) setLoading(false);
-  }, []);
+  const stats = statsQuery.data ?? null;
+  const analytics = weeklyQuery.data ?? null;
+  const loading = statsQuery.isPending || weeklyQuery.isPending;
+  const failure = statsQuery.error ?? weeklyQuery.error;
+  const loadError = failure ? toApiError(failure) : null;
+  const heatmapPoints = useMemo(
+    () => (heatmapQuery.data?.points ?? []).filter((point) => point.lat && point.lng),
+    [heatmapQuery.data],
+  );
+  const reload = () => {
+    statsQuery.refetch();
+    weeklyQuery.refetch();
+  };
 
+  // Was `catch {}`: on a 60-second poll the dashboard silently froze on whatever figures it
+  // last fetched. The failure is logged here and labelled on screen below.
   useEffect(() => {
-    loadDashboard(true);
-
-    mapApi.getHeatmap()
-      .then(({ points }) => setHeatmapPoints(points.filter((p) => p.lat && p.lng)))
-      // The heatmap is a secondary panel — its failure must not take the
-      // dashboard down — but it should still be visible to whoever is on call.
-      .catch((e) => logger.warn('Dashboard', 'Heatmap points failed to load', e));
-
-    // Refresh stats every 60 seconds
-    const interval = setInterval(() => loadDashboard(false), 60_000);
-    return () => clearInterval(interval);
-  }, [loadDashboard]);
+    if (failure) logger.error('Dashboard', 'Failed to load dashboard', failure);
+  }, [failure]);
+  useEffect(() => {
+    if (heatmapQuery.error) logger.warn('Dashboard', 'Heatmap points failed to load', heatmapQuery.error);
+  }, [heatmapQuery.error]);
 
   if (loading) {
     return <DashboardSkeleton />;
@@ -179,7 +182,7 @@ export default function DashboardPage() {
       <ErrorPanel
         error={loadError}
         compact
-        onRetry={() => loadDashboard(false)}
+        onRetry={reload}
       />
     </div>
   ) : null;
