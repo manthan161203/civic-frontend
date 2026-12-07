@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #70 | `feat/admin-v1-issues` | Admin issues, blocked tasks and squads on `/api/v1/admin/issues` (`src/features/adminIssues`); blocked tasks loses the Order select the server ignored |
 | #69 | `feat/admin-v1-insights-map` | Admin dashboard, analytics, AI insights, map data, SOS banner and sidebar scope on `/api/v1/admin` (`src/features/insights`, `src/features/map`); dashboard and analytics on TanStack Query; endpoint access now covers the v1 admin routes |
 | #68 | `feat/admin-security-headers` | Admin sends a CSP listing only the hosts it uses (API, Cloudinary, map style host, Google sign-in, Google Maps with a key), plus frame, nosniff, referrer, permissions and (production) HSTS headers |
 | #67 | `feat/admin-cookie-auth` | The admin console signs in with the backend's httpOnly cookies and echoes the CSRF cookie on writes (`authMode: 'cookie'` in `@civic/api-client`; `NEXT_PUBLIC_AUTH_MODE=bearer` keeps localStorage); the backend's `CORS_ORIGINS` must list the console |
