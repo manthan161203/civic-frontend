@@ -137,6 +137,252 @@
         "title": "AdminSetupRequest",
         "type": "object"
       },
+      "AdminWorkerLeaderboardEntryResponse": {
+        "description": "A worker's row for admins over them: the public row plus contact and workload.",
+        "properties": {
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rating"
+          },
+          "badge_count": {
+            "title": "Badge Count",
+            "type": "integer"
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Department"
+          },
+          "is_available": {
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "level": {
+            "description": "From lifetime points",
+            "title": "Level",
+            "type": "integer"
+          },
+          "level_name": {
+            "title": "Level Name",
+            "type": "string"
+          },
+          "name": {
+            "description": "Never a phone number",
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "resolution_rate": {
+            "description": "Completed tasks over all tasks, in percent",
+            "title": "Resolution Rate",
+            "type": "number"
+          },
+          "tasks_completed": {
+            "default": 0,
+            "title": "Tasks Completed",
+            "type": "integer"
+          },
+          "tasks_in_progress": {
+            "title": "Tasks In Progress",
+            "type": "integer"
+          },
+          "tasks_total": {
+            "title": "Tasks Total",
+            "type": "integer"
+          },
+          "total_points": {
+            "description": "Ledger points inside the window",
+            "title": "Total Points",
+            "type": "integer"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          }
+        },
+        "required": [
+          "rank",
+          "user_id",
+          "name",
+          "total_points",
+          "level",
+          "level_name",
+          "badge_count",
+          "is_online",
+          "is_available",
+          "tasks_total",
+          "tasks_in_progress",
+          "resolution_rate"
+        ],
+        "title": "AdminWorkerLeaderboardEntryResponse",
+        "type": "object"
+      },
+      "AnnouncementResponse": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "expires_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "location_lat": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lat"
+          },
+          "location_lng": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lng"
+          },
+          "scope": {
+            "description": "ward | taluka | district | state",
+            "title": "Scope",
+            "type": "string"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Id"
+          },
+          "ward_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Name"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "scope",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "AnnouncementResponse",
+        "type": "object"
+      },
       "ApiResponse_AadharSendOTPResponse_": {
         "properties": {
           "data": {
@@ -703,6 +949,182 @@
         "title": "ApiResponse[NoneType]",
         "type": "object"
       },
+      "ApiResponse_NotificationCountResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotificationCountResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[NotificationCountResponse]",
+        "type": "object"
+      },
+      "ApiResponse_NotificationsChangedResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NotificationsChangedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[NotificationsChangedResponse]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_AdminWorkerLeaderboardEntryResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[AdminWorkerLeaderboardEntryResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_AnnouncementResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_AnnouncementResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[AnnouncementResponse]]",
+        "type": "object"
+      },
       "ApiResponse_PageResponse_DisputeResponse__": {
         "properties": {
           "data": {
@@ -791,6 +1213,94 @@
         "title": "ApiResponse[PageResponse[IssueResponse]]",
         "type": "object"
       },
+      "ApiResponse_PageResponse_LeaderboardEntryResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_LeaderboardEntryResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[LeaderboardEntryResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_NotificationResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_NotificationResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[NotificationResponse]]",
+        "type": "object"
+      },
       "ApiResponse_PageResponse_SurveyResponse__": {
         "properties": {
           "data": {
@@ -835,6 +1345,50 @@
         "title": "ApiResponse[PageResponse[SurveyResponse]]",
         "type": "object"
       },
+      "ApiResponse_PageResponse_WorkerComplaintResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_WorkerComplaintResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[WorkerComplaintResponse]]",
+        "type": "object"
+      },
       "ApiResponse_PhoneRegistrationResponse_": {
         "properties": {
           "data": {
@@ -877,6 +1431,50 @@
           }
         },
         "title": "ApiResponse[PhoneRegistrationResponse]",
+        "type": "object"
+      },
+      "ApiResponse_RewardSummaryResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RewardSummaryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[RewardSummaryResponse]",
         "type": "object"
       },
       "ApiResponse_SendOTPResponse_": {
@@ -1451,6 +2049,314 @@
         "title": "ApiResponse[WardResponse]",
         "type": "object"
       },
+      "ApiResponse_WardSubscriptionResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WardSubscriptionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WardSubscriptionResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerAvailabilityResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerAvailabilityResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerAvailabilityResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerComplaintResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerComplaintResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerComplaintResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerComplaintSummaryResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerComplaintSummaryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerComplaintSummaryResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerLocationResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerLocationResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerLocationResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerShiftResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerShiftResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerShiftResponse]",
+        "type": "object"
+      },
+      "ApiResponse_WorkerTaskStatsResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkerTaskStatsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[WorkerTaskStatsResponse]",
+        "type": "object"
+      },
       "ApiResponse_dict_": {
         "properties": {
           "data": {
@@ -1495,6 +2401,54 @@
           }
         },
         "title": "ApiResponse[dict]",
+        "type": "object"
+      },
+      "ApiResponse_list_BadgeDefinitionResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BadgeDefinitionResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[BadgeDefinitionResponse]]",
         "type": "object"
       },
       "ApiResponse_list_CustomIssueTypeResponse__": {
@@ -2025,6 +2979,102 @@
         "title": "ApiResponse[list[WardResponse]]",
         "type": "object"
       },
+      "ApiResponse_list_WardSubscriptionResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WardSubscriptionResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[WardSubscriptionResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_list_WorkerShiftResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/WorkerShiftResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[WorkerShiftResponse]]",
+        "type": "object"
+      },
       "AssignWorker": {
         "description": "Request body for ``POST /admin/issues/{id}/assign`` and ``POST /admin/issues/{id}/reassign``.\n\nAttributes:\n    worker_id: UUID of the worker to assign to the issue. Must be an active worker.",
         "properties": {
@@ -2082,6 +3132,29 @@
         "title": "AuthProvidersResponse",
         "type": "object"
       },
+      "AvailabilityResponse": {
+        "properties": {
+          "is_available": {
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "worker_id": {
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id",
+          "is_available",
+          "is_online"
+        ],
+        "title": "AvailabilityResponse",
+        "type": "object"
+      },
       "AvailabilityUpdate": {
         "properties": {
           "is_available": {
@@ -2096,8 +3169,8 @@
         "title": "AvailabilityUpdate",
         "type": "object"
       },
-      "BadgeDefinitionOut": {
-        "description": "A badge definition for the badge gallery (no earn timestamp).",
+      "BadgeDefinitionResponse": {
+        "description": "A badge for the gallery, earned or not.",
         "properties": {
           "description": {
             "title": "Description",
@@ -2116,6 +3189,7 @@
             "type": "string"
           },
           "role": {
+            "description": "citizen | worker",
             "title": "Role",
             "type": "string"
           }
@@ -2127,41 +3201,24 @@
           "icon",
           "role"
         ],
-        "title": "BadgeDefinitionOut",
+        "title": "BadgeDefinitionResponse",
         "type": "object"
       },
-      "BadgeOut": {
-        "description": "A badge earned by a user (includes earn timestamp).",
+      "Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post": {
         "properties": {
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "earned_at": {
-            "title": "Earned At",
-            "type": "string"
-          },
-          "icon": {
-            "title": "Icon",
-            "type": "string"
-          },
-          "key": {
-            "title": "Key",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
+          "photos": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
           }
         },
         "required": [
-          "key",
-          "name",
-          "description",
-          "icon",
-          "earned_at"
+          "photos"
         ],
-        "title": "BadgeOut",
+        "title": "Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post",
         "type": "object"
       },
       "Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post": {
@@ -2222,6 +3279,32 @@
           "audio"
         ],
         "title": "Body_create_transcription_api_v1_ai_transcriptions_post",
+        "type": "object"
+      },
+      "Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post": {
+        "properties": {
+          "after_photo": {
+            "contentMediaType": "application/octet-stream",
+            "title": "After Photo",
+            "type": "string"
+          },
+          "resolution_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Notes"
+          }
+        },
+        "required": [
+          "after_photo"
+        ],
+        "title": "Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post",
         "type": "object"
       },
       "Body_resolve_task_workers_tasks__issue_id__resolve_post": {
@@ -2582,7 +3665,7 @@
                 "type": "null"
               }
             ],
-            "description": "Related issue UUID (optional)",
+            "description": "The issue the complaint is about; required, it must be yours",
             "title": "Issue Id"
           },
           "reason": {
@@ -2604,6 +3687,18 @@
         ],
         "title": "ComplaintCreate",
         "type": "object"
+      },
+      "ComplaintReason": {
+        "description": "Postgres ``complaint_reason``: why a citizen complains about a worker.",
+        "enum": [
+          "rude_behavior",
+          "poor_work",
+          "delayed",
+          "no_show",
+          "other"
+        ],
+        "title": "ComplaintReason",
+        "type": "string"
       },
       "ComplaintResolve": {
         "properties": {
@@ -2631,100 +3726,16 @@
         "title": "ComplaintResolve",
         "type": "object"
       },
-      "ComplaintResponse": {
-        "properties": {
-          "admin_notes": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Admin Notes"
-          },
-          "citizen_id": {
-            "format": "uuid",
-            "title": "Citizen Id",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "description": {
-            "title": "Description",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "issue_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Issue Id"
-          },
-          "photos": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Photos",
-            "type": "array"
-          },
-          "reason": {
-            "title": "Reason",
-            "type": "string"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          },
-          "worker_id": {
-            "format": "uuid",
-            "title": "Worker Id",
-            "type": "string"
-          },
-          "worker_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Worker Name"
-          }
-        },
-        "required": [
-          "id",
-          "worker_id",
-          "citizen_id",
-          "reason",
-          "description",
-          "photos",
-          "status",
-          "created_at",
-          "updated_at"
+      "ComplaintStatus": {
+        "description": "Postgres ``complaint_status``: pending → investigating → resolved or dismissed.",
+        "enum": [
+          "pending",
+          "investigating",
+          "resolved",
+          "dismissed"
         ],
-        "title": "ComplaintResponse",
-        "type": "object"
+        "title": "ComplaintStatus",
+        "type": "string"
       },
       "CreateAnnouncementRequest": {
         "description": "Request body for creating an announcement.",
@@ -3566,6 +4577,40 @@
           }
         },
         "title": "DistrictUpdateRequest",
+        "type": "object"
+      },
+      "EarnedBadgeResponse": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "earned_at": {
+            "format": "date-time",
+            "title": "Earned At",
+            "type": "string"
+          },
+          "icon": {
+            "title": "Icon",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "description",
+          "icon",
+          "earned_at"
+        ],
+        "title": "EarnedBadgeResponse",
         "type": "object"
       },
       "ErrorDetail": {
@@ -6068,8 +7113,7 @@
         "title": "Language",
         "type": "string"
       },
-      "LeaderboardEntry": {
-        "description": "Single row in a leaderboard response.\n\nReturned by ``GET /leaderboard/citizens`` and ``GET /leaderboard/workers``.",
+      "LeaderboardEntryResponse": {
         "properties": {
           "avg_rating": {
             "anyOf": [
@@ -6087,6 +7131,7 @@
             "type": "integer"
           },
           "level": {
+            "description": "From lifetime points",
             "title": "Level",
             "type": "integer"
           },
@@ -6095,6 +7140,7 @@
             "type": "string"
           },
           "name": {
+            "description": "Never a phone number",
             "title": "Name",
             "type": "string"
           },
@@ -6108,10 +7154,12 @@
             "type": "integer"
           },
           "total_points": {
+            "description": "Ledger points inside the window",
             "title": "Total Points",
             "type": "integer"
           },
           "user_id": {
+            "format": "uuid",
             "title": "User Id",
             "type": "string"
           },
@@ -6136,7 +7184,7 @@
           "level_name",
           "badge_count"
         ],
-        "title": "LeaderboardEntry",
+        "title": "LeaderboardEntryResponse",
         "type": "object"
       },
       "LocationLevel": {
@@ -6235,31 +7283,6 @@
         "title": "LocationSuggestion",
         "type": "object"
       },
-      "LocationUpdate": {
-        "description": "Request body for ``PUT /workers/location``.\n\nAttributes:\n    latitude: GPS latitude (-90 to +90).\n    longitude: GPS longitude (-180 to +180).",
-        "properties": {
-          "latitude": {
-            "description": "GPS latitude",
-            "maximum": 90,
-            "minimum": -90,
-            "title": "Latitude",
-            "type": "number"
-          },
-          "longitude": {
-            "description": "GPS longitude",
-            "maximum": 180,
-            "minimum": -180,
-            "title": "Longitude",
-            "type": "number"
-          }
-        },
-        "required": [
-          "latitude",
-          "longitude"
-        ],
-        "title": "LocationUpdate",
-        "type": "object"
-      },
       "MyDataExport": {
         "description": "Everything the platform holds about one user (the right of access).",
         "properties": {
@@ -6341,8 +7364,25 @@
         "title": "NearestWardResponse",
         "type": "object"
       },
+      "NotificationCountResponse": {
+        "properties": {
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "unread",
+          "total"
+        ],
+        "title": "NotificationCountResponse",
+        "type": "object"
+      },
       "NotificationResponse": {
-        "description": "Individual notification object.\n\nAttributes:\n    id:           Notification UUID.\n    issue_id:     Related issue UUID (null for system-wide notifications).\n    title:        Notification title (localized).\n    body:         Notification body text (localized).\n    type:         Category — ``\"status_update\"`` | ``\"assignment\"`` | ``\"resolution\"`` | ``\"system\"``.\n    is_read:      Whether the notification has been read.\n    location_lat: Latitude of an attached map pin (null if not present).\n    location_lng: Longitude of an attached map pin (null if not present).\n    created_at:   When the notification was created.",
         "properties": {
           "action_type": {
             "anyOf": [
@@ -6353,6 +7393,7 @@
                 "type": "null"
               }
             ],
+            "description": "What the app opens on a tap",
             "title": "Action Type"
           },
           "body": {
@@ -6412,6 +7453,7 @@
             "type": "string"
           },
           "type": {
+            "description": "status_update | assignment | resolution | system",
             "title": "Type",
             "type": "string"
           }
@@ -6425,6 +7467,82 @@
           "created_at"
         ],
         "title": "NotificationResponse",
+        "type": "object"
+      },
+      "NotificationsChangedResponse": {
+        "description": "How many notifications a bulk action marked read or deleted.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "count"
+        ],
+        "title": "NotificationsChangedResponse",
+        "type": "object"
+      },
+      "PageResponse_AdminWorkerLeaderboardEntryResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminWorkerLeaderboardEntryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[AdminWorkerLeaderboardEntryResponse]",
+        "type": "object"
+      },
+      "PageResponse_AnnouncementResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnnouncementResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[AnnouncementResponse]",
         "type": "object"
       },
       "PageResponse_DisputeResponse_": {
@@ -6489,6 +7607,68 @@
         "title": "PageResponse[IssueResponse]",
         "type": "object"
       },
+      "PageResponse_LeaderboardEntryResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LeaderboardEntryResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[LeaderboardEntryResponse]",
+        "type": "object"
+      },
+      "PageResponse_NotificationResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/NotificationResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[NotificationResponse]",
+        "type": "object"
+      },
       "PageResponse_SurveyResponse_": {
         "properties": {
           "items": {
@@ -6518,6 +7698,37 @@
           "size"
         ],
         "title": "PageResponse[SurveyResponse]",
+        "type": "object"
+      },
+      "PageResponse_WorkerComplaintResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/WorkerComplaintResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[WorkerComplaintResponse]",
         "type": "object"
       },
       "PasswordLoginRequest": {
@@ -6734,10 +7945,68 @@
         "title": "ResetPasswordRequest",
         "type": "object"
       },
-      "RewardTransactionOut": {
-        "description": "A single entry in a user's point ledger.",
+      "RewardSummaryResponse": {
+        "description": "The signed-in user's points, rank among active users of their role, and badges.",
+        "properties": {
+          "badges": {
+            "items": {
+              "$ref": "#/components/schemas/EarnedBadgeResponse"
+            },
+            "title": "Badges",
+            "type": "array"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "level_name": {
+            "title": "Level Name",
+            "type": "string"
+          },
+          "next_level_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None at the top level",
+            "title": "Next Level Points"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "recent_transactions": {
+            "items": {
+              "$ref": "#/components/schemas/RewardTransactionResponse"
+            },
+            "title": "Recent Transactions",
+            "type": "array"
+          },
+          "total_points": {
+            "title": "Total Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_points",
+          "rank",
+          "level",
+          "level_name",
+          "recent_transactions",
+          "badges"
+        ],
+        "title": "RewardSummaryResponse",
+        "type": "object"
+      },
+      "RewardTransactionResponse": {
+        "description": "One entry in a user's point ledger; negative when points were taken back.",
         "properties": {
           "earned_at": {
+            "format": "date-time",
             "title": "Earned At",
             "type": "string"
           },
@@ -6746,6 +8015,7 @@
             "type": "string"
           },
           "id": {
+            "format": "uuid",
             "title": "Id",
             "type": "string"
           },
@@ -6771,7 +8041,7 @@
           "event_type",
           "earned_at"
         ],
-        "title": "RewardTransactionOut",
+        "title": "RewardTransactionResponse",
         "type": "object"
       },
       "SendMessageRequest": {
@@ -6901,7 +8171,7 @@
         "type": "object"
       },
       "ShiftUpsert": {
-        "description": "Create or update a shift for a specific day.",
+        "description": "The legacy body names the day; ``PUT /api/v1/workers/me/shifts/{day}`` puts it in the path.",
         "properties": {
           "day_of_week": {
             "description": "0=Monday … 6=Sunday",
@@ -6911,22 +8181,22 @@
             "type": "integer"
           },
           "end_time": {
-            "description": "HH:MM in 24h format",
+            "description": "HH:MM, 24-hour",
             "pattern": "^\\d{2}:\\d{2}$",
             "title": "End Time",
             "type": "string"
           },
           "start_time": {
-            "description": "HH:MM in 24h format",
+            "description": "HH:MM, 24-hour",
             "pattern": "^\\d{2}:\\d{2}$",
             "title": "Start Time",
             "type": "string"
           }
         },
         "required": [
-          "day_of_week",
           "start_time",
-          "end_time"
+          "end_time",
+          "day_of_week"
         ],
         "title": "ShiftUpsert",
         "type": "object"
@@ -7099,6 +8369,35 @@
           "ward_id"
         ],
         "title": "SubscribeRequest",
+        "type": "object"
+      },
+      "SubscribedResponse": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "ward_id": {
+            "title": "Ward Id",
+            "type": "string"
+          },
+          "ward_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Name"
+          }
+        },
+        "required": [
+          "ward_id",
+          "message"
+        ],
+        "title": "SubscribedResponse",
         "type": "object"
       },
       "SurveyCreateRequest": {
@@ -7604,6 +8903,41 @@
           "action"
         ],
         "title": "TaskAcceptReject",
+        "type": "object"
+      },
+      "TaskBlockRequest": {
+        "properties": {
+          "reason": {
+            "description": "What stops the work: equipment, another department, no access",
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "TaskBlockRequest",
+        "type": "object"
+      },
+      "TaskRejectRequest": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the worker turns the task down",
+            "title": "Reason"
+          }
+        },
+        "title": "TaskRejectRequest",
         "type": "object"
       },
       "TokenResponse": {
@@ -8307,62 +9641,6 @@
         "title": "UserResponse",
         "type": "object"
       },
-      "UserRewardSummary": {
-        "description": "Full reward profile for the current user.\n\nReturned by ``GET /me/rewards``.",
-        "properties": {
-          "badges": {
-            "items": {
-              "$ref": "#/components/schemas/BadgeOut"
-            },
-            "title": "Badges",
-            "type": "array"
-          },
-          "level": {
-            "title": "Level",
-            "type": "integer"
-          },
-          "level_name": {
-            "title": "Level Name",
-            "type": "string"
-          },
-          "next_level_points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Level Points"
-          },
-          "rank": {
-            "title": "Rank",
-            "type": "integer"
-          },
-          "recent_transactions": {
-            "items": {
-              "$ref": "#/components/schemas/RewardTransactionOut"
-            },
-            "title": "Recent Transactions",
-            "type": "array"
-          },
-          "total_points": {
-            "title": "Total Points",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total_points",
-          "rank",
-          "level",
-          "level_name",
-          "recent_transactions",
-          "badges"
-        ],
-        "title": "UserRewardSummary",
-        "type": "object"
-      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -8614,6 +9892,48 @@
         "title": "WardResponse",
         "type": "object"
       },
+      "WardSubscriptionResponse": {
+        "properties": {
+          "subscribed_at": {
+            "format": "date-time",
+            "title": "Subscribed At",
+            "type": "string"
+          },
+          "ward_id": {
+            "format": "uuid",
+            "title": "Ward Id",
+            "type": "string"
+          },
+          "ward_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Name"
+          },
+          "ward_number": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward Number"
+          }
+        },
+        "required": [
+          "ward_id",
+          "subscribed_at"
+        ],
+        "title": "WardSubscriptionResponse",
+        "type": "object"
+      },
       "WardUpdateRequest": {
         "properties": {
           "centroid_lat": {
@@ -8671,6 +9991,250 @@
         "title": "WardUpdateRequest",
         "type": "object"
       },
+      "WorkerAvailabilityRequest": {
+        "description": "Either flag, or both. Auto-assignment needs a worker online and available.",
+        "properties": {
+          "is_available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Taking new tasks; false for a break while staying online",
+            "title": "Is Available"
+          },
+          "is_online": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The app is open and connected",
+            "title": "Is Online"
+          }
+        },
+        "title": "WorkerAvailabilityRequest",
+        "type": "object"
+      },
+      "WorkerAvailabilityResponse": {
+        "properties": {
+          "is_available": {
+            "title": "Is Available",
+            "type": "boolean"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "worker_id": {
+            "format": "uuid",
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id",
+          "is_online",
+          "is_available"
+        ],
+        "title": "WorkerAvailabilityResponse",
+        "type": "object"
+      },
+      "WorkerComplaintCreateRequest": {
+        "properties": {
+          "description": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Description",
+            "type": "string"
+          },
+          "issue_id": {
+            "description": "An issue the caller reported; the complaint is about its worker",
+            "format": "uuid",
+            "title": "Issue Id",
+            "type": "string"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ComplaintReason"
+          }
+        },
+        "required": [
+          "issue_id",
+          "reason",
+          "description"
+        ],
+        "title": "WorkerComplaintCreateRequest",
+        "type": "object"
+      },
+      "WorkerComplaintResponse": {
+        "properties": {
+          "admin_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Notes"
+          },
+          "citizen_id": {
+            "format": "uuid",
+            "title": "Citizen Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "issue_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issue Id"
+          },
+          "photos": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Photos",
+            "type": "array"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/ComplaintReason"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ComplaintStatus"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "worker_id": {
+            "format": "uuid",
+            "title": "Worker Id",
+            "type": "string"
+          },
+          "worker_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Worker Name"
+          }
+        },
+        "required": [
+          "id",
+          "worker_id",
+          "citizen_id",
+          "reason",
+          "description",
+          "photos",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "WorkerComplaintResponse",
+        "type": "object"
+      },
+      "WorkerComplaintReviewRequest": {
+        "description": "An admin's step: start investigating, or decide the complaint.",
+        "properties": {
+          "admin_notes": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Notes"
+          },
+          "status": {
+            "enum": [
+              "investigating",
+              "resolved",
+              "dismissed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "WorkerComplaintReviewRequest",
+        "type": "object"
+      },
+      "WorkerComplaintSummaryResponse": {
+        "properties": {
+          "dismissed": {
+            "title": "Dismissed",
+            "type": "integer"
+          },
+          "investigating": {
+            "title": "Investigating",
+            "type": "integer"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
+          },
+          "resolved": {
+            "title": "Resolved",
+            "type": "integer"
+          },
+          "total_complaints": {
+            "title": "Total Complaints",
+            "type": "integer"
+          },
+          "worker_id": {
+            "format": "uuid",
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id",
+          "total_complaints",
+          "pending",
+          "investigating",
+          "resolved",
+          "dismissed"
+        ],
+        "title": "WorkerComplaintSummaryResponse",
+        "type": "object"
+      },
       "WorkerInvitationResult": {
         "description": "Response for ``POST /admin/workers`` and the resend endpoint.\n\nCarries the worker profile plus the delivery outcome of the invitation.\n\nThe generated password is the only credential the worker has, and it is not\nrecoverable from the database (only its hash is stored). If the email did\nnot reach them, the calling admin is the last place it exists — so it is\nreturned here, to the authenticated admin who just created the account, over\nthe same TLS connection. It was previously written to the application log\ninstead, where it outlived the email by 30 days of log retention and was\nshipped to Sentry as a breadcrumb.",
         "properties": {
@@ -8708,8 +10272,7 @@
         "title": "WorkerInvitationResult",
         "type": "object"
       },
-      "WorkerStats": {
-        "description": "Response model for ``GET /workers/stats``.\n\nShows today's task statistics for the current worker.\n\nAttributes:\n    tasks_assigned_today:  Number of tasks assigned to the worker today.\n    tasks_completed_today: Number of tasks the worker resolved today.\n    tasks_pending:         Number of tasks currently assigned/in_progress.\n    avg_rating:            Worker's average citizen rating (null if no ratings yet).",
+      "WorkerLeaderboardRow": {
         "properties": {
           "avg_rating": {
             "anyOf": [
@@ -8720,7 +10283,204 @@
                 "type": "null"
               }
             ],
-            "description": "Average citizen rating (1-5), null if unrated",
+            "title": "Avg Rating"
+          },
+          "is_me": {
+            "title": "Is Me",
+            "type": "boolean"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "level_name": {
+            "title": "Level Name",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "tasks_completed": {
+            "title": "Tasks Completed",
+            "type": "integer"
+          },
+          "total_points": {
+            "title": "Total Points",
+            "type": "integer"
+          },
+          "ward": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ward"
+          },
+          "worker_id": {
+            "title": "Worker Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "worker_id",
+          "name",
+          "tasks_completed",
+          "total_points",
+          "level",
+          "level_name",
+          "is_me",
+          "rank"
+        ],
+        "title": "WorkerLeaderboardRow",
+        "type": "object"
+      },
+      "WorkerLocationRequest": {
+        "properties": {
+          "latitude": {
+            "maximum": 90,
+            "minimum": -90,
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "maximum": 180,
+            "minimum": -180,
+            "title": "Longitude",
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "title": "WorkerLocationRequest",
+        "type": "object"
+      },
+      "WorkerLocationResponse": {
+        "properties": {
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "updated_at"
+        ],
+        "title": "WorkerLocationResponse",
+        "type": "object"
+      },
+      "WorkerShiftRequest": {
+        "description": "Local wall-clock times. An end at or before the start runs past midnight.",
+        "properties": {
+          "end_time": {
+            "description": "HH:MM, 24-hour",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "title": "End Time",
+            "type": "string"
+          },
+          "start_time": {
+            "description": "HH:MM, 24-hour",
+            "pattern": "^\\d{2}:\\d{2}$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start_time",
+          "end_time"
+        ],
+        "title": "WorkerShiftRequest",
+        "type": "object"
+      },
+      "WorkerShiftResponse": {
+        "properties": {
+          "crosses_midnight": {
+            "title": "Crosses Midnight",
+            "type": "boolean"
+          },
+          "day_name": {
+            "title": "Day Name",
+            "type": "string"
+          },
+          "day_of_week": {
+            "description": "0 = Monday … 6 = Sunday",
+            "maximum": 6,
+            "minimum": 0,
+            "title": "Day Of Week",
+            "type": "integer"
+          },
+          "end_time": {
+            "title": "End Time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "start_time": {
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day_of_week",
+          "day_name",
+          "start_time",
+          "end_time",
+          "crosses_midnight"
+        ],
+        "title": "WorkerShiftResponse",
+        "type": "object"
+      },
+      "WorkerStatusUpdate": {
+        "description": "Request body for ``PUT /workers/status``.\n\nToggles the worker's online/offline availability for receiving new tasks.\n\nAttributes:\n    is_online: ``true`` to go online and receive tasks, ``false`` to go offline.",
+        "properties": {
+          "is_online": {
+            "description": "true = available for tasks, false = offline",
+            "title": "Is Online",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_online"
+        ],
+        "title": "WorkerStatusUpdate",
+        "type": "object"
+      },
+      "WorkerTaskStatsResponse": {
+        "description": "The worker's day, counted from local midnight.",
+        "properties": {
+          "avg_rating": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Average citizen rating (1-5) over every rated task; null if none",
             "title": "Avg Rating"
           },
           "tasks_assigned_today": {
@@ -8741,22 +10501,7 @@
           "tasks_completed_today",
           "tasks_pending"
         ],
-        "title": "WorkerStats",
-        "type": "object"
-      },
-      "WorkerStatusUpdate": {
-        "description": "Request body for ``PUT /workers/status``.\n\nToggles the worker's online/offline availability for receiving new tasks.\n\nAttributes:\n    is_online: ``true`` to go online and receive tasks, ``false`` to go offline.",
-        "properties": {
-          "is_online": {
-            "description": "true = available for tasks, false = offline",
-            "title": "Is Online",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "is_online"
-        ],
-        "title": "WorkerStatusUpdate",
+        "title": "WorkerTaskStatsResponse",
         "type": "object"
       }
     },
@@ -9632,7 +11377,6 @@
     },
     "/admin/complaints": {
       "get": {
-        "description": "List all worker complaints for admin review.\n\n**Roles**: any admin.",
         "operationId": "list_complaints_admin_complaints_get",
         "parameters": [
           {
@@ -9698,7 +11442,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ComplaintResponse"
+                    "$ref": "#/components/schemas/WorkerComplaintResponse"
                   },
                   "title": "Response List Complaints Admin Complaints Get",
                   "type": "array"
@@ -9723,7 +11467,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Complaints",
+        "summary": "Legacy: use GET /api/v1/admin/worker-complaints",
         "tags": [
           "Worker Complaints"
         ]
@@ -9731,7 +11475,6 @@
     },
     "/admin/complaints/{complaint_id}/resolve": {
       "post": {
-        "description": "Resolve a worker complaint.\n\n**Roles**: any admin.",
         "operationId": "resolve_complaint_admin_complaints__complaint_id__resolve_post",
         "parameters": [
           {
@@ -9760,7 +11503,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComplaintResponse"
+                  "$ref": "#/components/schemas/WorkerComplaintResponse"
                 }
               }
             },
@@ -9782,7 +11525,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Resolve Complaint",
+        "summary": "Legacy: use PATCH /api/v1/admin/worker-complaints/{complaint_id}",
         "tags": [
           "Worker Complaints"
         ]
@@ -12796,7 +14539,7 @@
     },
     "/admin/workers/leaderboard": {
       "get": {
-        "description": "Top workers ranked by performance score. **Roles**: any admin.",
+        "description": "Workers in the admin's jurisdiction, ranked by ledger points.\n\n``score`` was finished tasks x average rating and is now the worker's ledger points,\nthe same number every other board shows (B21). Deleted issues no longer count, and\n``name`` never falls back to the phone number. **Roles**: any admin.",
         "operationId": "worker_leaderboard_admin_workers_leaderboard_get",
         "parameters": [
           {
@@ -12809,6 +14552,24 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Days"
             }
           }
         ],
@@ -12844,7 +14605,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Worker Leaderboard",
+        "summary": "Legacy: use GET /api/v1/admin/workers/leaderboard",
         "tags": [
           "Admin"
         ]
@@ -13014,7 +14775,6 @@
     },
     "/admin/workers/{worker_id}/complaints": {
       "get": {
-        "description": "Get complaint summary for a specific worker.\n\n**Roles**: any admin.",
         "operationId": "worker_complaint_summary_admin_workers__worker_id__complaints_get",
         "parameters": [
           {
@@ -13057,7 +14817,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Worker Complaint Summary",
+        "summary": "Legacy: use GET /api/v1/admin/workers/{worker_id}/complaint-summary",
         "tags": [
           "Worker Complaints"
         ]
@@ -13328,7 +15088,7 @@
     },
     "/announcements": {
       "get": {
-        "description": "List active announcements relevant to a citizen's location.\n\nReturns announcements matching the provided location parameters\nplus all state-wide (scope=state) announcements.\nExpired announcements are excluded automatically.\n\nFIX: HIGH PRIORITY BUG #7 - Missing jurisdiction checks\nCitizens can only see announcements for their own ward or subscribed wards.\n\n**Roles**: any authenticated user.",
+        "description": "The old page shape; each item now also carries its place and ``ward_name``.",
         "operationId": "list_public_announcements_announcements_get",
         "parameters": [
           {
@@ -13416,7 +15176,11 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response List Public Announcements Announcements Get",
+                  "type": "object"
+                }
               }
             },
             "description": "Successful Response"
@@ -13437,7 +15201,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Public Announcements",
+        "summary": "Legacy: use GET /api/v1/announcements",
         "tags": [
           "Features"
         ]
@@ -13910,6 +15674,319 @@
         ]
       }
     },
+    "/api/v1/admin/worker-complaints": {
+      "get": {
+        "operationId": "list_complaints_api_v1_admin_worker_complaints_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ComplaintStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "worker_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Worker Id"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_WorkerComplaintResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complaints about workers inside the admin's jurisdiction, newest first",
+        "tags": [
+          "Admin: worker complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/worker-complaints/{complaint_id}": {
+      "patch": {
+        "operationId": "review_complaint_api_v1_admin_worker_complaints__complaint_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "complaint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Complaint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerComplaintReviewRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerComplaintResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such complaint about a worker in the admin's jurisdiction"
+          },
+          "409": {
+            "description": "The complaint is already decided"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start investigating a complaint, or resolve or dismiss it",
+        "tags": [
+          "Admin: worker complaints"
+        ]
+      }
+    },
+    "/api/v1/admin/workers/leaderboard": {
+      "get": {
+        "operationId": "list_worker_leaderboard_api_v1_admin_workers_leaderboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Days"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "422": {
+            "description": "days outside 1-365"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Workers in the admin's jurisdiction ranked by ledger points, with workload",
+        "tags": [
+          "Admin: rewards"
+        ]
+      }
+    },
+    "/api/v1/admin/workers/{worker_id}/complaint-summary": {
+      "get": {
+        "operationId": "get_worker_complaint_summary_api_v1_admin_workers__worker_id__complaint_summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "worker_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Worker Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerComplaintSummaryResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No such worker in the admin's jurisdiction"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "How many complaints a worker has, by status",
+        "tags": [
+          "Admin: worker complaints"
+        ]
+      }
+    },
     "/api/v1/ai/transcriptions": {
       "post": {
         "operationId": "create_transcription_api_v1_ai_transcriptions_post",
@@ -13958,6 +16035,128 @@
         "summary": "Turn a voice note into text for an issue description",
         "tags": [
           "AI"
+        ]
+      }
+    },
+    "/api/v1/announcements": {
+      "get": {
+        "operationId": "list_announcements_api_v1_announcements_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ward_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ward Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "taluka_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Taluka Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "district_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "District Id"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_AnnouncementResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "A citizen named a taluka, a district, or a ward they do not follow"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Live announcements: the state's and your places', or a place you name",
+        "tags": [
+          "Announcements"
         ]
       }
     },
@@ -17522,6 +19721,263 @@
         ]
       }
     },
+    "/api/v1/me/notifications": {
+      "delete": {
+        "operationId": "delete_all_notifications_api_v1_me_notifications_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NotificationsChangedResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete every notification",
+        "tags": [
+          "Notifications"
+        ]
+      },
+      "get": {
+        "operationId": "list_notifications_api_v1_me_notifications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "unread_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Unread Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_NotificationResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your notifications, newest first",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/count": {
+      "get": {
+        "operationId": "count_notifications_api_v1_me_notifications_count_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NotificationCountResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "How many notifications you have, and how many are unread",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/read-all": {
+      "post": {
+        "operationId": "mark_all_read_api_v1_me_notifications_read_all_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NotificationsChangedResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark every notification read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/{notification_id}": {
+      "delete": {
+        "operationId": "delete_notification_api_v1_me_notifications__notification_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Notification Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "No such notification of yours"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete one notification",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
+    "/api/v1/me/notifications/{notification_id}/read": {
+      "post": {
+        "operationId": "mark_read_api_v1_me_notifications__notification_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "notification_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Notification Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "No such notification of yours"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark one notification read",
+        "tags": [
+          "Notifications"
+        ]
+      }
+    },
     "/api/v1/me/phone/send-otp": {
       "post": {
         "operationId": "send_phone_change_code_api_v1_me_phone_send_otp_post",
@@ -17763,6 +20219,146 @@
         ]
       }
     },
+    "/api/v1/me/ward-subscriptions": {
+      "get": {
+        "operationId": "list_subscriptions_api_v1_me_ward_subscriptions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_WardSubscriptionResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a citizen"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The wards you follow",
+        "tags": [
+          "Ward subscriptions"
+        ]
+      }
+    },
+    "/api/v1/me/ward-subscriptions/{ward_id}": {
+      "delete": {
+        "operationId": "unsubscribe_api_v1_me_ward_subscriptions__ward_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a citizen"
+          },
+          "404": {
+            "description": "You do not follow that ward"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop following a ward",
+        "tags": [
+          "Ward subscriptions"
+        ]
+      },
+      "put": {
+        "operationId": "subscribe_api_v1_me_ward_subscriptions__ward_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "ward_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Ward Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WardSubscriptionResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "You already follow the most wards allowed"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a citizen"
+          },
+          "404": {
+            "description": "No such ward"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Follow a ward; following it again changes nothing",
+        "tags": [
+          "Ward subscriptions"
+        ]
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "operationId": "get_api_meta_api_v1_meta_get",
@@ -17781,6 +20377,1020 @@
         "summary": "API version, for clients deciding between /api/v1 and the legacy paths",
         "tags": [
           "Meta"
+        ]
+      }
+    },
+    "/api/v1/rewards/badges": {
+      "get": {
+        "operationId": "list_badges_api_v1_rewards_badges_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "citizen",
+                    "worker"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_BadgeDefinitionResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Every badge, earned or not, for the gallery",
+        "tags": [
+          "Rewards"
+        ]
+      }
+    },
+    "/api/v1/rewards/leaderboard": {
+      "get": {
+        "operationId": "list_leaderboard_api_v1_rewards_leaderboard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": true,
+            "schema": {
+              "enum": [
+                "citizen",
+                "worker"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Rank on points earned in the last N days; omit for all time",
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 365,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Rank on points earned in the last N days; omit for all time",
+              "title": "Days"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_LeaderboardEntryResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "description": "Unknown role, or days outside 1-365"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Citizens or workers ranked by ledger points, optionally in a window",
+        "tags": [
+          "Rewards"
+        ]
+      }
+    },
+    "/api/v1/rewards/me": {
+      "get": {
+        "operationId": "get_my_rewards_api_v1_rewards_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_RewardSummaryResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Your points, level, rank among your role, recent ledger entries and badges",
+        "tags": [
+          "Rewards"
+        ]
+      }
+    },
+    "/api/v1/worker-complaints": {
+      "get": {
+        "operationId": "list_my_complaints_api_v1_worker_complaints_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_WorkerComplaintResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The complaints you filed, newest first",
+        "tags": [
+          "Worker complaints"
+        ]
+      },
+      "post": {
+        "operationId": "create_complaint_api_v1_worker_complaints_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerComplaintCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerComplaintResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "No worker has been assigned to the issue"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the issue's reporter"
+          },
+          "404": {
+            "description": "No such live issue"
+          },
+          "409": {
+            "description": "You already have an open complaint about this issue's worker"
+          },
+          "422": {
+            "description": "Unknown reason, or the description is too short or too long"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Complain about the worker on an issue you reported",
+        "tags": [
+          "Worker complaints"
+        ]
+      }
+    },
+    "/api/v1/worker-complaints/{complaint_id}/photos": {
+      "post": {
+        "operationId": "add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "complaint_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Complaint Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerComplaintResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "404": {
+            "description": "No such complaint filed by you"
+          },
+          "409": {
+            "description": "The complaint was decided, or the photo limit was reached"
+          },
+          "422": {
+            "description": "No photos, too many, or not an image"
+          },
+          "503": {
+            "description": "Photo storage is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add evidence photos to your open complaint",
+        "tags": [
+          "Worker complaints"
+        ]
+      }
+    },
+    "/api/v1/workers/me/availability": {
+      "put": {
+        "operationId": "update_availability_api_v1_workers_me_availability_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerAvailabilityRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerAvailabilityResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "422": {
+            "description": "Neither flag was sent"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Go online or offline, or pause new tasks; auto-assignment needs both on",
+        "tags": [
+          "Worker settings"
+        ]
+      }
+    },
+    "/api/v1/workers/me/location": {
+      "put": {
+        "operationId": "update_location_api_v1_workers_me_location_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerLocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerLocationResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "422": {
+            "description": "Latitude or longitude out of range"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The worker's live GPS position, used to route new tasks",
+        "tags": [
+          "Worker settings"
+        ]
+      }
+    },
+    "/api/v1/workers/me/shifts": {
+      "get": {
+        "operationId": "list_shifts_api_v1_workers_me_shifts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_WorkerShiftResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The worker's weekly shifts, Monday first",
+        "tags": [
+          "Worker settings"
+        ]
+      }
+    },
+    "/api/v1/workers/me/shifts/{day_of_week}": {
+      "delete": {
+        "operationId": "delete_shift_api_v1_workers_me_shifts__day_of_week__delete",
+        "parameters": [
+          {
+            "description": "0 = Monday … 6 = Sunday",
+            "in": "path",
+            "name": "day_of_week",
+            "required": true,
+            "schema": {
+              "description": "0 = Monday … 6 = Sunday",
+              "maximum": 6,
+              "minimum": 0,
+              "title": "Day Of Week",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "404": {
+            "description": "No shift on that day"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Remove the shift for one day",
+        "tags": [
+          "Worker settings"
+        ]
+      },
+      "put": {
+        "operationId": "set_shift_api_v1_workers_me_shifts__day_of_week__put",
+        "parameters": [
+          {
+            "description": "0 = Monday … 6 = Sunday",
+            "in": "path",
+            "name": "day_of_week",
+            "required": true,
+            "schema": {
+              "description": "0 = Monday … 6 = Sunday",
+              "maximum": 6,
+              "minimum": 0,
+              "title": "Day Of Week",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerShiftRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerShiftResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "422": {
+            "description": "Not HH:MM, equal times, a day outside 0-6, or over 12 hours"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set the shift for one day; an end before the start runs past midnight",
+        "tags": [
+          "Worker settings"
+        ]
+      }
+    },
+    "/api/v1/workers/me/stats": {
+      "get": {
+        "operationId": "get_today_stats_api_v1_workers_me_stats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_WorkerTaskStatsResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Tasks assigned and finished since local midnight, open tasks, and the rating",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks": {
+      "get": {
+        "operationId": "list_active_tasks_api_v1_workers_me_tasks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The worker's assigned and in-progress tasks, most severe first",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks/history": {
+      "get": {
+        "operationId": "list_task_history_api_v1_workers_me_tasks_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "assigned",
+                    "in_progress",
+                    "resolved",
+                    "closed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_IssueResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "422": {
+            "description": "Unknown status"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "The worker's tasks in one status, or the finished ones; latest first",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks/{issue_id}/accept": {
+      "post": {
+        "operationId": "accept_task_api_v1_workers_me_tasks__issue_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The task is not assigned or in progress"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "404": {
+            "description": "No live task with this id is assigned to the worker"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start work on an assigned task",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks/{issue_id}/block": {
+      "post": {
+        "operationId": "block_task_api_v1_workers_me_tasks__issue_id__block_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskBlockRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The task is not assigned or in progress"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "404": {
+            "description": "No live task with this id is assigned to the worker"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "description": "The reason is missing, too short or too long"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark a task blocked and tell the admins over its ward",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks/{issue_id}/reject": {
+      "post": {
+        "operationId": "reject_task_api_v1_workers_me_tasks__issue_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskRejectRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The task is not assigned or in progress"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "404": {
+            "description": "No live task with this id is assigned to the worker"
+          },
+          "409": {
+            "description": "Someone else is changing this issue right now"
+          },
+          "422": {
+            "description": "The reason is too long"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Hand a task back; it goes to the next best worker who has not refused it",
+        "tags": [
+          "Worker tasks"
+        ]
+      }
+    },
+    "/api/v1/workers/me/tasks/{issue_id}/resolve": {
+      "post": {
+        "operationId": "resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The task is not in progress"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not a worker"
+          },
+          "404": {
+            "description": "No live task with this id is assigned to the worker"
+          },
+          "409": {
+            "description": "The task was reassigned or changed during the upload"
+          },
+          "422": {
+            "description": "Not an image, too large, or the photo limit is reached"
+          },
+          "503": {
+            "description": "Photo storage is unavailable"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Resolve an in-progress task with an after-photo (multipart form)",
+        "tags": [
+          "Worker tasks"
         ]
       }
     },
@@ -18629,7 +22239,6 @@
     },
     "/badges": {
       "get": {
-        "description": "List all available badges (earned and unearned) for display in the UI.\n\nUse this to build an achievement gallery showing locked/unlocked states.\n\n**Roles**: any authenticated user.",
         "operationId": "list_all_badges_badges_get",
         "parameters": [
           {
@@ -18657,7 +22266,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/BadgeDefinitionOut"
+                    "$ref": "#/components/schemas/BadgeDefinitionResponse"
                   },
                   "title": "Response List All Badges Badges Get",
                   "type": "array"
@@ -18682,7 +22291,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List All Badges",
+        "summary": "Legacy: use GET /api/v1/rewards/badges",
         "tags": [
           "Rewards"
         ]
@@ -20635,17 +24244,14 @@
     },
     "/leaderboard/citizens": {
       "get": {
-        "description": "Top citizens ranked by total reward points.\n\n``level`` and ``badges`` stay lifetime figures even with ``days`` set — a\nbadge earned last year is not un-earned by asking for this week's board.\n\n**Roles**: any authenticated user.",
         "operationId": "citizen_leaderboard_leaderboard_citizens_get",
         "parameters": [
           {
-            "description": "Number of entries to return",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 10,
-              "description": "Number of entries to return",
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",
@@ -20653,16 +24259,49 @@
             }
           },
           {
-            "description": "Number of entries to skip (for pagination)",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
-              "description": "Number of entries to skip (for pagination)",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size"
             }
           },
           {
@@ -20692,7 +24331,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/LeaderboardEntry"
+                    "$ref": "#/components/schemas/LeaderboardEntryResponse"
                   },
                   "title": "Response Citizen Leaderboard Leaderboard Citizens Get",
                   "type": "array"
@@ -20717,7 +24356,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Citizen Leaderboard",
+        "summary": "Legacy: use GET /api/v1/rewards/leaderboard?role=citizen",
         "tags": [
           "Rewards"
         ]
@@ -20725,17 +24364,14 @@
     },
     "/leaderboard/workers": {
       "get": {
-        "description": "Top workers ranked by total reward points.\n\nWith ``days`` set, ``tasks_completed`` and ``avg_rating`` are restricted to\nthe same window (keyed on ``resolved_at``) so the two halves of a row agree.\n\n**Roles**: any authenticated user.",
         "operationId": "worker_leaderboard_rewards_leaderboard_workers_get",
         "parameters": [
           {
-            "description": "Number of entries to return",
             "in": "query",
             "name": "limit",
             "required": false,
             "schema": {
               "default": 10,
-              "description": "Number of entries to return",
               "maximum": 50,
               "minimum": 1,
               "title": "Limit",
@@ -20743,16 +24379,49 @@
             }
           },
           {
-            "description": "Number of entries to skip (for pagination)",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
-              "description": "Number of entries to skip (for pagination)",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Page"
+            }
+          },
+          {
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 50,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Size"
             }
           },
           {
@@ -20782,7 +24451,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/LeaderboardEntry"
+                    "$ref": "#/components/schemas/LeaderboardEntryResponse"
                   },
                   "title": "Response Worker Leaderboard Rewards Leaderboard Workers Get",
                   "type": "array"
@@ -20807,7 +24476,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Worker Leaderboard Rewards",
+        "summary": "Legacy: use GET /api/v1/rewards/leaderboard?role=worker",
         "tags": [
           "Rewards"
         ]
@@ -21998,7 +25667,6 @@
     },
     "/me/complaints": {
       "get": {
-        "description": "Get complaints filed by the current user.",
         "operationId": "get_my_complaints_me_complaints_get",
         "parameters": [
           {
@@ -22031,7 +25699,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/ComplaintResponse"
+                    "$ref": "#/components/schemas/WorkerComplaintResponse"
                   },
                   "title": "Response Get My Complaints Me Complaints Get",
                   "type": "array"
@@ -22056,7 +25724,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get My Complaints",
+        "summary": "Legacy: use GET /api/v1/worker-complaints",
         "tags": [
           "Worker Complaints"
         ]
@@ -22064,7 +25732,6 @@
     },
     "/me/notifications": {
       "delete": {
-        "description": "Delete all notifications for the current user.\n\nReturns:\n    ``{\"deleted\": <count>}`` — number of notifications deleted.\n\nRaises:\n    401: Not authenticated.",
         "operationId": "delete_all_notifications_me_notifications_delete",
         "responses": {
           "200": {
@@ -22085,48 +25752,43 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete All Notifications",
+        "summary": "Legacy: use DELETE /api/v1/me/notifications",
         "tags": [
           "Notifications"
         ]
       },
       "get": {
-        "description": "Fetch notifications for the current user, newest first.\n\nUse ``unread_only=true`` for badge count logic on the frontend.\n\nReturns:\n    Paginated list of ``NotificationResponse`` objects.\n\nRaises:\n    401: Not authenticated.",
-        "operationId": "get_notifications_me_notifications_get",
+        "operationId": "list_notifications_me_notifications_get",
         "parameters": [
           {
-            "description": "Set true to fetch only unread notifications",
+            "description": "Return only unread notifications",
             "in": "query",
             "name": "unread_only",
             "required": false,
             "schema": {
               "default": false,
-              "description": "Set true to fetch only unread notifications",
+              "description": "Return only unread notifications",
               "title": "Unread Only",
               "type": "boolean"
             }
           },
           {
-            "description": "Page number",
             "in": "query",
             "name": "page",
             "required": false,
             "schema": {
               "default": 1,
-              "description": "Page number",
               "minimum": 1,
               "title": "Page",
               "type": "integer"
             }
           },
           {
-            "description": "Items per page",
             "in": "query",
             "name": "size",
             "required": false,
             "schema": {
-              "default": 30,
-              "description": "Items per page",
+              "default": 20,
               "maximum": 100,
               "minimum": 1,
               "title": "Size",
@@ -22142,7 +25804,7 @@
                   "items": {
                     "$ref": "#/components/schemas/NotificationResponse"
                   },
-                  "title": "Response Get Notifications Me Notifications Get",
+                  "title": "Response List Notifications Me Notifications Get",
                   "type": "array"
                 }
               }
@@ -22165,7 +25827,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Notifications",
+        "summary": "Legacy: use GET /api/v1/me/notifications",
         "tags": [
           "Notifications"
         ]
@@ -22173,16 +25835,13 @@
     },
     "/me/notifications/count": {
       "get": {
-        "description": "Get notification counts for badge display.\n\nReturns unread count and total count in a single lightweight query.\nPrefer this over fetching all notifications just to show a badge number.\n\nReturns:\n    ``{\"unread\": int, \"total\": int}``\n\nRaises:\n    401: Not authenticated.",
-        "operationId": "get_notification_count_me_notifications_count_get",
+        "operationId": "notification_count_me_notifications_count_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Get Notification Count Me Notifications Count Get",
-                  "type": "object"
+                  "$ref": "#/components/schemas/NotificationCountResponse"
                 }
               }
             },
@@ -22194,7 +25853,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Notification Count",
+        "summary": "Legacy: use GET /api/v1/me/notifications/count",
         "tags": [
           "Notifications"
         ]
@@ -22202,7 +25861,6 @@
     },
     "/me/notifications/read-all": {
       "post": {
-        "description": "Mark all unread notifications as read.\n\nReturns:\n    ``{\"marked_read\": <count>}`` — number of notifications that were marked.\n\nRaises:\n    401: Not authenticated.",
         "operationId": "mark_all_read_me_notifications_read_all_post",
         "responses": {
           "200": {
@@ -22223,7 +25881,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Mark All Read",
+        "summary": "Legacy: use POST /api/v1/me/notifications/read-all",
         "tags": [
           "Notifications"
         ]
@@ -22231,7 +25889,6 @@
     },
     "/me/notifications/{notification_id}": {
       "delete": {
-        "description": "Delete a single notification.\n\nReturns:\n    ``{\"deleted\": true}``\n\nRaises:\n    401: Not authenticated.\n    404: Notification not found (wrong ID or belongs to another user).",
         "operationId": "delete_notification_me_notifications__notification_id__delete",
         "parameters": [
           {
@@ -22274,7 +25931,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Notification",
+        "summary": "Legacy: use DELETE /api/v1/me/notifications/{notification_id}",
         "tags": [
           "Notifications"
         ]
@@ -22282,8 +25939,7 @@
     },
     "/me/notifications/{notification_id}/read": {
       "post": {
-        "description": "Mark a single notification as read.\n\nNo-op if the notification doesn't exist or is already read.\n\nReturns:\n    ``{\"ok\": true}``\n\nRaises:\n    401: Not authenticated.",
-        "operationId": "mark_one_read_me_notifications__notification_id__read_post",
+        "operationId": "mark_as_read_me_notifications__notification_id__read_post",
         "parameters": [
           {
             "in": "path",
@@ -22302,7 +25958,7 @@
               "application/json": {
                 "schema": {
                   "additionalProperties": true,
-                  "title": "Response Mark One Read Me Notifications  Notification Id  Read Post",
+                  "title": "Response Mark As Read Me Notifications  Notification Id  Read Post",
                   "type": "object"
                 }
               }
@@ -22325,7 +25981,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Mark One Read",
+        "summary": "Legacy: use POST /api/v1/me/notifications/{notification_id}/read",
         "tags": [
           "Notifications"
         ]
@@ -22333,14 +25989,13 @@
     },
     "/me/rewards": {
       "get": {
-        "description": "Get the current user's reward summary.\n\nReturns total points, current level, rank among all users of the same role,\nthe 10 most recent point transactions, and all earned badges.\n\n**Roles**: any authenticated user.",
         "operationId": "my_rewards_me_rewards_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserRewardSummary"
+                  "$ref": "#/components/schemas/RewardSummaryResponse"
                 }
               }
             },
@@ -22352,7 +26007,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "My Rewards",
+        "summary": "Legacy: use GET /api/v1/rewards/me",
         "tags": [
           "Rewards"
         ]
@@ -22360,13 +26015,18 @@
     },
     "/me/subscriptions": {
       "get": {
-        "description": "List all wards I am subscribed to for issue notifications.\n\n**Roles**: citizen only.\n\n**Optimization**: Batch-load all wards in one query (not N+1).",
         "operationId": "list_subscriptions_me_subscriptions_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WardSubscriptionResponse"
+                  },
+                  "title": "Response List Subscriptions Me Subscriptions Get",
+                  "type": "array"
+                }
               }
             },
             "description": "Successful Response"
@@ -22377,13 +26037,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Subscriptions",
+        "summary": "Legacy: use GET /api/v1/me/ward-subscriptions",
         "tags": [
           "Features"
         ]
       },
       "post": {
-        "description": "Subscribe to issue notifications for a ward.\n\nYou will receive push notifications when new issues are filed in this ward.\nMaximum 10 subscriptions per citizen.\n\n**Roles**: citizen only.\n\nRaises:\n    404: Ward not found.\n    409: Already subscribed.\n    400: Subscription limit reached (10 wards max).",
         "operationId": "subscribe_to_ward_me_subscriptions_post",
         "requestBody": {
           "content": {
@@ -22399,10 +26058,21 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/SubscribedResponse"
+                }
               }
             },
             "description": "Successful Response"
+          },
+          "400": {
+            "description": "Subscription limit reached"
+          },
+          "404": {
+            "description": "Ward not found"
+          },
+          "409": {
+            "description": "Already subscribed"
           },
           "422": {
             "content": {
@@ -22420,7 +26090,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Subscribe To Ward",
+        "summary": "Legacy: use PUT /api/v1/me/ward-subscriptions/{ward_id}",
         "tags": [
           "Features"
         ]
@@ -22428,7 +26098,6 @@
     },
     "/me/subscriptions/{ward_id}": {
       "delete": {
-        "description": "Unsubscribe from issue notifications for a ward.\n\n**Roles**: citizen only.",
         "operationId": "unsubscribe_from_ward_me_subscriptions__ward_id__delete",
         "parameters": [
           {
@@ -22462,7 +26131,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Unsubscribe From Ward",
+        "summary": "Legacy: use DELETE /api/v1/me/ward-subscriptions/{ward_id}",
         "tags": [
           "Features"
         ]
@@ -22870,7 +26539,6 @@
     },
     "/workers/availability": {
       "put": {
-        "description": "Toggle worker availability for new task assignments.\n\nThis is separate from ``is_online`` (app open/connected).\n``is_available=false`` means the worker will be skipped during geo-routing\neven if they are online (e.g. on a break, at lunch).\n\n**Roles**: worker only.",
         "operationId": "update_availability_workers_availability_put",
         "requestBody": {
           "content": {
@@ -22886,7 +26554,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -22907,7 +26577,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Availability",
+        "summary": "Legacy: use PUT /api/v1/workers/me/availability",
         "tags": [
           "Features"
         ]
@@ -22915,7 +26585,6 @@
     },
     "/workers/complaints": {
       "post": {
-        "description": "File a complaint against a worker.\n\n**Roles**: citizen, admin.",
         "operationId": "file_complaint_workers_complaints_post",
         "requestBody": {
           "content": {
@@ -22932,7 +26601,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComplaintResponse"
+                  "$ref": "#/components/schemas/WorkerComplaintResponse"
                 }
               }
             },
@@ -22954,7 +26623,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "File Complaint",
+        "summary": "Legacy: use POST /api/v1/worker-complaints",
         "tags": [
           "Worker Complaints"
         ]
@@ -22962,7 +26631,6 @@
     },
     "/workers/complaints/{complaint_id}/photos": {
       "post": {
-        "description": "Upload evidence photos for a complaint.",
         "operationId": "upload_complaint_photos_workers_complaints__complaint_id__photos_post",
         "parameters": [
           {
@@ -22991,7 +26659,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ComplaintResponse"
+                  "$ref": "#/components/schemas/WorkerComplaintResponse"
                 }
               }
             },
@@ -23013,7 +26681,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upload Complaint Photos",
+        "summary": "Legacy: use POST /api/v1/worker-complaints/{complaint_id}/photos",
         "tags": [
           "Worker Complaints"
         ]
@@ -23021,18 +26689,123 @@
     },
     "/workers/leaderboard": {
       "get": {
-        "description": "Get the worker leaderboard with the current worker's rank highlighted.\n\nScore formula: ``tasks_resolved * avg_rating`` (default rating = 3.0 if unrated).\nThe response includes ``\"is_me\": true`` for the current worker's entry.\n\n**Roles**: worker.\n\nReturns:\n    List of ``{\"worker_id\", \"name\", \"ward\", \"tasks_resolved\", \"avg_rating\", \"score\", \"rank\", \"is_me\"}``\n\nRaises:\n    401: Not authenticated.\n    403: Not a worker.",
+        "description": "The top workers by ledger points, and the caller's own row even below the top.\n\n\"Points\" here were tasks x rating with their own level tiers, and an unnamed\nworker showed as their phone number to every other worker (B21).",
         "operationId": "worker_leaderboard_workers_leaderboard_get",
+        "parameters": [
+          {
+            "description": "weekly | monthly | alltime",
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "weekly | monthly | alltime",
+              "title": "Period"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "additionalProperties": true,
-                    "type": "object"
+                    "$ref": "#/components/schemas/WorkerLeaderboardRow"
                   },
                   "title": "Response Worker Leaderboard Workers Leaderboard Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legacy: use GET /api/v1/rewards/leaderboard?role=worker",
+        "tags": [
+          "Workers"
+        ]
+      }
+    },
+    "/workers/location": {
+      "put": {
+        "operationId": "update_location_workers_location_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkerLocationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerLocationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Legacy: use PUT /api/v1/workers/me/location",
+        "tags": [
+          "Workers"
+        ]
+      }
+    },
+    "/workers/shifts": {
+      "get": {
+        "operationId": "list_shifts_workers_shifts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkerShiftResponse"
+                  },
+                  "title": "Response List Shifts Workers Shifts Get",
                   "type": "array"
                 }
               }
@@ -23045,87 +26818,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Worker Leaderboard",
-        "tags": [
-          "Workers"
-        ]
-      }
-    },
-    "/workers/location": {
-      "put": {
-        "description": "Update the worker's live GPS location.\n\nShould be called periodically by the worker app (e.g. every 30-60 seconds)\nto enable geo-based task routing.\n\n**Roles**: worker.\n\nReturns:\n    ``{\"latitude\", \"longitude\", \"updated_at\"}``\n\nRaises:\n    401: Not authenticated.\n    403: Not a worker.",
-        "operationId": "update_location_workers_location_put",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LocationUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Update Location Workers Location Put",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Location",
-        "tags": [
-          "Workers"
-        ]
-      }
-    },
-    "/workers/shifts": {
-      "get": {
-        "description": "List my weekly shift schedule.\n\n**Roles**: worker only.",
-        "operationId": "list_shifts_workers_shifts_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Shifts",
+        "summary": "Legacy: use GET /api/v1/workers/me/shifts",
         "tags": [
           "Features"
         ]
       },
       "post": {
-        "description": "Create or update the shift for a given day.\n\nIf a shift already exists for that day, it is updated (upsert).\n\nValidates:\n- start_time < end_time\n- shift duration ≤ 12 hours (maximum)\n\n**Roles**: worker only.",
         "operationId": "upsert_shift_workers_shifts_post",
         "requestBody": {
           "content": {
@@ -23141,7 +26839,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/WorkerShiftResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -23162,7 +26862,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Upsert Shift",
+        "summary": "Legacy: use PUT /api/v1/workers/me/shifts/{day_of_week}",
         "tags": [
           "Features"
         ]
@@ -23170,7 +26870,6 @@
     },
     "/workers/shifts/{day_of_week}": {
       "delete": {
-        "description": "Remove shift for a specific day (0=Monday … 6=Sunday).\n\n**Roles**: worker only.",
         "operationId": "delete_shift_workers_shifts__day_of_week__delete",
         "parameters": [
           {
@@ -23178,6 +26877,8 @@
             "name": "day_of_week",
             "required": true,
             "schema": {
+              "maximum": 6,
+              "minimum": 0,
               "title": "Day Of Week",
               "type": "integer"
             }
@@ -23203,7 +26904,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Shift",
+        "summary": "Legacy: use DELETE /api/v1/workers/me/shifts/{day_of_week}",
         "tags": [
           "Features"
         ]
@@ -23211,14 +26912,13 @@
     },
     "/workers/stats": {
       "get": {
-        "description": "Get today's task statistics for the current worker.\n\n**Roles**: worker.\n\nReturns:\n    ``WorkerStats`` with tasks_assigned_today, tasks_completed_today,\n    tasks_pending, and avg_rating.\n\nRaises:\n    401: Not authenticated.\n    403: Not a worker.",
         "operationId": "get_worker_stats_workers_stats_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/WorkerStats"
+                  "$ref": "#/components/schemas/WorkerTaskStatsResponse"
                 }
               }
             },
@@ -23230,7 +26930,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Worker Stats",
+        "summary": "Legacy: use GET /api/v1/workers/me/stats",
         "tags": [
           "Workers"
         ]
@@ -23238,7 +26938,6 @@
     },
     "/workers/status": {
       "put": {
-        "description": "Toggle worker online/offline availability.\n\nWorkers must be online to receive new task assignments via auto-routing.\n\n**Roles**: worker, admin.\n\nReturns:\n    ``{\"is_online\": true/false}``\n\nRaises:\n    401: Not authenticated.\n    403: User role is not worker or admin.",
         "operationId": "update_worker_status_workers_status_put",
         "requestBody": {
           "content": {
@@ -23279,7 +26978,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Worker Status",
+        "summary": "Legacy: use PUT /api/v1/workers/me/availability",
         "tags": [
           "Workers"
         ]
@@ -23287,7 +26986,6 @@
     },
     "/workers/tasks": {
       "get": {
-        "description": "Get all active tasks assigned to the current worker.\n\nTasks are sorted by severity (high → medium → low), then by creation date.\nOnly includes tasks with status ``assigned`` or ``in_progress``.\n\n**Roles**: worker.\n\nReturns:\n    List of ``IssueResponse`` objects sorted by priority.\n\nRaises:\n    401: Not authenticated.\n    403: Not a worker.",
         "operationId": "get_my_tasks_workers_tasks_get",
         "responses": {
           "200": {
@@ -23310,7 +27008,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get My Tasks",
+        "summary": "Legacy: use GET /api/v1/workers/me/tasks",
         "tags": [
           "Workers"
         ]
@@ -23318,7 +27016,6 @@
     },
     "/workers/tasks/history": {
       "get": {
-        "description": "Get all tasks ever assigned to the current worker (paginated).\n\nReturns tasks in all statuses, sorted by most recently updated first.\n\n**Roles**: worker.\n\nReturns:\n    List of ``IssueResponse`` objects.\n\nRaises:\n    401: Not authenticated.\n    403: Not a worker.",
         "operationId": "get_task_history_workers_tasks_history_get",
         "parameters": [
           {
@@ -23398,7 +27095,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Get Task History",
+        "summary": "Legacy: use GET /api/v1/workers/me/tasks/history",
         "tags": [
           "Workers"
         ]
@@ -23406,7 +27103,6 @@
     },
     "/workers/tasks/{issue_id}/accept": {
       "post": {
-        "description": "Accept an assigned task and set its status to ``in_progress``.\n\nNotifies the citizen that a worker has started working on their issue.\n\n**Roles**: worker.\n\nReturns:\n    Updated ``IssueResponse`` with status ``\"in_progress\"``.\n\nRaises:\n    400: Task is not in ``assigned`` or ``in_progress`` status.\n    404: Task not found or not assigned to this worker.",
         "operationId": "accept_task_workers_tasks__issue_id__accept_post",
         "parameters": [
           {
@@ -23447,7 +27143,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Accept Task",
+        "summary": "Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/accept",
         "tags": [
           "Workers"
         ]
@@ -23455,7 +27151,6 @@
     },
     "/workers/tasks/{issue_id}/block": {
       "post": {
-        "description": "Flag a task as blocked and notify all admins.\n\nUse when the task cannot proceed — e.g. needs equipment, external department\ninvolvement, or the location is inaccessible. The task stays in ``in_progress``\nwith ``is_blocked=true``.\n\n**Roles**: worker.\n\nReturns:\n    Updated ``IssueResponse`` with blocked status.\n\nRaises:\n    400: Task is not in ``assigned`` or ``in_progress`` status.\n    404: Task not found or not assigned to this worker.",
         "operationId": "block_task_workers_tasks__issue_id__block_post",
         "parameters": [
           {
@@ -23475,6 +27170,7 @@
             "required": true,
             "schema": {
               "description": "Why the task is blocked",
+              "maxLength": 1000,
               "minLength": 3,
               "title": "Reason",
               "type": "string"
@@ -23508,7 +27204,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Block Task",
+        "summary": "Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/block",
         "tags": [
           "Workers"
         ]
@@ -23516,7 +27212,6 @@
     },
     "/workers/tasks/{issue_id}/reject": {
       "post": {
-        "description": "Reject an assigned task.\n\nClears the worker assignment, sets status to ``open``, and attempts to\nre-assign the nearest available worker (excluding the rejecting worker).\nNotifies the citizen about the reassignment.\n\n**Roles**: worker.\n\nReturns:\n    Updated ``IssueResponse`` (may have a new worker assigned).\n\nRaises:\n    400: Action is not ``\"reject\"``.\n    404: Task not found or not assigned to this worker.",
         "operationId": "reject_task_workers_tasks__issue_id__reject_post",
         "parameters": [
           {
@@ -23567,7 +27262,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Reject Task",
+        "summary": "Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/reject",
         "tags": [
           "Workers"
         ]
@@ -23575,7 +27270,6 @@
     },
     "/workers/tasks/{issue_id}/resolve": {
       "post": {
-        "description": "Mark a task as resolved by uploading an after-photo.\n\nThe after-photo is verified by AI to assess resolution quality.\nIf AI detects a poor resolution, all admins are notified for review.\nThe citizen is notified that their issue has been resolved.\n\n**Request format**: ``multipart/form-data`` (not JSON).\n- ``after_photo``: Image file (required).\n- ``resolution_notes``: Text notes (optional form field).\n\n**Roles**: worker.\n\nReturns:\n    Updated ``IssueResponse`` with resolution details and AI assessment.\n\nRaises:\n    400: Task is not in ``in_progress`` status.\n    404: Task not found or not assigned to this worker.",
         "operationId": "resolve_task_workers_tasks__issue_id__resolve_post",
         "parameters": [
           {
@@ -23626,7 +27320,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Resolve Task",
+        "summary": "Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/resolve",
         "tags": [
           "Workers"
         ]

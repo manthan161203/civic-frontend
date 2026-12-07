@@ -669,16 +669,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Update Availability
-         * @description Toggle worker availability for new task assignments.
-         *
-         *     This is separate from ``is_online`` (app open/connected).
-         *     ``is_available=false`` means the worker will be skipped during geo-routing
-         *     even if they are online (e.g. on a break, at lunch).
-         *
-         *     **Roles**: worker only.
-         */
+        /** Legacy: use PUT /api/v1/workers/me/availability */
         put: operations["update_availability_workers_availability_put"];
         post?: never;
         delete?: never;
@@ -694,26 +685,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Shifts
-         * @description List my weekly shift schedule.
-         *
-         *     **Roles**: worker only.
-         */
+        /** Legacy: use GET /api/v1/workers/me/shifts */
         get: operations["list_shifts_workers_shifts_get"];
         put?: never;
-        /**
-         * Upsert Shift
-         * @description Create or update the shift for a given day.
-         *
-         *     If a shift already exists for that day, it is updated (upsert).
-         *
-         *     Validates:
-         *     - start_time < end_time
-         *     - shift duration ≤ 12 hours (maximum)
-         *
-         *     **Roles**: worker only.
-         */
+        /** Legacy: use PUT /api/v1/workers/me/shifts/{day_of_week} */
         post: operations["upsert_shift_workers_shifts_post"];
         delete?: never;
         options?: never;
@@ -731,12 +706,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Shift
-         * @description Remove shift for a specific day (0=Monday … 6=Sunday).
-         *
-         *     **Roles**: worker only.
-         */
+        /** Legacy: use DELETE /api/v1/workers/me/shifts/{day_of_week} */
         delete: operations["delete_shift_workers_shifts__day_of_week__delete"];
         options?: never;
         head?: never;
@@ -750,30 +720,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Subscriptions
-         * @description List all wards I am subscribed to for issue notifications.
-         *
-         *     **Roles**: citizen only.
-         *
-         *     **Optimization**: Batch-load all wards in one query (not N+1).
-         */
+        /** Legacy: use GET /api/v1/me/ward-subscriptions */
         get: operations["list_subscriptions_me_subscriptions_get"];
         put?: never;
-        /**
-         * Subscribe To Ward
-         * @description Subscribe to issue notifications for a ward.
-         *
-         *     You will receive push notifications when new issues are filed in this ward.
-         *     Maximum 10 subscriptions per citizen.
-         *
-         *     **Roles**: citizen only.
-         *
-         *     Raises:
-         *         404: Ward not found.
-         *         409: Already subscribed.
-         *         400: Subscription limit reached (10 wards max).
-         */
+        /** Legacy: use PUT /api/v1/me/ward-subscriptions/{ward_id} */
         post: operations["subscribe_to_ward_me_subscriptions_post"];
         delete?: never;
         options?: never;
@@ -791,12 +741,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Unsubscribe From Ward
-         * @description Unsubscribe from issue notifications for a ward.
-         *
-         *     **Roles**: citizen only.
-         */
+        /** Legacy: use DELETE /api/v1/me/ward-subscriptions/{ward_id} */
         delete: operations["unsubscribe_from_ward_me_subscriptions__ward_id__delete"];
         options?: never;
         head?: never;
@@ -811,17 +756,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * List Public Announcements
-         * @description List active announcements relevant to a citizen's location.
-         *
-         *     Returns announcements matching the provided location parameters
-         *     plus all state-wide (scope=state) announcements.
-         *     Expired announcements are excluded automatically.
-         *
-         *     FIX: HIGH PRIORITY BUG #7 - Missing jurisdiction checks
-         *     Citizens can only see announcements for their own ward or subscribed wards.
-         *
-         *     **Roles**: any authenticated user.
+         * Legacy: use GET /api/v1/announcements
+         * @description The old page shape; each item now also carries its place and ``ward_name``.
          */
         get: operations["list_public_announcements_announcements_get"];
         put?: never;
@@ -1298,21 +1234,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Update Worker Status
-         * @description Toggle worker online/offline availability.
-         *
-         *     Workers must be online to receive new task assignments via auto-routing.
-         *
-         *     **Roles**: worker, admin.
-         *
-         *     Returns:
-         *         ``{"is_online": true/false}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: User role is not worker or admin.
-         */
+        /** Legacy: use PUT /api/v1/workers/me/availability */
         put: operations["update_worker_status_workers_status_put"];
         post?: never;
         delete?: never;
@@ -1329,20 +1251,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Worker Leaderboard
-         * @description Get the worker leaderboard with the current worker's rank highlighted.
+         * Legacy: use GET /api/v1/rewards/leaderboard?role=worker
+         * @description The top workers by ledger points, and the caller's own row even below the top.
          *
-         *     Score formula: ``tasks_resolved * avg_rating`` (default rating = 3.0 if unrated).
-         *     The response includes ``"is_me": true`` for the current worker's entry.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         List of ``{"worker_id", "name", "ward", "tasks_resolved", "avg_rating", "score", "rank", "is_me"}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: Not a worker.
+         *     "Points" here were tasks x rating with their own level tiers, and an unnamed
+         *     worker showed as their phone number to every other worker (B21).
          */
         get: operations["worker_leaderboard_workers_leaderboard_get"];
         put?: never;
@@ -1360,21 +1273,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Task History
-         * @description Get all tasks ever assigned to the current worker (paginated).
-         *
-         *     Returns tasks in all statuses, sorted by most recently updated first.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         List of ``IssueResponse`` objects.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: Not a worker.
-         */
+        /** Legacy: use GET /api/v1/workers/me/tasks/history */
         get: operations["get_task_history_workers_tasks_history_get"];
         put?: never;
         post?: never;
@@ -1391,22 +1290,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get My Tasks
-         * @description Get all active tasks assigned to the current worker.
-         *
-         *     Tasks are sorted by severity (high → medium → low), then by creation date.
-         *     Only includes tasks with status ``assigned`` or ``in_progress``.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         List of ``IssueResponse`` objects sorted by priority.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: Not a worker.
-         */
+        /** Legacy: use GET /api/v1/workers/me/tasks */
         get: operations["get_my_tasks_workers_tasks_get"];
         put?: never;
         post?: never;
@@ -1425,21 +1309,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Accept Task
-         * @description Accept an assigned task and set its status to ``in_progress``.
-         *
-         *     Notifies the citizen that a worker has started working on their issue.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse`` with status ``"in_progress"``.
-         *
-         *     Raises:
-         *         400: Task is not in ``assigned`` or ``in_progress`` status.
-         *         404: Task not found or not assigned to this worker.
-         */
+        /** Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/accept */
         post: operations["accept_task_workers_tasks__issue_id__accept_post"];
         delete?: never;
         options?: never;
@@ -1456,23 +1326,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reject Task
-         * @description Reject an assigned task.
-         *
-         *     Clears the worker assignment, sets status to ``open``, and attempts to
-         *     re-assign the nearest available worker (excluding the rejecting worker).
-         *     Notifies the citizen about the reassignment.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse`` (may have a new worker assigned).
-         *
-         *     Raises:
-         *         400: Action is not ``"reject"``.
-         *         404: Task not found or not assigned to this worker.
-         */
+        /** Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/reject */
         post: operations["reject_task_workers_tasks__issue_id__reject_post"];
         delete?: never;
         options?: never;
@@ -1489,27 +1343,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resolve Task
-         * @description Mark a task as resolved by uploading an after-photo.
-         *
-         *     The after-photo is verified by AI to assess resolution quality.
-         *     If AI detects a poor resolution, all admins are notified for review.
-         *     The citizen is notified that their issue has been resolved.
-         *
-         *     **Request format**: ``multipart/form-data`` (not JSON).
-         *     - ``after_photo``: Image file (required).
-         *     - ``resolution_notes``: Text notes (optional form field).
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse`` with resolution details and AI assessment.
-         *
-         *     Raises:
-         *         400: Task is not in ``in_progress`` status.
-         *         404: Task not found or not assigned to this worker.
-         */
+        /** Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/resolve */
         post: operations["resolve_task_workers_tasks__issue_id__resolve_post"];
         delete?: never;
         options?: never;
@@ -1524,20 +1358,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Worker Stats
-         * @description Get today's task statistics for the current worker.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         ``WorkerStats`` with tasks_assigned_today, tasks_completed_today,
-         *         tasks_pending, and avg_rating.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: Not a worker.
-         */
+        /** Legacy: use GET /api/v1/workers/me/stats */
         get: operations["get_worker_stats_workers_stats_get"];
         put?: never;
         post?: never;
@@ -1555,22 +1376,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /**
-         * Update Location
-         * @description Update the worker's live GPS location.
-         *
-         *     Should be called periodically by the worker app (e.g. every 30-60 seconds)
-         *     to enable geo-based task routing.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         ``{"latitude", "longitude", "updated_at"}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         403: Not a worker.
-         */
+        /** Legacy: use PUT /api/v1/workers/me/location */
         put: operations["update_location_workers_location_put"];
         post?: never;
         delete?: never;
@@ -1588,23 +1394,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Block Task
-         * @description Flag a task as blocked and notify all admins.
-         *
-         *     Use when the task cannot proceed — e.g. needs equipment, external department
-         *     involvement, or the location is inaccessible. The task stays in ``in_progress``
-         *     with ``is_blocked=true``.
-         *
-         *     **Roles**: worker.
-         *
-         *     Returns:
-         *         Updated ``IssueResponse`` with blocked status.
-         *
-         *     Raises:
-         *         400: Task is not in ``assigned`` or ``in_progress`` status.
-         *         404: Task not found or not assigned to this worker.
-         */
+        /** Legacy: use POST /api/v1/workers/me/tasks/{issue_id}/block */
         post: operations["block_task_workers_tasks__issue_id__block_post"];
         delete?: never;
         options?: never;
@@ -2183,8 +1973,12 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Worker Leaderboard
-         * @description Top workers ranked by performance score. **Roles**: any admin.
+         * Legacy: use GET /api/v1/admin/workers/leaderboard
+         * @description Workers in the admin's jurisdiction, ranked by ledger points.
+         *
+         *     ``score`` was finished tasks x average rating and is now the worker's ledger points,
+         *     the same number every other board shows (B21). Deleted issues no longer count, and
+         *     ``name`` never falls back to the phone number. **Roles**: any admin.
          */
         get: operations["worker_leaderboard_admin_workers_leaderboard_get"];
         put?: never;
@@ -3137,12 +2931,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * File Complaint
-         * @description File a complaint against a worker.
-         *
-         *     **Roles**: citizen, admin.
-         */
+        /** Legacy: use POST /api/v1/worker-complaints */
         post: operations["file_complaint_workers_complaints_post"];
         delete?: never;
         options?: never;
@@ -3159,10 +2948,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Upload Complaint Photos
-         * @description Upload evidence photos for a complaint.
-         */
+        /** Legacy: use POST /api/v1/worker-complaints/{complaint_id}/photos */
         post: operations["upload_complaint_photos_workers_complaints__complaint_id__photos_post"];
         delete?: never;
         options?: never;
@@ -3177,10 +2963,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get My Complaints
-         * @description Get complaints filed by the current user.
-         */
+        /** Legacy: use GET /api/v1/worker-complaints */
         get: operations["get_my_complaints_me_complaints_get"];
         put?: never;
         post?: never;
@@ -3197,12 +2980,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Complaints
-         * @description List all worker complaints for admin review.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/worker-complaints */
         get: operations["list_complaints_admin_complaints_get"];
         put?: never;
         post?: never;
@@ -3221,12 +2999,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resolve Complaint
-         * @description Resolve a worker complaint.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use PATCH /api/v1/admin/worker-complaints/{complaint_id} */
         post: operations["resolve_complaint_admin_complaints__complaint_id__resolve_post"];
         delete?: never;
         options?: never;
@@ -3241,12 +3014,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Worker Complaint Summary
-         * @description Get complaint summary for a specific worker.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/workers/{worker_id}/complaint-summary */
         get: operations["worker_complaint_summary_admin_workers__worker_id__complaints_get"];
         put?: never;
         post?: never;
@@ -3263,31 +3031,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Notifications
-         * @description Fetch notifications for the current user, newest first.
-         *
-         *     Use ``unread_only=true`` for badge count logic on the frontend.
-         *
-         *     Returns:
-         *         Paginated list of ``NotificationResponse`` objects.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
-        get: operations["get_notifications_me_notifications_get"];
+        /** Legacy: use GET /api/v1/me/notifications */
+        get: operations["list_notifications_me_notifications_get"];
         put?: never;
         post?: never;
-        /**
-         * Delete All Notifications
-         * @description Delete all notifications for the current user.
-         *
-         *     Returns:
-         *         ``{"deleted": <count>}`` — number of notifications deleted.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use DELETE /api/v1/me/notifications */
         delete: operations["delete_all_notifications_me_notifications_delete"];
         options?: never;
         head?: never;
@@ -3303,16 +3051,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Mark All Read
-         * @description Mark all unread notifications as read.
-         *
-         *     Returns:
-         *         ``{"marked_read": <count>}`` — number of notifications that were marked.
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
+        /** Legacy: use POST /api/v1/me/notifications/read-all */
         post: operations["mark_all_read_me_notifications_read_all_post"];
         delete?: never;
         options?: never;
@@ -3329,19 +3068,8 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Mark One Read
-         * @description Mark a single notification as read.
-         *
-         *     No-op if the notification doesn't exist or is already read.
-         *
-         *     Returns:
-         *         ``{"ok": true}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
-        post: operations["mark_one_read_me_notifications__notification_id__read_post"];
+        /** Legacy: use POST /api/v1/me/notifications/{notification_id}/read */
+        post: operations["mark_as_read_me_notifications__notification_id__read_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3358,17 +3086,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * Delete Notification
-         * @description Delete a single notification.
-         *
-         *     Returns:
-         *         ``{"deleted": true}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         *         404: Notification not found (wrong ID or belongs to another user).
-         */
+        /** Legacy: use DELETE /api/v1/me/notifications/{notification_id} */
         delete: operations["delete_notification_me_notifications__notification_id__delete"];
         options?: never;
         head?: never;
@@ -3382,20 +3100,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Notification Count
-         * @description Get notification counts for badge display.
-         *
-         *     Returns unread count and total count in a single lightweight query.
-         *     Prefer this over fetching all notifications just to show a badge number.
-         *
-         *     Returns:
-         *         ``{"unread": int, "total": int}``
-         *
-         *     Raises:
-         *         401: Not authenticated.
-         */
-        get: operations["get_notification_count_me_notifications_count_get"];
+        /** Legacy: use GET /api/v1/me/notifications/count */
+        get: operations["notification_count_me_notifications_count_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3604,15 +3310,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * My Rewards
-         * @description Get the current user's reward summary.
-         *
-         *     Returns total points, current level, rank among all users of the same role,
-         *     the 10 most recent point transactions, and all earned badges.
-         *
-         *     **Roles**: any authenticated user.
-         */
+        /** Legacy: use GET /api/v1/rewards/me */
         get: operations["my_rewards_me_rewards_get"];
         put?: never;
         post?: never;
@@ -3629,15 +3327,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Citizen Leaderboard
-         * @description Top citizens ranked by total reward points.
-         *
-         *     ``level`` and ``badges`` stay lifetime figures even with ``days`` set — a
-         *     badge earned last year is not un-earned by asking for this week's board.
-         *
-         *     **Roles**: any authenticated user.
-         */
+        /** Legacy: use GET /api/v1/rewards/leaderboard?role=citizen */
         get: operations["citizen_leaderboard_leaderboard_citizens_get"];
         put?: never;
         post?: never;
@@ -3654,15 +3344,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Worker Leaderboard Rewards
-         * @description Top workers ranked by total reward points.
-         *
-         *     With ``days`` set, ``tasks_completed`` and ``avg_rating`` are restricted to
-         *     the same window (keyed on ``resolved_at``) so the two halves of a row agree.
-         *
-         *     **Roles**: any authenticated user.
-         */
+        /** Legacy: use GET /api/v1/rewards/leaderboard?role=worker */
         get: operations["worker_leaderboard_rewards_leaderboard_workers_get"];
         put?: never;
         post?: never;
@@ -3679,14 +3361,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List All Badges
-         * @description List all available badges (earned and unearned) for display in the UI.
-         *
-         *     Use this to build an achievement gallery showing locked/unlocked states.
-         *
-         *     **Roles**: any authenticated user.
-         */
+        /** Legacy: use GET /api/v1/rewards/badges */
         get: operations["list_all_badges_badges_get"];
         put?: never;
         post?: never;
@@ -4736,6 +4411,418 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workers/me/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The worker's assigned and in-progress tasks, most severe first */
+        get: operations["list_active_tasks_api_v1_workers_me_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/tasks/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The worker's tasks in one status, or the finished ones; latest first */
+        get: operations["list_task_history_api_v1_workers_me_tasks_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks assigned and finished since local midnight, open tasks, and the rating */
+        get: operations["get_today_stats_api_v1_workers_me_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/tasks/{issue_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start work on an assigned task */
+        post: operations["accept_task_api_v1_workers_me_tasks__issue_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/tasks/{issue_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hand a task back; it goes to the next best worker who has not refused it */
+        post: operations["reject_task_api_v1_workers_me_tasks__issue_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/tasks/{issue_id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a task blocked and tell the admins over its ward */
+        post: operations["block_task_api_v1_workers_me_tasks__issue_id__block_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/tasks/{issue_id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve an in-progress task with an after-photo (multipart form) */
+        post: operations["resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Go online or offline, or pause new tasks; auto-assignment needs both on */
+        put: operations["update_availability_api_v1_workers_me_availability_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The worker's live GPS position, used to route new tasks */
+        put: operations["update_location_api_v1_workers_me_location_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The worker's weekly shifts, Monday first */
+        get: operations["list_shifts_api_v1_workers_me_shifts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workers/me/shifts/{day_of_week}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the shift for one day; an end before the start runs past midnight */
+        put: operations["set_shift_api_v1_workers_me_shifts__day_of_week__put"];
+        post?: never;
+        /** Remove the shift for one day */
+        delete: operations["delete_shift_api_v1_workers_me_shifts__day_of_week__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker-complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The complaints you filed, newest first */
+        get: operations["list_my_complaints_api_v1_worker_complaints_get"];
+        put?: never;
+        /** Complain about the worker on an issue you reported */
+        post: operations["create_complaint_api_v1_worker_complaints_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worker-complaints/{complaint_id}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add evidence photos to your open complaint */
+        post: operations["add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rewards/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your points, level, rank among your role, recent ledger entries and badges */
+        get: operations["get_my_rewards_api_v1_rewards_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rewards/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Citizens or workers ranked by ledger points, optionally in a window */
+        get: operations["list_leaderboard_api_v1_rewards_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rewards/badges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every badge, earned or not, for the gallery */
+        get: operations["list_badges_api_v1_rewards_badges_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your notifications, newest first */
+        get: operations["list_notifications_api_v1_me_notifications_get"];
+        put?: never;
+        post?: never;
+        /** Delete every notification */
+        delete: operations["delete_all_notifications_api_v1_me_notifications_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many notifications you have, and how many are unread */
+        get: operations["count_notifications_api_v1_me_notifications_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark every notification read */
+        post: operations["mark_all_read_api_v1_me_notifications_read_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark one notification read */
+        post: operations["mark_read_api_v1_me_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications/{notification_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete one notification */
+        delete: operations["delete_notification_api_v1_me_notifications__notification_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/ward-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The wards you follow */
+        get: operations["list_subscriptions_api_v1_me_ward_subscriptions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/ward-subscriptions/{ward_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Follow a ward; following it again changes nothing */
+        put: operations["subscribe_api_v1_me_ward_subscriptions__ward_id__put"];
+        post?: never;
+        /** Stop following a ward */
+        delete: operations["unsubscribe_api_v1_me_ward_subscriptions__ward_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/announcements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live announcements: the state's and your places', or a place you name */
+        get: operations["list_announcements_api_v1_announcements_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/disputes": {
         parameters: {
             query?: never;
@@ -4832,6 +4919,74 @@ export interface paths {
         put?: never;
         /** Approve a custom issue type for every citizen (state admin only) */
         post: operations["approve_custom_type_api_v1_admin_custom_issue_types__type_id__approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/worker-complaints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Complaints about workers inside the admin's jurisdiction, newest first */
+        get: operations["list_complaints_api_v1_admin_worker_complaints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/worker-complaints/{complaint_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Start investigating a complaint, or resolve or dismiss it */
+        patch: operations["review_complaint_api_v1_admin_worker_complaints__complaint_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/complaint-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** How many complaints a worker has, by status */
+        get: operations["get_worker_complaint_summary_api_v1_admin_workers__worker_id__complaint_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/leaderboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workers in the admin's jurisdiction ranked by ledger points, with workload */
+        get: operations["list_worker_leaderboard_api_v1_admin_workers_leaderboard_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4955,6 +5110,105 @@ export interface components {
              * @default en
              */
             language: string;
+        };
+        /**
+         * AdminWorkerLeaderboardEntryResponse
+         * @description A worker's row for admins over them: the public row plus contact and workload.
+         */
+        AdminWorkerLeaderboardEntryResponse: {
+            /** Rank */
+            rank: number;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /**
+             * Name
+             * @description Never a phone number
+             */
+            name: string;
+            /** Ward */
+            ward?: string | null;
+            /**
+             * Total Points
+             * @description Ledger points inside the window
+             */
+            total_points: number;
+            /**
+             * Level
+             * @description From lifetime points
+             */
+            level: number;
+            /** Level Name */
+            level_name: string;
+            /** Badge Count */
+            badge_count: number;
+            /**
+             * Tasks Completed
+             * @default 0
+             */
+            tasks_completed: number;
+            /** Avg Rating */
+            avg_rating?: number | null;
+            /** Phone */
+            phone?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Is Online */
+            is_online: boolean;
+            /** Is Available */
+            is_available: boolean;
+            /** Tasks Total */
+            tasks_total: number;
+            /** Tasks In Progress */
+            tasks_in_progress: number;
+            /**
+             * Resolution Rate
+             * @description Completed tasks over all tasks, in percent
+             */
+            resolution_rate: number;
+        };
+        /** AnnouncementResponse */
+        AnnouncementResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Body */
+            body: string;
+            /**
+             * Scope
+             * @description ward | taluka | district | state
+             */
+            scope: string;
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Ward Name */
+            ward_name?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Location Lat */
+            location_lat?: number | null;
+            /** Location Lng */
+            location_lng?: number | null;
+            /** Expires At */
+            expires_at?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** ApiResponse[AadharSendOTPResponse] */
         ApiResponse_AadharSendOTPResponse_: {
@@ -5191,6 +5445,78 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[NotificationCountResponse] */
+        ApiResponse_NotificationCountResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["NotificationCountResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[NotificationsChangedResponse] */
+        ApiResponse_NotificationsChangedResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["NotificationsChangedResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[AdminWorkerLeaderboardEntryResponse]] */
+        ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_AdminWorkerLeaderboardEntryResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[AnnouncementResponse]] */
+        ApiResponse_PageResponse_AnnouncementResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_AnnouncementResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[DisputeResponse]] */
         ApiResponse_PageResponse_DisputeResponse__: {
             /**
@@ -5227,6 +5553,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[LeaderboardEntryResponse]] */
+        ApiResponse_PageResponse_LeaderboardEntryResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_LeaderboardEntryResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[PageResponse[NotificationResponse]] */
+        ApiResponse_PageResponse_NotificationResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_NotificationResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[SurveyResponse]] */
         ApiResponse_PageResponse_SurveyResponse__: {
             /**
@@ -5245,6 +5607,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[WorkerComplaintResponse]] */
+        ApiResponse_PageResponse_WorkerComplaintResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_WorkerComplaintResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PhoneRegistrationResponse] */
         ApiResponse_PhoneRegistrationResponse_: {
             /**
@@ -5253,6 +5633,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["PhoneRegistrationResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[RewardSummaryResponse] */
+        ApiResponse_RewardSummaryResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["RewardSummaryResponse"] | null;
             /**
              * Message
              * @default
@@ -5497,6 +5895,132 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[WardSubscriptionResponse] */
+        ApiResponse_WardSubscriptionResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WardSubscriptionResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerAvailabilityResponse] */
+        ApiResponse_WorkerAvailabilityResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerAvailabilityResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerComplaintResponse] */
+        ApiResponse_WorkerComplaintResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerComplaintResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerComplaintSummaryResponse] */
+        ApiResponse_WorkerComplaintSummaryResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerComplaintSummaryResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerLocationResponse] */
+        ApiResponse_WorkerLocationResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerLocationResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerShiftResponse] */
+        ApiResponse_WorkerShiftResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerShiftResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerTaskStatsResponse] */
+        ApiResponse_WorkerTaskStatsResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerTaskStatsResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[dict] */
         ApiResponse_dict_: {
             /**
@@ -5508,6 +6032,25 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[BadgeDefinitionResponse]] */
+        ApiResponse_list_BadgeDefinitionResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["BadgeDefinitionResponse"][] | null;
             /**
              * Message
              * @default
@@ -5727,6 +6270,44 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[list[WardSubscriptionResponse]] */
+        ApiResponse_list_WardSubscriptionResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["WardSubscriptionResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[WorkerShiftResponse]] */
+        ApiResponse_list_WorkerShiftResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["WorkerShiftResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /**
          * AssignWorker
          * @description Request body for ``POST /admin/issues/{id}/assign`` and ``POST /admin/issues/{id}/reassign``.
@@ -5764,6 +6345,15 @@ export interface components {
             /** Aadhar Verified */
             aadhar_verified: boolean;
         };
+        /** AvailabilityResponse */
+        AvailabilityResponse: {
+            /** Worker Id */
+            worker_id: string;
+            /** Is Available */
+            is_available: boolean;
+            /** Is Online */
+            is_online: boolean;
+        };
         /** AvailabilityUpdate */
         AvailabilityUpdate: {
             /**
@@ -5773,10 +6363,10 @@ export interface components {
             is_available: boolean;
         };
         /**
-         * BadgeDefinitionOut
-         * @description A badge definition for the badge gallery (no earn timestamp).
+         * BadgeDefinitionResponse
+         * @description A badge for the gallery, earned or not.
          */
-        BadgeDefinitionOut: {
+        BadgeDefinitionResponse: {
             /** Key */
             key: string;
             /** Name */
@@ -5785,24 +6375,16 @@ export interface components {
             description: string;
             /** Icon */
             icon: string;
-            /** Role */
+            /**
+             * Role
+             * @description citizen | worker
+             */
             role: string;
         };
-        /**
-         * BadgeOut
-         * @description A badge earned by a user (includes earn timestamp).
-         */
-        BadgeOut: {
-            /** Key */
-            key: string;
-            /** Name */
-            name: string;
-            /** Description */
-            description: string;
-            /** Icon */
-            icon: string;
-            /** Earned At */
-            earned_at: string;
+        /** Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post */
+        Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post: {
+            /** Photos */
+            photos: string[];
         };
         /** Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post */
         Body_add_dispute_photos_api_v1_issues__issue_id__disputes_photos_post: {
@@ -5823,6 +6405,13 @@ export interface components {
             audio: string;
             /** @description The language spoken; the user's own language when left out */
             language?: components["schemas"]["Language"] | null;
+        };
+        /** Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post */
+        Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post: {
+            /** After Photo */
+            after_photo: string;
+            /** Resolution Notes */
+            resolution_notes?: string | null;
         };
         /** Body_resolve_task_workers_tasks__issue_id__resolve_post */
         Body_resolve_task_workers_tasks__issue_id__resolve_post: {
@@ -6029,7 +6618,7 @@ export interface components {
             worker_id: string;
             /**
              * Issue Id
-             * @description Related issue UUID (optional)
+             * @description The issue the complaint is about; required, it must be yours
              */
             issue_id?: string | null;
             /**
@@ -6040,6 +6629,12 @@ export interface components {
             /** Description */
             description: string;
         };
+        /**
+         * ComplaintReason
+         * @description Postgres ``complaint_reason``: why a citizen complains about a worker.
+         * @enum {string}
+         */
+        ComplaintReason: "rude_behavior" | "poor_work" | "delayed" | "no_show" | "other";
         /** ComplaintResolve */
         ComplaintResolve: {
             /**
@@ -6050,48 +6645,12 @@ export interface components {
             /** Admin Notes */
             admin_notes?: string | null;
         };
-        /** ComplaintResponse */
-        ComplaintResponse: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Worker Id
-             * Format: uuid
-             */
-            worker_id: string;
-            /** Worker Name */
-            worker_name?: string | null;
-            /**
-             * Citizen Id
-             * Format: uuid
-             */
-            citizen_id: string;
-            /** Issue Id */
-            issue_id?: string | null;
-            /** Reason */
-            reason: string;
-            /** Description */
-            description: string;
-            /** Photos */
-            photos: string[];
-            /** Status */
-            status: string;
-            /** Admin Notes */
-            admin_notes?: string | null;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-        };
+        /**
+         * ComplaintStatus
+         * @description Postgres ``complaint_status``: pending → investigating → resolved or dismissed.
+         * @enum {string}
+         */
+        ComplaintStatus: "pending" | "investigating" | "resolved" | "dismissed";
         /**
          * CreateAnnouncementRequest
          * @description Request body for creating an announcement.
@@ -6472,6 +7031,22 @@ export interface components {
             centroid_lat?: number | null;
             /** Centroid Lon */
             centroid_lon?: number | null;
+        };
+        /** EarnedBadgeResponse */
+        EarnedBadgeResponse: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Description */
+            description: string;
+            /** Icon */
+            icon: string;
+            /**
+             * Earned At
+             * Format: date-time
+             */
+            earned_at: string;
         };
         /**
          * ErrorDetail
@@ -7612,24 +8187,31 @@ export interface components {
          * @enum {string}
          */
         Language: "en" | "hi" | "gu";
-        /**
-         * LeaderboardEntry
-         * @description Single row in a leaderboard response.
-         *
-         *     Returned by ``GET /leaderboard/citizens`` and ``GET /leaderboard/workers``.
-         */
-        LeaderboardEntry: {
+        /** LeaderboardEntryResponse */
+        LeaderboardEntryResponse: {
             /** Rank */
             rank: number;
-            /** User Id */
+            /**
+             * User Id
+             * Format: uuid
+             */
             user_id: string;
-            /** Name */
+            /**
+             * Name
+             * @description Never a phone number
+             */
             name: string;
             /** Ward */
             ward?: string | null;
-            /** Total Points */
+            /**
+             * Total Points
+             * @description Ledger points inside the window
+             */
             total_points: number;
-            /** Level */
+            /**
+             * Level
+             * @description From lifetime points
+             */
             level: number;
             /** Level Name */
             level_name: string;
@@ -7676,26 +8258,6 @@ export interface components {
             ward_number?: number | null;
         };
         /**
-         * LocationUpdate
-         * @description Request body for ``PUT /workers/location``.
-         *
-         *     Attributes:
-         *         latitude: GPS latitude (-90 to +90).
-         *         longitude: GPS longitude (-180 to +180).
-         */
-        LocationUpdate: {
-            /**
-             * Latitude
-             * @description GPS latitude
-             */
-            latitude: number;
-            /**
-             * Longitude
-             * @description GPS longitude
-             */
-            longitude: number;
-        };
-        /**
          * MyDataExport
          * @description Everything the platform holds about one user (the right of access).
          */
@@ -7732,21 +8294,14 @@ export interface components {
             /** Distance Km */
             distance_km: number;
         };
-        /**
-         * NotificationResponse
-         * @description Individual notification object.
-         *
-         *     Attributes:
-         *         id:           Notification UUID.
-         *         issue_id:     Related issue UUID (null for system-wide notifications).
-         *         title:        Notification title (localized).
-         *         body:         Notification body text (localized).
-         *         type:         Category — ``"status_update"`` | ``"assignment"`` | ``"resolution"`` | ``"system"``.
-         *         is_read:      Whether the notification has been read.
-         *         location_lat: Latitude of an attached map pin (null if not present).
-         *         location_lng: Longitude of an attached map pin (null if not present).
-         *         created_at:   When the notification was created.
-         */
+        /** NotificationCountResponse */
+        NotificationCountResponse: {
+            /** Unread */
+            unread: number;
+            /** Total */
+            total: number;
+        };
+        /** NotificationResponse */
         NotificationResponse: {
             /**
              * Id
@@ -7759,11 +8314,17 @@ export interface components {
             title: string;
             /** Body */
             body: string;
-            /** Type */
+            /**
+             * Type
+             * @description status_update | assignment | resolution | system
+             */
             type: string;
             /** Is Read */
             is_read: boolean;
-            /** Action Type */
+            /**
+             * Action Type
+             * @description What the app opens on a tap
+             */
             action_type?: string | null;
             /** Location Lat */
             location_lat?: number | null;
@@ -7774,6 +8335,36 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /**
+         * NotificationsChangedResponse
+         * @description How many notifications a bulk action marked read or deleted.
+         */
+        NotificationsChangedResponse: {
+            /** Count */
+            count: number;
+        };
+        /** PageResponse[AdminWorkerLeaderboardEntryResponse] */
+        PageResponse_AdminWorkerLeaderboardEntryResponse_: {
+            /** Items */
+            items: components["schemas"]["AdminWorkerLeaderboardEntryResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[AnnouncementResponse] */
+        PageResponse_AnnouncementResponse_: {
+            /** Items */
+            items: components["schemas"]["AnnouncementResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
         };
         /** PageResponse[DisputeResponse] */
         PageResponse_DisputeResponse_: {
@@ -7797,10 +8388,43 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PageResponse[LeaderboardEntryResponse] */
+        PageResponse_LeaderboardEntryResponse_: {
+            /** Items */
+            items: components["schemas"]["LeaderboardEntryResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[NotificationResponse] */
+        PageResponse_NotificationResponse_: {
+            /** Items */
+            items: components["schemas"]["NotificationResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[SurveyResponse] */
         PageResponse_SurveyResponse_: {
             /** Items */
             items: components["schemas"]["SurveyResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
+        /** PageResponse[WorkerComplaintResponse] */
+        PageResponse_WorkerComplaintResponse_: {
+            /** Items */
+            items: components["schemas"]["WorkerComplaintResponse"][];
             /** Total */
             total: number;
             /** Page */
@@ -7969,11 +8593,37 @@ export interface components {
             confirm_password: string;
         };
         /**
-         * RewardTransactionOut
-         * @description A single entry in a user's point ledger.
+         * RewardSummaryResponse
+         * @description The signed-in user's points, rank among active users of their role, and badges.
          */
-        RewardTransactionOut: {
-            /** Id */
+        RewardSummaryResponse: {
+            /** Total Points */
+            total_points: number;
+            /** Rank */
+            rank: number;
+            /** Level */
+            level: number;
+            /** Level Name */
+            level_name: string;
+            /**
+             * Next Level Points
+             * @description None at the top level
+             */
+            next_level_points?: number | null;
+            /** Recent Transactions */
+            recent_transactions: components["schemas"]["RewardTransactionResponse"][];
+            /** Badges */
+            badges: components["schemas"]["EarnedBadgeResponse"][];
+        };
+        /**
+         * RewardTransactionResponse
+         * @description One entry in a user's point ledger; negative when points were taken back.
+         */
+        RewardTransactionResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
             id: string;
             /** Points */
             points: number;
@@ -7981,7 +8631,10 @@ export interface components {
             event_type: string;
             /** Note */
             note?: string | null;
-            /** Earned At */
+            /**
+             * Earned At
+             * Format: date-time
+             */
             earned_at: string;
         };
         /**
@@ -8075,24 +8728,24 @@ export interface components {
         };
         /**
          * ShiftUpsert
-         * @description Create or update a shift for a specific day.
+         * @description The legacy body names the day; ``PUT /api/v1/workers/me/shifts/{day}`` puts it in the path.
          */
         ShiftUpsert: {
+            /**
+             * Start Time
+             * @description HH:MM, 24-hour
+             */
+            start_time: string;
+            /**
+             * End Time
+             * @description HH:MM, 24-hour
+             */
+            end_time: string;
             /**
              * Day Of Week
              * @description 0=Monday … 6=Sunday
              */
             day_of_week: number;
-            /**
-             * Start Time
-             * @description HH:MM in 24h format
-             */
-            start_time: string;
-            /**
-             * End Time
-             * @description HH:MM in 24h format
-             */
-            end_time: string;
         };
         /** SlaCompliance */
         SlaCompliance: {
@@ -8167,6 +8820,15 @@ export interface components {
              * @description UUID of the ward to subscribe to
              */
             ward_id: string;
+        };
+        /** SubscribedResponse */
+        SubscribedResponse: {
+            /** Ward Id */
+            ward_id: string;
+            /** Ward Name */
+            ward_name?: string | null;
+            /** Message */
+            message: string;
         };
         /** SurveyCreateRequest */
         SurveyCreateRequest: {
@@ -8401,6 +9063,22 @@ export interface components {
             /**
              * Reason
              * @description Reason for rejecting the task
+             */
+            reason?: string | null;
+        };
+        /** TaskBlockRequest */
+        TaskBlockRequest: {
+            /**
+             * Reason
+             * @description What stops the work: equipment, another department, no access
+             */
+            reason: string;
+        };
+        /** TaskRejectRequest */
+        TaskRejectRequest: {
+            /**
+             * Reason
+             * @description Why the worker turns the task down
              */
             reason?: string | null;
         };
@@ -8753,28 +9431,6 @@ export interface components {
              */
             created_at: string;
         };
-        /**
-         * UserRewardSummary
-         * @description Full reward profile for the current user.
-         *
-         *     Returned by ``GET /me/rewards``.
-         */
-        UserRewardSummary: {
-            /** Total Points */
-            total_points: number;
-            /** Rank */
-            rank: number;
-            /** Level */
-            level: number;
-            /** Level Name */
-            level_name: string;
-            /** Next Level Points */
-            next_level_points?: number | null;
-            /** Recent Transactions */
-            recent_transactions: components["schemas"]["RewardTransactionOut"][];
-            /** Badges */
-            badges: components["schemas"]["BadgeOut"][];
-        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -8878,6 +9534,23 @@ export interface components {
              */
             readonly geocoded: boolean;
         };
+        /** WardSubscriptionResponse */
+        WardSubscriptionResponse: {
+            /**
+             * Ward Id
+             * Format: uuid
+             */
+            ward_id: string;
+            /** Ward Name */
+            ward_name?: string | null;
+            /** Ward Number */
+            ward_number?: number | null;
+            /**
+             * Subscribed At
+             * Format: date-time
+             */
+            subscribed_at: string;
+        };
         /** WardUpdateRequest */
         WardUpdateRequest: {
             /** Name */
@@ -8888,6 +9561,117 @@ export interface components {
             centroid_lat?: number | null;
             /** Centroid Lon */
             centroid_lon?: number | null;
+        };
+        /**
+         * WorkerAvailabilityRequest
+         * @description Either flag, or both. Auto-assignment needs a worker online and available.
+         */
+        WorkerAvailabilityRequest: {
+            /**
+             * Is Online
+             * @description The app is open and connected
+             */
+            is_online?: boolean | null;
+            /**
+             * Is Available
+             * @description Taking new tasks; false for a break while staying online
+             */
+            is_available?: boolean | null;
+        };
+        /** WorkerAvailabilityResponse */
+        WorkerAvailabilityResponse: {
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /** Is Online */
+            is_online: boolean;
+            /** Is Available */
+            is_available: boolean;
+        };
+        /** WorkerComplaintCreateRequest */
+        WorkerComplaintCreateRequest: {
+            /**
+             * Issue Id
+             * Format: uuid
+             * @description An issue the caller reported; the complaint is about its worker
+             */
+            issue_id: string;
+            reason: components["schemas"]["ComplaintReason"];
+            /** Description */
+            description: string;
+        };
+        /** WorkerComplaintResponse */
+        WorkerComplaintResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /** Worker Name */
+            worker_name?: string | null;
+            /**
+             * Citizen Id
+             * Format: uuid
+             */
+            citizen_id: string;
+            /** Issue Id */
+            issue_id?: string | null;
+            reason: components["schemas"]["ComplaintReason"];
+            /** Description */
+            description: string;
+            /** Photos */
+            photos: string[];
+            status: components["schemas"]["ComplaintStatus"];
+            /** Admin Notes */
+            admin_notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * WorkerComplaintReviewRequest
+         * @description An admin's step: start investigating, or decide the complaint.
+         */
+        WorkerComplaintReviewRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "investigating" | "resolved" | "dismissed";
+            /** Admin Notes */
+            admin_notes?: string | null;
+        };
+        /** WorkerComplaintSummaryResponse */
+        WorkerComplaintSummaryResponse: {
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /** Total Complaints */
+            total_complaints: number;
+            /** Pending */
+            pending: number;
+            /** Investigating */
+            investigating: number;
+            /** Resolved */
+            resolved: number;
+            /** Dismissed */
+            dismissed: number;
         };
         /**
          * WorkerInvitationResult
@@ -8921,30 +9705,84 @@ export interface components {
              */
             message: string;
         };
-        /**
-         * WorkerStats
-         * @description Response model for ``GET /workers/stats``.
-         *
-         *     Shows today's task statistics for the current worker.
-         *
-         *     Attributes:
-         *         tasks_assigned_today:  Number of tasks assigned to the worker today.
-         *         tasks_completed_today: Number of tasks the worker resolved today.
-         *         tasks_pending:         Number of tasks currently assigned/in_progress.
-         *         avg_rating:            Worker's average citizen rating (null if no ratings yet).
-         */
-        WorkerStats: {
-            /** Tasks Assigned Today */
-            tasks_assigned_today: number;
-            /** Tasks Completed Today */
-            tasks_completed_today: number;
-            /** Tasks Pending */
-            tasks_pending: number;
-            /**
-             * Avg Rating
-             * @description Average citizen rating (1-5), null if unrated
-             */
+        /** WorkerLeaderboardRow */
+        WorkerLeaderboardRow: {
+            /** Worker Id */
+            worker_id: string;
+            /** Name */
+            name: string;
+            /** Ward */
+            ward?: string | null;
+            /** Tasks Completed */
+            tasks_completed: number;
+            /** Avg Rating */
             avg_rating?: number | null;
+            /** Total Points */
+            total_points: number;
+            /** Level */
+            level: number;
+            /** Level Name */
+            level_name: string;
+            /** Is Me */
+            is_me: boolean;
+            /** Rank */
+            rank: number;
+        };
+        /** WorkerLocationRequest */
+        WorkerLocationRequest: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+        };
+        /** WorkerLocationResponse */
+        WorkerLocationResponse: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * WorkerShiftRequest
+         * @description Local wall-clock times. An end at or before the start runs past midnight.
+         */
+        WorkerShiftRequest: {
+            /**
+             * Start Time
+             * @description HH:MM, 24-hour
+             */
+            start_time: string;
+            /**
+             * End Time
+             * @description HH:MM, 24-hour
+             */
+            end_time: string;
+        };
+        /** WorkerShiftResponse */
+        WorkerShiftResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Day Of Week
+             * @description 0 = Monday … 6 = Sunday
+             */
+            day_of_week: number;
+            /** Day Name */
+            day_name: string;
+            /** Start Time */
+            start_time: string;
+            /** End Time */
+            end_time: string;
+            /** Crosses Midnight */
+            crosses_midnight: boolean;
         };
         /**
          * WorkerStatusUpdate
@@ -8961,6 +9799,23 @@ export interface components {
              * @description true = available for tasks, false = offline
              */
             is_online: boolean;
+        };
+        /**
+         * WorkerTaskStatsResponse
+         * @description The worker's day, counted from local midnight.
+         */
+        WorkerTaskStatsResponse: {
+            /** Tasks Assigned Today */
+            tasks_assigned_today: number;
+            /** Tasks Completed Today */
+            tasks_completed_today: number;
+            /** Tasks Pending */
+            tasks_pending: number;
+            /**
+             * Avg Rating
+             * @description Average citizen rating (1-5) over every rated task; null if none
+             */
+            avg_rating?: number | null;
         };
     };
     responses: never;
@@ -10008,7 +10863,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AvailabilityResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10037,7 +10892,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WorkerShiftResponse"][];
                 };
             };
         };
@@ -10061,7 +10916,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WorkerShiftResponse"];
                 };
             };
             /** @description Validation Error */
@@ -10119,7 +10974,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["WardSubscriptionResponse"][];
                 };
             };
         };
@@ -10143,8 +10998,29 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["SubscribedResponse"];
                 };
+            };
+            /** @description Subscription limit reached */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Ward not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already subscribed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -10210,7 +11086,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */
@@ -11363,7 +12241,10 @@ export interface operations {
     };
     worker_leaderboard_workers_leaderboard_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description weekly | monthly | alltime */
+                period?: string | null;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -11376,9 +12257,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    }[];
+                    "application/json": components["schemas"]["WorkerLeaderboardRow"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -11555,7 +12443,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkerStats"];
+                    "application/json": components["schemas"]["WorkerTaskStatsResponse"];
                 };
             };
         };
@@ -11569,7 +12457,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["LocationUpdate"];
+                "application/json": components["schemas"]["WorkerLocationRequest"];
             };
         };
         responses: {
@@ -11579,9 +12467,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["WorkerLocationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -12358,6 +13244,7 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                days?: number | null;
             };
             header?: never;
             path?: never;
@@ -13748,7 +14635,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComplaintResponse"];
+                    "application/json": components["schemas"]["WorkerComplaintResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13783,7 +14670,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComplaintResponse"];
+                    "application/json": components["schemas"]["WorkerComplaintResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13815,7 +14702,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComplaintResponse"][];
+                    "application/json": components["schemas"]["WorkerComplaintResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -13849,7 +14736,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComplaintResponse"][];
+                    "application/json": components["schemas"]["WorkerComplaintResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -13884,7 +14771,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ComplaintResponse"];
+                    "application/json": components["schemas"]["WorkerComplaintResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13931,14 +14818,12 @@ export interface operations {
             };
         };
     };
-    get_notifications_me_notifications_get: {
+    list_notifications_me_notifications_get: {
         parameters: {
             query?: {
-                /** @description Set true to fetch only unread notifications */
+                /** @description Return only unread notifications */
                 unread_only?: boolean;
-                /** @description Page number */
                 page?: number;
-                /** @description Items per page */
                 size?: number;
             };
             header?: never;
@@ -14011,7 +14896,7 @@ export interface operations {
             };
         };
     };
-    mark_one_read_me_notifications__notification_id__read_post: {
+    mark_as_read_me_notifications__notification_id__read_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -14077,7 +14962,7 @@ export interface operations {
             };
         };
     };
-    get_notification_count_me_notifications_count_get: {
+    notification_count_me_notifications_count_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -14092,9 +14977,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": components["schemas"]["NotificationCountResponse"];
                 };
             };
         };
@@ -14686,7 +15569,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserRewardSummary"];
+                    "application/json": components["schemas"]["RewardSummaryResponse"];
                 };
             };
         };
@@ -14694,10 +15577,10 @@ export interface operations {
     citizen_leaderboard_leaderboard_citizens_get: {
         parameters: {
             query?: {
-                /** @description Number of entries to return */
                 limit?: number;
-                /** @description Number of entries to skip (for pagination) */
                 offset?: number;
+                page?: number | null;
+                size?: number | null;
                 /** @description Rank on points earned in the last N days. Omit for all-time. */
                 days?: number | null;
             };
@@ -14713,7 +15596,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaderboardEntry"][];
+                    "application/json": components["schemas"]["LeaderboardEntryResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -14730,10 +15613,10 @@ export interface operations {
     worker_leaderboard_rewards_leaderboard_workers_get: {
         parameters: {
             query?: {
-                /** @description Number of entries to return */
                 limit?: number;
-                /** @description Number of entries to skip (for pagination) */
                 offset?: number;
+                page?: number | null;
+                size?: number | null;
                 /** @description Rank on points earned in the last N days. Omit for all-time. */
                 days?: number | null;
             };
@@ -14749,7 +15632,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LeaderboardEntry"][];
+                    "application/json": components["schemas"]["LeaderboardEntryResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -14781,7 +15664,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["BadgeDefinitionOut"][];
+                    "application/json": components["schemas"]["BadgeDefinitionResponse"][];
                 };
             };
             /** @description Validation Error */
@@ -18272,6 +19155,1299 @@ export interface operations {
             };
         };
     };
+    list_active_tasks_api_v1_workers_me_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_task_history_api_v1_workers_me_tasks_history_get: {
+        parameters: {
+            query?: {
+                status?: ("assigned" | "in_progress" | "resolved" | "closed") | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_IssueResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown status */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_today_stats_api_v1_workers_me_stats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerTaskStatsResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    accept_task_api_v1_workers_me_tasks__issue_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description The task is not assigned or in progress */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live task with this id is assigned to the worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_task_api_v1_workers_me_tasks__issue_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskRejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description The task is not assigned or in progress */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live task with this id is assigned to the worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The reason is too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    block_task_api_v1_workers_me_tasks__issue_id__block_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskBlockRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description The task is not assigned or in progress */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live task with this id is assigned to the worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The reason is missing, too short or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_resolve_task_api_v1_workers_me_tasks__issue_id__resolve_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueResponse_"];
+                };
+            };
+            /** @description The task is not in progress */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live task with this id is assigned to the worker */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The task was reassigned or changed during the upload */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an image, too large, or the photo limit is reached */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Photo storage is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_availability_api_v1_workers_me_availability_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerAvailabilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerAvailabilityResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Neither flag was sent */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    update_location_api_v1_workers_me_location_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerLocationRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerLocationResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Latitude or longitude out of range */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_shifts_api_v1_workers_me_shifts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_WorkerShiftResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    set_shift_api_v1_workers_me_shifts__day_of_week__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 0 = Monday … 6 = Sunday */
+                day_of_week: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerShiftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerShiftResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not HH:MM, equal times, a day outside 0-6, or over 12 hours */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_shift_api_v1_workers_me_shifts__day_of_week__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description 0 = Monday … 6 = Sunday */
+                day_of_week: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a worker */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No shift on that day */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_my_complaints_api_v1_worker_complaints_get: {
+        parameters: {
+            query?: {
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_WorkerComplaintResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_complaint_api_v1_worker_complaints_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerComplaintCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerComplaintResponse_"];
+                };
+            };
+            /** @description No worker has been assigned to the issue */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the issue's reporter */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such live issue */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You already have an open complaint about this issue's worker */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown reason, or the description is too short or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_add_complaint_photos_api_v1_worker_complaints__complaint_id__photos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerComplaintResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such complaint filed by you */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The complaint was decided, or the photo limit was reached */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No photos, too many, or not an image */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Photo storage is unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_my_rewards_api_v1_rewards_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RewardSummaryResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_leaderboard_api_v1_rewards_leaderboard_get: {
+        parameters: {
+            query: {
+                role: "citizen" | "worker";
+                /** @description Rank on points earned in the last N days; omit for all time */
+                days?: number | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_LeaderboardEntryResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unknown role, or days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_badges_api_v1_rewards_badges_get: {
+        parameters: {
+            query?: {
+                role?: ("citizen" | "worker") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_BadgeDefinitionResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notifications_api_v1_me_notifications_get: {
+        parameters: {
+            query?: {
+                unread_only?: boolean;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_NotificationResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_all_notifications_api_v1_me_notifications_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NotificationsChangedResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    count_notifications_api_v1_me_notifications_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NotificationCountResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mark_all_read_api_v1_me_notifications_read_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NotificationsChangedResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mark_read_api_v1_me_notifications__notification_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such notification of yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_notification_api_v1_me_notifications__notification_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such notification of yours */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_subscriptions_api_v1_me_ward_subscriptions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_WardSubscriptionResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a citizen */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    subscribe_api_v1_me_ward_subscriptions__ward_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WardSubscriptionResponse_"];
+                };
+            };
+            /** @description You already follow the most wards allowed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a citizen */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unsubscribe_api_v1_me_ward_subscriptions__ward_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                ward_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not a citizen */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You do not follow that ward */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_announcements_api_v1_announcements_get: {
+        parameters: {
+            query?: {
+                ward_id?: string | null;
+                taluka_id?: string | null;
+                district_id?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AnnouncementResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A citizen named a taluka, a district, or a ward they do not follow */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_disputes_api_v1_admin_disputes_get: {
         parameters: {
             query?: {
@@ -18576,6 +20752,218 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
                 };
+            };
+        };
+    };
+    list_complaints_api_v1_admin_worker_complaints_get: {
+        parameters: {
+            query?: {
+                status?: components["schemas"]["ComplaintStatus"] | null;
+                worker_id?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_WorkerComplaintResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_complaint_api_v1_admin_worker_complaints__complaint_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                complaint_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerComplaintReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerComplaintResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such complaint about a worker in the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The complaint is already decided */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_worker_complaint_summary_api_v1_admin_workers__worker_id__complaint_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerComplaintSummaryResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in the admin's jurisdiction */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_worker_leaderboard_api_v1_admin_workers_leaderboard_get: {
+        parameters: {
+            query?: {
+                days?: number | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_AdminWorkerLeaderboardEntryResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

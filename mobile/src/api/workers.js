@@ -2,10 +2,10 @@
  * Worker endpoints.
  *
  * @typedef {import('@civic/api-types').IssueResponse} IssueResponse
- * @typedef {import('@civic/api-types').WorkerStats} WorkerStats
+ * @typedef {import('@civic/api-types').WorkerTaskStatsResponse} WorkerStats
  * @typedef {import('@civic/api-types').ShiftUpsert} ShiftUpsert
  * @typedef {import('@civic/api-types').ComplaintCreate} ComplaintCreate
- * @typedef {import('@civic/api-types').ComplaintResponse} ComplaintResponse
+ * @typedef {import('@civic/api-types').WorkerComplaintResponse} ComplaintResponse
  * @typedef {import('@civic/api-types').TaskAcceptReject} TaskAcceptReject
  * @typedef {import('@civic/api-types').ChatRequest} ChatRequest
  * @typedef {import('@civic/api-types').ChatResponse} ChatResponse
