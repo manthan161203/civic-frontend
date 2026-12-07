@@ -216,7 +216,9 @@ export default function RootLayout() {
 
     // Citizen-only: require complete profile before accessing app
     // (Workers are set up by admins; admins use web dashboard)
-    if (isCitizen && !inSetup && !inChangePassword && !inAuth) {
+    // Checked before leaving the sign-in screens, so a new citizen goes straight to setup
+    // instead of through the home tab, one redirect instead of two.
+    if (isCitizen && !inSetup && !inChangePassword) {
       const isProfileIncomplete = !user?.name
         || !user?.email
         || !user?.ward_id

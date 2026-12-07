@@ -28,4 +28,19 @@ module.exports = defineConfig([
       'react-hooks/preserve-manual-memoization': 'warn',
     },
   },
+  {
+    // A tab hidden with `href: null` cannot be navigated to on web: the tab router lands on the
+    // first tab instead, and a redirect to one froze sign-in (src/lib/navigation.constants.ts).
+    files: ['app/**/*.{js,jsx,ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "Property[key.name='href'][value.raw='null']",
+          message:
+            'Hide a tab with HIDDEN_TAB_OPTIONS from @/lib/navigation.constants, not href: null; on web a route with href: null cannot be navigated to.',
+        },
+      ],
+    },
+  },
 ]);

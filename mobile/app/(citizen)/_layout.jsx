@@ -6,6 +6,7 @@ import { useNotificationStore } from '../../src/store/notificationStore';
 import { View, Text } from 'react-native';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import { Colors } from '../../src/theme';
+import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
 function BadgeIcon({ name, color, size, count }) {
   return (
@@ -115,10 +116,10 @@ export default function CitizenLayout() {
           tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses" size={size} color={color} />,
         }}
       />
-      {/* Hidden screens — accessible via router.push but not shown in tab bar */}
-      <Tabs.Screen name="leaderboard" options={{ href: null }} />
-      <Tabs.Screen name="subscriptions" options={{ href: null }} />
-      <Tabs.Screen name="setup" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+      {/* Opened with router.push or a redirect, without a tab button; see HIDDEN_TAB_OPTIONS. */}
+      <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
+      <Tabs.Screen name="subscriptions" options={HIDDEN_TAB_OPTIONS} />
+      <Tabs.Screen name="setup" options={{ ...HIDDEN_TAB_OPTIONS, tabBarStyle: { display: 'none' } }} />
     </Tabs>
     </>
   );

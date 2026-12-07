@@ -108,7 +108,10 @@ server first.
 - **Role routing:** admin `AuthGuard` in `admin/src/lib/providers.js` with `canVisit` from
   `admin/src/api/permissions.js`; mobile in `mobile/app/_layout.jsx` (login, change password,
   citizen setup, `ADMIN_ROLES` to `/admin-blocked`, worker tabs). Both read `ADMIN_ROLES` and
-  `ENDPOINT_ACCESS` from `@civic/api-types`.
+  `ENDPOINT_ACCESS` from `@civic/api-types`. A tab screen opened without a tab button (setup,
+  leaderboard, subscriptions, history, shifts) uses `HIDDEN_TAB_OPTIONS` from
+  `mobile/src/lib/navigation.constants.ts`, never `href: null`: on web a route with `href: null`
+  cannot be navigated to, and a redirect to one froze sign-in. ESLint refuses `href: null` in `app/`.
 - **Mobile config:** `APP_ENV` (development, staging, production) selects names, bundle id, API URL
   and cleartext in `mobile/app.config.js`; values reach code only through `mobile/src/config/env.js`.
 - **Mobile offline:** `mobile/src/api/offlineQueue.js` queues actions in AsyncStorage and replays
@@ -248,6 +251,8 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
 
 ## 10. Rule history
 
+- 2026-12-07: hidden tabs use `HIDDEN_TAB_OPTIONS`, never `href: null` (it froze mobile web sign-in);
+  enforced by `no-restricted-syntax` in `mobile/eslint.config.js`.
 - 2026-12-04: `packages/ui-tokens` is the one token source; admin `tokens.css` is generated from it
   and checked in CI; mobile `src/theme.js` became `src/theme/` with `useTheme()`.
 - 2026-12-04: Expo SDK 58 (React Native 0.88, React 19.3.0 in both apps), Next 16.5. React's

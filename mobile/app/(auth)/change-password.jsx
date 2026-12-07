@@ -28,8 +28,9 @@ export default function ChangePasswordScreen() {
   const { mustChangePassword, setMustChangePassword, user } = useAuthStore();
 
   // Prevent back navigation if this is forced change
+  // Only Android has a hardware back button; react-native-web reports BackHandler as unsupported.
   useEffect(() => {
-    if (!mustChangePassword) return;
+    if (!mustChangePassword || Platform.OS !== 'android') return undefined;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
       notify.info('Set a new password to continue.');

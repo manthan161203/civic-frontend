@@ -28,16 +28,18 @@ export default function OtpScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { phone, devOtp, clear: clearHandoff } = useOtpHandoffStore();
-  const { setSession } = useAuthStore();
+  const { setSession, isAuthenticated } = useAuthStore();
   const [digits, setDigits] = useState(emptyOtp);
   const [error, setError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(RESEND_COOLDOWN_SECONDS);
 
-  // Opened without a phone (a web reload, or a typed URL): start over at sign-in.
+  // Opened without a phone (a web reload, or a typed URL): start over at sign-in. A successful
+  // check clears the phone too; then the root layout is already routing the user on, and a
+  // detour back to sign-in here would fight it.
   useEffect(() => {
-    if (!phone) router.replace('/(auth)/login');
-  }, [phone, router]);
+    if (!phone && !isAuthenticated) router.replace('/(auth)/login');
+  }, [phone, isAuthenticated, router]);
 
   useEffect(() => {
     if (secondsLeft <= 0) return undefined;
