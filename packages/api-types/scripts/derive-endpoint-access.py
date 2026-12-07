@@ -32,7 +32,12 @@ FRONTEND = os.path.dirname(os.path.dirname(PKG))
 
 
 # Route modules: the legacy unversioned routers, and the /api/v1 domain routers.
-ROUTE_DIRECTORIES = [("app/routes", "", ""), ("app/api/v1/routes", "/api/v1", "v1/")]
+ROUTE_DIRECTORIES = [
+    ("app/routes", "", ""),
+    # app/api holds the unversioned health probes (health_routes.py); v1 is a subfolder.
+    ("app/api", "", ""),
+    ("app/api/v1/routes", "/api/v1", "v1/"),
+]
 
 # Dependencies that open a database session; they say nothing about who may call.
 SESSION_DEPENDENCIES = ("get_db", "get_async_session", "")
@@ -213,13 +218,6 @@ def collect_calls(app_dir: str) -> set[tuple[str, str]]:
 def main() -> None:
     backend = sys.argv[1] if len(sys.argv) > 1 else os.path.join(FRONTEND, "..", "civic-backend")
     routes = parse_routes(backend)
-
-    # Two endpoints are declared on the app object in main.py rather than on a
-    # router, so the AST walk above does not see them.
-    routes += [
-        {"method": "GET", "path": "/", "deps": [], "router": "main"},
-        {"method": "GET", "path": "/health/pool", "deps": [], "router": "main"},
-    ]
 
     admin_calls = collect_calls(os.path.join(FRONTEND, "admin"))
     mobile_calls = collect_calls(os.path.join(FRONTEND, "mobile"))
