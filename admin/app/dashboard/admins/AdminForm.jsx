@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { FormProvider } from 'react-hook-form';
 
-import { adminApi } from '@/api/index';
+import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { creatableRoles, scopeFieldsFor } from '@/api/scopeFilter';
 import { useLocationCascade } from '@/features/locations/locations.queries';
 import { useApiForm } from '@/hooks/useApiForm';
@@ -64,10 +64,8 @@ export default function AdminForm({ admin, onDone, onCancel }) {
         ward_id: values.ward_id || undefined,
       };
       return isEdit
-        ? adminApi.updateAdmin(admin.id, payload).then((r) => r.data)
-        : adminApi
-            .createAdmin({ ...payload, phone: toE164IndianPhone(values.phone), language: 'en' })
-            .then((r) => r.data);
+        ? adminPeopleApi.updateAdmin(admin.id, payload)
+        : adminPeopleApi.createAdmin({ ...payload, phone: toE164IndianPhone(values.phone), language: 'en' });
     },
     onSuccess: (saved) => {
       const label = resolveTone('adminRole', saved?.role ?? 'ward_admin').label;

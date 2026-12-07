@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { adminApi, can } from '@/api/index';
+import { can } from '@/api/index';
+import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { creatableRoles } from '@/api/scopeFilter';
@@ -75,7 +76,7 @@ export default function AdminsPage() {
 
   const adminsQuery = useQuery({
     queryKey: qk.admins.list(listParams),
-    queryFn: ({ signal }) => adminApi.getAdmins(listParams, { signal }).then((r) => r.data),
+    queryFn: ({ signal }) => adminPeopleApi.listAdmins(listParams, { signal }),
   });
 
   const rows = adminsQuery.data?.items ?? [];
@@ -84,7 +85,7 @@ export default function AdminsPage() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: qk.admins.all });
 
   const remove = useMutation({
-    mutationFn: (id) => adminApi.deleteUser(id),
+    mutationFn: (id) => adminPeopleApi.deleteUser(id),
     onSuccess: () => {
       addToast('Admin removed', 'success');
       invalidate();

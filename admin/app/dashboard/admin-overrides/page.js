@@ -5,6 +5,7 @@ import { FormProvider } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
+import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
@@ -74,12 +75,12 @@ function GrantOverrideModal({ open, onClose }) {
   const adminsQuery = useQuery({
     queryKey: ['admin', 'admins', 'picker'],
     queryFn: ({ signal }) =>
-      adminApi.getAdmins({ page: 1, size: 100 }, { signal }).then((r) => r.data),
+      adminPeopleApi.listAdmins({ page: 1, size: 100 }, { signal }),
     enabled: open,
     staleTime: 60_000,
   });
 
-  const admins = adminsQuery.data?.items ?? adminsQuery.data ?? [];
+  const admins = adminsQuery.data?.items ?? [];
 
   const form = useApiForm({
     defaultValues: {

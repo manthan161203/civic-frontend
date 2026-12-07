@@ -27,9 +27,7 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/admins": {
@@ -38,9 +36,7 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "PUT /admin/admins/{admin_id}": {
@@ -49,9 +45,7 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/analytics": {
@@ -139,9 +133,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/citizens/{citizen_id}": {
@@ -151,9 +143,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/citizens/{citizen_id}/deactivate": {
@@ -163,9 +153,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "POST /admin/citizens/{citizen_id}/reactivate": {
@@ -175,9 +163,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/complaints": {
@@ -639,18 +625,14 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "PATCH /admin/users/{user_id}/role": {
     "roles": [
       "admin"
     ],
-    "surfaces": [
-      "admin"
-    ],
+    "surfaces": [],
     "router": "admin"
   },
   "GET /admin/workers": {
@@ -789,14 +771,13 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/admins": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
-      "taluka_admin",
-      "ward_admin"
+      "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/account_routes"
   },
   "POST /api/v1/admin/admins": {
@@ -805,7 +786,9 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/account_routes"
   },
   "PATCH /api/v1/admin/admins/{admin_id}": {
@@ -814,7 +797,9 @@ export const ENDPOINT_ACCESS = {
       "district_admin",
       "taluka_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/account_routes"
   },
   "GET /api/v1/admin/analytics": {
@@ -831,8 +816,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/announcements": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -873,14 +856,14 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/citizens": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/citizen_routes"
   },
   "GET /api/v1/admin/citizens/{citizen_id}": {
@@ -890,7 +873,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/citizen_routes"
   },
   "POST /api/v1/admin/citizens/{citizen_id}/deactivate": {
@@ -900,7 +885,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/citizen_routes"
   },
   "POST /api/v1/admin/citizens/{citizen_id}/reactivate": {
@@ -910,7 +897,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/citizen_routes"
   },
   "GET /api/v1/admin/custom-issue-types": {
@@ -951,8 +940,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/disputes": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -977,8 +964,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/flags": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1011,8 +996,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/geofences": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1053,8 +1036,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/geofences/{geofence_id}/alerts": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1131,8 +1112,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/issues": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1157,8 +1136,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/issues/blocked": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1323,8 +1300,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/messages/inbox": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1335,8 +1310,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/messages/sent": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1367,12 +1340,7 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/overrides": {
     "roles": [
-      "citizen",
-      "worker",
-      "admin",
-      "district_admin",
-      "taluka_admin",
-      "ward_admin"
+      "admin"
     ],
     "surfaces": [],
     "router": "v1/override_routes"
@@ -1386,12 +1354,7 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/overrides/audit-log": {
     "roles": [
-      "citizen",
-      "worker",
-      "admin",
-      "district_admin",
-      "taluka_admin",
-      "ward_admin"
+      "admin"
     ],
     "surfaces": [],
     "router": "v1/override_routes"
@@ -1417,8 +1380,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/surveys": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1448,7 +1409,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/account_routes"
   },
   "PATCH /api/v1/admin/users/{user_id}/role": {
@@ -1460,8 +1423,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/worker-complaints": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1486,8 +1447,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/workers": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -1512,8 +1471,6 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/admin/workers/leaderboard": {
     "roles": [
-      "citizen",
-      "worker",
       "admin",
       "district_admin",
       "taluka_admin",
@@ -2692,12 +2649,7 @@ export const ENDPOINT_ACCESS = {
   },
   "GET /api/v1/workers/me/tasks/history": {
     "roles": [
-      "citizen",
-      "worker",
-      "admin",
-      "district_admin",
-      "taluka_admin",
-      "ward_admin"
+      "worker"
     ],
     "surfaces": [],
     "router": "v1/worker_task_routes"

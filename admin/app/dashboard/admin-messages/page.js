@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
 import { adminApi } from '../../../src/api/index';
+import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -40,9 +41,9 @@ function SendMessageModal({ onClose, onSent }) {
 
   // Fetch list of admins
   useEffect(() => {
-    adminApi.getAdmins({ page: 1, size: 100 })
-      .then(res => {
-        const adminList = res.data?.items || res.data || [];
+    adminPeopleApi.listAdmins({ page: 1, size: 100 })
+      .then((page) => {
+        const adminList = page.items;
         setAdmins(adminList);
         setLoading(false);
       })

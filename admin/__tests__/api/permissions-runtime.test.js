@@ -91,4 +91,13 @@ describe('capabilities', () => {
     expect(can({ role: 'ward_admin' }, 'viewSla')).toBe(true);
     expect(can({ role: 'worker' }, 'viewSla')).toBe(false);
   });
+
+  // A paging dependency (`get_page_params`) used to count as "any signed-in user", which opened
+  // every paged /api/v1/admin list to citizens and workers in the access map.
+  it('a paged admin list is for admins only', () => {
+    expect(ENDPOINT_ACCESS['GET /api/v1/admin/issues'].roles).not.toContain('citizen');
+    expect(ENDPOINT_ACCESS['GET /api/v1/admin/overrides'].roles).toEqual(['admin']);
+    expect(can({ role: 'worker' }, 'manageIssues')).toBe(false);
+    expect(can({ role: 'ward_admin' }, 'manageIssues')).toBe(true);
+  });
 });
