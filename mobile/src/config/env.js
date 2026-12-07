@@ -60,6 +60,14 @@ export const SLOW_REQUEST_MS = 4_000;
 export const GOOGLE_MAPS_API_KEY =
   extra.googleMapsApiKey ?? process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ?? null;
 
+/**
+ * The web build's map. A browser key restricted to the Maps JavaScript API and the app's own
+ * sites, separate from the native key above, which only the Maps SDKs accept. With both values
+ * set the web map is Google Maps; without them it stays on MapLibre with free tiles.
+ */
+export const GOOGLE_MAPS_WEB_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY ?? '';
+export const GOOGLE_MAPS_MAP_ID = process.env.EXPO_PUBLIC_GOOGLE_MAPS_MAP_ID ?? '';
+
 export const GOOGLE_CONFIG = {
   webClientId: extra.googleWebClientId ?? process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID ?? null,
   iosClientId: extra.googleIosClientId ?? process.env.EXPO_PUBLIC_GOOGLE_iOS_CLIENT_ID ?? null,
