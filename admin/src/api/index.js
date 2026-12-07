@@ -44,9 +44,9 @@ import { get, post, put, patch, del, http } from './http';
  * @typedef {import('@civic/api-types').TokenResponse} TokenResponse
  * @typedef {import('@civic/api-types').SendOTPResponse} SendOTPResponse
  * @typedef {import('@civic/api-types').UpdateProfileRequest} UpdateProfileRequest
- * @typedef {import('@civic/api-types').CreateWorker} CreateWorker
- * @typedef {import('@civic/api-types').UpdateWorker} UpdateWorker
- * @typedef {import('@civic/api-types').WorkerInvitationResult} WorkerInvitationResult
+ * @typedef {import('@civic/api-types').WorkerCreateRequest} CreateWorker
+ * @typedef {import('@civic/api-types').WorkerUpdateRequest} UpdateWorker
+ * @typedef {import('@civic/api-types').WorkerInvitationResponse} WorkerInvitationResult
  * @typedef {import('@civic/api-types').CreateSubAdminRequest} CreateSubAdminRequest
  * @typedef {import('@civic/api-types').UpdateSubAdmin} UpdateSubAdmin
  * @typedef {import('@civic/api-types').CreateAnnouncementRequest} CreateAnnouncementRequest

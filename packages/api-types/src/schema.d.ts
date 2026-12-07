@@ -1711,36 +1711,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * List Workers
-         * @description List workers in the admin's scope. **Roles**: any admin.
-         *
-         *     Query params:
-         *       - is_active: true/false to list active or deactivated workers.
-         *       - pending_invite: true lists workers who still hold the temporary password
-         *         they were invited with — i.e. they have never signed in.
-         *
-         *     `pending_invite` exists because the console's "Invited workers" tab used to
-         *     approximate it with ``is_active=false``, which is a different set entirely:
-         *     deactivated workers. The two never overlap, so that tab listed people who
-         *     could not be re-invited while hiding everyone who was actually waiting on an
-         *     invitation.
-         */
+        /** Legacy: use GET /api/v1/admin/workers */
         get: operations["list_workers_admin_workers_get"];
         put?: never;
-        /**
-         * Create Worker
-         * @description Create a new worker account.
-         *
-         *     Generates a temporary password and sends an invitation email to the worker.
-         *     The worker starts as inactive (is_active=False) and must change the password
-         *     within 7 days of receiving the invitation.
-         *
-         *     ward_admin can only create workers for their own ward.
-         *     taluka_admin/district_admin/admin can assign any ward.
-         *
-         *     **Roles**: any admin.
-         */
+        /** Legacy: use POST /api/v1/admin/workers */
         post: operations["create_worker_admin_workers_post"];
         delete?: never;
         options?: never;
@@ -1757,24 +1731,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Resend Worker Invitation
-         * @description Issue a fresh temporary password for a worker and re-send the invitation.
-         *
-         *     The recovery path for a worker whose invitation email never arrived. Without
-         *     it, a failed delivery left the account permanently unusable: the password is
-         *     stored only as a hash, and the account is deactivated after 7 days of
-         *     inactivity by the escalation job.
-         *
-         *     Rotates the password, so any previously issued one stops working. Only
-         *     applies to workers who have not yet completed their first login.
-         *
-         *     **Roles**: any admin (scoped).
-         *
-         *     Raises:
-         *         404: Worker not found, or outside your jurisdiction.
-         *         409: Worker has already set their own password.
-         */
+        /** Legacy: use POST /api/v1/admin/workers/{worker_id}/invitation */
         post: operations["resend_worker_invitation_admin_workers__worker_id__resend_invitation_post"];
         delete?: never;
         options?: never;
@@ -1789,15 +1746,9 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Worker
-         * @description Get a single worker's full profile with task statistics. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/workers/{worker_id} */
         get: operations["get_worker_admin_workers__worker_id__get"];
-        /**
-         * Update Worker
-         * @description Update a worker's profile. **Roles**: any admin (scoped).
-         */
+        /** Legacy: use PATCH /api/v1/admin/workers/{worker_id} */
         put: operations["update_worker_admin_workers__worker_id__put"];
         post?: never;
         delete?: never;
@@ -1815,10 +1766,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Deactivate Worker
-         * @description Deactivate a worker account. **Roles**: any admin (scoped).
-         */
+        /** Legacy: use POST /api/v1/admin/workers/{worker_id}/deactivate */
         post: operations["deactivate_worker_admin_workers__worker_id__deactivate_post"];
         delete?: never;
         options?: never;
@@ -1835,10 +1783,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Reactivate Worker
-         * @description Reactivate a worker account. **Roles**: any admin (scoped).
-         */
+        /** Legacy: use POST /api/v1/admin/workers/{worker_id}/reactivate */
         post: operations["reactivate_worker_admin_workers__worker_id__reactivate_post"];
         delete?: never;
         options?: never;
@@ -1877,10 +1822,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get All Worker Locations
-         * @description Live locations of all workers for the admin map. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/workers/locations */
         get: operations["get_all_worker_locations_admin_workers_locations_get"];
         put?: never;
         post?: never;
@@ -1897,10 +1839,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Worker Location
-         * @description Get last known GPS location of a worker. **Roles**: any admin.
-         */
+        /** Legacy: use GET /api/v1/admin/workers/{worker_id}/location */
         get: operations["get_worker_location_admin_workers__worker_id__location_get"];
         put?: never;
         post?: never;
@@ -1917,15 +1856,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Get Worker Performance Report
-         * @description Period-based performance report for a single worker.
-         *
-         *     Returns task counts, resolution rate, avg rating, avg resolution time,
-         *     and a daily breakdown of resolved tasks for the period.
-         *
-         *     **Roles**: any admin (scoped).
-         */
+        /** Legacy: use GET /api/v1/admin/workers/{worker_id}/report */
         get: operations["get_worker_performance_report_admin_workers__worker_id__report_get"];
         put?: never;
         post?: never;
@@ -4832,6 +4763,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/issues/{issue_id}/worker-suggestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workers who could take the issue, best first, each with the reasons */
+        get: operations["suggest_workers_api_v1_admin_issues__issue_id__worker_suggestions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues/{issue_id}/escalate": {
         parameters: {
             query?: never;
@@ -5079,6 +5027,144 @@ export interface paths {
         };
         /** Workers in the admin's jurisdiction ranked by ledger points, with workload */
         get: operations["list_worker_leaderboard_api_v1_admin_workers_leaderboard_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Workers in your area; active ones unless is_active says otherwise */
+        get: operations["list_workers_api_v1_admin_workers_get"];
+        put?: never;
+        /** Invite a worker into your area; the temporary password is returned if the email fails */
+        post: operations["create_worker_api_v1_admin_workers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Last known positions of the active workers in your area */
+        get: operations["list_locations_api_v1_admin_workers_locations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A worker's profile and task counts */
+        get: operations["get_worker_api_v1_admin_workers__worker_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change a worker's details; is_active false deactivates them */
+        patch: operations["update_worker_api_v1_admin_workers__worker_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deactivate a worker; every session ends and pushes stop */
+        post: operations["deactivate_worker_api_v1_admin_workers__worker_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reactivate a worker */
+        post: operations["reactivate_worker_api_v1_admin_workers__worker_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/invitation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** A new temporary password, re-sent; for a worker who has not signed in yet */
+        post: operations["resend_invitation_api_v1_admin_workers__worker_id__invitation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A worker's last known position */
+        get: operations["get_location_api_v1_admin_workers__worker_id__location_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/workers/{worker_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A worker's issues created in the period, finished counted as on every board */
+        get: operations["get_report_api_v1_admin_workers__worker_id__report_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5363,6 +5449,33 @@ export interface components {
              */
             resolution_rate: number;
         };
+        /** AdminWorkerLocationResponse */
+        AdminWorkerLocationResponse: {
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /**
+             * Name
+             * @description Never a phone number
+             */
+            name: string;
+            /** Ward */
+            ward?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Is Online */
+            is_online: boolean;
+            /** Is Available */
+            is_available: boolean;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /** Location Updated At */
+            location_updated_at?: string | null;
+        };
         /** AiQualityFigures */
         AiQualityFigures: {
             /** Total Issues */
@@ -5499,6 +5612,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AdminScopeResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[AdminWorkerLocationResponse] */
+        ApiResponse_AdminWorkerLocationResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["AdminWorkerLocationResponse"] | null;
             /**
              * Message
              * @default
@@ -5942,6 +6073,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[PageResponse[UserResponse]] */
+        ApiResponse_PageResponse_UserResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["PageResponse_UserResponse_"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[PageResponse[WorkerComplaintResponse]] */
         ApiResponse_PageResponse_WorkerComplaintResponse__: {
             /**
@@ -6338,6 +6487,24 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[WorkerInvitationResponse] */
+        ApiResponse_WorkerInvitationResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerInvitationResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[WorkerLocationResponse] */
         ApiResponse_WorkerLocationResponse_: {
             /**
@@ -6356,6 +6523,42 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[WorkerProfileResponse] */
+        ApiResponse_WorkerProfileResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerProfileResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerReportResponse] */
+        ApiResponse_WorkerReportResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerReportResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[WorkerShiftResponse] */
         ApiResponse_WorkerShiftResponse_: {
             /**
@@ -6364,6 +6567,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["WorkerShiftResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[WorkerSuggestionsResponse] */
+        ApiResponse_WorkerSuggestionsResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["WorkerSuggestionsResponse"] | null;
             /**
              * Message
              * @default
@@ -6403,6 +6624,25 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[list[AdminWorkerLocationResponse]] */
+        ApiResponse_list_AdminWorkerLocationResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["AdminWorkerLocationResponse"][] | null;
             /**
              * Message
              * @default
@@ -7207,57 +7447,6 @@ export interface components {
              */
             language: string;
         };
-        /**
-         * CreateWorker
-         * @description Request body for ``POST /admin/workers``.
-         *
-         *     On creation:
-         *     - A temporary password is auto-generated and sent via email
-         *     - The worker account starts as inactive (is_active=False)
-         *     - The worker must change their password within 7 days
-         */
-        CreateWorker: {
-            /**
-             * Phone
-             * @description Worker's phone number (must be unique)
-             */
-            phone: string;
-            /**
-             * Email
-             * @description Worker's email address (must be unique, used for invitation)
-             */
-            email: string;
-            /**
-             * Name
-             * @description Worker's display name
-             */
-            name?: string | null;
-            /**
-             * Ward
-             * @description Ward name string (legacy, for display)
-             */
-            ward?: string | null;
-            /**
-             * Ward Id
-             * @description Structured ward UUID (from /locations)
-             */
-            ward_id?: string | null;
-            /**
-             * Taluka Id
-             * @description Taluka UUID (auto-set for ward_admin)
-             */
-            taluka_id?: string | null;
-            /**
-             * District Id
-             * @description District UUID
-             */
-            district_id?: string | null;
-            /**
-             * Department
-             * @description water | roads | electricity | sanitation | parks | other
-             */
-            department?: string | null;
-        };
         /** CustomIssueTypeResponse */
         CustomIssueTypeResponse: {
             /**
@@ -7280,6 +7469,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DailyResolvedCount */
+        DailyResolvedCount: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Resolved */
+            resolved: number;
         };
         /**
          * DepartmentEnum
@@ -8851,6 +9050,17 @@ export interface components {
             /** Size */
             size: number;
         };
+        /** PageResponse[UserResponse] */
+        PageResponse_UserResponse_: {
+            /** Items */
+            items: components["schemas"]["UserResponse"][];
+            /** Total */
+            total: number;
+            /** Page */
+            page: number;
+            /** Size */
+            size: number;
+        };
         /** PageResponse[WorkerComplaintResponse] */
         PageResponse_WorkerComplaintResponse_: {
             /** Items */
@@ -9783,44 +9993,6 @@ export interface components {
              */
             district_id?: string | null;
         };
-        /**
-         * UpdateWorker
-         * @description Request body for ``PUT /admin/workers/{id}``.
-         *
-         *     All fields are optional — only provided fields are updated.
-         */
-        UpdateWorker: {
-            /**
-             * Name
-             * @description New display name
-             */
-            name?: string | null;
-            /**
-             * Phone
-             * @description New phone number (must be unique if changed)
-             */
-            phone?: string | null;
-            /**
-             * Ward
-             * @description New ward assignment (legacy)
-             */
-            ward?: string | null;
-            /**
-             * Ward Id
-             * @description New ward UUID
-             */
-            ward_id?: string | null;
-            /**
-             * Department
-             * @description water | roads | electricity | sanitation | parks | other
-             */
-            department?: string | null;
-            /**
-             * Is Active
-             * @description true = active, false = deactivated
-             */
-            is_active?: boolean | null;
-        };
         /** UpvoteCountResponse */
         UpvoteCountResponse: {
             /** Issue Id */
@@ -10225,35 +10397,66 @@ export interface components {
             dismissed: number;
         };
         /**
-         * WorkerInvitationResult
-         * @description Response for ``POST /admin/workers`` and the resend endpoint.
-         *
-         *     Carries the worker profile plus the delivery outcome of the invitation.
-         *
-         *     The generated password is the only credential the worker has, and it is not
-         *     recoverable from the database (only its hash is stored). If the email did
-         *     not reach them, the calling admin is the last place it exists — so it is
-         *     returned here, to the authenticated admin who just created the account, over
-         *     the same TLS connection. It was previously written to the application log
-         *     instead, where it outlived the email by 30 days of log retention and was
-         *     shipped to Sentry as a breadcrumb.
+         * WorkerCreateRequest
+         * @description A new worker. They are invited by email with a temporary password and start inactive
+         *     until their first sign-in.
          */
-        WorkerInvitationResult: {
-            user: components["schemas"]["UserResponse"];
+        WorkerCreateRequest: {
             /**
-             * Invitation Email Sent
-             * @description True if the invitation email was accepted by the SMTP server
+             * Phone
+             * @description +91 and ten digits; unique
              */
+            phone: string;
+            /**
+             * Email
+             * @description Unique; the invitation goes here
+             */
+            email: string;
+            /** Name */
+            name?: string | null;
+            /**
+             * Ward
+             * @description Ward name text, kept for display
+             */
+            ward?: string | null;
+            /**
+             * Ward Id
+             * @description Inside your area; sets the worker's taluka and district
+             */
+            ward_id?: string | null;
+            /**
+             * Taluka Id
+             * @description Used only when no ward is given
+             */
+            taluka_id?: string | null;
+            /**
+             * District Id
+             * @description Used only when no ward is given
+             */
+            district_id?: string | null;
+            /**
+             * Department
+             * @description water | roads | electricity | sanitation | parks | other
+             */
+            department?: string | null;
+        };
+        /**
+         * WorkerInvitationResponse
+         * @description The new worker and how the invitation went.
+         *
+         *     Only the password's hash is stored, so when the email did not reach the worker the
+         *     calling admin is the last place the password exists, and it is returned here.
+         */
+        WorkerInvitationResponse: {
+            user: components["schemas"]["UserResponse"];
+            /** Invitation Email Sent */
             invitation_email_sent: boolean;
             /**
              * Temp Password
-             * @description The worker's temporary password. Present only when the email was not delivered (or EMAIL_BACKEND=console), in which case you must relay it to the worker yourself. Null when the email was sent.
+             * @description Only when the email was not delivered; give it to the worker
              */
             temp_password?: string | null;
-            /**
-             * Message
-             * @description Human-readable delivery outcome
-             */
+            /** Message */
             message: string;
         };
         /** WorkerLeaderboardRow */
@@ -10297,6 +10500,111 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** WorkerProfileResponse */
+        WorkerProfileResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role: string;
+            /** Ward */
+            ward?: string | null;
+            /** Ward Id */
+            ward_id?: string | null;
+            /** Taluka Id */
+            taluka_id?: string | null;
+            /** District Id */
+            district_id?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Language */
+            language: string;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Is Online
+             * @default false
+             */
+            is_online: boolean;
+            /**
+             * Is Available
+             * @default true
+             */
+            is_available: boolean;
+            /** Google Id */
+            google_id?: string | null;
+            /**
+             * Aadhar Verified
+             * @default false
+             */
+            aadhar_verified: boolean;
+            /** Profile Photo Url */
+            profile_photo_url?: string | null;
+            /**
+             * Must Change Password
+             * @default false
+             */
+            must_change_password: boolean;
+            /** Latitude */
+            latitude?: number | null;
+            /** Longitude */
+            longitude?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            stats: components["schemas"]["WorkerTaskStats"];
+        };
+        /**
+         * WorkerReportResponse
+         * @description The worker's issues created in the period, counted the way every board counts.
+         */
+        WorkerReportResponse: {
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /** Name */
+            name: string;
+            /** Ward */
+            ward?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Period Days */
+            period_days: number;
+            /** Total Assigned */
+            total_assigned: number;
+            /** Resolved */
+            resolved: number;
+            /** In Progress */
+            in_progress: number;
+            /** Rejected Count */
+            rejected_count: number;
+            /** Resolution Rate */
+            resolution_rate: number;
+            /** Avg Resolution Hours */
+            avg_resolution_hours?: number | null;
+            /** Avg Citizen Rating */
+            avg_citizen_rating?: number | null;
+            /** Five Star Count */
+            five_star_count: number;
+            /** By Issue Type */
+            by_issue_type: {
+                [key: string]: number;
+            };
+            /** Daily Resolved */
+            daily_resolved: components["schemas"]["DailyResolvedCount"][];
         };
         /**
          * WorkerShiftRequest
@@ -10351,6 +10659,64 @@ export interface components {
              */
             is_online: boolean;
         };
+        /** WorkerSuggestion */
+        WorkerSuggestion: {
+            /**
+             * Worker Id
+             * Format: uuid
+             */
+            worker_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Distance Km
+             * @description None when either has no GPS
+             */
+            distance_km?: number | null;
+            /** Open Tasks */
+            open_tasks: number;
+            /** Is Online */
+            is_online: boolean;
+            /** Is Available */
+            is_available: boolean;
+            /** Is On Shift */
+            is_on_shift: boolean;
+            /**
+             * Score
+             * @description Lower is better: distance plus a penalty per task
+             */
+            score: number;
+            /**
+             * Reasons
+             * @description Why this worker ranks here, in plain words
+             */
+            reasons: string[];
+        };
+        /** WorkerSuggestionsResponse */
+        WorkerSuggestionsResponse: {
+            /**
+             * Issue Id
+             * Format: uuid
+             */
+            issue_id: string;
+            /**
+             * Suggestions
+             * @description Best first
+             */
+            suggestions: components["schemas"]["WorkerSuggestion"][];
+        };
+        /** WorkerTaskStats */
+        WorkerTaskStats: {
+            /**
+             * Tasks Resolved
+             * @description Finished (resolved or closed) live tasks
+             */
+            tasks_resolved: number;
+            /** Tasks Pending */
+            tasks_pending: number;
+            /** Avg Rating */
+            avg_rating?: number | null;
+        };
         /**
          * WorkerTaskStatsResponse
          * @description The worker's day, counted from local midnight.
@@ -10367,6 +10733,27 @@ export interface components {
              * @description Average citizen rating (1-5) over every rated task; null if none
              */
             avg_rating?: number | null;
+        };
+        /**
+         * WorkerUpdateRequest
+         * @description Only the fields sent change. ``is_active`` false deactivates, as the deactivate route does.
+         */
+        WorkerUpdateRequest: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Ward */
+            ward?: string | null;
+            /**
+             * Ward Id
+             * @description Inside your area
+             */
+            ward_id?: string | null;
+            /** Department */
+            department?: string | null;
+            /** Is Active */
+            is_active?: boolean | null;
         };
     };
     responses: never;
@@ -13606,7 +13993,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateWorker"];
+                "application/json": components["schemas"]["WorkerCreateRequest"];
             };
         };
         responses: {
@@ -13616,7 +14003,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkerInvitationResult"];
+                    "application/json": components["schemas"]["WorkerInvitationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13647,7 +14034,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkerInvitationResult"];
+                    "application/json": components["schemas"]["WorkerInvitationResponse"];
                 };
             };
             /** @description Validation Error */
@@ -13705,7 +14092,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["UpdateWorker"];
+                "application/json": components["schemas"]["WorkerUpdateRequest"];
             };
         };
         responses: {
@@ -21430,6 +21817,65 @@ export interface operations {
             };
         };
     };
+    suggest_workers_api_v1_admin_issues__issue_id__worker_suggestions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerSuggestionsResponse_"];
+                };
+            };
+            /** @description The issue is resolved or closed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     escalate_issue_api_v1_admin_issues__issue_id__escalate_post: {
         parameters: {
             query?: never;
@@ -22232,6 +22678,549 @@ export interface operations {
             };
             /** @description Not an admin */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description days outside 1-365 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_workers_api_v1_admin_workers_get: {
+        parameters: {
+            query?: {
+                is_online?: boolean | null;
+                /** @description Omit for active workers only */
+                is_active?: boolean | null;
+                /** @description Invited, never signed in */
+                pending_invite?: boolean | null;
+                ward?: string | null;
+                department?: string | null;
+                /** @description Name or phone */
+                search?: string | null;
+                /** @description 1-based page number */
+                page?: number;
+                /** @description Items per page */
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PageResponse_UserResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_worker_api_v1_admin_workers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerInvitationResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the ward is outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such ward */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone or email is already registered */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone is not +91 and ten digits */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_locations_api_v1_admin_workers_locations_get: {
+        parameters: {
+            query?: {
+                online_only?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_AdminWorkerLocationResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_worker_api_v1_admin_workers__worker_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerProfileResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_worker_api_v1_admin_workers__worker_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin, or the new ward is outside your area */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The phone is already in use */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    deactivate_worker_api_v1_admin_workers__worker_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reactivate_worker_api_v1_admin_workers__worker_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_invitation_api_v1_admin_workers__worker_id__invitation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerInvitationResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Already signed in, or no email on file */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_location_api_v1_admin_workers__worker_id__location_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminWorkerLocationResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_report_api_v1_admin_workers__worker_id__report_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path: {
+                worker_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorkerReportResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such worker in your area */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
