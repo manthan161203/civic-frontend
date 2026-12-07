@@ -8710,7 +8710,9 @@ export interface components {
          *     The backend verifies the token with Google and returns JWT tokens.
          *
          *     Attributes:
-         *         id_token: Google ID token from the Google Sign-In SDK.
+         *         id_token:       Google ID token from the Google Sign-In SDK.
+         *         create_account: False for the admin console: an unknown Google account is refused
+         *                         instead of becoming a new citizen.
          */
         GoogleLoginRequest: {
             /**
@@ -8718,6 +8720,12 @@ export interface components {
              * @description Google ID token from client-side Google Sign-In SDK
              */
             id_token: string;
+            /**
+             * Create Account
+             * @description Create a citizen account when no account matches; false for the admin console
+             * @default true
+             */
+            create_account: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -18116,7 +18124,7 @@ export interface operations {
                     "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
                 };
             };
-            /** @description Google rejected the token */
+            /** @description Google rejected the token, or create_account is false and no account uses it */
             401: {
                 headers: {
                     [name: string]: unknown;
@@ -18125,6 +18133,13 @@ export interface operations {
             };
             /** @description The account is deactivated */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An account has this email, but the address is unconfirmed or tied to another Google account */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

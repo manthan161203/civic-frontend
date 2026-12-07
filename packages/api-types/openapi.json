@@ -8295,8 +8295,14 @@
         "type": "object"
       },
       "GoogleLoginRequest": {
-        "description": "Request body for ``POST /auth/google``.\n\nThe client obtains an ``id_token`` from the Google Sign-In SDK and sends it here.\nThe backend verifies the token with Google and returns JWT tokens.\n\nAttributes:\n    id_token: Google ID token from the Google Sign-In SDK.",
+        "description": "Request body for ``POST /auth/google``.\n\nThe client obtains an ``id_token`` from the Google Sign-In SDK and sends it here.\nThe backend verifies the token with Google and returns JWT tokens.\n\nAttributes:\n    id_token:       Google ID token from the Google Sign-In SDK.\n    create_account: False for the admin console: an unknown Google account is refused\n                    instead of becoming a new citizen.",
         "properties": {
+          "create_account": {
+            "default": true,
+            "description": "Create a citizen account when no account matches; false for the admin console",
+            "title": "Create Account",
+            "type": "boolean"
+          },
           "id_token": {
             "description": "Google ID token from client-side Google Sign-In SDK",
             "title": "Id Token",
@@ -24539,10 +24545,13 @@
             "description": "Successful Response"
           },
           "401": {
-            "description": "Google rejected the token"
+            "description": "Google rejected the token, or create_account is false and no account uses it"
           },
           "403": {
             "description": "The account is deactivated"
+          },
+          "409": {
+            "description": "An account has this email, but the address is unconfirmed or tied to another Google account"
           },
           "422": {
             "content": {
