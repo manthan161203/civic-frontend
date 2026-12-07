@@ -76,5 +76,8 @@ export default withSentryConfig(nextConfig, {
   authToken: process.env.SENTRY_AUTH_TOKEN,
   silent: !process.env.CI,
   telemetry: false,
+  // Reports go to this console's own /monitoring route, which forwards them to Sentry: content
+  // blockers drop direct requests to sentry.io (seen in Chrome here, ERR_BLOCKED_BY_CLIENT).
+  tunnelRoute: '/monitoring',
   sourcemaps: { disable: hasSentryUpload ? false : 'disable-upload' },
 });
