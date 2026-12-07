@@ -4,7 +4,9 @@
  * Civic handles phone numbers, one-time codes, Aadhaar numbers and tokens, and the console shows
  * citizens' details, so Sentry is told where an error happened and nothing more (the user's
  * decision, 2026-12-07): no request bodies, cookies, query strings or user, only plain headers,
- * no console output as breadcrumbs, and URL queries cut from every breadcrumb. No session replay.
+ * no console output as breadcrumbs, and URL queries cut from every breadcrumb and span. No session
+ * replay. Reports go through the console's own /monitoring route (next.config.mjs), because
+ * content blockers drop requests to sentry.io.
  *
  * Off without NEXT_PUBLIC_SENTRY_DSN. Errors reach Sentry through the logger (src/lib/logger.js),
  * so every `logger.error` call site reports without changing.
@@ -20,6 +22,8 @@ const KEPT_REQUEST_HEADERS = new Set(['user-agent', 'content-type', 'x-request-i
 const URL_KEYS = ['url', 'from', 'to'] as const;
 
 type LooseRecord = Record<string, unknown>;
+type SentryOptions = NonNullable<Parameters<typeof Sentry.init>[0]>;
+type StreamedSpan = Parameters<NonNullable<SentryOptions['beforeSendSpan']>>[0];
 
 function withoutQuery(url: string): string {
   return url.replace(/[?#].*$/, '');
@@ -41,6 +45,29 @@ export function scrubBreadcrumb(crumb: Sentry.Breadcrumb): Sentry.Breadcrumb | n
   return crumb;
 }
 
+function withoutQueryValue(value: unknown): unknown {
+  if (typeof value === 'string') return withoutQuery(value);
+  const wrapped = value as { value?: unknown } | null;
+  if (wrapped && typeof wrapped === 'object' && typeof wrapped.value === 'string') {
+    return { ...wrapped, value: withoutQuery(wrapped.value) };
+  }
+  return value;
+}
+
+/**
+ * Sentry 11 streams spans and skips `beforeSendTransaction` for them, so a span is cleaned here:
+ * its name and any URL attribute lose the query string, and query attributes are dropped.
+ */
+export function scrubSpan(span: StreamedSpan): StreamedSpan {
+  span.name = withoutQuery(span.name);
+  const attributes = (span.attributes ?? {}) as LooseRecord;
+  for (const key of Object.keys(attributes)) {
+    if (/(^|\.)(query|fragment)$/.test(key)) delete attributes[key];
+    else if (/url|target/i.test(key)) attributes[key] = withoutQueryValue(attributes[key]);
+  }
+  return span;
+}
+
 export function scrubEvent<T extends Sentry.Event>(event: T): T {
   const request = event.request;
   if (request) {
@@ -53,6 +80,8 @@ export function scrubEvent<T extends Sentry.Event>(event: T): T {
     );
   }
   delete event.user;
+  // Without this, Sentry works out the sender's city from their IP address before discarding it.
+  if (event.sdk) event.sdk.settings = { ...event.sdk.settings, infer_ip: 'never' };
   for (const crumb of event.breadcrumbs ?? []) stripUrls(crumb.data as LooseRecord | undefined);
   for (const span of event.spans ?? []) stripUrls(span.data as LooseRecord | undefined);
   return event;
@@ -78,6 +107,7 @@ export function initSentry(): void {
     beforeBreadcrumb: scrubBreadcrumb,
     beforeSend: scrubEvent,
     beforeSendTransaction: scrubEvent,
+    beforeSendSpan: scrubSpan,
   });
 }
 

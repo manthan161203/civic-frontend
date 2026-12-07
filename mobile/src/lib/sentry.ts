@@ -58,6 +58,8 @@ export function scrubEvent<T extends Sentry.Event>(event: T): T {
     if (request.url) request.url = withoutQuery(request.url);
   }
   delete event.user;
+  // Without this, Sentry works out the sender's city from their IP address before discarding it.
+  if (event.sdk) event.sdk.settings = { ...event.sdk.settings, infer_ip: 'never' };
   for (const crumb of event.breadcrumbs ?? []) stripUrls(crumb.data as LooseRecord | undefined);
   for (const span of event.spans ?? []) stripUrls(span.data as LooseRecord | undefined);
   return event;
