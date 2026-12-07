@@ -2058,6 +2058,138 @@
         "title": "ApiResponse[FlagResponse]",
         "type": "object"
       },
+      "ApiResponse_GeofenceAlertResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeofenceAlertResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[GeofenceAlertResponse]",
+        "type": "object"
+      },
+      "ApiResponse_GeofenceResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeofenceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[GeofenceResponse]",
+        "type": "object"
+      },
+      "ApiResponse_GeofenceWorkersResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeofenceWorkersResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[GeofenceWorkersResponse]",
+        "type": "object"
+      },
       "ApiResponse_IssueAdminResponse_": {
         "properties": {
           "data": {
@@ -2710,6 +2842,94 @@
           }
         },
         "title": "ApiResponse[PageResponse[DisputeResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_GeofenceAlertResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_GeofenceAlertResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[GeofenceAlertResponse]]",
+        "type": "object"
+      },
+      "ApiResponse_PageResponse_GeofenceResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageResponse_GeofenceResponse_"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[PageResponse[GeofenceResponse]]",
         "type": "object"
       },
       "ApiResponse_PageResponse_IssueAdminResponse__": {
@@ -6163,86 +6383,6 @@
         "title": "CountByKey",
         "type": "object"
       },
-      "CreateGeofenceRequest": {
-        "description": "Request body for ``POST /admin/geofences``.\n\nFIX HIGH PRIORITY BUG #12 & MEDIUM PRIORITY BUG #4: Comprehensive geofence validation\n- Validates coordinate ranges\n- Enforces radius limits (0.1 km to 100 km)\n- Prevents invalid/unsafe geofences",
-        "properties": {
-          "district_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Owning district (super-admin only)",
-            "title": "District Id"
-          },
-          "latitude": {
-            "description": "Latitude (-90 to 90)",
-            "maximum": 90,
-            "minimum": -90,
-            "title": "Latitude",
-            "type": "number"
-          },
-          "longitude": {
-            "description": "Longitude (-180 to 180)",
-            "maximum": 180,
-            "minimum": -180,
-            "title": "Longitude",
-            "type": "number"
-          },
-          "name": {
-            "description": "Zone name",
-            "maxLength": 255,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "radius_km": {
-            "description": "Radius in km (0.1 to 50)",
-            "exclusiveMinimum": 0,
-            "maximum": 50,
-            "title": "Radius Km",
-            "type": "number"
-          },
-          "taluka_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Owning taluka (super-admin only)",
-            "title": "Taluka Id"
-          },
-          "ward_id": {
-            "anyOf": [
-              {
-                "format": "uuid",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Owning ward (super-admin only)",
-            "title": "Ward Id"
-          }
-        },
-        "required": [
-          "name",
-          "latitude",
-          "longitude",
-          "radius_km"
-        ],
-        "title": "CreateGeofenceRequest",
-        "type": "object"
-      },
       "CustomIssueTypeResponse": {
         "properties": {
           "created_at": {
@@ -7416,48 +7556,170 @@
         "title": "GeocodedPlace",
         "type": "object"
       },
-      "GeofenceListResponse": {
-        "description": "Paginated list of geofences.\n\nAttributes:\n    items: List of geofences for the current page.\n    total: Total number of geofences.\n    page:  Current page number (1-indexed).\n    size:  Number of items per page.",
+      "GeofenceAlertCreateRequest": {
+        "description": "A broadcast to a saved zone (``geofence_id``) or to an ad-hoc circle, not both.",
         "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/GeofenceResponse"
-            },
-            "title": "Items",
-            "type": "array"
+          "body": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
           },
-          "page": {
-            "title": "Page",
-            "type": "integer"
+          "geofence_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geofence Id"
           },
-          "size": {
-            "title": "Size",
-            "type": "integer"
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
           },
-          "total": {
-            "title": "Total",
-            "type": "integer"
+          "location_lat": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Map pin in the notification; the centre if unset",
+            "title": "Location Lat"
+          },
+          "location_lng": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Lng"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0,
+                "maximum": 50,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Km"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
           }
         },
         "required": [
-          "items",
-          "total",
-          "page",
-          "size"
+          "title",
+          "body"
         ],
-        "title": "GeofenceListResponse",
+        "title": "GeofenceAlertCreateRequest",
         "type": "object"
       },
-      "GeofenceResponse": {
-        "description": "Response model for geofence endpoints.",
+      "GeofenceAlertResponse": {
+        "description": "One broadcast. The push is queued in the same transaction and sent by the jobs process.",
         "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
           "created_at": {
-            "description": "Creation timestamp",
             "format": "date-time",
             "title": "Created At",
             "type": "string"
           },
-          "created_by_name": {
+          "geofence_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Geofence Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "radius_km": {
+            "title": "Radius Km",
+            "type": "number"
+          },
+          "recipients_failed": {
+            "title": "Recipients Failed",
+            "type": "integer"
+          },
+          "recipients_notified": {
+            "description": "People a notification was queued for",
+            "title": "Recipients Notified",
+            "type": "integer"
+          },
+          "sent_by_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sent By Id"
+          },
+          "sent_by_name": {
             "anyOf": [
               {
                 "type": "string"
@@ -7466,9 +7728,30 @@
                 "type": "null"
               }
             ],
-            "description": "Name of admin who created this geofence",
-            "title": "Created By Name"
+            "title": "Sent By Name"
           },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "body",
+          "latitude",
+          "longitude",
+          "radius_km",
+          "recipients_notified",
+          "recipients_failed",
+          "created_at"
+        ],
+        "title": "GeofenceAlertResponse",
+        "type": "object"
+      },
+      "GeofenceCreateRequest": {
+        "description": "A new zone. Only the super admin chooses its place; anyone else gets their own area.",
+        "properties": {
           "district_id": {
             "anyOf": [
               {
@@ -7479,32 +7762,30 @@
                 "type": "null"
               }
             ],
-            "description": "Owning district, if any",
+            "description": "Super admin only",
             "title": "District Id"
           },
-          "id": {
-            "description": "Geofence UUID",
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
           "latitude": {
-            "description": "Latitude",
+            "maximum": 90,
+            "minimum": -90,
             "title": "Latitude",
             "type": "number"
           },
           "longitude": {
-            "description": "Longitude",
+            "maximum": 180,
+            "minimum": -180,
             "title": "Longitude",
             "type": "number"
           },
           "name": {
-            "description": "Zone name",
+            "maxLength": 255,
+            "minLength": 1,
             "title": "Name",
             "type": "string"
           },
           "radius_km": {
-            "description": "Radius in kilometers",
+            "maximum": 50,
+            "minimum": 0.1,
             "title": "Radius Km",
             "type": "number"
           },
@@ -7518,7 +7799,7 @@
                 "type": "null"
               }
             ],
-            "description": "Owning taluka, if any",
+            "description": "Super admin only",
             "title": "Taluka Id"
           },
           "ward_id": {
@@ -7531,7 +7812,93 @@
                 "type": "null"
               }
             ],
-            "description": "Owning ward, if any",
+            "description": "Super admin only",
+            "title": "Ward Id"
+          }
+        },
+        "required": [
+          "name",
+          "latitude",
+          "longitude",
+          "radius_km"
+        ],
+        "title": "GeofenceCreateRequest",
+        "type": "object"
+      },
+      "GeofenceResponse": {
+        "description": "A zone. Ward, taluka and district all null means a state-level zone.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created By Name"
+          },
+          "district_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "radius_km": {
+            "title": "Radius Km",
+            "type": "number"
+          },
+          "taluka_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Taluka Id"
+          },
+          "ward_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Ward Id"
           }
         },
@@ -7544,6 +7911,209 @@
           "created_at"
         ],
         "title": "GeofenceResponse",
+        "type": "object"
+      },
+      "GeofenceSummary": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "radius_km": {
+            "title": "Radius Km",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "latitude",
+          "longitude",
+          "radius_km"
+        ],
+        "title": "GeofenceSummary",
+        "type": "object"
+      },
+      "GeofenceUpdateRequest": {
+        "description": "Name, centre or radius; the place a zone belongs to is not editable.",
+        "properties": {
+          "latitude": {
+            "anyOf": [
+              {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "radius_km": {
+            "anyOf": [
+              {
+                "maximum": 50,
+                "minimum": 0.1,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Radius Km"
+          }
+        },
+        "title": "GeofenceUpdateRequest",
+        "type": "object"
+      },
+      "GeofenceWorkerResponse": {
+        "description": "A worker whose last reported location is inside the zone.",
+        "properties": {
+          "distance_km": {
+            "title": "Distance Km",
+            "type": "number"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "is_online": {
+            "title": "Is Online",
+            "type": "boolean"
+          },
+          "is_stale": {
+            "description": "No location fix, or one older than stale_after_minutes",
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "latitude": {
+            "title": "Latitude",
+            "type": "number"
+          },
+          "location_age_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Age Minutes"
+          },
+          "location_updated_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Updated At"
+          },
+          "longitude": {
+            "title": "Longitude",
+            "type": "number"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "id",
+          "is_online",
+          "latitude",
+          "longitude",
+          "distance_km",
+          "is_stale"
+        ],
+        "title": "GeofenceWorkerResponse",
+        "type": "object"
+      },
+      "GeofenceWorkersResponse": {
+        "properties": {
+          "fresh": {
+            "title": "Fresh",
+            "type": "integer"
+          },
+          "geofence": {
+            "$ref": "#/components/schemas/GeofenceSummary"
+          },
+          "stale_after_minutes": {
+            "title": "Stale After Minutes",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "workers": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceWorkerResponse"
+            },
+            "title": "Workers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "geofence",
+          "total",
+          "fresh",
+          "stale_after_minutes",
+          "workers"
+        ],
+        "title": "GeofenceWorkersResponse",
         "type": "object"
       },
       "GoogleLoginRequest": {
@@ -10017,6 +10587,68 @@
         "title": "PageResponse[DisputeResponse]",
         "type": "object"
       },
+      "PageResponse_GeofenceAlertResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceAlertResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[GeofenceAlertResponse]",
+        "type": "object"
+      },
+      "PageResponse_GeofenceResponse_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GeofenceResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "size"
+        ],
+        "title": "PageResponse[GeofenceResponse]",
+        "type": "object"
+      },
       "PageResponse_IssueAdminResponse_": {
         "properties": {
           "items": {
@@ -11833,69 +12465,6 @@
           "unread_count"
         ],
         "title": "UnreadCountResponse",
-        "type": "object"
-      },
-      "UpdateGeofenceRequest": {
-        "description": "Request body for ``PATCH /admin/geofences/{id}`` (all fields optional).\n\nFIX HIGH PRIORITY BUG #12: Geofence validation with radius limits",
-        "properties": {
-          "latitude": {
-            "anyOf": [
-              {
-                "maximum": 90,
-                "minimum": -90,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Latitude (-90 to 90)",
-            "title": "Latitude"
-          },
-          "longitude": {
-            "anyOf": [
-              {
-                "maximum": 180,
-                "minimum": -180,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Longitude (-180 to 180)",
-            "title": "Longitude"
-          },
-          "name": {
-            "anyOf": [
-              {
-                "maxLength": 255,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Zone name",
-            "title": "Name"
-          },
-          "radius_km": {
-            "anyOf": [
-              {
-                "exclusiveMinimum": 0,
-                "maximum": 50,
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Radius in km (0.1 to 50)",
-            "title": "Radius Km"
-          }
-        },
-        "title": "UpdateGeofenceRequest",
         "type": "object"
       },
       "UpdateProfileRequest": {
@@ -15328,7 +15897,6 @@
     },
     "/admin/geofences": {
       "get": {
-        "description": "List geofences in the admin's jurisdiction, paginated.\n\n- super-admin:    every zone, including state-level ones\n- district_admin: zones in their district\n- taluka_admin:   zones in their taluka\n- ward_admin:     zones in their ward\n\nZones with no jurisdiction (all three ids NULL) are state-level and appear\nonly for a super-admin. Every geofence created before ``a9b0c1d2e3`` is in\nthat category — there was no boundary geometry to derive a jurisdiction\nfrom, so they were left for a super-admin to assign rather than guessed at.\n\n**Roles**: any admin.\n\nArgs:\n    page: Page number (1-indexed), default 1\n    size: Items per page (1-200), default 20\n\nReturns:\n    GeofenceListResponse with items, total, page, size",
         "operationId": "list_geofences_admin_geofences_get",
         "parameters": [
           {
@@ -15360,7 +15928,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GeofenceListResponse"
+                  "$ref": "#/components/schemas/PageResponse_GeofenceResponse_"
                 }
               }
             },
@@ -15382,19 +15950,18 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "List Geofences",
+        "summary": "Legacy: use GET /api/v1/admin/geofences",
         "tags": [
           "Admin"
         ]
       },
       "post": {
-        "description": "Create a new geofence zone.\n\nThe zone is stamped with the caller's own jurisdiction. A scoped admin\ncannot choose one — supplying ``ward_id``/``taluka_id``/``district_id`` is\nhonoured only for a super-admin, because an admin able to nominate a scope\ncould create, and thereafter manage, a zone anywhere in the state.\n\n**Roles**: any admin.\n\nArgs:\n    body: CreateGeofenceRequest with name, latitude, longitude, radius_km,\n          and optionally a jurisdiction (super-admin only).\n\nReturns:\n    Created GeofenceResponse",
         "operationId": "create_geofence_admin_geofences_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreateGeofenceRequest"
+                "$ref": "#/components/schemas/GeofenceCreateRequest"
               }
             }
           },
@@ -15427,7 +15994,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Create Geofence",
+        "summary": "Legacy: use POST /api/v1/admin/geofences",
         "tags": [
           "Admin"
         ]
@@ -15435,7 +16002,6 @@
     },
     "/admin/geofences/{geofence_id}": {
       "delete": {
-        "description": "Delete a geofence zone.\n\nRestricted to zones inside the caller's jurisdiction. This is the endpoint\nthe missing check mattered most on: a single-ward admin could delete any\nzone in the state, and the deletion is not recoverable.\n\n**Roles**: any admin, within their own jurisdiction.\n\nArgs:\n    geofence_id: UUID of the geofence to delete",
         "operationId": "delete_geofence_admin_geofences__geofence_id__delete",
         "parameters": [
           {
@@ -15469,13 +16035,12 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Delete Geofence",
+        "summary": "Legacy: use DELETE /api/v1/admin/geofences/{geofence_id}",
         "tags": [
           "Admin"
         ]
       },
       "patch": {
-        "description": "Update a geofence zone (all fields optional).\n\nRestricted to zones inside the caller's jurisdiction. Until this check\nexisted, any admin tier could edit any zone in the state.\n\nA zone's jurisdiction is not editable here — moving a zone between wards is\na transfer of ownership, not a field update, and re-scoping it out from\nunder its current admin should be a deliberate super-admin act rather than a\nside effect of nudging a radius.\n\n**Roles**: any admin, within their own jurisdiction.\n\nArgs:\n    geofence_id: UUID of the geofence to update\n    body: UpdateGeofenceRequest with optional fields\n\nReturns:\n    Updated GeofenceResponse",
         "operationId": "update_geofence_admin_geofences__geofence_id__patch",
         "parameters": [
           {
@@ -15493,7 +16058,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdateGeofenceRequest"
+                "$ref": "#/components/schemas/GeofenceUpdateRequest"
               }
             }
           },
@@ -15526,7 +16091,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Update Geofence",
+        "summary": "Legacy: use PATCH /api/v1/admin/geofences/{geofence_id}",
         "tags": [
           "Admin"
         ]
@@ -15534,7 +16099,6 @@
     },
     "/admin/geofences/{geofence_id}/alerts": {
       "get": {
-        "description": "Broadcast history for a zone, newest first.\n\nHistory starts at migration ``b0c1d2e3f4``. Before it, ``POST\n/admin/notifications/geofence`` persisted nothing at all, so there is no\nearlier data and none was invented — an empty list on an old zone means \"not\nrecorded\", not \"never alerted\".\n\n**Roles**: any admin, for zones within their own jurisdiction.",
         "operationId": "geofence_alerts_admin_geofences__geofence_id__alerts_get",
         "parameters": [
           {
@@ -15600,7 +16164,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Geofence Alerts",
+        "summary": "Legacy: use GET /api/v1/admin/geofences/{geofence_id}/alerts",
         "tags": [
           "Admin"
         ]
@@ -15608,7 +16172,7 @@
     },
     "/admin/geofences/{geofence_id}/workers": {
       "get": {
-        "description": "Which workers are currently inside this zone.\n\n``User.latitude``/``longitude`` is a **single mutable point**, not a track —\nit is overwritten on each location update and there is no history table. So\nthis answers \"where was each worker when they last reported\", which is not\nthe same as \"where are they now\".\n\nThat distinction matters enough to be in the payload rather than only in\nthis docstring: ``location_updated_at`` and ``location_age_minutes`` are\nreturned per worker, and ``stale`` marks anyone whose fix predates the\nthreshold below. Without it, a worker whose phone died three hours ago in\nthe zone reads as present.\n\nWorkers are restricted to the caller's jurisdiction by the same\n``user_scope_filter`` used elsewhere, so this cannot be used to locate\nanother district's staff.\n\n**Roles**: any admin, for zones within their own jurisdiction.",
+        "description": "The old shape: each worker's flag is ``stale``.",
         "operationId": "geofence_workers_admin_geofences__geofence_id__workers_get",
         "parameters": [
           {
@@ -15651,7 +16215,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Geofence Workers",
+        "summary": "Legacy: use GET /api/v1/admin/geofences/{geofence_id}/workers",
         "tags": [
           "Admin"
         ]
@@ -16954,33 +17518,32 @@
     },
     "/admin/notifications/geofence": {
       "post": {
-        "description": "Send bulk push notification to all citizens and workers within a geofence.\n\nNotifies users who have:\n1. Location data (latitude/longitude from app)\n2. FCM token registered\n3. Active account\n\n**Two ways to aim it:**\n\n- ``geofence_id`` — broadcast to a saved zone. The centre and radius come\n  from the zone, and the resulting record is **linked** to it, which is what\n  makes ``GET /admin/geofences/{id}/alerts`` show a history. The zone must\n  be within your jurisdiction.\n- ``latitude`` + ``longitude`` + ``radius_km`` — an ad-hoc circle, for a\n  one-off that does not correspond to a saved zone. Recorded with the circle\n  but no zone link, because attributing it to one would be a guess.\n\nEither way the dispatch is written to ``geofence_alerts``. It previously\nexisted only as this response and a log line, so a broadcast that reached\nnobody looked exactly like one that reached everybody.\n\n**Returns**: Count of users notified, plus the id of the recorded alert.",
+        "description": "The old shape, from query parameters; supplying both or neither aim is a 400.",
         "operationId": "send_geofence_notification_admin_notifications_geofence_post",
         "parameters": [
           {
-            "description": "Notification title",
             "in": "query",
             "name": "title",
             "required": true,
             "schema": {
-              "description": "Notification title",
+              "maxLength": 200,
+              "minLength": 1,
               "title": "Title",
               "type": "string"
             }
           },
           {
-            "description": "Notification body",
             "in": "query",
             "name": "body",
             "required": true,
             "schema": {
-              "description": "Notification body",
+              "maxLength": 1000,
+              "minLength": 1,
               "title": "Body",
               "type": "string"
             }
           },
           {
-            "description": "Broadcast to a saved zone. Supply this OR latitude/longitude/radius_km.",
             "in": "query",
             "name": "geofence_id",
             "required": false,
@@ -16994,48 +17557,46 @@
                   "type": "null"
                 }
               ],
-              "description": "Broadcast to a saved zone. Supply this OR latitude/longitude/radius_km.",
               "title": "Geofence Id"
             }
           },
           {
-            "description": "Center latitude (ad-hoc circle)",
             "in": "query",
             "name": "latitude",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 90,
+                  "minimum": -90,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Center latitude (ad-hoc circle)",
               "title": "Latitude"
             }
           },
           {
-            "description": "Center longitude (ad-hoc circle)",
             "in": "query",
             "name": "longitude",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 180,
+                  "minimum": -180,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Center longitude (ad-hoc circle)",
               "title": "Longitude"
             }
           },
           {
-            "description": "Radius in km (max 50)",
             "in": "query",
             "name": "radius_km",
             "required": false,
@@ -17050,43 +17611,42 @@
                   "type": "null"
                 }
               ],
-              "description": "Radius in km (max 50)",
               "title": "Radius Km"
             }
           },
           {
-            "description": "Clickable map location latitude (defaults to center)",
             "in": "query",
             "name": "location_lat",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 90,
+                  "minimum": -90,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Clickable map location latitude (defaults to center)",
               "title": "Location Lat"
             }
           },
           {
-            "description": "Clickable map location longitude (defaults to center)",
             "in": "query",
             "name": "location_lng",
             "required": false,
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 180,
+                  "minimum": -180,
                   "type": "number"
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Clickable map location longitude (defaults to center)",
               "title": "Location Lng"
             }
           }
@@ -17120,7 +17680,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Send Geofence Notification",
+        "summary": "Legacy: use POST /api/v1/admin/geofence-alerts",
         "tags": [
           "Admin"
         ]
@@ -19676,6 +20236,446 @@
         "summary": "Start reviewing a dispute, or accept or reject it",
         "tags": [
           "Admin: disputes"
+        ]
+      }
+    },
+    "/api/v1/admin/geofence-alerts": {
+      "post": {
+        "operationId": "send_geofence_alert_api_v1_admin_geofence_alerts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeofenceAlertCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_GeofenceAlertResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "The zone is larger than the broadcast limit"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such zone in your area"
+          },
+          "422": {
+            "description": "Neither a zone nor a full circle, or both"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Notify citizens and workers inside a zone or a circle, within your area",
+        "tags": [
+          "Admin: geofences"
+        ]
+      }
+    },
+    "/api/v1/admin/geofences": {
+      "get": {
+        "operationId": "list_geofences_api_v1_admin_geofences_get",
+        "parameters": [
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_GeofenceResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Zones in your area, newest first; state-level zones only for the super admin",
+        "tags": [
+          "Admin: geofences"
+        ]
+      },
+      "post": {
+        "operationId": "create_geofence_api_v1_admin_geofences_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeofenceCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_GeofenceResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such ward, taluka or district"
+          },
+          "409": {
+            "description": "Overlaps a zone in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draw a zone in your area (the super admin may choose its place)",
+        "tags": [
+          "Admin: geofences"
+        ]
+      }
+    },
+    "/api/v1/admin/geofences/{geofence_id}": {
+      "delete": {
+        "operationId": "delete_geofence_api_v1_admin_geofences__geofence_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "geofence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Geofence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such zone in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a zone in your area; its broadcast history is kept",
+        "tags": [
+          "Admin: geofences"
+        ]
+      },
+      "patch": {
+        "operationId": "update_geofence_api_v1_admin_geofences__geofence_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "geofence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Geofence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeofenceUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_GeofenceResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "No fields to change"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such zone in your area"
+          },
+          "409": {
+            "description": "The moved or resized zone overlaps another in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rename, move or resize a zone in your area",
+        "tags": [
+          "Admin: geofences"
+        ]
+      }
+    },
+    "/api/v1/admin/geofences/{geofence_id}/alerts": {
+      "get": {
+        "operationId": "list_geofence_alerts_api_v1_admin_geofences__geofence_id__alerts_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "geofence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Geofence Id",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1-based page number",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "description": "1-based page number",
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Items per page",
+            "in": "query",
+            "name": "size",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "description": "Items per page",
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_PageResponse_GeofenceAlertResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such zone in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Broadcasts sent to a zone, newest first",
+        "tags": [
+          "Admin: geofences"
+        ]
+      }
+    },
+    "/api/v1/admin/geofences/{geofence_id}/workers": {
+      "get": {
+        "operationId": "list_workers_in_geofence_api_v1_admin_geofences__geofence_id__workers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "geofence_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Geofence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_GeofenceWorkersResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin, or an admin with no area assigned"
+          },
+          "404": {
+            "description": "No such zone in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Workers in your area last seen inside the zone, nearest first, with fix age",
+        "tags": [
+          "Admin: geofences"
         ]
       }
     },
