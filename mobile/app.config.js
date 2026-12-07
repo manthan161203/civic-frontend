@@ -73,6 +73,14 @@ const GOOGLE_SERVICES_JSON =
 const GOOGLE_SERVICE_INFO_PLIST =
   process.env.GOOGLE_SERVICE_INFO_PLIST || `../credentials/GoogleService-Info.${APP_ENV}.plist`;
 
+// Google sends the user back to the app at the reversed iOS client ID:
+// "123-abc.apps.googleusercontent.com" becomes "com.googleusercontent.apps.123-abc". The scheme
+// used to be written by hand from the whole ID, which iOS never matched.
+const GOOGLE_IOS_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_iOS_CLIENT_ID || '';
+const GOOGLE_IOS_URL_SCHEME = GOOGLE_IOS_CLIENT_ID
+  ? `com.googleusercontent.apps.${GOOGLE_IOS_CLIENT_ID.replace(/\.apps\.googleusercontent\.com$/, '')}`
+  : null;
+
 if (!env) {
   throw new Error(
     `Unknown APP_ENV "${APP_ENV}". Expected one of: ${Object.keys(ENVIRONMENTS).join(', ')}`,
@@ -131,13 +139,6 @@ module.exports = () => ({
         NSCameraUsageDescription: 'Civic needs camera access to photograph issues.',
         NSPhotoLibraryUsageDescription: 'Civic needs photo library access to attach photos.',
         NSMicrophoneUsageDescription: 'Civic needs microphone access to record voice reports.',
-        CFBundleURLTypes: [
-          {
-            CFBundleURLSchemes: [
-              `com.googleusercontent.apps.${process.env.EXPO_PUBLIC_GOOGLE_iOS_CLIENT_ID || ''}`,
-            ],
-          },
-        ],
         ITSAppUsesNonExemptEncryption: false,
         // Lets iOS wake the app for a push that arrives in the background.
         UIBackgroundModes: ['remote-notification'],
@@ -185,6 +186,11 @@ module.exports = () => ({
       '@react-native-firebase/messaging',
       // React Native Firebase 27 on iOS needs dynamic frameworks; "static" breaks pod install.
       ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+      // Google Sign-In (src/features/auth/GoogleSignInButton.native.tsx). iOS returns to the app
+      // through a URL scheme made from the iOS client ID, so the plugin is added only with one.
+      ...(GOOGLE_IOS_URL_SCHEME
+        ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }]]
+        : []),
     ],
     extra: {
       // Read by src/config/env.js. Baked in at build time, so a released

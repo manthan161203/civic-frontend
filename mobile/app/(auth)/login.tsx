@@ -1,6 +1,6 @@
 /**
- * Sign in: a one-time code to a mobile number (new or returning citizens), a password, or
- * Aadhaar. Mistakes are shown under the field they belong to, not in a toast that disappears.
+ * Sign in: a one-time code to a mobile number (new or returning citizens), a password, Aadhaar,
+ * or Google. Mistakes are shown under the field they belong to, not in a toast that disappears.
  */
 
 import { useState } from 'react';
@@ -15,6 +15,7 @@ import CivicLogo from '../../src/components/CivicLogo';
 import LoadingButton from '../../src/components/LoadingButton';
 import TextField from '../../src/components/ui/TextField';
 import { authApi } from '../../src/features/auth/auth.api';
+import GoogleSignInButton from '../../src/features/auth/GoogleSignInButton';
 import { enterFadeUp } from '../../src/lib/motion';
 import { notify } from '../../src/lib/notify';
 import { useAuthStore } from '../../src/store/authStore';
@@ -49,6 +50,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ phone?: string; identifier?: string; password?: string }>({});
   const [isSending, setIsSending] = useState(false);
+  const [googleError, setGoogleError] = useState<string | null>(null);
 
   const sendCode = async () => {
     const e164Phone = toE164IndianPhone(phone);
@@ -87,6 +89,20 @@ export default function LoginScreen() {
       // The root layout routes on from here (password change, profile completion, role).
     } catch (error) {
       setErrors({ password: getErrorMessage(error, 'That email or number and password do not match.') });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const signInWithGoogle = async (idToken: string) => {
+    setGoogleError(null);
+    setIsSending(true);
+    try {
+      const tokens = await authApi.signInWithGoogle(idToken);
+      await setSession(tokens.access_token, tokens.refresh_token);
+      notify.success('Signed in.');
+    } catch (error) {
+      setGoogleError(getErrorMessage(error, 'Google sign-in did not work. Try again.'));
     } finally {
       setIsSending(false);
     }
@@ -216,6 +232,13 @@ export default function LoginScreen() {
           <LoadingButton variant="outline" size="lg" onPress={() => router.push('/(auth)/aadhar')}>
             Sign in with Aadhaar
           </LoadingButton>
+
+          <GoogleSignInButton onIdToken={signInWithGoogle} onError={setGoogleError} isDisabled={isSending} />
+          {googleError ? (
+            <Text style={[theme.type.caption, { color: theme.colors.danger }]} accessibilityRole="alert">
+              {googleError}
+            </Text>
+          ) : null}
         </Animated.View>
 
         <Text style={[theme.type.caption, styles.footer, { color: theme.colors['ink-subtle'] }]}>

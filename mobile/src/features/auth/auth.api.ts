@@ -21,6 +21,10 @@ export const authApi = {
   signInWithPassword: (identifier: string, password: string) =>
     post<TokenResponse>('/api/v1/auth/login', { identifier, password }),
 
+  /** `idToken` comes from Google Sign-In; a Google account Civic does not know becomes a citizen. */
+  signInWithGoogle: (idToken: string) =>
+    post<TokenResponse>('/api/v1/auth/google', { id_token: idToken, create_account: true }),
+
   sendAadhaarCode: (aadhaarNumber: string) =>
     post<AadharSendOTPResponse>('/api/v1/auth/aadhaar/send-otp', { aadhaar_number: aadhaarNumber }),
 
