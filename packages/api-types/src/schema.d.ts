@@ -2740,27 +2740,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Sync Offline Actions
-         * @description Process batched offline actions from the mobile app.
-         *
-         *     Actions are processed in order. Each action gets an individual
-         *     success/failure result. Failed actions don't block subsequent ones.
-         *
-         *     Supported actions:
-         *     - ``create_issue``: File a report composed offline (citizen; requires
-         *       ``payload.issue_type``, ``payload.latitude``, ``payload.longitude``).
-         *       Returns the new issue id in ``resource_id`` so the client can then upload
-         *       the photos it could not send while disconnected.
-         *     - ``accept_task``: Accept an assigned task (requires ``issue_id``).
-         *     - ``start_task``: Start working on a task (requires ``issue_id``).
-         *     - ``update_location``: Update worker GPS (requires ``payload.latitude``, ``payload.longitude``).
-         *     - ``add_note``: Post an internal note on a task (requires ``issue_id``,
-         *       ``payload.notes``). Creates an ``IssueComment`` — the same thing the
-         *       online path does.
-         *
-         *     **Roles**: any authenticated user (primarily workers).
-         */
+        /** Legacy: use POST /api/v1/sync */
         post: operations["sync_offline_actions_sync_post"];
         delete?: never;
         options?: never;
@@ -4227,6 +4207,23 @@ export interface paths {
         get: operations["list_map_markers_api_v1_public_issues_map_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply up to 50 queued actions in order; each succeeds or fails on its own */
+        post: operations["sync_actions_api_v1_sync_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6969,6 +6966,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["SurveyStatsResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[SyncResponse] */
+        ApiResponse_SyncResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["SyncResponse"] | null;
             /**
              * Message
              * @default
@@ -10826,23 +10841,18 @@ export interface components {
         };
         /**
          * SyncAction
-         * @description A single queued offline action.
-         *
-         *     Attributes:
-         *         action:    The action type — ``"create_issue"``, ``"accept_task"``,
-         *                    ``"start_task"``, ``"update_location"``, ``"add_note"``.
-         *         issue_id:  Related issue UUID (required for task actions).
-         *         payload:   Action-specific data (e.g. latitude/longitude for location updates).
-         *         timestamp: When the action was performed offline (ISO 8601).
-         *         client_id: Client-generated unique ID to prevent duplicate processing.
+         * @description One queued action. ``client_id`` makes a replayed batch apply each action once.
          */
         SyncAction: {
             /**
              * Action
-             * @description create_issue | accept_task | start_task | update_location | add_note
+             * @description create_issue | accept_task | start_task | update_location | add_note; an unknown one fails alone, not the batch
              */
             action: string;
-            /** Issue Id */
+            /**
+             * Issue Id
+             * @description Task actions and add_note
+             */
             issue_id?: string | null;
             /** Payload */
             payload?: {
@@ -10851,20 +10861,15 @@ export interface components {
             /**
              * Timestamp
              * Format: date-time
+             * @description When it happened offline; at most 7 days ago, with a timezone
              */
             timestamp: string;
-            /**
-             * Client Id
-             * @description Client-generated unique ID for dedup
-             */
+            /** Client Id */
             client_id: string;
         };
         /** SyncRequest */
         SyncRequest: {
-            /**
-             * Actions
-             * @description Queued offline actions (max 50)
-             */
+            /** Actions */
             actions: components["schemas"]["SyncAction"][];
         };
         /** SyncResponse */
@@ -10876,17 +10881,7 @@ export interface components {
         };
         /**
          * SyncResult
-         * @description Outcome of one queued action.
-         *
-         *     Attributes:
-         *         client_id:   Echoes the action's client_id so the client can match it up.
-         *         success:     Whether the action is now applied.
-         *         duplicate:   True when this action had already been applied by an earlier
-         *                      call. ``success`` is also True — the requested state holds.
-         *         error:       A short reason when ``success`` is False.
-         *         resource_id: UUID of anything the action created. Set for
-         *                      ``create_issue`` so the client can then upload the photos it
-         *                      could not send while offline, and open the issue it filed.
+         * @description One action's outcome; ``duplicate`` means an earlier call already applied it.
          */
         SyncResult: {
             /** Client Id */
@@ -10900,7 +10895,10 @@ export interface components {
             duplicate: boolean;
             /** Error */
             error?: string | null;
-            /** Resource Id */
+            /**
+             * Resource Id
+             * @description The issue a create_issue filed, for its photo upload
+             */
             resource_id?: string | null;
         };
         /** TalukaCreateRequest */
@@ -22769,6 +22767,44 @@ export interface operations {
                 content?: never;
             };
             /** @description An unknown status, or a radius outside 0-50 km */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    sync_actions_api_v1_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SyncRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_SyncResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No actions, more than 50, or a malformed action */
             422: {
                 headers: {
                     [name: string]: unknown;
