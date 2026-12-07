@@ -299,6 +299,8 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
         available (one `availability` call), location, shifts (a `PUT` per day) and the worker
         leaderboard (its weekly and monthly tabs now count that window's points); a complaint no
         longer sends `worker_id`, the server takes the worker from the issue
+  - [x] offline sync on `/api/v1/sync` (`src/features/sync`). **The mobile app now calls no
+        legacy backend path**, so the backend's legacy routes can go once this release is out
 - [ ] notifications, announcements, rewards: share `performance` between citizen and worker (today
       they differ by 43 lines), and share the layouts' `BadgeIcon`; every worker screen shows the same
       points and completed counts.

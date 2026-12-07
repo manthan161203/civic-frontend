@@ -2577,7 +2577,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "mobile"
+    ],
     "router": "v1/sync_routes"
   },
   "GET /api/v1/worker-complaints": {
@@ -3594,9 +3596,7 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [
-      "mobile"
-    ],
+    "surfaces": [],
     "router": "sync"
   },
   "PUT /workers/availability": {
