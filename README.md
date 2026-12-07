@@ -67,7 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| — | `fix/mobile-web-sign-in-loop` | Mobile web no longer freezes after a new citizen signs in, and the leaderboard, subscriptions, task history and shifts open on web: hidden tabs use `tabBarItemStyle` instead of `href: null` (a lint rule keeps it that way); sign-in goes straight to setup; no BackHandler error on web |
+| #47 | `fix/mobile-web-sign-in-loop` | Mobile web no longer freezes after a new citizen signs in, and the leaderboard, subscriptions, task history and shifts open on web: hidden tabs use `tabBarItemStyle` instead of `href: null` (a lint rule keeps it that way); sign-in goes straight to setup; no BackHandler error on web |
 | #45 | `feat/redesign-sign-in` | Mobile login, OTP, register and Aadhaar redesigned: inline errors, six-box code with paste and autofill, shared form primitives |
 | #44 | `feat/redesign-admin-issues` | Admin issue detail as a side sheet with history and comments; SLA page rebuilt (past SLA, at risk, compliance by priority) |
 | #43 | `feat/redesign-feed` | Citizen home feed redesigned: issue cards, ward health ring, filters in a sheet, clearer empty states; shared error, empty and skeleton states themed |
