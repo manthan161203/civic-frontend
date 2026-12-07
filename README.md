@@ -67,7 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| #TBD | `fix/sentry-tunnel-spans` | Sentry checked end to end, three fixes: admin reports go through the console's own `/monitoring` route because content blockers dropped requests to sentry.io; Sentry 11 skips `beforeSendTransaction` for streamed spans, so `beforeSendSpan` now cuts query strings from span names and URLs; both apps ask Sentry not to infer the sender's IP |
+| #64 | `fix/sentry-tunnel-spans` | Sentry checked end to end, three fixes: admin reports go through the console's own `/monitoring` route because content blockers dropped requests to sentry.io; Sentry 11 skips `beforeSendTransaction` for streamed spans, so `beforeSendSpan` now cuts query strings from span names and URLs; both apps ask Sentry not to infer the sender's IP |
 | #63 | `chore/api-types-report-assist` | `@civic/api-types` regenerated for backend #64 (`POST /api/v1/ai/report-assist`: `ReportAssistResponse`, `ReportSuggestion`) |
 | #61 | `feat/sentry` | Sentry in both apps, without personal data: `@sentry/nextjs` in the admin console (browser and server, `instrumentation*.ts`, build wrapped by `withSentryConfig`) and `@sentry/react-native` in the mobile app (Expo plugin, `getSentryExpoConfig` in Metro, root wrapped); both report through the existing logger sinks, collect no user, cookies, headers, bodies or query strings, drop console breadcrumbs and cut URL queries; source maps upload only with `SENTRY_AUTH_TOKEN`; DSNs `NEXT_PUBLIC_SENTRY_DSN` / `EXPO_PUBLIC_SENTRY_DSN` |
 | #62 | `chore/api-types-sync` | `@civic/api-types` regenerated for backend #62 (`/api/v1/sync`); the offline queue already sends timestamps with a timezone |
