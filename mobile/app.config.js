@@ -62,6 +62,17 @@ const ENVIRONMENTS = {
 
 const env = ENVIRONMENTS[APP_ENV];
 
+/*
+ * Firebase config files (Cloud Messaging). Not secrets, but kept out of git in ../credentials:
+ * one google-services.json holds all three Android packages; iOS needs one plist per bundle ID.
+ * EAS cloud builds do not upload git-ignored files, so there they come from EAS file
+ * environment variables of the same names (`eas env:create --type file`).
+ */
+const GOOGLE_SERVICES_JSON =
+  process.env.GOOGLE_SERVICES_JSON || '../credentials/google-services.json';
+const GOOGLE_SERVICE_INFO_PLIST =
+  process.env.GOOGLE_SERVICE_INFO_PLIST || `../credentials/GoogleService-Info.${APP_ENV}.plist`;
+
 if (!env) {
   throw new Error(
     `Unknown APP_ENV "${APP_ENV}". Expected one of: ${Object.keys(ENVIRONMENTS).join(', ')}`,
@@ -107,7 +118,11 @@ module.exports = () => ({
     ios: {
       supportsTablet: false,
       bundleIdentifier: env.iosBundleId,
-      googleServicesFile: '../credentials/GoogleService-Info.plist',
+      googleServicesFile: GOOGLE_SERVICE_INFO_PLIST,
+      // Push: development builds talk to APNs' sandbox, store and TestFlight builds to production.
+      entitlements: {
+        'aps-environment': APP_ENV === 'development' ? 'development' : 'production',
+      },
       config: {
         googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
       },
@@ -124,6 +139,8 @@ module.exports = () => ({
           },
         ],
         ITSAppUsesNonExemptEncryption: false,
+        // Lets iOS wake the app for a push that arrives in the background.
+        UIBackgroundModes: ['remote-notification'],
       },
     },
     android: {
@@ -133,7 +150,7 @@ module.exports = () => ({
       },
       package: env.androidPackage,
       usesCleartextTraffic: env.usesCleartextTraffic,
-      googleServicesFile: '../credentials/google-services.json',
+      googleServicesFile: GOOGLE_SERVICES_JSON,
       config: {
         googleMaps: { apiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY },
       },
@@ -163,6 +180,11 @@ module.exports = () => ({
       ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Civic to use your location.' }],
       ['expo-audio', { microphonePermission: 'Allow Civic to record a voice note describing an issue.' }],
       ['expo-notifications', { icon: './assets/icon.png', color: '#1a56db' }],
+      // A real FCM token on iOS and Android (src/features/notifications/pushToken.native.ts).
+      '@react-native-firebase/app',
+      '@react-native-firebase/messaging',
+      // React Native Firebase 27 on iOS needs dynamic frameworks; "static" breaks pod install.
+      ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
     ],
     extra: {
       // Read by src/config/env.js. Baked in at build time, so a released

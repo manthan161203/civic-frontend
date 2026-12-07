@@ -4,6 +4,7 @@ import { authApi } from '../features/auth/auth.api';
 import { profileApi } from '../features/profile/profile.api';
 import { toApiError } from '@civic/api-client';
 import { logger } from '../utils/logger';
+import { getPushToken, onPushTokenRefresh } from '@/features/notifications/pushToken';
 
 // The last profile the server returned, so a restart without a connection can
 // still route the user to their own screens instead of signing them out.
@@ -27,12 +28,24 @@ async function readCachedUser() {
   }
 }
 
-// Re-entrancy guard — prevents recursive loop when getDevicePushTokenAsync fires the
-// addPushTokenListener which would otherwise call registerPushToken() again.
+// Re-entrancy guard — sign-in and every return to the foreground call registerPushToken, and
+// two overlapping calls would ask for permission twice.
 let _registeringPushToken = false;
+// FCM rotates tokens; the backend must hear about every new one. Subscribed once per app run.
+let _unsubscribeTokenRefresh = null;
 
-// Attempt to register native FCM device token and save it to the backend (best-effort).
-// Safe to call repeatedly — getDevicePushTokenAsync returns the same token if unchanged.
+async function saveFcmToken(fcmToken) {
+  try {
+    // Signed out since the subscription began: the next sign-in registers the token afresh.
+    if (!(await SecureStore.getItemAsync('access_token'))) return;
+    await profileApi.updateMyProfile({ fcm_token: fcmToken });
+  } catch (saveError) {
+    logger.warn('AuthStore', 'Could not save the refreshed push token', saveError);
+  }
+}
+
+// Attempt to register the device's FCM token and save it to the backend (best-effort).
+// Safe to call repeatedly — FCM returns the same token until it rotates it.
 export async function registerPushToken() {
   if (_registeringPushToken) return;
   _registeringPushToken = true; // set synchronously before any await to prevent race conditions
@@ -50,11 +63,15 @@ export async function registerPushToken() {
     }
     if (finalStatus !== 'granted') return;
 
-    // Use native FCM device token (required for firebase_admin direct sends)
-    const tokenData = await Notifications.getDevicePushTokenAsync();
-    const fcmToken = tokenData.data;
+    // A real FCM registration token on iOS and Android (null in Expo Go and on web).
+    const fcmToken = await getPushToken();
     if (fcmToken) {
       await profileApi.updateMyProfile({ fcm_token: fcmToken });
+    }
+    if (!_unsubscribeTokenRefresh) {
+      _unsubscribeTokenRefresh = onPushTokenRefresh((refreshedToken) => {
+        saveFcmToken(refreshedToken);
+      });
     }
   } catch {
     // Push notifications are best-effort — never block login
