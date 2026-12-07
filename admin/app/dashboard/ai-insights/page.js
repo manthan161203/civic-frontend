@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { adminApi } from '@/api/index';
+import { insightsApi } from '@/features/insights/insights.api';
 import { qk } from '@/api/queryKeys';
 import { formatDateTime } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
@@ -54,7 +55,7 @@ export default function AIInsightsPage() {
   const insightsQuery = useQuery({
     queryKey: qk.insights.summary({ days }),
     queryFn: ({ signal }) =>
-      adminApi.getInsights({ days: Number(days), narrative: true }, { signal }).then((r) => r.data),
+      insightsApi.getInsights(Number(days), true, { signal }),
   });
 
   const listParams = useMemo(

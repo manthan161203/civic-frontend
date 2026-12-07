@@ -9,7 +9,7 @@
  * - PDF export functionality
  */
 import { useState, useEffect } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { insightsApi } from '@/features/insights/insights.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { logger } from '../../../src/lib/logger';
 import { useAuthStore } from '../../../src/store/authStore';
@@ -45,7 +45,7 @@ export default function AnalyticsPage() {
       setError(null);
       logger.debug(COMPONENT_NAME, `Fetching analytics data for ${days} days`);
       
-      const { data: analyticsData } = await adminApi.getAnalytics({ days });
+      const analyticsData = await insightsApi.getAnalytics(Number(days));
       
       if (!analyticsData) {
         throw new Error('No analytics data returned from API');
@@ -193,7 +193,7 @@ export default function AnalyticsPage() {
 
         const wardData = data.top_wards.slice(0, 10).map((ward, idx) => [
           idx + 1,
-          ward.ward || 'Unknown',
+          ward.key || 'Unknown',
           ward.count,
         ]);
 
@@ -353,7 +353,7 @@ export default function AnalyticsPage() {
                       <span className="text-xs text-ink-subtle w-4 font-bold">{i + 1}</span>
                       <div className="flex-1">
                         <div className="flex justify-between text-xs mb-1">
-                          <span className="font-medium text-ink-muted capitalize">{w.ward}</span>
+                          <span className="font-medium text-ink-muted capitalize">{w.key}</span>
                           <span className="text-ink-subtle">{w.count}</span>
                         </div>
                         <div className="h-2 bg-surface-alt rounded-full overflow-hidden">

@@ -4,6 +4,7 @@ import { ISSUE_TYPES, getIssueTypeLabel } from '@civic/domain';
 import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
 import { issueTypeColor, statusColor } from '@/lib/chartColors';
 import { adminApi } from '../../../src/api/index';
+import { mapApi } from '@/features/map/map.api';
 import { logger } from '../../../src/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '../../../src/store/uiStore';
@@ -292,9 +293,8 @@ export default function MapPage() {
   const fetchIssues = useCallback(async () => {
     setLoading(true);
     try {
-      const params = typeFilter ? { issue_type: typeFilter } : {};
-      const { data } = await adminApi.getHeatmap(params);
-      let points = (data || []).filter((p) => p.lat && p.lng);
+      const { points: allPoints } = await mapApi.getHeatmap(typeFilter || undefined);
+      let points = allPoints.filter((p) => p.lat && p.lng);
       if (sosOnly) {
         points = points.filter((p) => p.is_sos);
       }
@@ -333,13 +333,13 @@ export default function MapPage() {
     if (!tmStartDate || !tmEndDate) return;
     setLoading(true);
     try {
-      const { data } = await adminApi.getHeatmapTimeMachine({
+      const { snapshots } = await mapApi.getTimeMachine({
         start_date: tmStartDate,
         end_date: tmEndDate,
         interval_days: 1,
         ...(typeFilter && { issue_type: typeFilter }),
       });
-      setTmSnapshots(data || []);
+      setTmSnapshots(snapshots);
       setTmIndex(0);
       setLastRefreshed(new Date());
     } catch (e) {

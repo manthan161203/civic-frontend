@@ -1,7 +1,8 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
-import { adminApi } from '../../src/api/index';
+import { insightsApi } from '@/features/insights/insights.api';
+import { mapApi } from '@/features/map/map.api';
 import { DashboardSkeleton } from '../../src/components/ui/SkeletonLoaders';
 import { logger } from '../../src/lib/logger';
 import {
@@ -127,12 +128,12 @@ export default function DashboardPage() {
 
   const loadDashboard = useCallback(async (initial = false) => {
     try {
-      const [s, a] = await Promise.all([
-        adminApi.getDashboard(),
-        adminApi.getAnalytics({ days: 7 }),
+      const [dashboard, weekly] = await Promise.all([
+        insightsApi.getDashboard(),
+        insightsApi.getAnalytics(7),
       ]);
-      setStats(s.data);
-      setAnalytics(a.data);
+      setStats(dashboard);
+      setAnalytics(weekly);
       setLoadError(null);
     } catch (err) {
       // Was `catch {}`. On a 60-second poll that meant the dashboard silently
@@ -147,8 +148,8 @@ export default function DashboardPage() {
   useEffect(() => {
     loadDashboard(true);
 
-    adminApi.getHeatmap()
-      .then(({ data }) => setHeatmapPoints((data || []).filter((p) => p.lat && p.lng)))
+    mapApi.getHeatmap()
+      .then(({ points }) => setHeatmapPoints(points.filter((p) => p.lat && p.lng)))
       // The heatmap is a secondary panel — its failure must not take the
       // dashboard down — but it should still be visible to whoever is on call.
       .catch((e) => logger.warn('Dashboard', 'Heatmap points failed to load', e));
@@ -282,7 +283,7 @@ export default function DashboardPage() {
                   <span className="text-xs text-ink-subtle w-4 font-bold">{i + 1}</span>
                   <div className="flex-1">
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="font-medium text-ink-muted">{w.ward}</span>
+                      <span className="font-medium text-ink-muted">{w.key}</span>
                       <span className="text-ink-subtle font-semibold">{w.count}</span>
                     </div>
                     <div className="h-1.5 bg-surface-alt rounded-full overflow-hidden">
