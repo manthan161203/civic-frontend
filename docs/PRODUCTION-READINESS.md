@@ -310,8 +310,12 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 
 ## P5. Hardening
 
-- [ ] Admin security headers and a CSP in `next.config.mjs`. Move tokens from `localStorage` to
-      httpOnly cookies, designed together with the backend.
+- [ ] Admin security headers and a CSP in `next.config.mjs`.
+- [x] Admin tokens move from `localStorage` to httpOnly cookies (backend #76): the console sends
+      `X-Auth-Mode: cookie` with credentials, echoes the `civic_csrf` cookie in `X-CSRF-Token`
+      on writes and refreshes from the refresh cookie (`authMode: 'cookie'` in
+      `@civic/api-client`). `NEXT_PUBLIC_AUTH_MODE=bearer` keeps the old tokens. Mobile is
+      unchanged.
 - [ ] Mobile logger stops calling `console.log` in production and batches its AsyncStorage writes.
 - [ ] Remove unused dependencies: `expo-camera`, `expo-font`, `expo-linking` (`expo-av` goes with the
       Expo upgrade, `@react-native-voice/voice` with the voice PR). Move `@expo/ngrok` to
