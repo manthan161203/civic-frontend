@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { adminOversightApi } from '@/features/adminOversight/adminOversight.api';
 import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
@@ -64,7 +64,7 @@ function SendMessageModal({ onClose, onSent }) {
     setSaving(true);
 
     try {
-      await adminApi.sendMessage(form);
+      await adminOversightApi.sendMessage(form);
       addToast('Message sent successfully', 'success');
       onSent?.();
       onClose();
@@ -154,9 +154,9 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    adminApi.getMessage(messageId)
-      .then(res => {
-        setMessage(res.data);
+    adminOversightApi.getMessage(messageId)
+      .then((loaded) => {
+        setMessage(loaded);
         setLoading(false);
       })
       .catch(err => {
@@ -173,7 +173,7 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
     return null;
   }
 
-  const isReceiver = message.to?.id === currentUserId;
+  const isReceiver = message.receiver?.id === currentUserId;
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 overflow-y-auto" onClick={onClose}>
@@ -197,11 +197,11 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
               <p className="text-xs text-ink-subtle uppercase">From</p>
-              <p className="font-medium text-ink">{message.from?.name}</p>
+              <p className="font-medium text-ink">{message.sender?.name}</p>
             </div>
             <div>
               <p className="text-xs text-ink-subtle uppercase">To</p>
-              <p className="font-medium text-ink">{message.to?.name}</p>
+              <p className="font-medium text-ink">{message.receiver?.name}</p>
             </div>
             <div>
               <p className="text-xs text-ink-subtle uppercase">Date</p>
@@ -215,7 +215,7 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
         </div>
 
         <div className="p-6 border-t border-border flex gap-2">
-          {isReceiver && <button onClick={() => { onReply?.(message.from?.id); onClose(); }} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Reply</button>}
+          {isReceiver && <button onClick={() => { onReply?.(message.sender?.id); onClose(); }} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Reply</button>}
           <button onClick={onClose} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-alt">Close</button>
         </div>
       </div>
@@ -239,8 +239,9 @@ export default function AdminMessagesPage() {
     if (!currentUser) return;
     setLoading(true);
     try {
-      const res = tab === 'inbox' ? await adminApi.getInbox(false, page, 20) : await adminApi.getSentMessages(page, 20);
-      setMessages(res.data?.messages || res.data?.items || []);
+      const messagePage =
+        tab === 'inbox' ? await adminOversightApi.listInbox(page, 20) : await adminOversightApi.listSent(page, 20);
+      setMessages(messagePage.items);
     } catch (err) {
       addToast(getErrorMessage(err), 'error');
     } finally {
@@ -251,8 +252,8 @@ export default function AdminMessagesPage() {
   const loadUnreadCount = useCallback(async () => {
     if (!currentUser) return;
     try {
-      const res = await adminApi.getUnreadCount();
-      setUnreadCount(res.data?.unread_count || 0);
+      const { unread_count: unread } = await adminOversightApi.getUnreadCount();
+      setUnreadCount(unread);
     } catch (err) {
       // Silently fail — unread count is non-critical
     }
@@ -323,11 +324,11 @@ export default function AdminMessagesPage() {
                 <div className="flex justify-between items-start mb-1">
                   <div className="flex items-center gap-2">
                     <p className={`text-sm text-ink ${!msg.is_read && tab === 'inbox' ? 'font-semibold' : 'font-medium'}`}>
-                      {tab === 'inbox' ? msg.from : msg.to}
+                      {tab === 'inbox' ? msg.sender?.name : msg.receiver?.name}
                     </p>
                     {tab === 'inbox' && !msg.is_read && <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>}
                   </div>
-                  <p className="text-xs text-ink-subtle flex-shrink-0">{formatDate(tab === 'inbox' ? msg.received_at : msg.sent_at)}</p>
+                  <p className="text-xs text-ink-subtle flex-shrink-0">{formatDate(msg.created_at)}</p>
                 </div>
                 <p className="text-sm text-ink-muted mb-1">{msg.subject}</p>
                 <p className="text-xs text-ink-subtle line-clamp-1">{msg.preview}</p>

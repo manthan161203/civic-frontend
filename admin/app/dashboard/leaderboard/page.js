@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { adminApi } from '../../../src/api/index';
+import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 
 export default function LeaderboardPage() {
@@ -13,18 +13,17 @@ export default function LeaderboardPage() {
   useEffect(() => {
     setLoading(true);
     setError('');
-    adminApi
-      .getWorkerLeaderboard(50)
-      .then(({ data }) => {
-        const rows = Array.isArray(data) ? data : (data.items || []);
+    adminWorkersApi
+      .getLeaderboard(50)
+      .then(({ items: rows }) => {
 
         // Sorting is client-side because the endpoint returns one fixed
         // ordering. That is fine for a metric switch over a bounded list;
         // ordering. A period filter would need backend support — see below.
         const sorted = [...rows].sort((a, b) => {
-          if (filterType === 'issues') return (b.tasks_resolved || 0) - (a.tasks_resolved || 0);
+          if (filterType === 'issues') return (b.tasks_completed || 0) - (a.tasks_completed || 0);
           if (filterType === 'rating') return (b.avg_rating || 0) - (a.avg_rating || 0);
-          return (b.score || 0) - (a.score || 0);
+          return (b.total_points || 0) - (a.total_points || 0);
         });
 
         setWorkers(sorted);
@@ -112,7 +111,7 @@ export default function LeaderboardPage() {
             {displayWorkers.map((worker, idx) => {
               const rank = (page - 1) * 10 + idx + 1;
               const isTopThree = rank <= 3;
-              const uniqueKey = worker.id || `worker-${idx}-${page}`;
+              const uniqueKey = worker.user_id || `worker-${idx}-${page}`;
 
               return (
                 <div
@@ -144,7 +143,7 @@ export default function LeaderboardPage() {
 
                     <div className="flex-1 min-w-0">
                       <h3 className="font-bold text-ink truncate">
-                        {worker.name || `Worker ${worker.id.slice(0, 8)}`}
+                        {worker.name || `Worker ${worker.user_id.slice(0, 8)}`}
                       </h3>
                       <p className="text-xs text-ink-subtle truncate">{worker.phone}</p>
                       <div className="flex gap-3 mt-1 text-xs text-ink-muted">
@@ -152,7 +151,7 @@ export default function LeaderboardPage() {
                           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
                           </svg>
-                          {worker.tasks_resolved || 0} issues
+                          {worker.tasks_completed || 0} issues
                         </span>
                         <span className="flex items-center gap-1">
                           <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
@@ -166,10 +165,10 @@ export default function LeaderboardPage() {
                     <div className="flex-shrink-0 text-right">
                       <div className={`text-2xl font-bold ${rank <= 3 ? 'text-warning' : 'text-primary'}`}>
                         {filterType === 'issues'
-                          ? worker.tasks_resolved || 0
+                          ? worker.tasks_completed || 0
                           : filterType === 'rating'
                           ? (worker.avg_rating || 0).toFixed(1)
-                          : worker.score || 0}
+                          : worker.total_points || 0}
                       </div>
                       <p className="text-xs text-ink-subtle mt-1">
                         {filterType === 'issues' ? 'resolved' : filterType === 'rating' ? 'rating' : 'points'}
