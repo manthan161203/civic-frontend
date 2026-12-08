@@ -128,6 +128,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: devOrigins,
+  // `next build` also writes a self-contained server (.next/standalone) that admin/Dockerfile
+  // copies, so the production image carries only the files the console actually runs.
+  output: 'standalone',
   poweredByHeader: false,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];

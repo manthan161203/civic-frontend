@@ -211,6 +211,7 @@ module.exports = () => ({
       googleWebClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
       googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_iOS_CLIENT_ID,
       googleAndroidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
+      aadhaarEnabled: process.env.EXPO_PUBLIC_AADHAAR_ENABLED,
 
       router: {},
       eas: { projectId: '9332e1d8-b6d4-469e-ae01-dda9806aa467' },

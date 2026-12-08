@@ -118,7 +118,8 @@ export default function ProfileScreen() {
   const deleteMyAccount = async () => {
     const isIntended = await confirm({
       title: 'Delete your account?',
-      message: 'Your profile, reports, comments and rewards are removed permanently. This cannot be undone.',
+      message:
+        'Your name, phone number, email, photo, comments and rewards are erased permanently. Reports you filed stay, without your name, so the work on them can finish. This cannot be undone.',
       confirmLabel: 'Continue',
       destructive: true,
     });

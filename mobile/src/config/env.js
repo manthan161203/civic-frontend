@@ -75,6 +75,14 @@ export const GOOGLE_CONFIG = {
     extra.googleAndroidClientId ?? process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID ?? null,
 };
 
+/**
+ * Whether the login screen offers Aadhaar sign-in. Production builds set
+ * EXPO_PUBLIC_AADHAAR_ENABLED=false until there is a KYC contract: the backend then answers
+ * every Aadhaar request with 503, and a button that always fails is worse than none.
+ */
+export const AADHAAR_SIGN_IN_ENABLED =
+  (extra.aadhaarEnabled ?? process.env.EXPO_PUBLIC_AADHAAR_ENABLED) !== 'false';
+
 /** Verbose request logging. Never on in production, regardless of config. */
 export const DEBUG_NETWORK = IS_DEV && extra.debugNetwork !== false;
 
