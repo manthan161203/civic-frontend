@@ -9466,7 +9466,7 @@
                 "type": "null"
               }
             ],
-            "description": "Ward name/number (falls back to reporter's ward)",
+            "description": "Ward name, kept only when no ward is picked or near the pin",
             "title": "Ward"
           },
           "ward_id": {
