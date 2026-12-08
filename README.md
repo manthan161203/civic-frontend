@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #79 | `fix/expo-go-ios-map` | Maps show in Expo Go on iPhone (Apple Maps there, since Expo Go has no Google Maps on iOS); own builds keep Google Maps |
 | #78 | `chore/final-cleanup` | Api types only `/api/v1` and `/health` (backend #82 removed the legacy routes); the worker profile's availability switch shows the real value; `expo-camera` removed |
 | #77 | `chore/mobile-logger-dead-files` | Mobile logger writes to the console only in development and batches its stored records; `Screen.jsx` and `secureStoreShim.js` removed |
 | #76 | `feat/mobile-v1-workers` | Mobile worker screens, worker complaints and offline sync on `/api/v1` (`src/features/workers`, `src/features/sync`); neither app calls a legacy backend path any more |
