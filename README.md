@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #82 | `build/production-deploy` | Production builds: `admin/Dockerfile` (Next standalone, run by civic-backend's `deploy/`), `npm run build:web --workspace mobile` for the mobile web app, the privacy and account-deletion pages Google Play links to (`mobile/public/`), Play internal-track submit, `EXPO_PUBLIC_AADHAAR_ENABLED=false` hides Aadhaar sign-in in production, and the delete-account dialog now says reports stay without the person's name |
 | #81 | `chore/api-types-ward-from-pin` | API types regenerated after backend #84 (a report with no ward is filed in the ward nearest its pin; the `ward` field description changed) |
 | #80 | `fix/relative-photo-links` | Admin Disputes photos load through `getImageUrl` like the issue panel, since the backend (#83) now gives photo links as paths without an address |
 | #79 | `fix/expo-go-ios-map` | Maps show in Expo Go on iPhone (Apple Maps there, since Expo Go has no Google Maps on iOS); own builds keep Google Maps |

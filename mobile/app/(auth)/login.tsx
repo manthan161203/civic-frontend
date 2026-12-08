@@ -13,6 +13,7 @@ import { spring } from '@civic/ui-tokens';
 
 import CivicLogo from '../../src/components/CivicLogo';
 import LoadingButton from '../../src/components/LoadingButton';
+import { AADHAAR_SIGN_IN_ENABLED } from '../../src/config/env';
 import TextField from '../../src/components/ui/TextField';
 import { authApi } from '../../src/features/auth/auth.api';
 import GoogleSignInButton from '../../src/features/auth/GoogleSignInButton';
@@ -229,9 +230,11 @@ export default function LoginScreen() {
             <View style={[styles.line, { backgroundColor: theme.colors.divider }]} />
           </View>
 
-          <LoadingButton variant="outline" size="lg" onPress={() => router.push('/(auth)/aadhar')}>
-            Sign in with Aadhaar
-          </LoadingButton>
+          {AADHAAR_SIGN_IN_ENABLED ? (
+            <LoadingButton variant="outline" size="lg" onPress={() => router.push('/(auth)/aadhar')}>
+              Sign in with Aadhaar
+            </LoadingButton>
+          ) : null}
 
           <GoogleSignInButton onIdToken={signInWithGoogle} onError={setGoogleError} isDisabled={isSending} />
           {googleError ? (
