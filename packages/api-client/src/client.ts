@@ -11,7 +11,7 @@
  *   only a refresh that fails ends the session, and 403 never does;
  * - retries with backoff for transient failures, and only for requests that are
  *   safe to repeat (GET, HEAD, OPTIONS, PUT, or a write with an Idempotency-Key);
- * - the `/api/v1` envelope unwrapped, legacy bodies returned as they are;
+ * - the `/api/v1` envelope unwrapped (the health probes' bare bodies returned as they are);
  * - every rejection an `ApiError`.
  */
 
@@ -124,8 +124,7 @@ function isRepeatable(method: string, headers: AxiosRequestConfig['headers']): b
 /*
  * An /api/v1 write gets an Idempotency-Key, so the server answers a retry with the first
  * response instead of doing the write again; that makes it safe to retry after a timeout.
- * Legacy paths get none: their server code ignores the header, and a retry would repeat
- * the write.
+ * Paths outside `/api/v1` (the health probes) get none; they take no writes.
  */
 function needsIdempotencyKey(method: string, url: string, headers: AxiosRequestConfig['headers']): boolean {
   if (REPEATABLE_METHODS.has(method.toLowerCase()) || !isVersionedUrl(url)) return false;

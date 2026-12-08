@@ -82,7 +82,7 @@ server first.
 - **API client:** `@civic/api-client` (`createApiClient`) holds the axios instance, the Bearer token or the cookie mode,
   `X-Request-ID`, one shared refresh call on 401 (never on the auth paths), an `onSessionEnded` event,
   retries with backoff only for repeatable requests (GET, HEAD, OPTIONS, PUT, or a write with an
-  `Idempotency-Key`; every `/api/v1` write gets one generated, legacy writes none), and the
+  `Idempotency-Key`; every `/api/v1` write gets one generated), and the
   `/api/v1` envelope unwrap. `admin/src/api/http.js` and
   `mobile/src/api/client.js` only configure it (base URL, token storage, mobile offline hooks).
   Errors are always `ApiError` from `@civic/api-client`; show them with `getErrorMessage` /

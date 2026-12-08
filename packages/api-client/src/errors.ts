@@ -2,7 +2,7 @@
  * One error shape for both apps.
  *
  * Everything the client rejects with is an `ApiError`, whether the backend
- * answered with a legacy `{ detail }` body, an `/api/v1` envelope, or did not
+ * answered with a bare FastAPI `{ detail }` body (outside `/api/v1`), an `/api/v1` envelope, or did not
  * answer at all. Screens read `message`, `kind` and `fieldErrors` and never
  * look at status codes or axios internals.
  */
@@ -123,7 +123,7 @@ const nonEmptyString = (value: unknown): string | null =>
   typeof value === 'string' && value.trim() ? value.trim() : null;
 
 /**
- * Field messages from a legacy FastAPI 422: `{ detail: [{ loc, msg }] }`, where
+ * Field messages from a bare FastAPI 422 (outside `/api/v1`): `{ detail: [{ loc, msg }] }`, where
  * `loc` starts with the source ("body", "query") and continues with the path.
  */
 function parseLegacyValidationDetail(detail: unknown): FieldErrors | null {
