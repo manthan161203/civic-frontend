@@ -170,7 +170,6 @@ module.exports = () => ({
       // Backs the token store: iOS Keychain, Android Keystore-encrypted prefs.
       'expo-secure-store',
       'expo-font',
-      ['expo-camera', { cameraPermission: 'Allow Civic to access your camera to photograph issues.' }],
       [
         'expo-image-picker',
         {

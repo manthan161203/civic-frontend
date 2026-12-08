@@ -10,14 +10,14 @@
  */
 
 import type {
+  ApiResponse_IssueResponse_,
+  ApiResponse_TokenResponse_,
+  ApiResponse_UserResponse_,
   IssueCreate,
-  IssueListResponse,
-  IssueResponse,
   IssueUpdate,
+  PageResponse_IssueResponse_,
   PasswordLoginRequest,
-  TokenResponse,
   UpdateProfileRequest,
-  UserResponse,
   SyncRequest,
   RequestBody,
   ResponseBody,
@@ -30,38 +30,28 @@ type Exact<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 const assert = <T extends true>(_: T) => {};
 
 /* ── Path-driven helpers resolve to the same models as the aliases ───────── */
+/* Every route is under /api/v1, and every response is the envelope.         */
 
-assert<Exact<RequestBody<"/issues", "post">, IssueCreate>>(true);
-assert<Exact<ResponseBody<"/issues", "get">, IssueListResponse>>(true);
-assert<Exact<ResponseBody<"/issues", "post">, IssueResponse>>(true);
-assert<Exact<RequestBody<"/auth/login", "post">, PasswordLoginRequest>>(true);
-assert<Exact<ResponseBody<"/auth/login", "post">, TokenResponse>>(true);
-assert<Exact<ResponseBody<"/auth/me", "get">, UserResponse>>(true);
-assert<Exact<RequestBody<"/sync", "post">, SyncRequest>>(true);
-assert<Exact<RequestBody<"/issues/{issue_id}", "patch">, IssueUpdate>>(true);
+assert<Exact<RequestBody<"/api/v1/issues", "post">, IssueCreate>>(true);
+assert<Exact<ResponseBody<"/api/v1/issues", "post">, ApiResponse_IssueResponse_>>(true);
+assert<Exact<RequestBody<"/api/v1/auth/login", "post">, PasswordLoginRequest>>(true);
+assert<Exact<ResponseBody<"/api/v1/auth/login", "post">, ApiResponse_TokenResponse_>>(true);
+assert<Exact<ResponseBody<"/api/v1/me", "get">, ApiResponse_UserResponse_>>(true);
+assert<Exact<RequestBody<"/api/v1/sync", "post">, SyncRequest>>(true);
+assert<Exact<RequestBody<"/api/v1/issues/{issue_id}", "patch">, IssueUpdate>>(true);
 
-/* ── Both pagination conventions are present on IssueListResponse ────────── */
-/* The backend emits page/size AND limit/offset; admin reads `total`, mobile   */
-/* falls back to `data.items || data`. Losing either breaks one of the apps.   */
+/* ── A page is items, total, page and size ───────────────────────────────── */
 
-const page: IssueListResponse = {
-  items: [],
-  total: 0,
-  page: 1,
-  size: 20,
-  limit: 20,
-  offset: 0,
-  pages: 0,
-};
+const page: PageResponse_IssueResponse_ = { items: [], total: 0, page: 1, size: 20 };
 void page;
 
 /* ── Query params are typed, and unknown ones are rejected ───────────────── */
 
-const issueQuery: QueryParams<"/issues", "get"> = { page: 1, size: 20, sort: "recent" };
+const issueQuery: QueryParams<"/api/v1/issues", "get"> = { page: 1, size: 20, sort: "newest" };
 void issueQuery;
 
-// @ts-expect-error — `/issues` has no `severity` filter; that is `/admin/issues`.
-const wrongQuery: QueryParams<"/issues", "get"> = { severity: "high" };
+// @ts-expect-error — `/api/v1/issues` has no `severity` filter; that is `/api/v1/admin/issues`.
+const wrongQuery: QueryParams<"/api/v1/issues", "get"> = { severity: "high" };
 void wrongQuery;
 
 /* ── The surface split is enforced, not just documented ──────────────────── */
@@ -77,9 +67,9 @@ void citizenHomeWard;
 
 /* ── Routes that do not exist stay non-constructible ─────────────────────── */
 
-// @ts-expect-error — no DELETE /issues/{id}; admin/src/api/client.js implies one
-// in a JSDoc example. The admin surface must use DELETE /admin/issues/{id}.
-type NoSuchRoute = ResponseBody<"/issues/{issue_id}", "delete">;
+// @ts-expect-error — no DELETE /api/v1/issues/{id}; deleting is an admin action,
+// DELETE /api/v1/admin/issues/{id}.
+type NoSuchRoute = ResponseBody<"/api/v1/issues/{issue_id}", "delete">;
 void 0 as unknown as NoSuchRoute;
 
 // PATCH /admin/announcements/{id} now exists. This assertion was inverted when
@@ -89,7 +79,7 @@ void 0 as unknown as NoSuchRoute;
 //
 // Kept as a positive assertion rather than deleted: it is the thing that fails
 // if the route is ever removed again.
-type AnnouncementPatch = RequestBody<"/admin/announcements/{announcement_id}", "patch">;
+type AnnouncementPatch = RequestBody<"/api/v1/admin/announcements/{announcement_id}", "patch">;
 const announcementEdit: AnnouncementPatch = { title: "Corrected title" };
 void announcementEdit;
 
@@ -102,7 +92,7 @@ void rescope;
 
 /* ── Every path is a literal, so typos cannot reach the network ──────────── */
 
-const known: ApiPath = "/workers/tasks/{issue_id}/block";
+const known: ApiPath = "/api/v1/workers/me/tasks/{issue_id}/block";
 void known;
 
 // @ts-expect-error — not a route.

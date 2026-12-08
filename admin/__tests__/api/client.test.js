@@ -260,29 +260,29 @@ describe('permissions', () => {
 
   describe('canCall — driven by the generated route manifest', () => {
     it('permits any admin tier on a require_any_admin route', () => {
-      expect(canCall(wardAdmin, 'GET /admin/issues')).toBe(true);
-      expect(canCall(superAdmin, 'GET /admin/issues')).toBe(true);
+      expect(canCall(wardAdmin, 'GET /api/v1/admin/issues')).toBe(true);
+      expect(canCall(superAdmin, 'GET /api/v1/admin/issues')).toBe(true);
     });
 
     it('restricts sub-admin management to the tiers the backend allows', () => {
-      expect(canCall(superAdmin, 'POST /admin/admins')).toBe(true);
-      expect(canCall(talukaAdmin, 'POST /admin/admins')).toBe(true);
-      expect(canCall(wardAdmin, 'POST /admin/admins')).toBe(false);
+      expect(canCall(superAdmin, 'POST /api/v1/admin/admins')).toBe(true);
+      expect(canCall(talukaAdmin, 'POST /api/v1/admin/admins')).toBe(true);
+      expect(canCall(wardAdmin, 'POST /api/v1/admin/admins')).toBe(false);
     });
 
     it('restricts overrides to the super admin', () => {
-      expect(canCall(superAdmin, 'POST /admin/overrides/grant')).toBe(true);
-      expect(canCall(districtAdmin, 'POST /admin/overrides/grant')).toBe(false);
+      expect(canCall(superAdmin, 'POST /api/v1/admin/overrides')).toBe(true);
+      expect(canCall(districtAdmin, 'POST /api/v1/admin/overrides')).toBe(false);
     });
 
     it('allows public routes to anyone', () => {
-      expect(canCall(null, 'GET /public/leaderboard')).toBe(true);
+      expect(canCall(null, 'GET /api/v1/public/leaderboard')).toBe(true);
     });
 
     it('defers to the server for endpoints it does not know', () => {
       // Failing closed would break the app whenever a route is added ahead of a
       // manifest regeneration.
-      expect(canCall(wardAdmin, 'GET /admin/not-generated-yet')).toBe(true);
+      expect(canCall(wardAdmin, 'GET /api/v1/admin/not-generated-yet')).toBe(true);
     });
   });
 

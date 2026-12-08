@@ -33,7 +33,6 @@ FRONTEND = os.path.dirname(os.path.dirname(PKG))
 
 # Route modules: the legacy unversioned routers, and the /api/v1 domain routers.
 ROUTE_DIRECTORIES = [
-    ("app/routes", "", ""),
     # app/api holds the unversioned health probes (health_routes.py); v1 is a subfolder.
     ("app/api", "", ""),
     ("app/api/v1/routes", "/api/v1", "v1/"),
@@ -45,8 +44,8 @@ SESSION_DEPENDENCIES = ("get_db", "get_async_session", "")
 
 def _route_modules(backend: str) -> list[tuple[str, str, str]]:
     """(file path, path prefix, router label prefix) for every route module."""
-    if not os.path.isdir(os.path.join(backend, "app", "routes")):
-        sys.exit(f"not a backend checkout: {backend} (no app/routes)")
+    if not os.path.isdir(os.path.join(backend, "app", "api")):
+        sys.exit(f"not a backend checkout: {backend} (no app/api)")
     modules = []
     for directory, path_prefix, label_prefix in ROUTE_DIRECTORIES:
         routes_dir = os.path.join(backend, directory)

@@ -56,7 +56,14 @@ export default function WorkerProfile() {
   const [saving, setSaving] = useState(false);
 
   const loadStats = useCallback(() => {
-    workersApi.getStats().then(setStats).catch(() => {});
+    workersApi
+      .getStats()
+      .then((loaded) => {
+        setStats(loaded);
+        // The switch starts from the server's value; it used to start "on" whatever it was.
+        setIsAvailable(loaded.is_available);
+      })
+      .catch(() => {});
     rewardsApi.getMine().then(setRewards).catch(() => {});
   }, []);
 

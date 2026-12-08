@@ -359,9 +359,10 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 - [x] Mobile logger stops calling `console.log` in production and batches its AsyncStorage writes
       (one read and write per flush, at most every 2 s or 25 records, and when the app leaves the
       foreground; `logger.flush()`).
-- [ ] Remove unused dependencies: `expo-camera`, `expo-font`, `expo-linking` (`expo-av` goes with the
-      Expo upgrade, `@react-native-voice/voice` with the voice PR). Move `@expo/ngrok` to
-      devDependencies. Decide on `@react-native-google-signin`.
+- [ ] Remove unused dependencies. `expo-camera` is removed (nothing imported it; the image
+      picker's plugin and `NSCameraUsageDescription` still ask for the camera). `expo-font` and
+      `expo-linking` stay: `@expo/vector-icons` and `expo-router` need them (decided 2026-12-08).
+      Still open: move `@expo/ngrok` to devDependencies; decide on `@react-native-google-signin`.
 - [x] Remove dead files: `mobile/index.js` (already gone), `mobile/src/components/Screen.jsx`, and
       `mobile/src/utils/secureStoreShim.js` (`authStore` imports `src/api/secureStorage` itself).
 - [x] Remove the 9 API functions in `admin/src/api/index.js` that nothing calls: the whole legacy
@@ -371,9 +372,14 @@ Each PR moves one domain into `src/features/<domain>/` as TypeScript, on the new
 
 ## P6. Cutover and cleanup
 
-- [ ] Remove legacy-path support from `packages/api-client`, and `allowJs` from both apps. With no
-      JavaScript left, drop `esModuleInterop: false`, `ignoreDeprecations` and the `import/default`
-      rule from mobile (TypeScript 7 removes the option; `tsc` then catches missing default exports).
+- [x] Remove legacy-path support from `packages/api-client` (2026-12-09, with backend #82, which
+      removed the legacy routes): nothing in either app calls one; the client keeps unwrapping
+      only `/api/v1` bodies because the health probes answer without the envelope.
+      `@civic/api-types` holds only `/api/v1` and `/health`; `derive-endpoint-access.py` no longer
+      needs a backend `app/routes/`.
+- [ ] Remove `allowJs` from both apps once no JavaScript is left. Then drop `esModuleInterop:
+      false`, `ignoreDeprecations` and the `import/default` rule from mobile (TypeScript 7 removes
+      the option; `tsc` then catches missing default exports).
 - [ ] Rename every file the P4 PRs did not reach to the CLAUDE.md section 7 names.
 - [ ] Rewrite the stale docs: `docs/OVERVIEW.md`, `docs/QUICK-REFERENCE.md`, both
       `INTEGRATION-GUIDE.md` files, and the false "no `.env` was ever committed" claim in

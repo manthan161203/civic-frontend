@@ -87,8 +87,7 @@ app/(citizen)/          citizen tabs: home, report, map, announcements, profile,
 app/(worker)/           worker tabs: tasks, shifts, history, rewards, profile, ...
 app/issue/, app/task/   issue and task detail screens
 src/api/client.js       the shared @civic/api-client with SecureStore tokens and offline hooks
-src/api/<domain>.js     per-domain API modules on the legacy paths (announcements, issues, ...)
-src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
+src/features/<domain>/  every API call, on /api/v1, in TypeScript (issues, workers, rewards, ...)
 src/api/offlineQueue.js writes made offline, sent when the connection returns
 src/store/              zustand stores (auth, notifications, ...)
 src/components/         shared UI

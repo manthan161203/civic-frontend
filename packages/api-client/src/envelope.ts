@@ -4,8 +4,8 @@
  *   { "success": true,  "data": ..., "message": "", "errors": null, "request_id": "..." }
  *   { "success": false, "data": null, "message": "...", "errors": [...], "request_id": "..." }
  *
- * Lists put `{ items, total, page, size }` in `data`. The unversioned legacy
- * paths answer with the bare body until roadmap P6 removes them.
+ * Lists put `{ items, total, page, size }` in `data`. Every route is under `/api/v1`
+ * except the health probes (`/health/*`), which answer with a bare body.
  */
 
 export const API_V1_PREFIX = '/api/v1/';
@@ -46,8 +46,8 @@ export function isVersionedUrl(url: string | undefined): boolean {
 }
 
 /**
- * The payload a screen wants: `data` from a versioned response, the whole body
- * from a legacy one. Legacy bodies are never unwrapped, even when one happens
+ * The payload a screen wants: `data` from an `/api/v1` response, the whole body from
+ * anything else (the health probes). A bare body is never unwrapped, even when it happens
  * to have `success` and `data` keys.
  */
 export function unwrapBody<T>(url: string | undefined, body: unknown): T {
