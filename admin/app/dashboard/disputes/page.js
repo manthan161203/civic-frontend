@@ -4,7 +4,8 @@ import { logger } from '../../../src/lib/logger';
 import { disputesApi } from '../../../src/features/disputes/disputes.api';
 import { getErrorMessage } from '../../../src/lib/apiError';
 import { useUiStore } from '../../../src/store/uiStore';
-import { formatDate } from '@civic/domain';
+import { formatDate, getImageUrl } from '@civic/domain';
+import { BASE_URL } from '@/api/http';
 import LoadingButton from '../../../src/components/ui/LoadingButton';
 
 const STATUS_COLORS = {
@@ -127,7 +128,7 @@ function DisputeDetailModal({ dispute, onClose, onResolved }) {
             <div>
               <p className="text-xs font-semibold text-ink-muted mb-3 uppercase">Supporting Photos ({dispute.photos.length})</p>
               <div className="grid grid-cols-2 gap-3">
-                {dispute.photos.map((photo, idx) => (
+                {dispute.photos.map((path) => getImageUrl(path, BASE_URL)).filter(Boolean).map((photo, idx) => (
                   <a
                     key={idx}
                     href={photo}
