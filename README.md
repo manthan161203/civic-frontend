@@ -67,6 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #81 | `chore/api-types-ward-from-pin` | API types regenerated after backend #84 (a report with no ward is filed in the ward nearest its pin; the `ward` field description changed) |
 | #80 | `fix/relative-photo-links` | Admin Disputes photos load through `getImageUrl` like the issue panel, since the backend (#83) now gives photo links as paths without an address |
 | #79 | `fix/expo-go-ios-map` | Maps show in Expo Go on iPhone (Apple Maps there, since Expo Go has no Google Maps on iOS); own builds keep Google Maps |
 | #78 | `chore/final-cleanup` | Api types only `/api/v1` and `/health` (backend #82 removed the legacy routes); the worker profile's availability switch shows the real value; `expo-camera` removed |

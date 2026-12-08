@@ -6527,7 +6527,7 @@ export interface components {
             address?: string | null;
             /**
              * Ward
-             * @description Ward name/number (falls back to reporter's ward)
+             * @description Ward name, kept only when no ward is picked or near the pin
              */
             ward?: string | null;
             /**
