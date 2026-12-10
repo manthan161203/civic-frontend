@@ -1,5 +1,5 @@
 /**
- * Motion for the Civic Clear design (docs/DESIGN-SYSTEM.md, sections 3 and 4), from Material 3's
+ * Motion for the Civic Seva 2.0 design (docs/DESIGN-SYSTEM.md, sections 3 and 4), from Material 3's
  * motion tokens (androidx MotionTokens.kt and StandardMotionTokens.kt, 2026-11-24).
  */
 

@@ -1,28 +1,30 @@
+/**
+ * The citizen's Rewards tab: their points and level on the saffron card, their reports and
+ * fixes, the badges they have earned, where they stand on the citizen leaderboard, and what
+ * earned them points lately. Every figure comes from /rewards/me, the leaderboard or the issue
+ * counts; a block without data is left out.
+ */
+
 import { useState, useCallback } from 'react';
-import {
-  View, Text, ScrollView, StyleSheet,
-  ActivityIndicator, RefreshControl, TouchableOpacity,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import Svg, { Circle as SvgCircle } from 'react-native-svg';
+import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
+import Avatar from '../../src/components/ui/Avatar';
+import BrandGradient from '../../src/components/ui/BrandGradient';
+import Button from '../../src/components/ui/Button';
+import Card from '../../src/components/ui/Card';
+import IconTile from '../../src/components/ui/IconTile';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import StatCard from '../../src/components/ui/StatCard';
 import { logger } from '../../src/utils/logger';
-import { Colors } from '../../src/theme';
+import { useTheme, withAlpha } from '../../src/theme';
 
 // ── Level system ──────────────────────────────────────────────────────────────
 const LEVEL_THRESHOLDS = [0, 100, 250, 500, 1000];
-const LEVEL_COLORS = {
-  Newcomer: { primary: '#6b7280', bg: '#f3f4f6', text: '#374151' },
-  Rookie:   { primary: '#1d4ed8', bg: '#dbeafe', text: '#1d4ed8' },
-  Skilled:  { primary: '#059669', bg: '#d1fae5', text: '#065f46' },
-  Advanced: { primary: '#7c3aed', bg: '#ede9fe', text: '#5b21b6' },
-  Expert:   { primary: '#d97706', bg: '#fef3c7', text: '#92400e' },
-};
 
 function getLevelStart(level) {
   return LEVEL_THRESHOLDS[level - 1] ?? 0;
@@ -36,55 +38,18 @@ function getLevelProgress(total_points, level, next_level_points) {
   return Math.min((total_points - start) / range, 1);
 }
 
-// ── Circular progress ring ────────────────────────────────────────────────────
-const RING_R = 52;
-const RING_C = 2 * Math.PI * RING_R;
-
-function ProgressRing({ progress, color, level, levelName }) {
-  const stroke = RING_C * (1 - progress);
-  return (
-    <View style={styles.ringWrap}>
-      <Svg width={128} height={128} viewBox="0 0 128 128">
-        <SvgCircle cx={64} cy={64} r={RING_R} fill="none" stroke="#e5e7eb" strokeWidth={10} />
-        <SvgCircle
-          cx={64} cy={64} r={RING_R}
-          fill="none" stroke={color} strokeWidth={10}
-          strokeDasharray={`${RING_C}`} strokeDashoffset={stroke}
-          strokeLinecap="round" rotation="-90" origin="64, 64"
-        />
-      </Svg>
-      <View style={styles.ringCenter}>
-        <Text style={[styles.ringLevel, { color }]}>Lv.{level}</Text>
-        <Text style={[styles.ringName, { color }]}>{levelName}</Text>
-      </View>
-    </View>
-  );
-}
-
-// ── Badge pill ────────────────────────────────────────────────────────────────
-function BadgePill({ badge }) {
-  return (
-    <View style={styles.badgePill}>
-      <View style={styles.badgeIcon}>
-        <Ionicons name="ribbon" size={20} color="#1a56db" />
-      </View>
-      <Text style={styles.badgeName} numberOfLines={2}>{badge.name}</Text>
-    </View>
-  );
-}
-
 // ── Transaction row ───────────────────────────────────────────────────────────
 const EVENT_META = {
-  issue_reported:  { icon: 'document-text',     color: '#1a56db', label: 'Issue reported' },
-  issue_resolved:  { icon: 'checkmark-circle',  color: '#059669', label: 'Issue resolved' },
-  badge_earned:    { icon: 'ribbon',             color: '#7c3aed', label: 'Badge earned' },
-  upvote_given:    { icon: 'thumbs-up',          color: '#f59e0b', label: 'Upvote given' },
-  comment_added:   { icon: 'chatbubble',         color: '#0ea5e9', label: 'Comment added' },
-  login_streak:    { icon: 'flame',              color: '#ef4444', label: 'Login streak' },
-  task_rated:      { icon: 'star',               color: '#f59e0b', label: 'Rated a worker' },
-  rate_issue:      { icon: 'star',               color: '#f59e0b', label: 'Rated a resolution' },
-  issue_closed:    { icon: 'lock-closed',        color: '#6b7280', label: 'Issue closed' },
-  follow_issue:    { icon: 'bookmark',           color: '#0ea5e9', label: 'Followed an issue' },
+  issue_reported:  { icon: 'file-text',    tone: 'primary', label: 'Issue reported' },
+  issue_resolved:  { icon: 'check-circle', tone: 'success', label: 'Issue resolved' },
+  badge_earned:    { icon: 'award',        tone: 'accent',  label: 'Badge earned' },
+  upvote_given:    { icon: 'thumbs-up',    tone: 'saffron', label: 'Upvote given' },
+  comment_added:   { icon: 'message',      tone: 'info',    label: 'Comment added' },
+  login_streak:    { icon: 'flame',        tone: 'danger',  label: 'Login streak' },
+  task_rated:      { icon: 'star',         tone: 'saffron', label: 'Rated a worker' },
+  rate_issue:      { icon: 'star',         tone: 'saffron', label: 'Rated a resolution' },
+  issue_closed:    { icon: 'lock',         tone: 'neutral', label: 'Issue closed' },
+  follow_issue:    { icon: 'bookmark',     tone: 'info',    label: 'Followed an issue' },
 };
 
 function formatEarnedAt(dateStr) {
@@ -97,22 +62,26 @@ function formatEarnedAt(dateStr) {
   return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
-function TxRow({ tx }) {
-  const meta = EVENT_META[tx.event_type] || { icon: 'ellipse', color: '#9ca3af', label: tx.event_type?.replace(/_/g, ' ') };
+function TxRow({ tx, hasDivider }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const meta = EVENT_META[tx.event_type] || { icon: 'circle', tone: 'neutral', label: tx.event_type?.replace(/_/g, ' ') };
   const isPos = tx.points >= 0;
   // Use mapped label if note looks like a raw system string (contains underscores or starts with "+N for")
   const looksRaw = !tx.note || /^[+\-]?\d+ for /.test(tx.note) || tx.note.includes('_');
   const displayLabel = looksRaw ? meta.label : tx.note;
   return (
-    <View style={styles.txRow}>
-      <View style={[styles.txIcon, { backgroundColor: meta.color + '18' }]}>
-        <Ionicons name={meta.icon} size={18} color={meta.color} />
+    <View
+      style={[styles.txRow, hasDivider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}
+      accessible
+      accessibilityLabel={`${displayLabel}, ${formatEarnedAt(tx.earned_at)}, ${isPos ? 'plus' : 'minus'} ${Math.abs(tx.points)} points`}
+    >
+      <IconTile icon={meta.icon} tone={meta.tone} size={38} />
+      <View style={styles.flex}>
+        <Text style={[theme.type.label, theme.fonts.semibold, { color: colors.ink }]}>{displayLabel}</Text>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatEarnedAt(tx.earned_at)}</Text>
       </View>
-      <View style={styles.txInfo}>
-        <Text style={styles.txLabel}>{displayLabel}</Text>
-        <Text style={styles.txDate}>{formatEarnedAt(tx.earned_at)}</Text>
-      </View>
-      <Text style={[styles.txPts, { color: isPos ? '#059669' : '#ef4444' }]}>
+      <Text style={[theme.type.label, theme.fonts.extrabold, { color: isPos ? colors.success : colors.danger }]}>
         {isPos ? '+' : ''}{tx.points} pts
       </Text>
     </View>
@@ -120,33 +89,34 @@ function TxRow({ tx }) {
 }
 
 // ── Leaderboard row ───────────────────────────────────────────────────────────
-const MEDAL_COLOR = { 1: '#fbbf24', 2: '#94a3b8', 3: '#cd7f32' };
-
-function LbRow({ item, index, isMe }) {
+function LbRow({ item, index, isMe, hasDivider }) {
+  const theme = useTheme();
+  const { colors } = theme;
   const rank = index + 1;
-  const mc = MEDAL_COLOR[rank];
+  const rankColor = isMe ? colors.primary : rank === 1 ? colors['saffron-strong'] : colors['ink-muted'];
   return (
-    <View style={[styles.lbRow, isMe && styles.lbRowMe]}>
-      <View style={[styles.lbRank, mc && { backgroundColor: mc + '22' }]}>
-        {mc
-          ? <Ionicons name="trophy" size={14} color={mc} />
-          : <Text style={styles.lbRankText}>#{rank}</Text>
-        }
-      </View>
-      <View style={[styles.lbAvatar, isMe && styles.lbAvatarMe]}>
-        <Text style={[styles.lbAvatarText, isMe && styles.lbAvatarTextMe]}>
-          {(item.name || '?').charAt(0).toUpperCase()}
+    <View
+      style={[
+        styles.lbRow,
+        hasDivider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
+        isMe && { backgroundColor: colors['primary-soft'] },
+      ]}
+      accessible
+      accessibilityLabel={`Rank ${rank}, ${item.name || 'Citizen'}${isMe ? ', you' : ''}, ${item.total_points ?? 0} points`}
+    >
+      <Text style={[theme.type.label, theme.fonts.extrabold, styles.lbRank, { color: rankColor }]}>{rank}</Text>
+      <Avatar name={item.name || 'Citizen'} size={36} tone={isMe ? 'brand' : rank === 1 ? 'saffron' : 'neutral'} />
+      <View style={styles.flex}>
+        <Text style={[theme.type.label, theme.fonts.semibold, { color: isMe ? colors.primary : colors.ink }]} numberOfLines={1}>
+          {isMe ? `You · ${item.name || 'Citizen'}` : item.name || 'Citizen'}
         </Text>
-      </View>
-      <View style={styles.lbInfo}>
-        <Text style={[styles.lbName, isMe && styles.lbNameMe]} numberOfLines={1}>
-          {item.name || 'Citizen'}{isMe ? ' (You)' : ''}
-        </Text>
-        <Text style={styles.lbSub}>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
           {item.badge_count ?? 0} badges · Lv.{item.level ?? 1} {item.level_name || ''}
         </Text>
       </View>
-      <Text style={[styles.lbPts, isMe && styles.lbPtsMe]}>{item.total_points ?? 0} pts</Text>
+      <Text style={[theme.type.label, theme.fonts.extrabold, { color: isMe ? colors.primary : colors.ink }]}>
+        {item.total_points ?? 0}
+      </Text>
     </View>
   );
 }
@@ -154,6 +124,8 @@ function LbRow({ item, index, isMe }) {
 // ── Screen ────────────────────────────────────────────────────────────────────
 export default function CitizenPerformanceScreen() {
   const router = useRouter();
+  const theme = useTheme();
+  const { colors } = theme;
   const { user } = useAuthStore();
   const [rewards, setRewards] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
@@ -197,101 +169,145 @@ export default function CitizenPerformanceScreen() {
     setRefreshing(false);
   };
 
+  const header = <ScreenHeader title="Rewards" />;
+
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
   // like a navigation event.
-  if (loading) return <StatsSkeleton />;
-  if (loadError) return <ErrorState error={loadError} onRetry={load} accent={Colors.citizen} />;
+  if (loading || loadError) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+        {header}
+        {loading ? <StatsSkeleton /> : <ErrorState error={loadError} onRetry={load} />}
+      </View>
+    );
+  }
 
-  const lc = LEVEL_COLORS[rewards?.level_name] || LEVEL_COLORS.Newcomer;
   const progress = rewards
     ? getLevelProgress(rewards.total_points, rewards.level, rewards.next_level_points)
     : 0;
+  const pointsToNext = rewards?.next_level_points ? rewards.next_level_points - rewards.total_points : null;
+  const badges = rewards?.badges ?? [];
 
   const myIndex = leaderboard.findIndex((c) => c.user_id === user?.id);
   const displayRows = myIndex > 2
     ? [...leaderboard.slice(0, 3), leaderboard[myIndex]]
     : leaderboard.slice(0, 5);
+  const onSaffron = colors['on-saffron'];
 
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1a56db" />}
-      contentContainerStyle={{ paddingBottom: 32 }}
-    >
-      {/* ── Level hero ──────────────────────────────────── */}
-      <View style={styles.hero}>
-        <ProgressRing
-          progress={progress}
-          color={lc.primary}
-          level={rewards?.level ?? 1}
-          levelName={rewards?.level_name ?? 'Newcomer'}
-        />
-        <View style={styles.heroRight}>
-          <View style={[styles.levelBadge, { backgroundColor: lc.bg }]}>
-            <Text style={[styles.levelBadgeText, { color: lc.text }]}>
-              {rewards?.level_name ?? 'Newcomer'}
+    <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+      {header}
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        contentContainerStyle={styles.content}
+      >
+        {/* ── Points hero ─────────────────────────────────── */}
+        {rewards && (
+          <BrandGradient
+            tone="saffron"
+            style={[styles.hero, theme.elevation[2], { borderRadius: theme.radius.xl + 2 }]}
+          >
+            <View
+              style={styles.heroTop}
+              accessible
+              accessibilityLabel={`${rewards.total_points ?? 0} civic points, level ${rewards.level ?? 1}${rewards.level_name ? `, ${rewards.level_name}` : ''}`}
+            >
+              <View style={styles.flex}>
+                <Text style={[theme.type.label, { color: onSaffron }]}>Your civic points</Text>
+                <Text style={[theme.type.display, theme.fonts.extrabold, styles.heroPoints, { color: onSaffron }]}>
+                  {rewards.total_points ?? 0}
+                </Text>
+              </View>
+              {rewards.level_name ? (
+                <View
+                  style={[
+                    styles.levelPill,
+                    {
+                      backgroundColor: withAlpha(colors.surface, 0.45),
+                      borderColor: withAlpha(colors.surface, 0.7),
+                      borderRadius: theme.radius.full,
+                    },
+                  ]}
+                >
+                  <Text style={[theme.type.caption, theme.fonts.bold, { color: onSaffron }]}>
+                    Lv.{rewards.level ?? 1} · {rewards.level_name}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+            {pointsToNext !== null ? (
+              <>
+                <View
+                  style={[styles.bar, { backgroundColor: withAlpha(onSaffron, 0.15), borderRadius: theme.radius.full }]}
+                  accessibilityRole="progressbar"
+                  accessibilityValue={{ min: 0, max: 100, now: Math.round(progress * 100) }}
+                >
+                  <View
+                    style={[
+                      styles.barFill,
+                      { width: `${Math.round(progress * 100)}%`, backgroundColor: colors.surface, borderRadius: theme.radius.full },
+                    ]}
+                  />
+                </View>
+                <Text style={[theme.type.caption, theme.fonts.semibold, { color: onSaffron }]}>
+                  {pointsToNext} points to the next level
+                </Text>
+              </>
+            ) : (
+              <Text style={[theme.type.caption, theme.fonts.semibold, { color: onSaffron }]}>Top level reached</Text>
+            )}
+          </BrandGradient>
+        )}
+
+        {/* ── Stats row ───────────────────────────────────── */}
+        <View style={styles.statsRow}>
+          <StatCard value={issueStats.total} label="Reports" />
+          <StatCard value={issueStats.resolved} label="Got fixed" tone="success" />
+          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label="Your rank" tone="saffron" />
+        </View>
+
+        {/* ── Earned Badges ───────────────────────────────── */}
+        {badges.length > 0 && (
+          <View>
+            <View style={styles.sectionRow}>
+              <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
+                Badges
+              </Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{badges.length} earned</Text>
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badgeRow}>
+              {badges.map((badge) => (
+                <View
+                  key={badge.key}
+                  style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: theme.radius.md + 2 }]}
+                  accessible
+                  accessibilityLabel={`Badge: ${badge.name}`}
+                >
+                  <IconTile icon="award" tone="saffron" size={44} />
+                  <Text style={[theme.type.caption, theme.fonts.semibold, styles.badgeName, { color: colors.ink }]} numberOfLines={2}>
+                    {badge.name}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+          </View>
+        )}
+
+        {/* ── Citizen Leaderboard ─────────────────────────── */}
+        <Card padding={0}>
+          <View style={styles.cardHeader}>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]} accessibilityRole="header">
+              Citizen leaderboard
             </Text>
+            <Button size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => router.push('/(citizen)/leaderboard')}>
+              See all
+            </Button>
           </View>
-          <Text style={styles.heroPoints}>{rewards?.total_points ?? 0}</Text>
-          <Text style={styles.heroPointsLabel}>total points</Text>
-          {rewards?.next_level_points ? (
-            <View style={styles.xpBar}>
-              <View style={[styles.xpFill, { width: `${Math.round(progress * 100)}%`, backgroundColor: lc.primary }]} />
-            </View>
-          ) : null}
-          <Text style={styles.xpHint}>
-            {rewards?.next_level_points
-              ? `${rewards.next_level_points - rewards.total_points} pts to next level`
-              : 'Max level reached!'}
-          </Text>
-        </View>
-      </View>
-
-      {/* ── Stats row ───────────────────────────────────── */}
-      <View style={styles.statsRow}>
-        {[
-          { label: 'Rank',     value: rewards?.rank ? `#${rewards.rank}` : '—', icon: 'trophy',        color: '#f59e0b' },
-          { label: 'Badges',   value: rewards?.badges?.length ?? 0,             icon: 'ribbon',        color: '#7c3aed' },
-          { label: 'Reported', value: issueStats.total,                         icon: 'document-text', color: '#1a56db' },
-          { label: 'Resolved', value: issueStats.resolved,                      icon: 'checkmark-circle', color: '#059669' },
-        ].map(({ label, value, icon, color }, i, arr) => (
-          <View key={label} style={{ flexDirection: 'row', flex: 1 }}>
-            <View style={styles.statItem}>
-              <Ionicons name={icon} size={16} color={color} style={{ marginBottom: 3 }} />
-              <Text style={[styles.statVal, { color }]}>{value}</Text>
-              <Text style={styles.statLabel}>{label}</Text>
-            </View>
-            {i < arr.length - 1 && <View style={styles.statDivider} />}
-          </View>
-        ))}
-      </View>
-
-      {/* ── Earned Badges ───────────────────────────────── */}
-      {rewards?.badges?.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Earned Badges</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4, flexDirection: 'row', alignItems: 'center' }}>
-            {rewards.badges.map((b) => (
-              <BadgePill key={b.key} badge={b} />
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      {/* ── Citizen Leaderboard ─────────────────────────── */}
-      <View style={styles.section}>
-        <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>Citizen Leaderboard</Text>
-          <TouchableOpacity onPress={() => router.push('/(citizen)/leaderboard')}>
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
-        </View>
-        {displayRows.length === 0 ? (
-          <Text style={styles.emptyText}>No leaderboard data yet</Text>
-        ) : (
-          <>
-            {displayRows.map((item, index) => {
+          {displayRows.length === 0 ? (
+            <Text style={[theme.type.body, styles.emptyText, { color: colors['ink-subtle'] }]}>No leaderboard data yet</Text>
+          ) : (
+            displayRows.map((item) => {
               const actualIndex = leaderboard.findIndex((c) => c.user_id === item.user_id);
               return (
                 <LbRow
@@ -299,119 +315,53 @@ export default function CitizenPerformanceScreen() {
                   item={item}
                   index={actualIndex}
                   isMe={item.user_id === user?.id}
+                  hasDivider
                 />
               );
-            })}
-            {myIndex > 2 && (
-              <View style={styles.lbGap}>
-                <Text style={styles.lbGapText}>···</Text>
-              </View>
-            )}
-          </>
-        )}
-      </View>
+            })
+          )}
+        </Card>
 
-      {/* ── Recent Activity ─────────────────────────────── */}
-      {rewards?.recent_transactions?.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          {rewards.recent_transactions.slice(0, 8).map((tx) => (
-            <TxRow key={tx.id} tx={tx} />
-          ))}
-        </View>
-      )}
-    </ScrollView>
+        {/* ── Recent Activity ─────────────────────────────── */}
+        {rewards?.recent_transactions?.length > 0 && (
+          <Card padding={0}>
+            <View style={styles.cardHeader}>
+              <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
+                Recent activity
+              </Text>
+            </View>
+            {rewards.recent_transactions.slice(0, 8).map((tx) => (
+              <TxRow key={tx.id} tx={tx} hasDivider />
+            ))}
+          </Card>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
+  container: { flex: 1 },
+  content: { paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
+  flex: { flex: 1, minWidth: 0 },
 
-  // Hero
-  hero: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', padding: 20, gap: 16,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  ringWrap: { position: 'relative', width: 128, height: 128, justifyContent: 'center', alignItems: 'center' },
-  ringCenter: { position: 'absolute', alignItems: 'center' },
-  ringLevel: { fontSize: 13, fontWeight: '800' },
-  ringName:  { fontSize: 11, fontWeight: '600', marginTop: 2 },
-  heroRight: { flex: 1, gap: 4 },
-  levelBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  levelBadgeText: { fontSize: 12, fontWeight: '700' },
-  heroPoints: { fontSize: 32, fontWeight: '900', color: '#111827', marginTop: 4 },
-  heroPointsLabel: { fontSize: 12, color: '#9ca3af', marginTop: -2 },
-  xpBar: { height: 6, backgroundColor: '#f3f4f6', borderRadius: 3, overflow: 'hidden', marginTop: 8 },
-  xpFill: { height: 6, borderRadius: 3 },
-  xpHint: { fontSize: 11, color: '#9ca3af', marginTop: 4 },
+  hero: { padding: 20, gap: 10, overflow: 'hidden' },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  heroPoints: { letterSpacing: -1 },
+  levelPill: { paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1 },
+  bar: { height: 10, overflow: 'hidden', marginTop: 4 },
+  barFill: { height: 10 },
 
-  // Stats
-  statsRow: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    marginTop: 12, paddingVertical: 14,
-    borderTopWidth: 1, borderTopColor: '#f3f4f6',
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  statItem:   { flex: 1, alignItems: 'center' },
-  statVal:    { fontSize: 16, fontWeight: '800' },
-  statLabel:  { fontSize: 10, color: '#9ca3af', marginTop: 2 },
-  statDivider:{ width: 1, backgroundColor: '#f3f4f6', marginVertical: 4 },
+  statsRow: { flexDirection: 'row', gap: 10 },
 
-  // Sections
-  section: { backgroundColor: '#fff', marginTop: 12, padding: 16 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  seeAll: { fontSize: 13, color: '#1a56db', fontWeight: '600' },
-  emptyText: { fontSize: 14, color: '#9ca3af', textAlign: 'center', paddingVertical: 16 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 4 },
+  badgeRow: { gap: 10, paddingRight: 4 },
+  badge: { width: 96, alignItems: 'center', gap: 6, padding: 12, borderWidth: StyleSheet.hairlineWidth },
+  badgeName: { textAlign: 'center' },
 
-  // Badge pill
-  badgePill: {
-    width: 80, alignItems: 'center', gap: 6,
-    backgroundColor: '#eff6ff', borderRadius: 12, padding: 10,
-  },
-  badgeIcon: {
-    width: 42, height: 42, borderRadius: 21,
-    backgroundColor: '#dbeafe', justifyContent: 'center', alignItems: 'center',
-  },
-  badgeName: { fontSize: 10, fontWeight: '600', color: '#374151', textAlign: 'center' },
-
-  // Leaderboard
-  lbRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f9fafb',
-  },
-  lbRowMe: { backgroundColor: '#eff6ff', marginHorizontal: -16, paddingHorizontal: 16, borderRadius: 10 },
-  lbRank: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: '#f3f4f6', justifyContent: 'center', alignItems: 'center',
-  },
-  lbRankText: { fontSize: 11, fontWeight: '700', color: '#6b7280' },
-  lbAvatar: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: '#dbeafe', justifyContent: 'center', alignItems: 'center',
-    marginHorizontal: 10,
-  },
-  lbAvatarMe: { backgroundColor: '#1a56db' },
-  lbAvatarText: { fontSize: 15, fontWeight: '700', color: '#1a56db' },
-  lbAvatarTextMe: { color: '#fff' },
-  lbInfo: { flex: 1 },
-  lbName: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  lbNameMe: { color: '#1a56db' },
-  lbSub: { fontSize: 12, color: '#9ca3af', marginTop: 1 },
-  lbPts: { fontSize: 14, fontWeight: '800', color: '#374151' },
-  lbPtsMe: { color: '#1a56db' },
-  lbGap: { alignItems: 'center', paddingVertical: 4 },
-  lbGapText: { color: '#d1d5db', fontWeight: '700' },
-
-  // Transactions
-  txRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f9fafb',
-  },
-  txIcon: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' },
-  txInfo: { flex: 1 },
-  txLabel: { fontSize: 14, fontWeight: '500', color: '#111827' },
-  txDate:  { fontSize: 12, color: '#9ca3af', marginTop: 1 },
-  txPts:   { fontSize: 14, fontWeight: '800' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14, paddingVertical: 8, minHeight: 52 },
+  emptyText: { textAlign: 'center', paddingVertical: 16 },
+  lbRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 14, paddingVertical: 10, minHeight: 56 },
+  lbRank: { width: 24, textAlign: 'center' },
+  txRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 10, minHeight: 56 },
 });

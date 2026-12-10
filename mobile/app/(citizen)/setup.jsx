@@ -4,18 +4,30 @@
  * Fields: Name, Email, District → Taluka → Ward, Home Location, Language.
  */
 import { useState, useEffect } from 'react';
-import {
-  View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { View, Text, ScrollView, StyleSheet, BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../src/store/authStore';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { isValidEmail } from '@civic/domain';
 import AddressPicker from '../../src/features/locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../../src/features/locations/LocationCascadePicker';
+import Button from '../../src/components/ui/Button';
+import Card from '../../src/components/ui/Card';
+import Chip from '../../src/components/ui/Chip';
+import Icon from '../../src/components/ui/Icon';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
-import haptics from '../../src/lib/haptics';
+import { haptics } from '../../src/lib/haptics';
+import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
+import { useTheme } from '../../src/theme';
+
+const LANGUAGES = [
+  { code: 'en', label: 'English' },
+  { code: 'hi', label: 'हिंदी' },
+  { code: 'gu', label: 'ગુજરાતી' },
+];
 
 /**
  * Validation lives beside the field it is about.
@@ -27,18 +39,44 @@ import haptics from '../../src/lib/haptics';
  * one field and re-reading the whole thing.
  */
 function FieldError({ message }) {
+  const theme = useTheme();
   if (!message) return null;
   return (
-    <View style={styles.fieldErrorRow}>
-      <Ionicons name="alert-circle" size={13} color="#dc2626" />
-      <Text style={styles.fieldErrorText}>{message}</Text>
+    <View style={styles.fieldErrorRow} accessibilityRole="alert">
+      <Icon name="alert-circle" size={14} color={theme.colors.danger} />
+      <Text style={[theme.type.caption, styles.flex, { color: theme.colors.danger }]}>{message}</Text>
     </View>
+  );
+}
+
+/** One numbered part of the form: "1 About you", "2 Where you live", "3 Your home". */
+function SetupSection({ number, title, children }) {
+  const theme = useTheme();
+  const { colors } = theme;
+  return (
+    <Card style={styles.section}>
+      <View style={styles.sectionHeader}>
+        <View style={[styles.stepDot, { backgroundColor: colors.primary, borderRadius: theme.radius.full }]}>
+          <Text style={[theme.type.caption, theme.fonts.extrabold, { color: colors['on-primary'] }]}>{number}</Text>
+        </View>
+        <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      {children}
+    </Card>
   );
 }
 
 export default function SetupScreen() {
   const router = useRouter();
+  const theme = useTheme();
+  const { colors } = theme;
+  const insets = useSafeAreaInsets();
   const { user, updateUser } = useAuthStore();
+
+  // The screen starts with the brand gradient.
+  useStatusBarStyle('light');
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
@@ -109,149 +147,126 @@ export default function SetupScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-          <Ionicons name="hand-left" size={22} color="#1a56db" />
-          <Text style={styles.title}>Welcome to Civic!</Text>
-        </View>
-        <Text style={styles.subtitle}>Set up your profile and home location to get started</Text>
-      </View>
+    <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+      <ScreenHeader
+        variant="brand"
+        eyebrow="Three quick things"
+        title="Welcome to Civic Seva!"
+        subtitle="Set up your profile and home location to get started"
+      />
 
       {/* Scrollable Content */}
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView style={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView
+          style={styles.flex}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <SetupSection number={1} title="About you">
+            <TextField
+              label="Full Name *"
+              placeholder="Enter your full name"
+              value={name}
+              onChangeText={(v) => { setName(v); clearError('name'); }}
+              error={errors.name}
+            />
+            <TextField
+              label="Email *"
+              placeholder="Enter your email address"
+              value={email}
+              onChangeText={(v) => { setEmail(v); clearError('email'); }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              error={errors.email}
+            />
+          </SetupSection>
 
-        {/* Name */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Full Name *</Text>
-          <TextInput
-            style={[styles.fieldInput, errors.name && styles.fieldInputInvalid]}
-            placeholder="Enter your full name"
-            placeholderTextColor="#9ca3af"
-            value={name}
-            onChangeText={(v) => { setName(v); clearError('name'); }}
-          />
-          <FieldError message={errors.name} />
-        </View>
+          <SetupSection number={2} title="Where you live">
+            <LocationCascadePicker
+              selection={location}
+              onChange={(selection) => {
+                setLocation(selection);
+                if (selection.ward) clearError('ward');
+              }}
+              isRequired
+            />
+            <FieldError message={errors.ward} />
+          </SetupSection>
 
-        {/* Email */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Email *</Text>
-          <TextInput
-            style={[styles.fieldInput, errors.email && styles.fieldInputInvalid]}
-            placeholder="Enter your email address"
-            placeholderTextColor="#9ca3af"
-            value={email}
-            onChangeText={(v) => { setEmail(v); clearError('email'); }}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-          />
-          <FieldError message={errors.email} />
-        </View>
+          <SetupSection number={3} title="Your home and language">
+            <View style={styles.fieldGroup}>
+              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>Home Location *</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+                Set your home so we can send relevant local alerts.
+              </Text>
+              <FieldError message={errors.location} />
 
-        <LocationCascadePicker
-          selection={location}
-          onChange={(selection) => {
-            setLocation(selection);
-            if (selection.ward) clearError('ward');
-          }}
-          isRequired
-        />
-        <FieldError message={errors.ward} />
+              <AddressPicker
+                point={homePoint}
+                address={address}
+                onPointChange={(point) => {
+                  setHomePoint(point);
+                  clearError('location');
+                }}
+                onAddressChange={setAddress}
+                onSearchFailed={() =>
+                  // Inline as well as the toast: the toast fades, and on web, with no
+                  // map to drag, this tells the user the way forward.
+                  setErrors((previous) => ({
+                    ...previous,
+                    location: 'Address search is not working right now. Use "Use My Current Location" instead.',
+                  }))
+                }
+              />
+            </View>
 
-        {/* Home Location */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Home Location *</Text>
-          <Text style={styles.fieldHint}>Set your home so we can send relevant local alerts.</Text>
-          <FieldError message={errors.location} />
-
-          <AddressPicker
-            point={homePoint}
-            address={address}
-            onPointChange={(point) => {
-              setHomePoint(point);
-              clearError('location');
-            }}
-            onAddressChange={setAddress}
-            onSearchFailed={() =>
-              // Inline as well as the toast: the toast fades, and on web, with no
-              // map to drag, this tells the user the way forward.
-              setErrors((previous) => ({
-                ...previous,
-                location: 'Address search is not working right now. Use "Use My Current Location" instead.',
-              }))
-            }
-          />
-        </View>
-
-        {/* Language */}
-        <View style={styles.fieldGroup}>
-          <Text style={styles.fieldLabel}>Language Preference</Text>
-          <View style={styles.langBtnRow}>
-            {[{ code: 'en', label: 'English' }, { code: 'hi', label: 'हिंदी' }, { code: 'gu', label: 'ગુજરાતી' }].map(({ code, label }) => (
-              <TouchableOpacity
-                key={code}
-                style={[styles.langBtn, language === code && styles.langBtnActive]}
-                onPress={() => setLanguage(code)}
-              >
-                <Text style={[styles.langBtnText, language === code && styles.langBtnTextActive]}>{label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        <View style={{ height: 24 }} />
-      </ScrollView>
+            <View style={styles.fieldGroup}>
+              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>Language Preference</Text>
+              <View style={styles.langRow} accessibilityRole="radiogroup">
+                {LANGUAGES.map(({ code, label }) => (
+                  <Chip
+                    key={code}
+                    variant="choice"
+                    label={label}
+                    isSelected={language === code}
+                    onPress={() => setLanguage(code)}
+                  />
+                ))}
+              </View>
+            </View>
+          </SetupSection>
+        </ScrollView>
       </KeyboardAvoidingView>
 
       {/* Footer */}
-      <View style={styles.footer}>
-        <TouchableOpacity
-          style={[styles.saveBtn, saving && { opacity: 0.6 }]}
-          onPress={handleSave}
-          disabled={saving}
-        >
-          {saving
-            ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.saveBtnText}>Get Started</Text>}
-        </TouchableOpacity>
+      <View
+        style={[
+          styles.footer,
+          { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 16) },
+        ]}
+      >
+        <Button onPress={handleSave} isLoading={saving} loadingText="Saving…" trailingIcon="arrow-right" size="lg" isFullWidth>
+          Get Started
+        </Button>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#fff' },
-  header: { paddingHorizontal: 20, paddingTop: 56, paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: '#f9fafb' },
-  title: { fontSize: 20, fontWeight: '700', color: '#111827' },
-  subtitle: { fontSize: 14, color: '#6b7280' },
-  content: { flex: 1, paddingHorizontal: 20, paddingTop: 20 },
-  footer: { paddingHorizontal: 20, paddingVertical: 16, borderTopWidth: 1, borderTopColor: '#f9fafb' },
-  saveBtn: { backgroundColor: '#1a56db', borderRadius: 8, paddingVertical: 14, justifyContent: 'center', alignItems: 'center' },
-  saveBtnText: { fontSize: 16, color: '#fff', fontWeight: '700' },
-
-  fieldGroup: { marginBottom: 18 },
-  fieldLabel: { fontSize: 14, fontWeight: '600', color: '#374151', marginBottom: 8 },
-  fieldHint: { fontSize: 12, color: '#9ca3af', marginBottom: 8 },
-  fieldInput: { borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 15, color: '#111827' },
-  // Border alone would fail anyone who cannot distinguish the red; the message
-  // below the field is what actually carries the meaning.
-  fieldInputInvalid: { borderColor: '#dc2626', borderWidth: 1.5 },
-  fieldErrorRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 6 },
-  fieldErrorText: { flex: 1, fontSize: 12.5, color: '#dc2626', lineHeight: 17 },
-
-
-
-
-  langBtnRow: { flexDirection: 'row', gap: 8 },
-  langBtn: { flex: 1, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: '#d1d5db', alignItems: 'center', backgroundColor: '#fff' },
-  langBtnActive: { backgroundColor: '#1a56db', borderColor: '#1a56db' },
-  langBtnText: { fontSize: 13, fontWeight: '600', color: '#6b7280' },
-  langBtnTextActive: { color: '#fff' },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  content: { padding: 16, gap: 14 },
+  section: { gap: 14 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  stepDot: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
+  footer: { paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
+  fieldGroup: { gap: 6 },
+  fieldErrorRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  langRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

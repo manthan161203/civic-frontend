@@ -8,8 +8,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 
-import LoadingButton from '../../src/components/LoadingButton';
 import OtpInput, { emptyOtp } from '../../src/components/ui/OtpInput';
+import Button from '../../src/components/ui/Button';
 import TextField from '../../src/components/ui/TextField';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
@@ -103,9 +103,9 @@ export default function AadhaarScreen() {
           onSubmitEditing={sendCode}
           error={error}
         />
-        <LoadingButton isLoading={isBusy} onPress={sendCode} size="lg" loadingText="Sending…">
+        <Button isLoading={isBusy} onPress={sendCode} size="lg" loadingText="Sending…">
           Send code
-        </LoadingButton>
+        </Button>
       </AuthLayout>
     );
   }

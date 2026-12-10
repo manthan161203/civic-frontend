@@ -1,5 +1,5 @@
 /**
- * Colour roles for the Civic Clear design (docs/DESIGN-SYSTEM.md, section 3), light and dark.
+ * Colour roles for the Civic Seva 2.0 design (docs/DESIGN-SYSTEM.md, section 3), light and dark.
  *
  * A role names what a colour is for, never what it looks like. Every pair a screen draws text
  * with meets WCAG 2.2 AA in both themes; `admin/__tests__/ui-tokens` checks it.
@@ -38,6 +38,10 @@ export const COLOR_ROLES = [
   'accent',
   'accent-soft',
   'accent-strong',
+  'saffron',
+  'saffron-soft',
+  'saffron-strong',
+  'on-saffron',
   'neutral',
   'neutral-soft',
   'neutral-strong',
@@ -52,20 +56,20 @@ export type ColorScheme = 'light' | 'dark';
 export type ColorPalette = Readonly<Record<ColorRole, string>>;
 
 export const lightColors: ColorPalette = {
-  canvas: '#f8fafc',
+  canvas: '#f6f8fc',
   surface: '#ffffff',
   'surface-raised': '#ffffff',
-  'surface-alt': '#f8fafc',
-  'surface-tint': '#eff4ff',
-  border: '#e5e7eb',
+  'surface-alt': '#f6f8fc',
+  'surface-tint': '#eef3ff',
+  border: '#e6eaf2',
   'border-strong': '#7c8597',
-  divider: '#f1f5f9',
-  ink: '#111827',
-  'ink-muted': '#4b5563',
-  'ink-subtle': '#6b7280',
+  divider: '#eef1f7',
+  ink: '#0b1220',
+  'ink-muted': '#3b4559',
+  'ink-subtle': '#5f6880',
   primary: '#1d4ed8',
   'primary-hover': '#1e40af',
-  'primary-soft': '#eff4ff',
+  'primary-soft': '#eef3ff',
   'primary-strong': '#1e3a8a',
   'on-primary': '#ffffff',
   'on-solid': '#ffffff',
@@ -76,35 +80,39 @@ export const lightColors: ColorPalette = {
   'warning-soft': '#fef3c7',
   'warning-strong': '#78350f',
   success: '#065f46',
-  'success-soft': '#d1fae5',
+  'success-soft': '#dcfce7',
   'success-strong': '#064e3b',
   info: '#155e75',
-  'info-soft': '#cffafe',
+  'info-soft': '#e0f2fe',
   'info-strong': '#164e63',
   accent: '#5b21b6',
   'accent-soft': '#ede9fe',
   'accent-strong': '#4c1d95',
+  saffron: '#f59e0b',
+  'saffron-soft': '#fff4dc',
+  'saffron-strong': '#92400e',
+  'on-saffron': '#1f1300',
   neutral: '#475569',
   'neutral-soft': '#f1f5f9',
   'neutral-strong': '#334155',
-  chrome: '#0f172a',
-  'chrome-hover': '#1e293b',
-  'chrome-border': '#1e293b',
-  'chrome-ink': '#94a3b8',
+  chrome: '#ffffff',
+  'chrome-hover': '#f1f5ff',
+  'chrome-border': '#e6eaf2',
+  'chrome-ink': '#3b4559',
 };
 
 export const darkColors: ColorPalette = {
-  canvas: '#070b14',
-  surface: '#0b1020',
-  'surface-raised': '#111830',
-  'surface-alt': '#0f1528',
+  canvas: '#0b1220',
+  surface: '#111a2e',
+  'surface-raised': '#16213a',
+  'surface-alt': '#0f1729',
   'surface-tint': '#16224a',
-  border: '#222a3d',
-  'border-strong': '#5b6780',
-  divider: '#161d2e',
+  border: '#22304a',
+  'border-strong': '#6b7894',
+  divider: '#18223a',
   ink: '#e8ecf5',
   'ink-muted': '#a3acbf',
-  'ink-subtle': '#8a93a8',
+  'ink-subtle': '#8f98ad',
   primary: '#7aa2ff',
   'primary-hover': '#9bb8ff',
   'primary-soft': '#16224a',
@@ -126,13 +134,32 @@ export const darkColors: ColorPalette = {
   accent: '#c4b5fd',
   'accent-soft': '#24163f',
   'accent-strong': '#ddd6fe',
+  saffron: '#fbbf24',
+  'saffron-soft': '#3a2a0b',
+  'saffron-strong': '#fde68a',
+  'on-saffron': '#1f1300',
   neutral: '#94a3b8',
   'neutral-soft': '#1a2233',
   'neutral-strong': '#cbd5e1',
-  chrome: '#050811',
-  'chrome-hover': '#111830',
-  'chrome-border': '#1a2233',
+  chrome: '#0d1526',
+  'chrome-hover': '#16213a',
+  'chrome-border': '#1e2a44',
   'chrome-ink': '#a3acbf',
+};
+
+/**
+ * The brand gradient (primary blue into sky) and the saffron "civic action" gradient, as colour
+ * stops for a 135-degree linear gradient. Text never sits on the sky end without a shadow or a
+ * dark overlay: white on the sky stop is below 3:1.
+ */
+export const brandGradient: Readonly<Record<ColorScheme, readonly string[]>> = {
+  light: ['#1d4ed8', '#2563eb', '#0ea5e9'],
+  dark: ['#1e3a8a', '#1d4ed8', '#0369a1'],
+};
+
+export const saffronGradient: Readonly<Record<ColorScheme, readonly string[]>> = {
+  light: ['#fbbf24', '#f59e0b'],
+  dark: ['#fcd34d', '#fbbf24'],
 };
 
 export const colorsByScheme: Readonly<Record<ColorScheme, ColorPalette>> = {

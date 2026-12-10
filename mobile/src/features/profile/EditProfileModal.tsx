@@ -7,20 +7,24 @@
  */
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import AppImage from '../../components/AppImage';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import * as ImagePicker from 'expo-image-picker';
 import { findLocationSelection, getImageUrl, type LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../api/client';
+import Button from '../../components/ui/Button';
+import Chip from '../../components/ui/Chip';
+import Icon from '../../components/ui/Icon';
+import TextField from '../../components/ui/TextField';
+import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
 import { useLocationTree } from '../locations/useLocationTree';
 import { profileApi } from './profile.api';
-import ProfileSheet, { fieldStyles } from './ProfileSheet';
+import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
 const LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English' },
@@ -38,6 +42,9 @@ interface EditProfileModalProps {
 }
 
 export default function EditProfileModal({ user, isVisible, onClose, onSaved, onChangePhone }: EditProfileModalProps) {
+  const theme = useTheme();
+  const { colors } = theme;
+  const fieldStyles = useFieldStyles();
   const { tree } = useLocationTree({ enabled: isVisible });
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -141,93 +148,82 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       onClose={onClose}
       onSave={save}
     >
-      <View style={styles.photoSection}>
-        <View style={styles.photoFrame}>
+      <View style={[styles.photoSection, { borderBottomColor: colors.divider }]}>
+        <View style={[styles.photoFrame, { backgroundColor: colors['surface-alt'], borderRadius: theme.radius.lg }]}>
           {photoUri ? (
             <AppImage source={{ uri: photoUri }} style={styles.photo} contentFit="contain" />
           ) : (
             <View style={styles.photoPlaceholder}>
-              <Ionicons name="image-outline" size={48} color="#d1d5db" />
-              <Text style={styles.photoPlaceholderText}>No photo</Text>
+              <Icon name="image" size={44} color={colors['ink-subtle']} />
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>No photo</Text>
             </View>
           )}
         </View>
-        <TouchableOpacity style={styles.pickPhotoButton} onPress={pickPhoto} accessibilityRole="button">
-          <Ionicons name="image" size={18} color="#fff" />
-          <Text style={styles.photoButtonText}>Choose Photo</Text>
-        </TouchableOpacity>
+        <Button variant="secondary" icon="image" onPress={pickPhoto} isFullWidth>
+          Choose Photo
+        </Button>
         {pickedPhotoUri && (
-          <TouchableOpacity
-            style={[styles.uploadPhotoButton, isUploadingPhoto && styles.busy]}
+          <Button
+            variant="success"
+            icon="cloud-upload"
             onPress={uploadPhoto}
-            disabled={isUploadingPhoto}
-            accessibilityRole="button"
+            isLoading={isUploadingPhoto}
+            loadingText="Uploading…"
+            isFullWidth
           >
-            {isUploadingPhoto ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={18} color="#fff" />
-                <Text style={styles.photoButtonText}>Upload Photo</Text>
-              </>
-            )}
-          </TouchableOpacity>
+            Upload Photo
+          </Button>
         )}
       </View>
 
-      <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Full Name *</Text>
-        <TextInput style={fieldStyles.input} value={name} onChangeText={setName} placeholder="Your full name" />
-      </View>
+      <TextField label="Full Name *" value={name} onChangeText={setName} placeholder="Your full name" />
 
       <View style={fieldStyles.group}>
         <Text style={fieldStyles.label}>Phone</Text>
-        <View style={styles.phoneRow}>
-          <Text style={styles.phoneValue}>{user.phone || 'Not added yet'}</Text>
-          <TouchableOpacity
-            style={styles.changePhoneButton}
+        <View
+          style={[
+            styles.phoneRow,
+            { borderColor: colors.border, backgroundColor: colors['surface-alt'], borderRadius: theme.radius.md },
+          ]}
+        >
+          <Text style={[theme.type.body, theme.fonts.medium, { color: colors.ink }]}>{user.phone || 'Not added yet'}</Text>
+          <Button
+            size="sm"
+            variant="ghost"
             onPress={() => {
               onClose();
               onChangePhone();
             }}
-            accessibilityRole="button"
+            accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
           >
-            <Text style={styles.changePhoneText}>{user.phone ? 'Change' : 'Add'}</Text>
-          </TouchableOpacity>
+            {user.phone ? 'Change' : 'Add'}
+          </Button>
         </View>
       </View>
 
-      <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Email</Text>
-        <TextInput
-          style={fieldStyles.input}
-          value={email}
-          onChangeText={setEmail}
-          placeholder="your@email.com"
-          keyboardType="email-address"
-          autoCapitalize="none"
-        />
-      </View>
+      <TextField
+        label="Email"
+        value={email}
+        onChangeText={setEmail}
+        placeholder="your@email.com"
+        keyboardType="email-address"
+        autoCapitalize="none"
+      />
 
       <LocationCascadePicker selection={location} onChange={setLocation} isRequired />
 
       <View style={fieldStyles.group}>
         <Text style={fieldStyles.label}>Language Preference</Text>
-        <View style={styles.languageRow}>
-          {LANGUAGE_OPTIONS.map((option) => {
-            const isSelected = language === option.code;
-            return (
-              <TouchableOpacity
-                key={option.code}
-                style={[styles.languageButton, isSelected && styles.languageButtonSelected]}
-                onPress={() => setLanguage(option.code)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: isSelected }}
-              >
-                <Text style={[styles.languageText, isSelected && styles.languageTextSelected]}>{option.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
+        <View style={styles.languageRow} accessibilityRole="radiogroup">
+          {LANGUAGE_OPTIONS.map((option) => (
+            <Chip
+              key={option.code}
+              variant="choice"
+              label={option.label}
+              isSelected={language === option.code}
+              onPress={() => setLanguage(option.code)}
+            />
+          ))}
         </View>
       </View>
     </ProfileSheet>
@@ -235,64 +231,18 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
 }
 
 const styles = StyleSheet.create({
-  photoSection: { paddingBottom: 20, borderBottomWidth: 1, borderBottomColor: '#f9fafb', marginBottom: 16 },
-  photoFrame: {
-    height: 300,
-    backgroundColor: '#f9fafb',
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
+  photoSection: { gap: 8, paddingBottom: 16, borderBottomWidth: StyleSheet.hairlineWidth },
+  photoFrame: { height: 260, overflow: 'hidden', justifyContent: 'center', alignItems: 'center' },
   photo: { width: '100%', height: '100%' },
-  photoPlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center' },
-  photoPlaceholderText: { fontSize: 12, color: '#d1d5db', marginTop: 8 },
-  pickPhotoButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#1a56db',
-    paddingVertical: 12,
-    borderRadius: 8,
-    marginBottom: 8,
-  },
-  uploadPhotoButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#059669',
-    paddingVertical: 12,
-    borderRadius: 8,
-  },
-  photoButtonText: { fontSize: 14, color: '#fff', fontWeight: '600' },
-  busy: { opacity: 0.6 },
+  photoPlaceholder: { width: '100%', height: '100%', justifyContent: 'center', alignItems: 'center', gap: 8 },
   phoneRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    backgroundColor: '#f9fafb',
+    minHeight: 54,
+    paddingLeft: 16,
+    paddingRight: 6,
   },
-  phoneValue: { fontSize: 15, color: '#374151' },
-  changePhoneButton: { backgroundColor: '#eff6ff', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 8 },
-  changePhoneText: { fontSize: 13, color: '#1a56db', fontWeight: '600' },
-  languageRow: { flexDirection: 'row', gap: 8 },
-  languageButton: {
-    flex: 1,
-    paddingVertical: 10,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    alignItems: 'center',
-  },
-  languageButtonSelected: { backgroundColor: '#1a56db', borderColor: '#1a56db' },
-  languageText: { fontSize: 13, fontWeight: '600', color: '#6b7280' },
-  languageTextSelected: { color: '#fff' },
+  languageRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 });

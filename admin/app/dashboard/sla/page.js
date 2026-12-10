@@ -12,6 +12,8 @@
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { AlarmClockOff, ShieldCheck, TimerReset } from 'lucide-react';
 import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
 
 import { issuesApi } from '@/features/issues/issues.api';
@@ -23,6 +25,7 @@ import EmptyState from '@/components/ui/EmptyState';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import { SkeletonText } from '@/components/ui/Skeleton';
 import { StatusBadge } from '@/components/ui/Badge';
+import Tabs, { TabPanel } from '@/components/ui/Tabs';
 
 const REFRESH_INTERVAL_MS = 60_000;
 const PRIORITY_ORDER = ['urgent', 'high', 'medium', 'low'];
@@ -79,21 +82,24 @@ export default function SlaPage() {
         header: 'Issue',
         width: '7rem',
         render: (issue) => (
-          <a href={`/dashboard/issues?issue_id=${issue.id}`} className="tabular font-medium text-primary hover:underline">
+          <Link
+            href={`/dashboard/issues?issue_id=${issue.id}`}
+            className="tabular rounded-tag font-semibold text-primary hover:underline"
+          >
             #{issue.id_short}
-          </a>
+          </Link>
         ),
       },
       {
         key: 'issue_type',
         header: 'Type',
-        render: (issue) => <span className="text-ink">{getIssueTypeLabel(issue.issue_type)}</span>,
+        render: (issue) => <span className="font-semibold text-ink">{getIssueTypeLabel(issue.issue_type)}</span>,
       },
       {
         key: 'priority',
         header: 'Priority',
         width: '7rem',
-        render: (issue) => <StatusBadge kind="priority" value={issue.priority} />,
+        render: (issue) => <StatusBadge kind="priority" value={issue.priority} size="md" />,
       },
       {
         key: 'ward',
@@ -116,7 +122,7 @@ export default function SlaPage() {
         width: '7rem',
         render: (issue) => (
           <span
-            className={`tabular font-semibold ${issue.slaState === 'breached' ? 'text-danger' : 'text-warning'}`}
+            className={`tabular font-bold ${issue.slaState === 'breached' ? 'text-danger' : 'text-warning'}`}
           >
             {describeTimeLeft(issue.hours_remaining)}
           </span>
@@ -127,9 +133,9 @@ export default function SlaPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
-        title="SLA"
+        title="SLA monitor"
         count={slaQuery.isPending ? undefined : rows.length}
         subtitle="Open issues past their SLA or close to it, in your area. Refreshes every minute."
       />
@@ -142,47 +148,52 @@ export default function SlaPage() {
       >
         {sla && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <StatCard
                 label="Past SLA"
                 value={sla.escalated_count.toLocaleString()}
+                hint="Escalated to the admins above"
+                icon={<AlarmClockOff size={18} strokeWidth={1.75} aria-hidden="true" />}
                 tone={sla.escalated_count > 0 ? 'danger' : 'success'}
               />
               <StatCard
                 label="At risk"
                 value={sla.at_risk_count.toLocaleString()}
                 hint="Due within the warning window"
+                icon={<TimerReset size={18} strokeWidth={1.75} aria-hidden="true" />}
                 tone={sla.at_risk_count > 0 ? 'warning' : 'success'}
+                isHighlighted={sla.at_risk_count > 0}
               />
               <StatCard
                 label="Resolved within SLA"
                 value={compliance.rate === null ? '—' : `${compliance.rate}%`}
                 hint="Across all priorities"
+                icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
                 tone={compliance.rate !== null && compliance.rate < 80 ? 'warning' : 'success'}
               />
             </div>
 
             {compliance.priorities.length > 0 && (
               <Card title="Resolved within SLA, by priority">
-                <dl className="space-y-2">
+                <dl className="space-y-3">
                   {compliance.priorities.map((priority) => {
                     const { total, compliant, compliance_rate: rate } = compliance.byPriority[priority];
                     const percent = Math.round(rate);
                     return (
                       <div key={priority} className="flex items-center gap-3">
-                        <dt className="w-20 shrink-0 text-xs text-ink-muted">{getIssuePriorityLabel(priority)}</dt>
+                        <dt className="w-20 shrink-0 text-sm font-semibold text-ink-muted">{getIssuePriorityLabel(priority)}</dt>
                         <dd className="flex flex-1 items-center gap-3">
                           <div
-                            className="h-3 flex-1 overflow-hidden rounded-control bg-surface-alt"
+                            className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-alt"
                             role="img"
                             aria-label={`${getIssuePriorityLabel(priority)}: ${percent}% of ${total} resolved within SLA`}
                           >
                             <div
-                              className={`h-full rounded-control ${percent >= 80 ? 'bg-success' : percent >= 50 ? 'bg-warning' : 'bg-danger'}`}
+                              className={`h-full rounded-full ${percent >= 80 ? 'bg-success' : percent >= 50 ? 'bg-warning' : 'bg-danger'}`}
                               style={{ width: `${percent}%` }}
                             />
                           </div>
-                          <span className="tabular w-28 shrink-0 text-right text-xs text-ink-muted">
+                          <span className="tabular w-28 shrink-0 text-right text-label text-ink-muted">
                             {percent}% · {compliant}/{total}
                           </span>
                         </dd>
@@ -193,43 +204,42 @@ export default function SlaPage() {
               </Card>
             )}
 
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Which issues">
-              {VIEWS.map((candidate) => (
-                <button
-                  key={candidate.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={view === candidate.key}
-                  onClick={() => setView(candidate.key)}
-                  className={`rounded-control px-3 py-1.5 text-sm font-medium transition-colors ${
-                    view === candidate.key
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-surface-alt text-ink-muted hover:bg-border hover:text-ink'
-                  }`}
-                >
-                  {candidate.label}
-                </button>
-              ))}
-            </div>
+            {/* The counts come with the dashboard response, so every tab can show its own. */}
+            <Tabs
+              label="Which issues"
+              value={view}
+              onChange={setView}
+              tabs={VIEWS.map((candidate) => ({
+                id: candidate.key,
+                label: candidate.label,
+                badge: {
+                  all: (sla.escalated_issues?.length ?? 0) + (sla.at_risk_issues?.length ?? 0),
+                  breached: sla.escalated_issues?.length ?? 0,
+                  at_risk: sla.at_risk_issues?.length ?? 0,
+                }[candidate.key].toLocaleString(),
+              }))}
+            />
 
-            <Card flush>
-              <DataTable
-                rows={rows}
-                columns={columns}
-                getRowId={(issue) => issue.id}
-                caption="Issues past or close to their SLA"
-                density="sm"
-                pagination={{ ...paged.paginationProps(rows.length), clientSide: true }}
-                empty={
-                  <EmptyState
-                    size="sm"
-                    icon="checkCircle"
-                    title={view === 'all' ? 'Nothing is late or close to it' : 'No issues in this view'}
-                    description="Issues appear here when they pass their SLA or are about to."
-                  />
-                }
-              />
-            </Card>
+            <TabPanel id={view} value={view}>
+              <Card flush>
+                <DataTable
+                  rows={rows}
+                  columns={columns}
+                  getRowId={(issue) => issue.id}
+                  caption="Issues past or close to their SLA"
+                  density="sm"
+                  pagination={{ ...paged.paginationProps(rows.length), clientSide: true }}
+                  empty={
+                    <EmptyState
+                      size="sm"
+                      icon="checkCircle"
+                      title={view === 'all' ? 'Nothing is late or close to it' : 'No issues in this view'}
+                      description="Issues appear here when they pass their SLA or are about to."
+                    />
+                  }
+                />
+              </Card>
+            </TabPanel>
           </>
         )}
       </AsyncBoundary>

@@ -5,13 +5,21 @@ import { useQueryClient } from '@tanstack/react-query';
 import { qk } from '@/api/queryKeys';
 import { locationsApi } from '@/features/locations/locations.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
-import { getErrorMessage } from '../../../src/lib/apiError';
-import { useUiStore } from '../../../src/store/uiStore';
-import { useAuthStore } from '../../../src/store/authStore';
-import LoadingButton from '../../../src/components/ui/LoadingButton';
-import { logger } from '../../../src/lib/logger';
+import { Landmark, MapPin, MapPinned, Plus } from 'lucide-react';
+import { getErrorMessage } from '@/lib/apiError';
+import { useUiStore } from '@/store/uiStore';
+import { useAuthStore } from '@/store/authStore';
+import { logger } from '@/lib/logger';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import Spinner from '@/components/ui/Spinner';
+import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
+import Card from '@/components/ui/Card';
+import Modal from '@/components/ui/Modal';
+import PageHeader from '@/components/ui/PageHeader';
+import EmptyState from '@/components/ui/EmptyState';
+import Field, { CONTROL_CLASSES, borderClass } from '@/components/ui/Field';
+import { SkeletonRegion, SkeletonText } from '@/components/ui/Skeleton';
 
 // ── Ward Map Picker (MapLibre) ───────────────────────────────────────────────
 // Defined outside LocationsPage so React never unmounts it during re-renders.
@@ -39,7 +47,7 @@ function WardMapPicker({ lat, lon, onSetLat, onSetLon, onManualSet, fallbackCent
   }, [onSetLat, onSetLon, onManualSet]);
 
   return (
-    <div style={{ height: '220px', width: '100%', borderRadius: '8px', overflow: 'hidden' }}>
+    <div className="h-56 w-full overflow-hidden rounded-control border border-border">
       <CivicMap defaultCenter={defaultCenter} defaultZoom={defaultZoom} onClick={placePin}>
         {hasCoords && <MapMarker position={{ lat, lng: lon }} draggable onDragEnd={placePin} />}
         <PanToCoords lat={lat} lon={lon} />
@@ -68,6 +76,7 @@ export default function LocationsPage() {
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const geocodingRef = useRef(false);
+  const nameInputRef = useRef(null);
 
   // Refetches the one shared tree, so every other screen sees the change too.
   const reloadTree = async () => {
@@ -250,342 +259,362 @@ export default function LocationsPage() {
     }
   };
 
-  // ── Geocode status banner (called as function, not as JSX component) ────────
+  // ── Geocode status line (called as a function, not as a JSX component) ────
   const GeoStatusBanner = () => {
     const locType = adding?.type || editing?.type || 'location';
     if (geoStatus === 'fetching') return (
-      <div className="text-xs text-primary flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 text-caption text-primary">
         <Spinner size="sm" label={null} />
-        Fetching location…
+        Finding it on the map…
       </div>
     );
     if (geoStatus === 'success') return (
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-success font-medium">Location fetched — adjust on map if needed</span>
-        <button
-          type="button"
-          onClick={() => { setWardLat(null); setWardLon(null); geocodeLocation(); }}
-          className="text-xs text-ink-subtle underline hover:text-ink-muted"
-        >
-          Re-fetch
-        </button>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-caption text-success">Found. Drag the pin if it is not quite right.</span>
+        <Button size="sm" variant="ghost" onClick={() => { setWardLat(null); setWardLon(null); geocodeLocation(); }}>
+          Find again
+        </Button>
       </div>
     );
     if (geoStatus === 'failed') return (
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-warning">Location not found — click the map to place the pin</span>
-        <button
-          type="button"
-          onClick={geocodeLocation}
-          className="text-xs text-primary underline hover:text-primary-strong"
-        >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-caption text-warning">Not found. Click the map to place the pin.</span>
+        <Button size="sm" variant="ghost" onClick={geocodeLocation}>
           Try again
-        </button>
+        </Button>
       </div>
     );
     return (
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-ink-subtle">Enter the {locType} name, then find it on the map</span>
-        <button
-          type="button"
-          onClick={geocodeLocation}
-          disabled={!newName.trim()}
-          className="text-xs text-primary underline hover:text-primary-strong disabled:text-ink-subtle disabled:no-underline"
-        >
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-caption text-ink-subtle">Type the {locType} name, then find it on the map.</span>
+        <Button size="sm" variant="secondary" onClick={geocodeLocation} disabled={!newName.trim()}>
           Find on map
-        </button>
+        </Button>
       </div>
     );
   };
 
-  // ── Ward location section (inlined in both modals) ─────────────────────────
+  // ── The form both dialogs share ────────────────────────────────────────────
+  const formContext = adding || editing;
+  const formType = formContext?.type ?? 'location';
+  const formTypeLabel = formType.charAt(0).toUpperCase() + formType.slice(1);
+  const closeForm = () => {
+    setAdding(null);
+    setEditing(null);
+    resetWardCoords();
+  };
   const parentMapCenter = adding?.parentLat != null
     ? { lat: adding.parentLat, lng: adding.parentLon }
     : null;
-  const wardLocationSection = (
-    <div className="space-y-2 pt-1">
-      <div className="flex items-center justify-between">
-        <label className="text-xs font-semibold text-ink-muted">Location on Map</label>
-        {wardLat != null && wardLon != null && (
-          <span className="text-xs text-ink-subtle font-mono">
-            {wardLat.toFixed(5)}, {wardLon.toFixed(5)}
-          </span>
-        )}
-      </div>
-      {GeoStatusBanner()}
-      <WardMapPicker lat={wardLat} lon={wardLon} onSetLat={setWardLat} onSetLon={setWardLon} onManualSet={() => setGeoStatus('success')} fallbackCenter={parentMapCenter} />
-      <p className="text-xs text-ink-subtle">Click map to place pin · Drag pin to adjust</p>
-    </div>
+
+  const canAddTaluka = user?.role === 'admin' || user?.role === 'district_admin';
+  const canAddWard = canAddTaluka || user?.role === 'taluka_admin';
+  const canEditTaluka = canAddTaluka;
+  const isSuperAdmin = user?.role === 'admin';
+
+  const visibleDistricts = tree.filter((district) =>
+    user?.role === 'admin' ? true : district.id === user?.district_id
   );
 
-  return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <p className="text-sm text-ink-subtle">Manage District → Taluka → Ward hierarchy</p>
-        {user?.role === 'admin' && (
-          <button
-            onClick={() => openAdd('district', null, null)}
-            className="px-4 py-2 bg-primary text-on-primary text-sm font-semibold rounded-lg hover:bg-primary-hover"
-          >
-            + Add District
-          </button>
-        )}
-      </div>
+  // Row actions show on hover and whenever a control in the row has keyboard focus.
+  const rowActions = 'flex items-center gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100';
 
-      {/* ── Add Modal ── */}
-      {adding && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-lg shadow-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-lg font-bold text-ink mb-1">
-              Add {adding.type.charAt(0).toUpperCase() + adding.type.slice(1)}
-            </h2>
-            {adding.parentName && (
-              <p className="text-sm text-ink-subtle mb-4">Under: <strong>{adding.parentName}</strong></p>
-            )}
-            <form onSubmit={handleAdd} className="space-y-3">
-              {adding.type === 'district' && (
-                <div>
-                  <label className="text-xs font-semibold text-ink-muted block mb-1">State</label>
+  const locatedDot = (hasCoords) => (
+    <span
+      title={hasCoords ? 'On the map' : 'Not on the map yet'}
+      className={`size-2 shrink-0 rounded-full ${hasCoords ? 'bg-success' : 'bg-border-strong'}`}
+    >
+      <span className="sr-only">{hasCoords ? 'On the map' : 'Not on the map yet'}</span>
+    </span>
+  );
+
+  const coordinates = (lat, lon) =>
+    lat != null ? (
+      <span className="tabular hidden font-mono text-caption text-ink-subtle lg:inline">
+        {lat.toFixed(4)}, {lon.toFixed(4)}
+      </span>
+    ) : null;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Locations"
+        subtitle="Districts, talukas and wards. Every issue, worker and admin belongs to one of these places."
+        actions={
+          isSuperAdmin && (
+            <Button leadingIcon={<Plus size={16} strokeWidth={2} aria-hidden="true" />} onClick={() => openAdd('district', null, null)}>
+              Add district
+            </Button>
+          )
+        }
+      />
+
+      <Modal
+        open={Boolean(formContext)}
+        onClose={closeForm}
+        icon="locations"
+        title={`${adding ? 'Add' : 'Edit'} ${formType}`}
+        description={adding?.parentName ? `Inside ${adding.parentName}` : undefined}
+        dismissible={!saving}
+        initialFocus={nameInputRef}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closeForm} disabled={saving}>
+              Cancel
+            </Button>
+            <Button type="submit" form="location-form" isLoading={saving} loadingText={adding ? 'Saving…' : 'Updating…'}>
+              {adding ? `Add ${formType}` : 'Save changes'}
+            </Button>
+          </>
+        }
+      >
+        {formContext && (
+          <form id="location-form" onSubmit={adding ? handleAdd : handleEdit} className="space-y-4">
+            {adding?.type === 'district' && (
+              <Field label="State" htmlFor="location-state">
+                {({ describedBy }) => (
                   <input
+                    id="location-state"
                     disabled
                     value="Gujarat"
-                    className="w-full border border-border rounded-lg px-3 py-2 text-sm bg-surface-alt text-ink-muted cursor-not-allowed"
+                    aria-describedby={describedBy}
+                    className={`${CONTROL_CLASSES} ${borderClass(false)}`}
                   />
+                )}
+              </Field>
+            )}
+            <Field label={`${formTypeLabel} name`} htmlFor="location-name" required>
+              {({ describedBy, invalid }) => (
+                <div className="relative">
+                  <input
+                    id="location-name"
+                    ref={nameInputRef}
+                    required
+                    autoComplete="off"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
+                    onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
+                    placeholder={`${formTypeLabel} name`}
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid}
+                    className={`${CONTROL_CLASSES} ${borderClass(invalid)}`}
+                  />
+                  {showSuggestions && suggestions.length > 0 && (
+                    <ul className="absolute left-0 right-0 top-full z-10 mt-1.5 max-h-44 overflow-y-auto rounded-control border border-border bg-surface-raised p-1 shadow-elevation-2">
+                      {suggestions.map((s) => (
+                        <li
+                          key={s.id}
+                          onMouseDown={() => {
+                            setNewName(s.name);
+                            if (s.centroid_lat != null) { setWardLat(s.centroid_lat); setWardLon(s.centroid_lon); setGeoStatus('success'); }
+                            setShowSuggestions(false);
+                          }}
+                          className="cursor-pointer rounded-[10px] px-3 py-2 text-sm hover:bg-primary-soft"
+                        >
+                          <span className="font-semibold text-ink">{s.name}</span>
+                          {s.path && <span className="ml-2 text-caption text-ink-subtle">{s.path}</span>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
-              <div className="relative">
-                <input
-                  autoFocus
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                  placeholder={`${adding.type} name`}
-                  className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-                {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute z-10 left-0 right-0 top-full mt-1 bg-surface border border-border rounded-lg shadow-lg max-h-40 overflow-y-auto">
-                    {suggestions.map((s) => (
-                      <li
-                        key={s.id}
-                        onMouseDown={() => {
-                          setNewName(s.name);
-                          if (s.centroid_lat != null) { setWardLat(s.centroid_lat); setWardLon(s.centroid_lon); setGeoStatus('success'); }
-                          setShowSuggestions(false);
-                        }}
-                        className="px-3 py-2 text-sm hover:bg-primary-soft cursor-pointer"
-                      >
-                        <span className="font-medium text-ink">{s.name}</span>
-                        {s.path && <span className="text-ink-subtle text-xs ml-2">{s.path}</span>}
-                      </li>
-                    ))}
-                  </ul>
+            </Field>
+            {formType === 'ward' && (
+              <Field label="Ward number" htmlFor="location-ward-number" required>
+                {({ describedBy, invalid }) => (
+                  <input
+                    id="location-ward-number"
+                    type="number"
+                    required
+                    min="1"
+                    value={newWardNumber}
+                    onChange={(e) => setNewWardNumber(e.target.value)}
+                    placeholder="Ward number"
+                    aria-describedby={describedBy}
+                    aria-invalid={invalid}
+                    className={`${CONTROL_CLASSES} ${borderClass(invalid)}`}
+                  />
+                )}
+              </Field>
+            )}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-label text-ink">Location on the map</span>
+                {wardLat != null && wardLon != null && (
+                  <span className="tabular font-mono text-caption text-ink-subtle">
+                    {wardLat.toFixed(5)}, {wardLon.toFixed(5)}
+                  </span>
                 )}
               </div>
-              {adding.type === 'ward' && (
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={newWardNumber}
-                  onChange={(e) => setNewWardNumber(e.target.value)}
-                  placeholder="Ward number"
-                  className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-              )}
-              {wardLocationSection}
-              <div className="flex gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => { setAdding(null); resetWardCoords(); }}
-                  className="flex-1 py-2 border border-border rounded-lg text-sm text-ink-muted hover:bg-surface-alt"
-                >
-                  Cancel
-                </button>
-                <LoadingButton
-                  type="submit"
-                  isLoading={saving}
-                  variant="primary"
-                  className="flex-1"
-                  loadingText="Saving..."
-                >
-                  Add
-                </LoadingButton>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* ── Edit Modal ── */}
-      {editing && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-lg shadow-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-lg font-bold text-ink mb-1">
-              Edit {editing.type.charAt(0).toUpperCase() + editing.type.slice(1)}
-            </h2>
-            <form onSubmit={handleEdit} className="space-y-3">
-              <div className="relative">
-                <input
-                  autoFocus
-                  required
-                  value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
-                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
-                  onFocus={() => suggestions.length > 0 && setShowSuggestions(true)}
-                  placeholder={`${editing.type} name`}
-                  className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-                {showSuggestions && suggestions.length > 0 && (
-                  <ul className="absolute z-10 left-0 right-0 top-full mt-1 bg-surface border border-border rounded-lg shadow-lg max-h-40 overflow-y-auto">
-                    {suggestions.map((s) => (
-                      <li
-                        key={s.id}
-                        onMouseDown={() => {
-                          setNewName(s.name);
-                          if (s.centroid_lat != null) { setWardLat(s.centroid_lat); setWardLon(s.centroid_lon); setGeoStatus('success'); }
-                          setShowSuggestions(false);
-                        }}
-                        className="px-3 py-2 text-sm hover:bg-primary-soft cursor-pointer"
-                      >
-                        <span className="font-medium text-ink">{s.name}</span>
-                        {s.path && <span className="text-ink-subtle text-xs ml-2">{s.path}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-              {editing.type === 'ward' && (
-                <input
-                  type="number"
-                  required
-                  min="1"
-                  value={newWardNumber}
-                  onChange={(e) => setNewWardNumber(e.target.value)}
-                  placeholder="Ward number"
-                  className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                />
-              )}
-              {wardLocationSection}
-              <div className="flex gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => { setEditing(null); resetWardCoords(); }}
-                  className="flex-1 py-2 border border-border rounded-lg text-sm text-ink-muted hover:bg-surface-alt"
-                >
-                  Cancel
-                </button>
-                <LoadingButton
-                  type="submit"
-                  isLoading={saving}
-                  variant="primary"
-                  className="flex-1"
-                  loadingText="Updating..."
-                >
-                  Update
-                </LoadingButton>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+              {GeoStatusBanner()}
+              <WardMapPicker lat={wardLat} lon={wardLon} onSetLat={setWardLat} onSetLon={setWardLon} onManualSet={() => setGeoStatus('success')} fallbackCenter={parentMapCenter} />
+              <p className="text-caption text-ink-subtle">Click the map to place the pin; drag it to adjust.</p>
+            </div>
+          </form>
+        )}
+      </Modal>
 
       {/* ── Tree ── */}
       {loading ? (
-        <div className="text-center py-12 text-ink-subtle">Loading…</div>
+        <Card>
+          <SkeletonRegion label="Loading locations">
+            <SkeletonText lines={6} />
+          </SkeletonRegion>
+        </Card>
       ) : tree.length === 0 ? (
-        <div className="bg-surface rounded-card text-center py-16 text-ink-subtle">
-          No locations yet. Add a district to start.
-        </div>
-      ) : (
-        <div className="bg-surface rounded-card divide-y divide-divider">
-          {tree
-            .filter((district) =>
-              user?.role === 'admin' ? true : district.id === user?.district_id
+        <EmptyState
+          bordered
+          icon={MapPinned}
+          title="No locations yet"
+          description={isSuperAdmin ? 'Add a district to start; talukas and wards go inside it.' : 'A super admin has not added any districts yet.'}
+          action={
+            isSuperAdmin && (
+              <Button leadingIcon={<Plus size={16} strokeWidth={2} aria-hidden="true" />} onClick={() => openAdd('district', null, null)}>
+                Add district
+              </Button>
             )
-            .map((district) => (
-            <div key={district.id}>
-              {/* District */}
-              <div className="flex items-center gap-3 px-4 py-3 hover:bg-surface-alt group">
-                <button onClick={() => toggle(`d-${district.id}`)} className="text-ink-subtle hover:text-ink-muted">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 transition-transform" style={{ transform: expanded[`d-${district.id}`] ? 'rotate(90deg)' : 'rotate(0deg)' }} viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-                </button>
-                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${district.centroid_lat != null ? 'bg-success' : 'bg-border-strong'}`} />
-                <span className="font-semibold text-ink flex-1">{district.name}</span>
-                <span className="text-xs text-ink-subtle">{district.talukas?.length || 0} talukas</span>
-                {district.centroid_lat != null && (
-                  <span className="text-xs text-success font-mono opacity-0 group-hover:opacity-100">
-                    {district.centroid_lat.toFixed(4)}, {district.centroid_lon.toFixed(4)}
+          }
+        />
+      ) : (
+        <div className="space-y-4">
+          {visibleDistricts.map((district) => {
+            const isDistrictOpen = Boolean(expanded[`d-${district.id}`]);
+            const talukas = (district.talukas ?? []).filter((taluka) => {
+              if (user?.role === 'taluka_admin' || user?.role === 'ward_admin') return taluka.id === user?.taluka_id;
+              return true;
+            });
+            return (
+              <Card key={district.id} flush>
+                {/* District */}
+                <div className="group flex items-center gap-3 px-4 py-3.5">
+                  <IconButton
+                    icon="chevronRight"
+                    label={isDistrictOpen ? `Hide talukas in ${district.name}` : `Show talukas in ${district.name}`}
+                    aria-expanded={isDistrictOpen}
+                    onClick={() => toggle(`d-${district.id}`)}
+                    className={`transition-transform duration-[var(--duration-short-4)] ${isDistrictOpen ? 'rotate-90' : ''}`}
+                  />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                    <Landmark size={20} strokeWidth={1.75} aria-hidden="true" />
                   </span>
-                )}
-                {(user?.role === 'admin' || user?.role === 'district_admin') && (
-                  <button onClick={() => openAdd('taluka', district.id, district.name, null, district.centroid_lat, district.centroid_lon)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-primary-soft text-primary-strong border-primary/20 hover:bg-primary-soft transition-colors">+ Taluka</button>
-                )}
-                {user?.role === 'admin' && (
-                  <>
-                    <button onClick={() => openEdit('district', district.id, district.name, null, district.centroid_lat, district.centroid_lon)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-warning-soft text-warning border-warning/30 hover:bg-warning-soft transition-colors">Edit</button>
-                    <button onClick={() => handleDelete('district', district.id)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-danger-soft text-danger border-danger/30 hover:bg-danger-soft transition-colors">Delete</button>
-                  </>
-                )}
-              </div>
-
-              {/* Talukas */}
-              {expanded[`d-${district.id}`] && district.talukas
-                ?.filter((taluka) => {
-                  if (user?.role === 'taluka_admin' || user?.role === 'ward_admin') return taluka.id === user?.taluka_id;
-                  return true;
-                })
-                .map((taluka) => (
-                <div key={taluka.id}>
-                  <div className="flex items-center gap-3 px-8 py-2.5 hover:bg-surface-alt group">
-                    <button onClick={() => toggle(`t-${taluka.id}`)} className="text-ink-subtle hover:text-ink-muted">
-                      <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 transition-transform" style={{ transform: expanded[`t-${taluka.id}`] ? 'rotate(90deg)' : 'rotate(0deg)' }} viewBox="0 0 24 24" fill="currentColor"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
-                    </button>
-                    <span className={`w-2 h-2 rounded-full flex-shrink-0 ${taluka.centroid_lat != null ? 'bg-success' : 'bg-border-strong'}`} />
-                    <span className="text-ink flex-1">{taluka.name}</span>
-                    <span className="text-xs text-ink-subtle">{taluka.wards?.length || 0} wards</span>
-                    {taluka.centroid_lat != null && (
-                      <span className="text-xs text-success font-mono opacity-0 group-hover:opacity-100">
-                        {taluka.centroid_lat.toFixed(4)}, {taluka.centroid_lon.toFixed(4)}
-                      </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-2 font-bold text-ink">
+                      <span className="truncate">{district.name}</span>
+                      {locatedDot(district.centroid_lat != null)}
+                    </p>
+                    <p className="text-caption text-ink-subtle">
+                      District · {district.talukas?.length || 0} {district.talukas?.length === 1 ? 'taluka' : 'talukas'}
+                    </p>
+                  </div>
+                  {coordinates(district.centroid_lat, district.centroid_lon)}
+                  <div className={rowActions}>
+                    {canAddTaluka && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        leadingIcon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
+                        onClick={() => openAdd('taluka', district.id, district.name, null, district.centroid_lat, district.centroid_lon)}
+                      >
+                        Taluka
+                      </Button>
                     )}
-                    {(user?.role === 'admin' || user?.role === 'district_admin' || user?.role === 'taluka_admin') && (
-                      <button onClick={() => openAdd('ward', taluka.id, taluka.name, district.name, taluka.centroid_lat, taluka.centroid_lon)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-primary-soft text-primary-strong border-primary/20 hover:bg-primary-soft transition-colors">+ Ward</button>
-                    )}
-                    {(user?.role === 'admin' || user?.role === 'district_admin') && (
+                    {isSuperAdmin && (
                       <>
-                        <button onClick={() => openEdit('taluka', taluka.id, taluka.name, null, taluka.centroid_lat, taluka.centroid_lon, null, district.name)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-warning-soft text-warning border-warning/30 hover:bg-warning-soft transition-colors">Edit</button>
-                        <button onClick={() => handleDelete('taluka', taluka.id)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-danger-soft text-danger border-danger/30 hover:bg-danger-soft transition-colors">Delete</button>
+                        <IconButton icon="edit" size="sm" label={`Edit ${district.name}`} onClick={() => openEdit('district', district.id, district.name, null, district.centroid_lat, district.centroid_lon)} />
+                        <IconButton icon="trash" size="sm" tone="danger" label={`Delete ${district.name}`} onClick={() => handleDelete('district', district.id)} />
                       </>
                     )}
                   </div>
-
-                  {/* Wards */}
-                  {expanded[`t-${taluka.id}`] && taluka.wards?.map((ward) => (
-                    <div key={ward.id} className="flex items-center gap-3 px-16 py-2 hover:bg-surface-alt group">
-                      <span className={`w-2 h-2 rounded-full flex-shrink-0 mt-0.5 ${ward.centroid_lat != null ? 'bg-success' : 'bg-border-strong'}`} />
-                      <span className="text-sm text-ink-muted flex-1">{ward.name}</span>
-                      {ward.centroid_lat != null ? (
-                        <span className="text-xs text-success font-mono opacity-0 group-hover:opacity-100">
-                          {ward.centroid_lat.toFixed(4)}, {ward.centroid_lon.toFixed(4)}
-                        </span>
-                      ) : (
-                        <span className="text-xs text-ink-subtle opacity-0 group-hover:opacity-100">no coords</span>
-                      )}
-                      <button
-                        onClick={() => openEdit('ward', ward.id, ward.name, ward.ward_number, ward.centroid_lat, ward.centroid_lon, taluka.name, district.name)}
-                        className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-warning-soft text-warning border-warning/30 hover:bg-warning-soft transition-colors"
-                      >
-                        Edit
-                      </button>
-                      <button onClick={() => handleDelete('ward', ward.id)} className="opacity-0 group-hover:opacity-100 px-2 py-0.5 text-xs font-semibold rounded-md border bg-danger-soft text-danger border-danger/30 hover:bg-danger-soft transition-colors">Delete</button>
-                    </div>
-                  ))}
                 </div>
-              ))}
-            </div>
-          ))}
+
+                {/* Talukas */}
+                {isDistrictOpen && (
+                  <ul className="space-y-2 border-t border-divider bg-surface-alt/60 p-3 sm:pl-14">
+                    {talukas.length === 0 && (
+                      <li className="px-3 py-2 text-sm text-ink-subtle">No talukas in this district yet.</li>
+                    )}
+                    {talukas.map((taluka) => {
+                      const isTalukaOpen = Boolean(expanded[`t-${taluka.id}`]);
+                      return (
+                        <li key={taluka.id} className="overflow-hidden rounded-control border border-border bg-surface">
+                          <div className="group flex items-center gap-3 px-3 py-2.5">
+                            <IconButton
+                              icon="chevronRight"
+                              size="sm"
+                              label={isTalukaOpen ? `Hide wards in ${taluka.name}` : `Show wards in ${taluka.name}`}
+                              aria-expanded={isTalukaOpen}
+                              onClick={() => toggle(`t-${taluka.id}`)}
+                              className={`transition-transform duration-[var(--duration-short-4)] ${isTalukaOpen ? 'rotate-90' : ''}`}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="flex items-center gap-2 font-semibold text-ink">
+                                <span className="truncate">{taluka.name}</span>
+                                {locatedDot(taluka.centroid_lat != null)}
+                              </p>
+                              <p className="text-caption text-ink-subtle">
+                                Taluka · {taluka.wards?.length || 0} {taluka.wards?.length === 1 ? 'ward' : 'wards'}
+                              </p>
+                            </div>
+                            {coordinates(taluka.centroid_lat, taluka.centroid_lon)}
+                            <div className={rowActions}>
+                              {canAddWard && (
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  leadingIcon={<Plus size={14} strokeWidth={2} aria-hidden="true" />}
+                                  onClick={() => openAdd('ward', taluka.id, taluka.name, district.name, taluka.centroid_lat, taluka.centroid_lon)}
+                                >
+                                  Ward
+                                </Button>
+                              )}
+                              {canEditTaluka && (
+                                <>
+                                  <IconButton icon="edit" size="sm" label={`Edit ${taluka.name}`} onClick={() => openEdit('taluka', taluka.id, taluka.name, null, taluka.centroid_lat, taluka.centroid_lon, null, district.name)} />
+                                  <IconButton icon="trash" size="sm" tone="danger" label={`Delete ${taluka.name}`} onClick={() => handleDelete('taluka', taluka.id)} />
+                                </>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Wards */}
+                          {isTalukaOpen && (
+                            <ul className="divide-y divide-divider border-t border-divider">
+                              {(taluka.wards ?? []).length === 0 && (
+                                <li className="px-4 py-2.5 text-sm text-ink-subtle sm:pl-12">No wards in this taluka yet.</li>
+                              )}
+                              {taluka.wards?.map((ward) => (
+                                <li key={ward.id} className="group flex items-center gap-3 px-4 py-2 hover:bg-surface-alt sm:pl-12">
+                                  <MapPin size={15} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-ink-subtle" />
+                                  <span className="min-w-0 flex-1 truncate text-sm text-ink">{ward.name}</span>
+                                  {locatedDot(ward.centroid_lat != null)}
+                                  {coordinates(ward.centroid_lat, ward.centroid_lon)}
+                                  <div className={rowActions}>
+                                    <IconButton
+                                      icon="edit"
+                                      size="sm"
+                                      label={`Edit ${ward.name}`}
+                                      onClick={() => openEdit('ward', ward.id, ward.name, ward.ward_number, ward.centroid_lat, ward.centroid_lon, taluka.name, district.name)}
+                                    />
+                                    <IconButton icon="trash" size="sm" tone="danger" label={`Delete ${ward.name}`} onClick={() => handleDelete('ward', ward.id)} />
+                                  </div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </Card>
+            );
+          })}
+          <p className="flex items-center gap-2 text-caption text-ink-subtle">
+            <span className="size-2 rounded-full bg-success" aria-hidden="true" /> On the map
+            <span className="ml-3 size-2 rounded-full bg-border-strong" aria-hidden="true" /> Not on the map yet
+          </p>
         </div>
       )}
     </div>

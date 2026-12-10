@@ -2,15 +2,18 @@ export {
   CHART_SERIES_COUNT,
   COLOR_ROLES,
   ISSUE_STATUS_TONES,
+  brandGradient,
   colorsByScheme,
   darkChartColors,
   darkColors,
   lightChartColors,
   lightColors,
+  saffronGradient,
 } from './colors';
 export type { ColorPalette, ColorRole, ColorScheme, Tone } from './colors';
 export {
   FONT_FAMILY,
+  FONT_FAMILY_DEVANAGARI,
   FONT_FAMILY_GUJARATI,
   INDIC_LINE_HEIGHT_RATIO,
   MIN_FONT_SIZE,

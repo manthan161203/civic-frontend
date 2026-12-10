@@ -11,6 +11,7 @@ import IssuePhotos from './IssuePhotos';
 
 /** A reopened issue keeps its old note behind this prefix (backend REOPENED_NOTE_PREFIX); it is not the fix. */
 const REOPENED_NOTE_PREFIX = '[REOPENED]';
+const PHOTO_HEIGHT = 200;
 
 export default function ResolutionSection({ issue }: { issue: IssueResponse }) {
   const theme = useTheme();
@@ -23,13 +24,13 @@ export default function ResolutionSection({ issue }: { issue: IssueResponse }) {
   return (
     <DetailSection title="The fix">
       {photoUrls.length > 0 && (
-        <View style={[styles.photos, { borderRadius: theme.radius.lg }]}>
-          <IssuePhotos urls={photoUrls} description="Photo after the fix" />
+        <View style={[styles.photos, { borderRadius: theme.radius.md }]}>
+          <IssuePhotos urls={photoUrls} description="Photo after the fix" height={PHOTO_HEIGHT} />
         </View>
       )}
       {note ? (
         <Text style={[theme.type.body, styles.note, { color: theme.colors.ink }]}>
-          <Text style={{ color: theme.colors['ink-muted'] }}>Worker&apos;s note: </Text>
+          <Text style={[theme.fonts.semibold, { color: theme.colors['ink-muted'] }]}>Worker&apos;s note: </Text>
           {note}
         </Text>
       ) : null}
@@ -38,6 +39,6 @@ export default function ResolutionSection({ issue }: { issue: IssueResponse }) {
 }
 
 const styles = StyleSheet.create({
-  photos: { overflow: 'hidden', marginHorizontal: -16 },
+  photos: { overflow: 'hidden' },
   note: { marginTop: 10 },
 });

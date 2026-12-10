@@ -8,7 +8,6 @@ const ZOOM_WITHOUT_REGION = 6;
 /** Gujarat, where the map opens when a screen gives no starting region. */
 export const DEFAULT_CENTER = { latitude: 22.2587, longitude: 71.1924 };
 export const ANIMATE_DEFAULT_MS = 500;
-export const DEFAULT_POLYLINE_COLOR = '#1d4ed8';
 export const DEFAULT_POLYLINE_WIDTH = 3;
 
 /** The web zoom level that shows about as much as a react-native-maps latitudeDelta. */

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 
 import { useAuthStore } from '../../store/authStore';
-import NavIcon from './NavIcon';
+import Icon from '../ui/Icon';
 import { buildVisibleNavGroups } from './navigation.utils';
 
 export const COMMAND_PALETTE_SHORTCUT_KEY = 'k';
@@ -56,16 +56,22 @@ export default function CommandPalette() {
       open={isOpen}
       onOpenChange={setIsOpen}
       label="Go to a page or search issues"
-      overlayClassName="fixed inset-0 z-50 bg-ink/40"
-      contentClassName="fixed left-1/2 top-[15vh] z-50 w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-card border border-border bg-surface-raised shadow-elevation-3"
+      overlayClassName="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[3px]"
+      contentClassName="fixed left-1/2 top-[14vh] z-50 w-[min(600px,calc(100vw-2rem))] -translate-x-1/2 overflow-hidden rounded-sheet border border-border bg-surface-raised shadow-elevation-3"
     >
-      <Command.Input
-        value={query}
-        onValueChange={setQuery}
-        placeholder="Go to a page, or search issues…"
-        className="w-full border-b border-border bg-transparent px-4 py-3 text-body text-ink outline-none placeholder:text-ink-subtle"
-      />
-      <Command.List className="max-h-[50vh] overflow-y-auto p-2">
+      <div className="flex items-center gap-3 border-b border-border px-5">
+        <Icon name="search" size={18} className="shrink-0 text-ink-subtle" />
+        <Command.Input
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Go to a page, or search issues…"
+          className="h-14 w-full bg-transparent text-body text-ink outline-none placeholder:text-ink-subtle focus-visible:outline-none"
+        />
+        <kbd className="shrink-0 rounded-tag border border-border px-1.5 py-0.5 font-sans text-[11px] font-semibold text-ink-subtle">
+          Esc
+        </kbd>
+      </div>
+      <Command.List className="max-h-[52vh] overflow-y-auto p-2">
         <Command.Empty className="px-3 py-6 text-center text-label text-ink-muted">
           No page matches. Press Enter to search issues.
         </Command.Empty>
@@ -76,7 +82,7 @@ export default function CommandPalette() {
               onSelect={() => go(buildIssueSearchHref(query))}
               className={ITEM_CLASS}
             >
-              <NavIcon name="issues" />
+              <Icon name="search" />
               Search issues for “{query.trim()}”
             </Command.Item>
           </Command.Group>
@@ -90,7 +96,7 @@ export default function CommandPalette() {
                 onSelect={() => go(item.href)}
                 className={ITEM_CLASS}
               >
-                <NavIcon name={item.icon} />
+                <Icon name={item.icon} />
                 {item.label}
               </Command.Item>
             ))}
@@ -102,7 +108,7 @@ export default function CommandPalette() {
 }
 
 const GROUP_CLASS =
-  '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-semibold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-ink-subtle';
+  '[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-3 [&_[cmdk-group-heading]]:text-[11px] [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-[0.08em] [&_[cmdk-group-heading]]:text-ink-subtle';
 
 const ITEM_CLASS =
-  'flex cursor-pointer items-center gap-3 rounded-control px-3 py-2 text-label text-ink data-[selected=true]:bg-primary-soft data-[selected=true]:text-primary-strong';
+  'flex cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-sm font-medium text-ink-muted data-[selected=true]:bg-primary-soft data-[selected=true]:text-primary';

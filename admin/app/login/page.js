@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import { ArrowLeft, BellRing, CircleCheck, ShieldCheck, Timer, Users } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { isAdminUser, getErrorMessage } from '../../src/api/index';
 import { AUTH_MODE } from '@/api/http';
@@ -7,9 +8,9 @@ import { authApi } from '@/features/auth/auth.api';
 import GoogleSignInButton, { GOOGLE_CLIENT_ID } from '@/features/auth/GoogleSignInButton';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
-import CivicLogo from '../../src/components/ui/CivicLogo';
-import LoadingButton from '../../src/components/ui/LoadingButton';
-import SvgIcon from '../../src/components/ui/SvgIcon';
+import CivicLogo from '@/components/ui/CivicLogo';
+import Button from '@/components/ui/Button';
+import { CONTROL_CLASSES, borderClass, FormError } from '@/components/ui/Field';
 import { toE164IndianPhone } from '@civic/domain';
 
 export default function LoginPage() {
@@ -111,166 +112,196 @@ export default function LoginPage() {
     router.push('/dashboard');
   };
 
-  const bgClass = 'bg-canvas';
-  const cardBg = 'bg-surface';
-  const textColor = 'text-ink';
-  const labelColor = 'text-ink-muted';
-  const inputBg = 'bg-surface text-ink border-border';
-  const errorColor = 'text-danger';
+  // The art panel describes what the console does in words. It never shows figures: anything
+  // that looks like live numbers on a sign-in page would be made up.
+  const artPanelStyle = {
+    backgroundImage:
+      'radial-gradient(420px 260px at 90% 0%, color-mix(in srgb, var(--color-saffron) 40%, transparent), transparent 70%), var(--gradient-brand)',
+  };
+  const gridStyle = {
+    backgroundImage:
+      'linear-gradient(color-mix(in srgb, var(--color-on-brand) 8%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--color-on-brand) 8%, transparent) 1px, transparent 1px)',
+    backgroundSize: '48px 48px',
+  };
+
+  const resetToPhone = () => { setStep('phone'); setPhone(''); setOtp(''); setError(''); };
 
   return (
-    <div className={`min-h-screen flex flex-col items-center justify-center ${bgClass} relative overflow-hidden transition-all duration-300`}>
-      {/*
-        This screen used to open with three drifting blur circles in blue,
-        indigo and purple over a tri-stop gradient — a look the console behind
-        it shares nothing with. Signing in should feel like the front door of
-        the tool you are about to use, not a different product.
+    <div className="flex min-h-screen flex-wrap bg-surface">
+      <div className="flex flex-[1_1_480px] items-center justify-center px-6 py-12">
+        <div className="w-full max-w-[400px]">
+          <CivicLogo size="lg" />
 
-        What replaces it is one flat canvas and a single hairline rule under
-        the card. The `float` keyframes went with the circles; `slideIn` stays,
-        because a card that arrives is worth the 600ms and it respects the
-        global reduced-motion block in globals.css.
-      */}
-      <style>{`
-        @keyframes slideIn {
-          from { opacity: 0; transform: translateY(12px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .slide-in { animation: slideIn 0.4s ease-out forwards; }
-      `}</style>
+          {step === 'phone' ? (
+            <>
+              <h1 className="mb-2 mt-10 text-[2.125rem] font-extrabold leading-tight tracking-tight text-ink">
+                Welcome back
+              </h1>
+              <p className="mb-7 text-body text-ink-muted">
+                Sign in to manage issues across your area.
+              </p>
 
-      {/* Main login card */}
-      <div className={`${cardBg} rounded-card border border-border shadow-sm p-8 sm:p-10 w-full max-w-md mx-4 slide-in relative z-10`}>
+              <form onSubmit={sendOtp} className="space-y-5" noValidate>
+                <div>
+                  <label htmlFor="login-phone" className="mb-1.5 block text-label text-ink">
+                    Mobile number
+                  </label>
+                  <div className="flex gap-2">
+                    <span className="flex h-12 shrink-0 items-center rounded-control border border-border bg-surface-alt px-3.5 text-sm font-semibold text-ink-muted">
+                      +91
+                    </span>
+                    <input
+                      id="login-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                      placeholder="10-digit number"
+                      className={`${CONTROL_CLASSES} ${borderClass(Boolean(error))} h-12 min-w-0 flex-1 text-body`}
+                      aria-invalid={Boolean(error)}
+                      aria-describedby={error ? 'login-error' : 'login-phone-hint'}
+                      maxLength={10}
+                      required
+                      autoFocus
+                    />
+                  </div>
+                  <p id="login-phone-hint" className="mt-2 text-caption font-normal text-ink-subtle">
+                    We send a 6-digit code to sign you in.
+                  </p>
+                </div>
 
-        {/* Logo */}
-        <div className="flex flex-col items-center mb-10">
-          <div className="mb-4">
-            <CivicLogo size="lg" showText={true} darkMode={false} />
-          </div>
-          <p className={`text-sm font-medium text-ink-muted`}>
-            {step === 'phone'
-              ? 'Admin Portal Sign In'
-              : wasEmailed
-                ? deliveryMessage
-                : `Verification Code sent to ${maskPhone(phone)}`}
+                {error && (
+                  <div id="login-error">
+                    <FormError message={error} />
+                  </div>
+                )}
+
+                <Button type="submit" size="lg" fullWidth isLoading={loading} loadingText="Sending…">
+                  Send code
+                </Button>
+
+                {GOOGLE_CLIENT_ID && (
+                  <>
+                    <div className="flex items-center gap-3" aria-hidden="true">
+                      <div className="h-px flex-1 bg-border" />
+                      <span className="text-caption text-ink-subtle">or</span>
+                      <div className="h-px flex-1 bg-border" />
+                    </div>
+                    <GoogleSignInButton onIdToken={signInWithGoogle} onError={setError} />
+                  </>
+                )}
+              </form>
+            </>
+          ) : (
+            <>
+              <h1 className="mb-2 mt-10 text-[2.125rem] font-extrabold leading-tight tracking-tight text-ink">
+                Enter your code
+              </h1>
+              <p className="mb-7 text-body text-ink-muted">
+                {wasEmailed ? deliveryMessage : `We sent a 6-digit code to ${maskPhone(phone)}.`}
+              </p>
+
+              <form onSubmit={verifyOtp} className="space-y-5" noValidate>
+                <div>
+                  <label htmlFor="login-otp" className="mb-1.5 block text-label text-ink">
+                    6-digit code
+                  </label>
+                  <input
+                    id="login-otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="••••••"
+                    className={`${CONTROL_CLASSES} ${borderClass(Boolean(error))} tabular h-14 text-center text-[1.75rem] font-bold tracking-[0.5em]`}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'login-error' : undefined}
+                    autoFocus
+                    maxLength={6}
+                  />
+                </div>
+
+                {error && (
+                  <div id="login-error">
+                    <FormError message={error} />
+                  </div>
+                )}
+
+                <Button type="submit" size="lg" fullWidth isLoading={loading} loadingText="Verifying…">
+                  Verify and sign in
+                </Button>
+
+                <div className="flex items-center justify-between gap-3 text-sm text-ink-muted">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={resetToPhone}
+                    leadingIcon={<ArrowLeft size={16} strokeWidth={2} aria-hidden="true" />}
+                  >
+                    Change number
+                  </Button>
+                  {countdown > 0 ? (
+                    <p aria-live="polite">
+                      Resend code in <span className="tabular font-semibold text-ink">{countdown}s</span>
+                    </p>
+                  ) : (
+                    <Button variant="ghost" size="sm" onClick={sendOtp}>
+                      Resend code
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </>
+          )}
+
+          <p className="mt-7 flex items-center gap-2 text-caption text-ink-subtle">
+            <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+            Admin access only. Every action is logged.
           </p>
         </div>
-
-        {step === 'phone' ? (
-          <form onSubmit={sendOtp} className="space-y-6">
-            <div>
-              <label className={`block text-sm font-semibold ${labelColor} mb-2`}>
-                Mobile Number
-              </label>
-              <div className={`flex border-2 rounded-xl overflow-hidden focus-within:border-primary focus-within:shadow-lg transition-all ${inputBg}`}>
-                <div className={`px-4 flex items-center bg-surface-alt border-r-2 border-border`}>
-                  <span className={`text-sm font-semibold ${labelColor}`}>+91</span>
-                </div>
-                <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  placeholder="10-digit number"
-                  className={`flex-1 px-4 py-3 text-sm outline-none bg-transparent ${textColor} placeholder-gray-400`}
-                  maxLength={10}
-                  required
-                  autoFocus
-                />
-              </div>
-            </div>
-
-            {error && (
-              <div className={`p-3 rounded-lg bg-danger-soft border border-danger/30`}>
-                <p className={`text-sm ${errorColor}`}>{error}</p>
-              </div>
-            )}
-
-            <LoadingButton
-              type="submit"
-              isLoading={loading}
-              variant="primary"
-              className="w-full"
-              loadingText="Sending..."
-            >
-              Get OTP
-            </LoadingButton>
-
-            {GOOGLE_CLIENT_ID && (
-              <>
-                <div className="flex items-center gap-3" aria-hidden="true">
-                  <div className="flex-1 h-px bg-border" />
-                  <span className="text-xs text-ink-subtle">or</span>
-                  <div className="flex-1 h-px bg-border" />
-                </div>
-                <GoogleSignInButton onIdToken={signInWithGoogle} onError={setError} />
-              </>
-            )}
-
-            <p className={`text-xs text-ink-subtle text-center`}>
-              Admin-only login. Your credentials are secure.
-            </p>
-          </form>
-        ) : (
-          <form onSubmit={verifyOtp} className="space-y-6">
-            <div>
-              <label className={`block text-sm font-semibold ${labelColor} mb-2`}>
-                Enter 6-digit OTP
-              </label>
-              <input
-                type="text"
-                value={otp}
-                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="• • • • • •"
-                className={`w-full border-2 rounded-xl px-4 py-4 text-center text-3xl font-bold tracking-widest outline-none focus:border-primary focus:shadow-lg transition-all ${inputBg}`}
-                autoFocus
-                maxLength={6}
-              />
-            </div>
-
-            {error && (
-              <div className={`p-3 rounded-lg bg-danger-soft border border-danger/30`}>
-                <p className={`text-sm ${errorColor}`}>{error}</p>
-              </div>
-            )}
-
-            <LoadingButton
-              type="submit"
-              isLoading={loading}
-              variant="primary"
-              className="w-full"
-              loadingText="Verifying..."
-            >
-              Verify & Sign In
-            </LoadingButton>
-
-            <div className={`text-center text-sm text-ink-muted`}>
-              {countdown > 0 ? (
-                <p>Resend OTP in <span className="font-semibold">{countdown}s</span></p>
-              ) : (
-                <button
-                  type="button"
-                  onClick={sendOtp}
-                  className="text-primary font-semibold hover:underline"
-                >
-                  Resend OTP
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => { setStep('phone'); setPhone(''); setOtp(''); setError(''); }}
-              className={`w-full text-sm font-medium text-ink-muted hover:text-ink transition-colors`}
-            >
-              ← Change number
-            </button>
-          </form>
-        )}
       </div>
 
-      {/* Footer info */}
-      <div className={`mt-8 text-center text-sm text-ink-muted`}>
-        <p>Secure access for administrators only</p>
+      <div
+        aria-hidden="true"
+        style={artPanelStyle}
+        className="relative m-4 hidden min-h-[calc(100vh-2rem)] flex-[1_1_560px] flex-col justify-end overflow-hidden rounded-[28px] p-14 text-on-brand lg:flex"
+      >
+        <div className="absolute inset-0" style={gridStyle} />
+        <div className="absolute inset-x-14 top-16 flex flex-col gap-3.5">
+          <div className="grid grid-cols-3 gap-3 rounded-card bg-surface p-4 text-ink shadow-elevation-3">
+            {[
+              { icon: Users, label: 'Assign the right worker' },
+              { icon: Timer, label: 'Watch every deadline' },
+              { icon: BellRing, label: 'Keep citizens updated' },
+            ].map(({ icon: FeatureIcon, label }) => (
+              <div key={label} className="flex flex-col gap-2">
+                <span className="flex size-9 items-center justify-center rounded-control bg-primary-soft text-primary">
+                  <FeatureIcon size={18} strokeWidth={1.75} />
+                </span>
+                <span className="text-sm font-semibold leading-snug">{label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="flex w-[62%] items-center gap-3 self-end rounded-[18px] bg-surface px-4 py-3.5 text-ink shadow-elevation-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-success-soft text-success">
+              <CircleCheck size={18} strokeWidth={2} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold">Fixes checked against the photo</p>
+              <p className="text-caption text-ink-subtle">The after-photo is compared with the report</p>
+            </div>
+          </div>
+        </div>
+        <h2 className="relative mb-2.5 text-[2.375rem] font-extrabold leading-[1.1] tracking-tight">
+          Every ward, every issue,
+          <br />
+          one calm console.
+        </h2>
+        <p className="relative max-w-[440px] text-[1.0625rem] opacity-85">
+          Assign the right crew, watch deadlines and keep citizens updated automatically.
+        </p>
       </div>
     </div>
   );

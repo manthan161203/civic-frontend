@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import AppImage from '../../src/components/AppImage';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { getImageUrl } from '@civic/domain';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getImageUrl, getRoleLabel } from '@civic/domain';
 
 import { BASE_URL } from '../../src/api/client';
 import { workerComplaintsApi } from '../../src/features/workers/workerComplaints.api';
@@ -14,16 +13,29 @@ import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
 import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
 import EditProfileModal from '../../src/features/profile/EditProfileModal';
 import HomeLocationModal from '../../src/features/profile/HomeLocationModal';
-import MenuItem from '../../src/features/profile/MenuItem';
 import SurveysTab from '../../src/features/profile/SurveysTab';
+import Avatar from '../../src/components/ui/Avatar';
+import BrandGradient from '../../src/components/ui/BrandGradient';
+import Button from '../../src/components/ui/Button';
+import Card from '../../src/components/ui/Card';
+import Icon from '../../src/components/ui/Icon';
+import ListRow from '../../src/components/ui/ListRow';
+import Pill from '../../src/components/ui/Pill';
+import SegmentedControl from '../../src/components/ui/SegmentedControl';
 import { confirm, notify, notifyError } from '../../src/lib/notify';
+import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
+import { useTheme } from '../../src/theme';
 
 const TABS = [
   { key: 'profile', label: 'Profile' },
   { key: 'complaints', label: 'Complaints' },
   { key: 'surveys', label: 'Surveys' },
 ];
+
+const BAND_HEIGHT = 150;
+const CARD_OVERLAP = 96;
+const AVATAR_SIZE = 84;
 
 /**
  * The citizen's own profile: photo, points, home location, their complaints
@@ -32,6 +44,9 @@ const TABS = [
  */
 export default function ProfileScreen() {
   const router = useRouter();
+  const theme = useTheme();
+  const { colors } = theme;
+  const insets = useSafeAreaInsets();
   const { user, logout, updateUser } = useAuthStore();
   const [activeTab, setActiveTab] = useState('profile');
   const [rewards, setRewards] = useState(null);
@@ -43,6 +58,9 @@ export default function ProfileScreen() {
   const [isEditingHome, setIsEditingHome] = useState(false);
   const [isChangingPhone, setIsChangingPhone] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+
+  // The screen starts with the brand gradient.
+  useStatusBarStyle('light');
 
   const loadRewards = useCallback(() => {
     rewardsApi
@@ -143,123 +161,157 @@ export default function ProfileScreen() {
   if (!user) return null;
   const photoUrl = getImageUrl(user.profile_photo_url, BASE_URL);
   const hasHome = user.latitude != null && user.longitude != null;
+  const contactLine = [user.email, user.ward].filter(Boolean).join(' · ');
+  const stats = rewards
+    ? [
+        { label: 'Points', value: rewards.total_points || 0 },
+        { label: 'Rank', value: rewards.rank ? `#${rewards.rank}` : null },
+        { label: 'Badges', value: rewards.badges?.length || 0 },
+      ].filter((stat) => stat.value !== null)
+    : [];
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={styles.container}>
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.avatar}
+      <ScrollView style={[styles.flex, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.content}>
+        <BrandGradient style={{ height: BAND_HEIGHT + insets.top }} />
+
+        {/* Identity card, raised over the gradient */}
+        <View
+          style={[
+            styles.identity,
+            theme.elevation[2],
+            { backgroundColor: colors.surface, borderRadius: theme.radius.xl + 2 },
+          ]}
+        >
+          <Pressable
+            style={styles.avatarButton}
             onPress={() => setIsEditingProfile(true)}
             accessibilityRole="button"
             accessibilityLabel="Edit profile and photo"
           >
-            {photoUrl ? (
-              <AppImage source={{ uri: photoUrl }} style={styles.avatarImage} />
-            ) : (
-              <Text style={styles.avatarText}>{user.name?.charAt(0)?.toUpperCase() || '?'}</Text>
-            )}
-            <View style={styles.cameraIcon}>
-              <Ionicons name="camera" size={16} color="#fff" />
-            </View>
-          </TouchableOpacity>
-          <Text style={styles.name}>{user.name || 'Civic User'}</Text>
-          <View style={styles.roleBadge}>
-            <Text style={styles.roleText}>{user.role || 'citizen'}</Text>
-          </View>
-        </View>
-
-        {rewards && (
-          <View style={styles.rewardsCard}>
-            <View style={styles.rewardItem}>
-              <Text style={styles.rewardValue}>{rewards.total_points || 0}</Text>
-              <Text style={styles.rewardLabel}>Points</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.rewardItem}>
-              <Text style={styles.rewardValue}>#{rewards.rank || '—'}</Text>
-              <Text style={styles.rewardLabel}>Rank</Text>
-            </View>
-            <View style={styles.divider} />
-            <View style={styles.rewardItem}>
-              <Text style={styles.rewardValue}>{rewards.badges?.length || 0}</Text>
-              <Text style={styles.rewardLabel}>Badges</Text>
-            </View>
-          </View>
-        )}
-
-        <View style={styles.homeCard}>
-          <View style={styles.homeCardLeft}>
-            <Ionicons name="home" size={20} color={hasHome ? '#1a56db' : '#9ca3af'} />
-            <View style={styles.flex}>
-              <Text style={styles.homeCardTitle}>Home Location</Text>
-              {hasHome ? (
-                <Text style={styles.homeCardValue}>
-                  {user.ward ? `${user.ward}\n` : ''}
-                  {user.latitude.toFixed(5)}, {user.longitude.toFixed(5)}
-                </Text>
-              ) : (
-                <Text style={styles.homeCardEmpty}>Not set — tap to add</Text>
-              )}
-            </View>
-          </View>
-          <TouchableOpacity style={styles.homeEditButton} onPress={() => setIsEditingHome(true)} accessibilityRole="button">
-            <Ionicons name={hasHome ? 'pencil' : 'add'} size={16} color="#1a56db" />
-            <Text style={styles.homeEditButtonText}>{hasHome ? 'Edit' : 'Set'}</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.tabBar}>
-          {TABS.map((tab) => (
-            <TouchableOpacity
-              key={tab.key}
-              style={[styles.tabButton, activeTab === tab.key && styles.tabButtonActive]}
-              onPress={() => setActiveTab(tab.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: activeTab === tab.key }}
+            <Avatar name={user.name || 'Civic Seva user'} photoUrl={photoUrl} size={AVATAR_SIZE} tone="saffron" hasRing />
+            <View
+              style={[
+                styles.cameraBadge,
+                { backgroundColor: colors.primary, borderColor: colors.surface, borderRadius: theme.radius.full },
+              ]}
             >
-              <Text style={[styles.tabButtonText, activeTab === tab.key && styles.tabButtonTextActive]}>
-                {tab.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
+              <Icon name="camera" size={14} color={colors['on-primary']} />
+            </View>
+          </Pressable>
+          <Text style={[theme.type.title, theme.fonts.extrabold, styles.centred, { color: colors.ink }]}>
+            {user.name || 'Civic Seva user'}
+          </Text>
+          {contactLine ? (
+            <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]} numberOfLines={2}>
+              {contactLine}
+            </Text>
+          ) : null}
+          <View style={styles.chips}>
+            <Pill label={getRoleLabel(user.role || 'citizen')} tone="primary" />
+            {rewards?.level_name ? <Pill label={rewards.level_name} tone="saffron" /> : null}
+          </View>
+          {stats.length > 0 && (
+            <View style={[styles.stats, { borderTopColor: colors.divider }]}>
+              {stats.map((stat, index) => (
+                <View
+                  key={stat.label}
+                  style={[
+                    styles.stat,
+                    index > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.divider },
+                  ]}
+                  accessible
+                  accessibilityLabel={`${stat.label}: ${stat.value}`}
+                >
+                  <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]}>{stat.value}</Text>
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{stat.label}</Text>
+                </View>
+              ))}
+            </View>
+          )}
         </View>
 
-        {activeTab === 'complaints' && (
-          <View style={styles.tabContent}>
-            <ComplaintsTab complaints={complaints} isLoading={isLoadingComplaints} />
-          </View>
-        )}
+        <View style={styles.body}>
+          <Card padding={0}>
+            <ListRow
+              icon="home"
+              iconTone={hasHome ? 'primary' : 'neutral'}
+              title="Home Location"
+              subtitle={
+                hasHome
+                  ? `${user.ward ? `${user.ward} · ` : ''}${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`
+                  : 'Not set — tap to add'
+              }
+              onPress={() => setIsEditingHome(true)}
+              hasChevron={false}
+              accessibilityHint={hasHome ? 'Edit your home location' : 'Set your home location'}
+              trailing={
+                <View style={[styles.editTag, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
+                  <Icon name={hasHome ? 'pencil' : 'plus'} size={14} color={colors.primary} />
+                  <Text style={[theme.type.caption, theme.fonts.bold, { color: colors.primary }]}>{hasHome ? 'Edit' : 'Set'}</Text>
+                </View>
+              }
+            />
+          </Card>
 
-        {activeTab === 'surveys' && (
-          <View style={styles.tabContent}>
-            <SurveysTab surveys={surveys} isLoading={isLoadingSurveys} />
-          </View>
-        )}
+          <SegmentedControl segments={TABS} value={activeTab} onChange={setActiveTab} accessibilityLabel="Profile sections" />
 
-        {activeTab === 'profile' && (
-          <View>
-            <View style={styles.menu}>
-              <MenuItem icon="trophy-outline" label="Leaderboard & Badges" onPress={() => router.push('/(citizen)/leaderboard')} />
-              <MenuItem icon="chatbubble-ellipses-outline" label="AI Assistant" onPress={() => router.push('/(citizen)/chat')} />
-              <MenuItem icon="notifications-outline" label="Ward Subscriptions" onPress={() => router.push('/(citizen)/subscriptions')} />
-              <MenuItem
-                icon="download-outline"
-                label={isExporting ? 'Preparing your data…' : 'Download My Data'}
-                onPress={exportMyData}
-                isBusy={isExporting}
-              />
-              <MenuItem icon="person-outline" label="Edit Profile" onPress={() => setIsEditingProfile(true)} />
-            </View>
+          {activeTab === 'complaints' && <ComplaintsTab complaints={complaints} isLoading={isLoadingComplaints} />}
 
-            <View style={[styles.menu, styles.menuGap]}>
-              <MenuItem icon="log-out-outline" label="Logout" onPress={signOut} isDanger />
-              <MenuItem icon="trash-outline" label="Delete Account" onPress={deleteMyAccount} isDanger />
-            </View>
+          {activeTab === 'surveys' && <SurveysTab surveys={surveys} isLoading={isLoadingSurveys} />}
 
-            <Text style={styles.version}>Civic v1.0.0</Text>
-          </View>
-        )}
+          {activeTab === 'profile' && (
+            <>
+              <Card padding={0}>
+                <ListRow
+                  icon="trophy"
+                  iconTone="saffron"
+                  title="Leaderboard & Badges"
+                  onPress={() => router.push('/(citizen)/leaderboard')}
+                />
+                <ListRow
+                  icon="bot"
+                  iconTone="primary"
+                  title="AI Assistant"
+                  onPress={() => router.push('/(citizen)/chat')}
+                  hasDivider
+                />
+                <ListRow
+                  icon="bell"
+                  iconTone="success"
+                  title="Ward Subscriptions"
+                  onPress={() => router.push('/(citizen)/subscriptions')}
+                  hasDivider
+                />
+                <ListRow
+                  icon="download"
+                  title={isExporting ? 'Preparing your data…' : 'Download My Data'}
+                  onPress={isExporting ? undefined : exportMyData}
+                  hasChevron={!isExporting}
+                  trailing={isExporting ? <ActivityIndicator size="small" color={colors['ink-subtle']} /> : null}
+                  hasDivider
+                />
+                <ListRow
+                  icon="user"
+                  title="Edit Profile"
+                  onPress={() => setIsEditingProfile(true)}
+                  hasDivider
+                />
+              </Card>
+
+              <View style={styles.accountActions}>
+                <Button variant="secondary" icon="log-out" onPress={signOut} style={styles.flex}>
+                  Sign out
+                </Button>
+                <Button variant="danger-soft" icon="trash" onPress={deleteMyAccount} style={styles.flex}>
+                  Delete account
+                </Button>
+              </View>
+
+              <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]}>Civic Seva v1.0.0</Text>
+            </>
+          )}
+        </View>
 
         <EditProfileModal
           user={user}
@@ -287,94 +339,37 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  header: { alignItems: 'center', backgroundColor: '#1a56db', paddingTop: 32, paddingBottom: 28, gap: 6 },
-  avatar: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  avatarText: { fontSize: 30, fontWeight: '800', color: '#fff' },
-  avatarImage: { width: 72, height: 72, borderRadius: 36 },
-  cameraIcon: {
-    position: 'absolute',
-    bottom: -2,
-    right: -2,
-    backgroundColor: '#1a56db',
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  name: { fontSize: 20, fontWeight: '700', color: '#fff' },
-  roleBadge: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 12, marginTop: 4 },
-  roleText: { fontSize: 12, color: '#fff', fontWeight: '600', textTransform: 'capitalize' },
-  rewardsCard: {
-    flexDirection: 'row',
-    backgroundColor: '#fff',
-    margin: 16,
-    borderRadius: 12,
-    paddingVertical: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  rewardItem: { flex: 1, alignItems: 'center' },
-  rewardValue: { fontSize: 22, fontWeight: '800', color: '#1a56db' },
-  rewardLabel: { fontSize: 12, color: '#6b7280', marginTop: 2 },
-  divider: { width: 1, backgroundColor: '#f3f4f6' },
-  homeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
+  content: { paddingBottom: 24 },
+  identity: {
+    marginTop: -CARD_OVERLAP,
     marginHorizontal: 16,
-    marginBottom: 12,
-    borderRadius: 12,
-    padding: 14,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  homeCardLeft: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, flex: 1 },
-  homeCardTitle: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 2 },
-  homeCardValue: { fontSize: 13, color: '#6b7280', lineHeight: 18 },
-  homeCardEmpty: { fontSize: 13, color: '#9ca3af', fontStyle: 'italic' },
-  homeEditButton: {
-    flexDirection: 'row',
+    paddingHorizontal: 20,
+    paddingBottom: 16,
     alignItems: 'center',
     gap: 4,
-    backgroundColor: '#eff6ff',
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
   },
-  homeEditButtonText: { fontSize: 13, color: '#1a56db', fontWeight: '600' },
-  tabBar: { flexDirection: 'row', marginHorizontal: 16, marginBottom: 12, backgroundColor: '#f3f4f6', borderRadius: 12, padding: 4 },
-  tabButton: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
-  tabButtonActive: {
-    backgroundColor: '#fff',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-    elevation: 2,
+  avatarButton: { marginTop: -AVATAR_SIZE * 0.6, marginBottom: 6 },
+  cameraBadge: {
+    position: 'absolute',
+    right: -4,
+    bottom: -4,
+    width: 30,
+    height: 30,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  tabButtonText: { fontSize: 13, fontWeight: '600', color: '#9ca3af' },
-  tabButtonTextActive: { color: '#1a56db' },
-  tabContent: { paddingHorizontal: 16, paddingBottom: 24 },
-  menu: { backgroundColor: '#fff', borderRadius: 12, marginHorizontal: 16, overflow: 'hidden' },
-  menuGap: { marginTop: 12 },
-  version: { textAlign: 'center', color: '#9ca3af', fontSize: 12, marginTop: 24, marginBottom: 32 },
+  centred: { textAlign: 'center' },
+  chips: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 6 },
+  stats: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  stat: { flex: 1, alignItems: 'center' },
+  body: { paddingHorizontal: 16, paddingTop: 14, gap: 14 },
+  editTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6 },
+  accountActions: { flexDirection: 'row', gap: 10 },
 });

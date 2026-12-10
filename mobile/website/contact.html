@@ -8,119 +8,163 @@
 <meta name="theme-color" content="#1d4ed8">
 <link rel="canonical" href="https://__SITE_DOMAIN__/contact">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/site.js" defer></script>
 </head>
 <body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+</svg>
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="site-header">
-  <div class="container header-inner">
-    <a class="brand" href="/" aria-label="Civic Seva home"><img src="/assets/logo.svg" alt="" width="38" height="38">Civic Seva</a>
-    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
-    <nav class="nav" id="site-nav" aria-label="Main">
-      <a class="nav-link" href="/#features">Features</a>
-      <a class="nav-link" href="/#how">How it works</a>
-      <a class="nav-link" href="/#civic-sense">Civic sense</a>
-      <a class="nav-link" href="/#faq">FAQ</a>
-      <a class="nav-link" href="/contact" aria-current="page">Contact</a>
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">Civic Seva</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#tour">Product</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/contact" aria-current="page">Contact</a>
+    </nav>
+    <div class="header-actions">
       <div class="login">
-        <button class="btn btn-dark btn-sm" type="button" aria-haspopup="true" aria-expanded="false">Log in</button>
-        <div class="login-menu" role="menu">
-          <a role="menuitem" href="https://app.__SITE_DOMAIN__/">
-            <span class="login-icon li-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+        <button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="login-menu">Log in<svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div class="login-menu" id="login-menu" hidden>
+          <a href="https://app.__SITE_DOMAIN__/">
+            <span class="badge-icon tone-blue" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>
             <span><strong>Citizens &amp; workers</strong><small>Report, track, see your tasks</small></span>
           </a>
-          <a role="menuitem" href="https://admin.__SITE_DOMAIN__/">
-            <span class="login-icon li-saffron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+          <a href="https://admin.__SITE_DOMAIN__/">
+            <span class="badge-icon tone-saffron" aria-hidden="true"><svg class="icon"><use href="#i-monitor"/></svg></span>
             <span><strong>Officials</strong><small>Ward, taluka, district, state</small></span>
           </a>
         </div>
       </div>
-    </nav>
+      <a class="btn btn-dark" href="https://app.__SITE_DOMAIN__/">Report an issue</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+        <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
   </div>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu" hidden>
+    <div class="wrap">
+      <a href="/#how">How it works</a>
+      <a href="/#tour">Product</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/contact" aria-current="page">Contact</a>
+      <a href="https://app.__SITE_DOMAIN__/">Report an issue</a>
+      <p class="menu-label">Log in</p>
+      <a href="https://app.__SITE_DOMAIN__/"><span class="badge-icon tone-blue" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>Citizens &amp; workers</a>
+      <a href="https://admin.__SITE_DOMAIN__/"><span class="badge-icon tone-saffron" aria-hidden="true"><svg class="icon"><use href="#i-monitor"/></svg></span>Officials</a>
+    </div>
+  </nav>
 </header>
 
+
 <main id="main">
-  <div class="contact-hero">
-    <div class="container">
+  <div class="page-hero">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap">
       <span class="kicker">Contact</span>
       <h1>We'd love to hear from you</h1>
       <p>Questions, help with your account, or Civic Seva for your municipality. We reply by email.</p>
     </div>
   </div>
 
-  <div class="contact-wrap">
-    <div class="container contact-layout">
-      <div class="panel">
-        <div class="notice" id="form-notice" role="status" tabindex="-1" aria-live="polite"></div>
-        <form id="contact-form" novalidate>
-          <div class="form-grid">
-            <div class="field">
-              <label for="name">Name</label>
-              <input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your full name">
-              <span class="error" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="email">Email</label>
-              <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
-              <span class="error" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="phone">Phone <span class="hint">(optional)</span></label>
-              <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="+91">
-              <span class="error" aria-live="polite"></span>
-            </div>
-            <div class="field">
-              <label for="topic">Topic</label>
-              <select id="topic" name="topic">
-                <option value="general">General question</option>
-                <option value="reporting_help">Help reporting an issue</option>
-                <option value="account">Account or sign-in</option>
-                <option value="partnership">Municipality or partnership</option>
-                <option value="other">Something else</option>
-              </select>
-              <span class="error" aria-live="polite"></span>
-            </div>
-            <div class="field full">
-              <label for="message">Message</label>
-              <textarea id="message" name="message" required minlength="10" maxlength="2000" placeholder="How can we help?"></textarea>
-              <span class="error" aria-live="polite"></span>
-            </div>
-            <!-- People never see this field; bots that fill in every field give themselves away. -->
-            <div class="honeypot" aria-hidden="true">
-              <label for="website">Leave this field empty</label>
-              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
-            </div>
+  <div class="wrap contact-layout">
+    <div class="form-card">
+      <div class="notice" id="form-notice" role="status" tabindex="-1" aria-live="polite"></div>
+      <form id="contact-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100" placeholder="Your full name">
+            <span class="error" aria-live="polite"></span>
           </div>
-          <div class="form-footer">
-            <small>We only use your details to reply. <a href="https://app.__SITE_DOMAIN__/privacy">Privacy policy</a></small>
-            <button class="btn btn-primary" type="submit">Send message</button>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+            <span class="error" aria-live="polite"></span>
           </div>
-        </form>
-      </div>
-
-      <aside class="side" aria-label="Other ways to reach us">
-        <div class="side-card">
-          <span class="hi hb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
-          <div><strong>Email us</strong><p><a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a></p></div>
+          <div class="field">
+            <label for="phone">Phone <span class="hint">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="20" inputmode="tel" placeholder="+91">
+            <span class="error" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label for="topic">Topic</label>
+            <select id="topic" name="topic">
+              <option value="general">General question</option>
+              <option value="reporting_help">Help reporting an issue</option>
+              <option value="account">Account or sign-in</option>
+              <option value="partnership">Municipality or partnership</option>
+              <option value="other">Something else</option>
+            </select>
+            <span class="error" aria-live="polite"></span>
+          </div>
+          <div class="field full">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" required minlength="10" maxlength="2000" placeholder="How can we help?"></textarea>
+            <span class="error" aria-live="polite"></span>
+          </div>
+          <!-- People never see this field; bots that fill in every field give themselves away. -->
+          <div class="honeypot" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+          </div>
         </div>
-        <div class="side-card">
-          <span class="hi hs" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-          <div><strong>Reporting a problem?</strong><p>Use the <a href="https://app.__SITE_DOMAIN__/">app</a>, so it reaches the right ward.</p></div>
+        <div class="form-footer">
+          <small>We only use your details to reply. <a href="https://app.__SITE_DOMAIN__/privacy">Privacy policy</a></small>
+          <button class="btn btn-primary btn-lg" type="submit">Send message</button>
         </div>
-        <div class="side-card">
-          <span class="hi hg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
-          <div><strong>Your account</strong><p><a href="https://app.__SITE_DOMAIN__/delete-account">Delete account</a> · <a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></p></div>
-        </div>
-      </aside>
+      </form>
     </div>
+
+    <aside class="side" aria-label="Other ways to reach us">
+      <div class="side-card">
+        <span class="badge-icon tone-blue" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-mail"/></svg></span>
+        <div><strong>Email us</strong><p><a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a></p></div>
+      </div>
+      <div class="side-card">
+        <span class="badge-icon tone-saffron" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-pin"/></svg></span>
+        <div><strong>Reporting a problem?</strong><p>Use the <a href="https://app.__SITE_DOMAIN__/">app</a>, so it reaches the right ward.</p></div>
+      </div>
+      <div class="side-card">
+        <span class="badge-icon tone-green" aria-hidden="true"><svg class="icon icon-lg"><use href="#i-user"/></svg></span>
+        <div><strong>Your account</strong><p><a href="https://app.__SITE_DOMAIN__/delete-account">Delete account</a> · <a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></p></div>
+      </div>
+    </aside>
   </div>
 </main>
 
 <footer class="site-footer">
-  <div class="container">
-    <div class="footer-bottom"><span>© <span data-year>2026</span> Civic Seva</span><span><a href="/">Home</a> · <a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></span></div>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">Civic Seva</a>
+        <p>An independent community platform for reporting and fixing local issues.</p>
+      </div>
+      <div><h2>Product</h2><ul><li><a href="https://app.__SITE_DOMAIN__/">Web app</a></li><li><a href="https://admin.__SITE_DOMAIN__/">Admin console</a></li><li><a href="/#how">How it works</a></li></ul></div>
+      <div><h2>Help</h2><ul><li><a href="/contact">Contact</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+      <div><h2>Legal</h2><ul><li><a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></li><li><a href="https://app.__SITE_DOMAIN__/delete-account">Delete account</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> Civic Seva</span><a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a></div>
   </div>
 </footer>
 </body>

@@ -1,16 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import {
-  View, Text, Modal, TouchableOpacity, StyleSheet,
-  ScrollView, TextInput, ActivityIndicator, Alert,
-  KeyboardAvoidingView, Platform,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { findLocationSelection, isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
 import { useLocationTree } from '../features/locations/useLocationTree';
 import { profileApi } from '../features/profile/profile.api';
-import LoadingButton from './LoadingButton';
 import { getErrorMessage } from '@civic/api-client';
+import { useTheme } from '../theme';
+import Button from './ui/Button';
+import Chip from './ui/Chip';
+import Icon from './ui/Icon';
+import Sheet from './ui/Sheet';
+import TextField from './ui/TextField';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -19,6 +19,7 @@ const LANGUAGES = [
 ];
 
 export default function CitizenProfileModal({ visible, onComplete, onCancel, user }) {
+  const theme = useTheme();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
@@ -103,274 +104,92 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   if (!visible) return null;
 
   return (
-    <Modal animationType="slide" transparent={true} visible={visible}>
-      <View style={styles.overlay}>
-        <KeyboardAvoidingView
-          style={styles.modalContainer}
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <Sheet
+      isVisible={visible}
+      // The sheet cannot be closed mid-save, as before.
+      onClose={() => {
+        if (!saving) onCancel?.();
+      }}
+      title="Complete your profile"
+      subtitle="Every field is needed to route your reports to the right ward."
+      footer={
+        <Button
+          isLoading={saving}
+          onPress={handleSave}
+          disabled={loading}
+          size="lg"
+          loadingText="Saving..."
+          isFullWidth
         >
-          <View style={styles.header}>
-            <View style={styles.headerContent}>
-              <Text style={styles.title}>Complete Your Profile</Text>
-              <Text style={styles.subtitle}>Fill in all required fields</Text>
+          Complete
+        </Button>
+      }
+    >
+      {loading ? (
+        <View style={styles.centerLoader}>
+          <ActivityIndicator size="large" color={theme.colors.primary} />
+        </View>
+      ) : (
+        <>
+          <TextField
+            label="Full name"
+            placeholder="Your name"
+            value={fullName}
+            onChangeText={setFullName}
+            editable={!saving}
+            autoComplete="name"
+          />
+          <TextField
+            label="Email"
+            placeholder="your@email.com"
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            editable={!saving}
+          />
+
+          <View style={styles.field}>
+            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Language</Text>
+            <View style={styles.languageButtons}>
+              {LANGUAGES.map((lang) => (
+                <Chip
+                  key={lang.code}
+                  label={lang.label}
+                  variant="choice"
+                  isSelected={language === lang.code}
+                  onPress={() => {
+                    if (!saving) setLanguage(lang.code);
+                  }}
+                />
+              ))}
             </View>
-            <TouchableOpacity
-              style={styles.cancelBtn}
-              onPress={onCancel}
-              disabled={saving}
-            >
-              <Ionicons name="close" size={24} color="#6b7280" />
-            </TouchableOpacity>
           </View>
 
-          {loading ? (
-            <View style={styles.centerLoader}>
-              <ActivityIndicator size="large" color="#059669" />
+          <LocationCascadePicker selection={location} onChange={setLocation} isRequired />
+
+          {error ? (
+            <View
+              style={[styles.errorBox, { backgroundColor: theme.colors['danger-soft'], borderRadius: theme.radius.sm }]}
+              accessibilityRole="alert"
+            >
+              <Icon name="alert-circle" size={16} color={theme.colors.danger} />
+              <Text style={[theme.type.label, theme.fonts.medium, styles.errorText, { color: theme.colors['danger-strong'] }]}>
+                {error}
+              </Text>
             </View>
-          ) : (
-            <ScrollView
-              style={styles.form}
-              contentContainerStyle={styles.formContent}
-              showsVerticalScrollIndicator={true}
-            >
-              {/* Full Name */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Full Name *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Your name"
-                  value={fullName}
-                  onChangeText={setFullName}
-                  editable={!saving}
-                  placeholderTextColor="#9ca3af"
-                />
-              </View>
-
-              {/* Email */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Email *</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="your@email.com"
-                  value={email}
-                  onChangeText={setEmail}
-                  keyboardType="email-address"
-                  editable={!saving}
-                  placeholderTextColor="#9ca3af"
-                />
-              </View>
-
-              {/* Language */}
-              <View style={styles.field}>
-                <Text style={styles.label}>Language *</Text>
-                <View style={styles.languageButtons}>
-                  {LANGUAGES.map((lang) => (
-                    <TouchableOpacity
-                      key={lang.code}
-                      style={[
-                        styles.langBtn,
-                        language === lang.code && styles.langBtnActive,
-                      ]}
-                      onPress={() => setLanguage(lang.code)}
-                      disabled={saving}
-                    >
-                      <Text
-                        style={[
-                          styles.langBtnText,
-                          language === lang.code && styles.langBtnTextActive,
-                        ]}
-                      >
-                        {lang.label}
-                      </Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              </View>
-
-              <LocationCascadePicker selection={location} onChange={setLocation} isRequired />
-
-              {/* Error */}
-              {error ? (
-                <View style={styles.errorBox}>
-                  <Ionicons name="alert-circle" size={16} color="#dc2626" />
-                  <Text style={styles.errorText}>{error}</Text>
-                </View>
-              ) : null}
-            </ScrollView>
-          )}
-
-          {/* Save Button */}
-          <View style={styles.footer}>
-            <LoadingButton
-              isLoading={saving}
-              onPress={handleSave}
-              disabled={loading}
-              variant="primary"
-              size="lg"
-              loadingText="Saving..."
-            >
-              Complete
-            </LoadingButton>
-          </View>
-        </KeyboardAvoidingView>
-      </View>
-    </Modal>
+          ) : null}
+        </>
+      )}
+    </Sheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-  },
-  modalContainer: {
-    backgroundColor: '#fff',
-    borderRadius: 16,
-    maxHeight: '85%',
-    minHeight: '70%',
-    width: '100%',
-    flexShrink: 1,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    paddingHorizontal: 16,
-    paddingTop: 18,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
-    backgroundColor: '#fff',
-  },
-  headerContent: {
-    flex: 1,
-  },
-  cancelBtn: {
-    padding: 8,
-    marginLeft: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#111827',
-    marginBottom: 2,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: '#6b7280',
-  },
-  form: {
-    flex: 1,
-    paddingHorizontal: 16,
-  },
-  formContent: {
-    paddingTop: 12,
-    paddingBottom: 16,
-  },
-  field: {
-    marginBottom: 14,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-    letterSpacing: 0.3,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 6,
-    paddingVertical: 9,
-    paddingHorizontal: 11,
-    fontSize: 14,
-    backgroundColor: '#fff',
-    color: '#111827',
-  },
-  languageButtons: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  langBtn: {
-    flex: 1,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 6,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-  },
-  langBtnActive: {
-    backgroundColor: '#059669',
-    borderColor: '#059669',
-  },
-  langBtnText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#6b7280',
-  },
-  langBtnTextActive: {
-    color: '#fff',
-  },
-  errorBox: {
-    flexDirection: 'row',
-    gap: 8,
-    backgroundColor: '#fee2e2',
-    borderLeftWidth: 3,
-    borderLeftColor: '#dc2626',
-    padding: 10,
-    borderRadius: 4,
-    marginBottom: 12,
-    alignItems: 'flex-start',
-  },
-  errorText: {
-    flex: 1,
-    fontSize: 12,
-    color: '#991b1b',
-    fontWeight: '500',
-  },
-  footer: {
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderTopWidth: 1,
-    borderTopColor: '#f3f4f6',
-    backgroundColor: '#fff',
-  },
-  saveBtn: {
-    backgroundColor: '#059669',
-    borderRadius: 6,
-    paddingVertical: 11,
-    alignItems: 'center',
-  },
-  saveBtnDisabled: {
-    opacity: 0.6,
-  },
-  saveBtnText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '700',
-  },
-  centerLoader: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 48,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: '#6b7280',
-  },
+  field: { gap: 8 },
+  languageButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  errorBox: { flexDirection: 'row', gap: 8, padding: 12, alignItems: 'flex-start' },
+  errorText: { flex: 1 },
+  centerLoader: { justifyContent: 'center', alignItems: 'center', paddingVertical: 48 },
 });

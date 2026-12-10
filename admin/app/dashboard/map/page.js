@@ -1,138 +1,115 @@
 'use client';
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { ISSUE_TYPES, getIssueTypeLabel } from '@civic/domain';
+import { Clock, LocateFixed, MapPin, Pause, Phone, Play, RefreshCw, Siren } from 'lucide-react';
 import { CivicMap, MapMarker, MapPopup, useCivicMap } from '@/components/map/CivicMap';
-import { issueTypeColor, statusColor } from '@/lib/chartColors';
+import { issueTypeColor } from '@/lib/chartColors';
 import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { mapApi } from '@/features/map/map.api';
-import { logger } from '../../../src/lib/logger';
+import { logger } from '@/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
-import { useUiStore } from '../../../src/store/uiStore';
+import { useUiStore } from '@/store/uiStore';
 import Spinner from '@/components/ui/Spinner';
-import SvgIcon from '@/components/ui/SvgIcon';
+import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
+import Avatar from '@/components/ui/Avatar';
+import Badge, { StatusBadge } from '@/components/ui/Badge';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+import { FilterSelect } from '@/components/ui/Toolbar';
+import { CONTROL_CLASSES, borderClass } from '@/components/ui/Field';
 
 const USER_LOCATION_ZOOM = 13;
+const FOCUS_ZOOM = 14;
+const ATTENTION_LIST_SIZE = 6;
+
+const VIEW_OPTIONS = [
+  { value: 'issues', label: 'Heatmap' },
+  { value: 'workers', label: 'Workers' },
+  { value: 'timemachine', label: 'Time machine' },
+];
+
+/** Heatmap `weight` is the severity: 3 high, 2 medium, 1 low. Marker size follows it. */
+const SEVERITY = {
+  3: { label: 'High', tone: 'danger', sizeClass: 'size-5' },
+  2: { label: 'Medium', tone: 'warning', sizeClass: 'size-4' },
+  1: { label: 'Low', tone: 'success', sizeClass: 'size-3' },
+};
+
+function severityOf(point) {
+  return SEVERITY[point.weight] ?? SEVERITY[1];
+}
+
+/** The glass card the floating controls, legend and side panel sit on. */
+const GLASS_CARD = 'rounded-card border border-border bg-surface/90 shadow-elevation-2 backdrop-blur-md';
 
 // ── Issue markers layer ────────────────────────────────────────────────────────
-function IssueMarkers({ points }) {
-  const [selected, setSelected] = useState(null);
-
+function IssueMarkers({ points, selected, onSelect }) {
   return (
     <>
       {points.map((p, i) => {
-        // SOS issues: flashing red star
+        const toggle = () => onSelect(selected?.id === p.id ? null : p);
         if (p.is_sos) {
           return (
-            <MapMarker
-              key={`sos-${i}`}
-              position={{ lat: p.lat, lng: p.lng }}
-              onClick={() => setSelected(selected?.id === p.id ? null : p)}
-            >
-              <div style={{
-                width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                animation: 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-              }}>
-                <svg viewBox="0 0 24 24" fill="#ff0000" stroke="#fff" strokeWidth={1} style={{ width: 24, height: 24 }}>
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                </svg>
-              </div>
-              <style>{`
-                @keyframes pulse {
-                  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px rgba(255, 0, 0, 0.8)); }
-                  50% { transform: scale(1.2); filter: drop-shadow(0 0 8px rgba(255, 0, 0, 1)); }
-                }
-              `}</style>
+            <MapMarker key={`sos-${i}`} position={{ lat: p.lat, lng: p.lng }} onClick={toggle} title="SOS">
+              {/* The ring pulses, not the marker, and only when motion is welcome. */}
+              <span className="relative flex size-7 cursor-pointer items-center justify-center">
+                <span className="absolute inline-flex size-full rounded-full bg-danger opacity-50 motion-safe:animate-ping" />
+                <span className="relative flex size-7 items-center justify-center rounded-full border-2 border-surface bg-danger text-on-solid shadow-elevation-2">
+                  <Siren size={14} strokeWidth={2.25} aria-hidden="true" />
+                </span>
+              </span>
             </MapMarker>
           );
         }
 
-        // Regular issues: colored circles
-        const color = issueTypeColor(p.issue_type);
-        const size = p.weight === 3 ? 20 : p.weight === 2 ? 15 : 11;
         return (
           <MapMarker
             key={`issue-${i}`}
             position={{ lat: p.lat, lng: p.lng }}
-            onClick={() => setSelected(selected?.id === p.id ? null : p)}
+            onClick={toggle}
+            title={getIssueTypeLabel(p.issue_type)}
           >
-            <div style={{
-              width: size, height: size, borderRadius: '50%',
-              backgroundColor: color,
-              border: '2.5px solid var(--color-surface)',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
-              cursor: 'pointer',
-              transition: 'transform 0.15s',
-            }} />
+            <span
+              className={`block cursor-pointer rounded-full border-[2.5px] border-surface shadow-elevation-2 transition-transform duration-[var(--duration-short-3)] hover:scale-125 ${
+                severityOf(p).sizeClass
+              }`}
+              style={{ backgroundColor: issueTypeColor(p.issue_type) }}
+            />
           </MapMarker>
         );
       })}
       {selected && (
-        <MapPopup
-          position={{ lat: selected.lat, lng: selected.lng }}
-          onClose={() => setSelected(null)}
-        >
-          <div style={{ minWidth: 180, maxWidth: 220, padding: '2px 4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6, justifyContent: 'space-between' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                {selected.is_sos ? (
-                  <svg viewBox="0 0 24 24" fill="#ff0000" style={{ width: 12, height: 12, flexShrink: 0 }}>
-                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                  </svg>
-                ) : (
-                  <span style={{
-                    width: 10, height: 10, borderRadius: '50%', flexShrink: 0,
-                    backgroundColor: issueTypeColor(selected.issue_type),
-                  }} />
-                )}
-                <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--color-ink)' }}>
-                  {getIssueTypeLabel(selected.issue_type)}
-                </span>
-              </div>
-              {selected.is_sos && (
-                <span style={{
-                  padding: '1px 6px', borderRadius: 4, backgroundColor: '#ff0000', color: '#fff',
-                  fontSize: 10, fontWeight: 700, textTransform: 'uppercase'
-                }}>
-                  SOS
-                </span>
-              )}
+        <MapPopup position={{ lat: selected.lat, lng: selected.lng }} onClose={() => onSelect(null)}>
+          <div className="w-56 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="size-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: selected.is_sos ? 'var(--color-danger)' : issueTypeColor(selected.issue_type) }}
+                />
+                <span className="truncate text-sm font-bold text-ink">{getIssueTypeLabel(selected.issue_type)}</span>
+              </span>
+              {selected.is_sos && <StatusBadge kind="issueFlag" value="sos" appearance="solid" />}
             </div>
             {selected.description && (
-              <p style={{ fontSize: 12, color: 'var(--color-ink-muted)', marginBottom: 4, lineHeight: 1.4 }}>
+              <p className="text-caption font-normal leading-relaxed text-ink-muted">
                 {selected.description.slice(0, 100)}{selected.description.length > 100 ? '…' : ''}
               </p>
             )}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 8px', fontSize: 11, marginBottom: 4 }}>
-              <span style={{
-                padding: '1px 7px', borderRadius: 99,
-                backgroundColor: statusColor(selected.status),
-                color: '#fff', fontWeight: 600, textTransform: 'capitalize',
-              }}>
-                {(selected.status || 'open').replace('_', ' ')}
-              </span>
-              <span style={{ color: 'var(--color-ink-muted)', alignSelf: 'center', display: 'flex', alignItems: 'center', gap: 4 }}>
-                <span>Severity:</span>
-                {selected.weight === 3 ? (
-                  <svg viewBox="0 0 24 24" fill="#ef4444" style={{ width: 12, height: 12 }}><circle cx="12" cy="12" r="10" /></svg>
-                ) : selected.weight === 2 ? (
-                  <svg viewBox="0 0 24 24" fill="#f59e0b" style={{ width: 12, height: 12 }}><circle cx="12" cy="12" r="10" /></svg>
-                ) : (
-                  <svg viewBox="0 0 24 24" fill="#10b981" style={{ width: 12, height: 12 }}><circle cx="12" cy="12" r="10" /></svg>
-                )}
-                <span>{selected.weight === 3 ? 'High' : selected.weight === 2 ? 'Medium' : 'Low'}</span>
-              </span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <StatusBadge kind="issueStatus" value={selected.status || 'open'} />
+              <Badge tone={severityOf(selected).tone}>{severityOf(selected).label} severity</Badge>
             </div>
             {selected.address && (
-              <p style={{ fontSize: 11, color: 'var(--color-ink-muted)', marginBottom: 2, display: 'flex', alignItems: 'start', gap: 4 }}>
-                <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12, marginTop: 1, flexShrink: 0 }}>
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" />
-                </svg>
+              <p className="flex items-start gap-1.5 text-caption font-normal text-ink-muted">
+                <MapPin size={13} strokeWidth={2} aria-hidden="true" className="mt-px shrink-0" />
                 <span>{selected.address}</span>
               </p>
             )}
             {selected.ward_name && (
-              <p style={{ fontSize: 11, color: 'var(--color-ink-subtle)' }}>
-                Ward: <strong style={{ color: 'var(--color-ink-muted)' }}>{selected.ward_name}</strong>
+              <p className="text-caption font-normal text-ink-subtle">
+                Ward <span className="font-semibold text-ink-muted">{selected.ward_name}</span>
               </p>
             )}
           </div>
@@ -143,98 +120,104 @@ function IssueMarkers({ points }) {
 }
 
 // ── Worker markers layer ───────────────────────────────────────────────────────
-function WorkerMarkers({ workers }) {
-  const [selected, setSelected] = useState(null);
-
+function WorkerMarkers({ workers, selected, onSelect }) {
   return (
     <>
-      {workers.map((w, i) => {
-        const initials = (w.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
-        return (
-          <MapMarker
-            key={w.id != null ? `worker-${w.id}` : `worker-idx-${i}`}
-            position={{ lat: w.latitude, lng: w.longitude }}
-            onClick={() => setSelected(selected?.id === w.id ? null : w)}
-          >
-            <div style={{
-              width: 32, height: 32, borderRadius: '50%',
-              backgroundColor: w.is_online ? '#16a34a' : '#9ca3af',
-              border: `3px solid ${w.is_online ? '#bbf7d0' : '#e5e7eb'}`,
-              boxShadow: '0 2px 8px rgba(0,0,0,0.2)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 11, fontWeight: 700, color: '#fff',
-              cursor: 'pointer',
-              position: 'relative',
-            }}>
-              {initials}
-              {w.is_online && (
-                <span style={{
-                  position: 'absolute', bottom: 0, right: 0,
-                  width: 9, height: 9, borderRadius: '50%',
-                  backgroundColor: '#22c55e',
-                  border: '2px solid #fff',
-                }} />
-              )}
-            </div>
-          </MapMarker>
-        );
-      })}
+      {workers.map((w, i) => (
+        <MapMarker
+          key={w.id != null ? `worker-${w.id}` : `worker-idx-${i}`}
+          position={{ lat: w.latitude, lng: w.longitude }}
+          onClick={() => onSelect(selected?.id === w.id ? null : w)}
+          title={w.name}
+        >
+          <span className="block cursor-pointer rounded-full shadow-elevation-2 ring-[3px] ring-surface">
+            <Avatar
+              name={w.name}
+              size="sm"
+              tone={w.is_online ? 'brand' : 'muted'}
+              status={w.is_online ? 'online' : 'offline'}
+              className="!rounded-full"
+            />
+          </span>
+        </MapMarker>
+      ))}
       {selected && (
         <MapPopup
           position={{ lat: selected.latitude, lng: selected.longitude }}
-          onClose={() => setSelected(null)}
-          pixelOffset={[0, -18]}
+          onClose={() => onSelect(null)}
         >
-          <div style={{ minWidth: 180, padding: '2px 4px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-              <div style={{
-                width: 28, height: 28, borderRadius: '50%',
-                backgroundColor: selected.is_online ? '#16a34a' : '#9ca3af',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                color: '#fff', fontSize: 11, fontWeight: 700, flexShrink: 0,
-              }}>
-                {(selected.name || '?').split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()}
-              </div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--color-ink)' }}>{selected.name}</div>
-                <div style={{ fontSize: 11, color: selected.is_online ? '#16a34a' : '#9ca3af', fontWeight: 600, display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 8, height: 8 }}>
-                    <circle cx="12" cy="12" r="10" />
-                  </svg>
+          <div className="w-52 space-y-2">
+            <div className="flex items-center gap-2.5">
+              <Avatar name={selected.name} size="sm" tone={selected.is_online ? 'brand' : 'muted'} />
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-ink">{selected.name}</p>
+                <p className={`text-caption ${selected.is_online ? 'text-success' : 'text-ink-subtle'}`}>
                   {selected.is_online ? 'Online' : 'Offline'}
-                </div>
+                </p>
               </div>
             </div>
-            <div style={{ fontSize: 11, color: 'var(--color-ink-muted)', display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <div className="space-y-1 text-caption font-normal text-ink-muted">
               {selected.phone && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M17.92 7.02C17.45 6.18 16.51 5.55 15.43 5.55c-1.08 0-2.02.63-2.49 1.47C12.25 5.82 11.01 5 9.5 5C7.57 5 6 6.57 6 8.5c0 5.08 5.25 9.5 9.5 9.5s9.5-4.42 9.5-9.5c0-1.25-.25-2.45-.58-3.48zM9.5 17c-4 0-7.5-3-7.5-7.5C2 8.04 4.5 5.5 8 5.5c1.5 0 2.8.5 3.8 1.3-.5.6-.8 1.4-.8 2.2 0 2.2 1.8 4 4 4s4-1.8 4-4c0-.8-.3-1.6-.8-2.2 1 1 1.8 2.3 1.8 3.9 0 4.5-3.5 7.5-7.5 7.5z" /></svg>
+                <p className="flex items-center gap-1.5">
+                  <Phone size={13} strokeWidth={2} aria-hidden="true" />
                   {selected.phone}
-                </span>
+                </p>
               )}
-              {selected.department && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" /></svg>
-                  {selected.department}
-                </span>
-              )}
+              {selected.department && <p className="capitalize">{selected.department}</p>}
               {selected.ward && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z" /></svg>
+                <p className="flex items-center gap-1.5">
+                  <MapPin size={13} strokeWidth={2} aria-hidden="true" />
                   {selected.ward}
-                </span>
+                </p>
               )}
               {selected.location_updated_at && (
-                <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 12, height: 12 }}><path d="M11.99 5V1h2v4h4v2h-4v4h-2V7h-4V5h4zm-7 8.5c0-2.64 2.05-4.78 4.65-4.99V7c-3.87.22-7 3.68-7 7.5s3.13 7.28 7 7.5v-1.51c-2.6-.21-4.65-2.35-4.65-4.99zm7 4.99v1.51c3.87-.22 7-3.63 7-7.5s-3.13-7.28-7-7.5V5c2.6.21 4.65 2.35 4.65 4.99 0 2.64-2.05 4.78-4.65 4.99z" /></svg>
+                <p className="flex items-center gap-1.5">
+                  <Clock size={13} strokeWidth={2} aria-hidden="true" />
                   Updated {new Date(selected.location_updated_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
-                </span>
+                </p>
               )}
             </div>
           </div>
         </MapPopup>
       )}
     </>
+  );
+}
+
+/** Flies to ``position`` whenever it changes (a pick from the side panel). */
+function FocusOn({ position }) {
+  const map = useCivicMap();
+  const lat = position?.lat;
+  const lng = position?.lng;
+  useEffect(() => {
+    if (!map.isReady || lat == null || lng == null) return;
+    map.panTo({ lat, lng }, FOCUS_ZOOM);
+  }, [map, lat, lng]);
+  return null;
+}
+
+/** Counts per key, largest first. */
+function countBy(items, readKey) {
+  const counts = new Map();
+  for (const entry of items) {
+    const key = readKey(entry);
+    if (key) counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()].sort((first, second) => second[1] - first[1]);
+}
+
+function PanelStat({ label, value, tone }) {
+  const tones = {
+    danger: 'bg-danger-soft text-danger',
+    warning: 'bg-warning-soft text-warning',
+    primary: 'bg-primary-soft text-primary',
+    success: 'bg-success-soft text-success',
+  };
+  return (
+    <div className={`rounded-control px-3 py-2 ${tones[tone]}`}>
+      <p className="tabular text-heading font-extrabold leading-tight">{value.toLocaleString()}</p>
+      <p className="text-[11px] font-semibold">{label}</p>
+    </div>
   );
 }
 
@@ -289,6 +272,12 @@ export default function MapPage() {
   const [tmEndDate, setTmEndDate] = useState('');
   const [tmPlaying, setTmPlaying] = useState(false);
   const tmIntervalRef = useRef(null);
+
+  // The marker whose popup is open. Held here so the side panel can open one too.
+  const [selectedIssue, setSelectedIssue] = useState(null);
+  const [selectedWorker, setSelectedWorker] = useState(null);
+  // Where the side panel last asked the map to fly; a click on a marker does not move the map.
+  const [focusTarget, setFocusTarget] = useState(null);
 
   const fetchIssues = useCallback(async () => {
     setLoading(true);
@@ -413,242 +402,359 @@ export default function MapPage() {
 
   const onlineCount = workerPoints.filter((w) => w.is_online).length;
 
+  const typeCounts = useMemo(() => countBy(issuePoints, (p) => (p.is_sos ? null : p.issue_type)), [issuePoints]);
+  const sosCount = issuePoints.filter((p) => p.is_sos).length;
+  const highCount = issuePoints.filter((p) => !p.is_sos && p.weight === 3).length;
+  const busiestWards = useMemo(() => countBy(issuePoints, (p) => p.ward_name).slice(0, 3), [issuePoints]);
+  // SOS first, then high severity: what an operator would look at next.
+  const needsAttention = useMemo(
+    () =>
+      issuePoints
+        .filter((p) => p.is_sos || p.weight === 3)
+        .sort((first, second) => Number(second.is_sos) - Number(first.is_sos))
+        .slice(0, ATTENTION_LIST_SIZE),
+    [issuePoints],
+  );
+  const workersByPresence = useMemo(
+    () => [...workerPoints].sort((first, second) => Number(second.is_online) - Number(first.is_online)),
+    [workerPoints],
+  );
+
+  const changeView = (next) => {
+    setSelectedIssue(null);
+    setSelectedWorker(null);
+    setFocusTarget(null);
+    setView(next);
+  };
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: 'calc(100vh - 4rem)', gap: '0.75rem' }}>
-      {/* Controls */}
-      <div className="bg-surface rounded-card border border-divider p-3 flex flex-wrap gap-3 items-center flex-shrink-0">
-        {/* Tab switcher */}
-        <div className="flex gap-1 bg-surface-alt p-1 rounded-lg">
-          <button
-            onClick={() => setView('issues')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${view === 'issues' ? 'bg-surface text-ink shadow-sm' : 'text-ink-subtle hover:text-ink-muted'}`}
-          >
-            Issue Heatmap
-          </button>
-          <button
-            onClick={() => setView('workers')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors ${view === 'workers' ? 'bg-surface text-ink shadow-sm' : 'text-ink-subtle hover:text-ink-muted'}`}
-          >
-            Worker Locations
-          </button>
-          <button
-            onClick={() => setView('timemachine')}
-            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors flex items-center gap-2 ${view === 'timemachine' ? 'bg-surface text-ink shadow-sm' : 'text-ink-subtle hover:text-ink-muted'}`}
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 14, height: 14 }}>
-              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z" />
-            </svg>
-            Time Machine
-          </button>
-        </div>
-
-        {/* Issue filter */}
+    <div className="relative h-[calc(100dvh-68px-3rem)] min-h-[560px] overflow-hidden rounded-sheet border border-border bg-surface-alt shadow-elevation-1">
+      {/* Zoom buttons bottom left: the side panel covers the right of the map. */}
+      <CivicMap defaultCenter={{ lat: 22.2587, lng: 71.1924 }} defaultZoom={7} controlsPosition="bottom-left">
         {view === 'issues' && (
-          <>
-            <select
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              className="border border-border rounded-lg px-3 py-1.5 text-xs outline-none focus:border-primary bg-surface"
-            >
-              <option value="">All issue types</option>
-              {ISSUE_TYPES.map((type) => [type, getIssueTypeLabel(type)]).map(([k, v]) => (
-                <option key={k} value={k}>{v}</option>
-              ))}
-            </select>
-            <label className="flex items-center gap-2 text-xs text-danger cursor-pointer select-none font-semibold">
-              <input type="checkbox" checked={sosOnly} onChange={(e) => setSosOnly(e.target.checked)} className="rounded accent-[var(--color-danger)]" />
-              <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 14, height: 14 }}>
-                <path d="M12 2L1 21h22L12 2zm1 16h-2v-2h2v2zm0-4h-2v-4h2v4z" />
-              </svg>
-              SOS Only
-            </label>
-          </>
+          <IssueMarkers points={issuePoints} selected={selectedIssue} onSelect={setSelectedIssue} />
         )}
-
-        {/* Worker filters */}
         {view === 'workers' && (
-          <>
-            <label className="flex items-center gap-2 text-xs text-ink-muted cursor-pointer select-none">
-              <input type="checkbox" checked={onlineOnly} onChange={(e) => setOnlineOnly(e.target.checked)} className="rounded" />
-              Online only
-            </label>
-            <label className="flex items-center gap-2 text-xs text-ink-muted cursor-pointer select-none">
-              <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} className="rounded accent-[var(--color-success)]" />
-              <span className={autoRefresh ? 'text-success font-semibold flex items-center gap-2' : ''}>
-                {autoRefresh && (
-                  <svg viewBox="0 0 24 24" fill="currentColor" style={{ width: 8, height: 8 }}>
-                    <circle cx="12" cy="12" r="10" />
-                  </svg>
-                )}
-                {autoRefresh ? 'Live (30s)' : 'Auto-refresh'}
-              </span>
-            </label>
-          </>
+          <WorkerMarkers workers={workerPoints} selected={selectedWorker} onSelect={setSelectedWorker} />
         )}
-
-        {/* Time Machine controls */}
         {view === 'timemachine' && (
-          <>
-            <input type="date" value={tmStartDate} onChange={(e) => setTmStartDate(e.target.value)}
-              className="border border-border rounded-lg px-2 py-1.5 text-xs outline-none focus:border-primary bg-surface" />
-            <span className="text-xs text-ink-subtle">to</span>
-            <input type="date" value={tmEndDate} onChange={(e) => setTmEndDate(e.target.value)}
-              className="border border-border rounded-lg px-2 py-1.5 text-xs outline-none focus:border-primary bg-surface" />
-            <button onClick={fetchTimeMachine}
-              className="px-3 py-1.5 bg-accent text-on-solid text-xs font-semibold rounded-lg hover:bg-accent transition-colors">
-              Load
-            </button>
-            {tmSnapshots.length > 1 && (
-              <>
-                <button onClick={() => setTmPlaying(!tmPlaying)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${tmPlaying ? 'bg-danger text-on-solid hover:bg-danger' : 'bg-success text-on-solid hover:bg-success'}`}>
-                  <span className="inline-flex items-center gap-1.5">
-                    {tmPlaying
-                      ? <><svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>Pause</>
-                      : <><svg xmlns="http://www.w3.org/2000/svg" className="w-3 h-3" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Play</>}
-                  </span>
-                </button>
-                <input type="range" min={0} max={tmSnapshots.length - 1} value={tmIndex}
-                  onChange={(e) => { setTmPlaying(false); setTmIndex(Number(e.target.value)); }}
-                  className="w-32 accent-[var(--color-accent)]" />
-                <span className="text-xs font-mono text-accent bg-accent-soft px-2 py-1 rounded">
-                  {tmSnapshots[tmIndex]?.date || '—'} ({tmSnapshots[tmIndex]?.active_count ?? 0})
+          <IssueMarkers points={tmCurrentPoints} selected={selectedIssue} onSelect={setSelectedIssue} />
+        )}
+        <FitBoundsOnce positions={positions} viewKey={view} />
+        <PanToUser trigger={locateTrigger} />
+        <FocusOn position={focusTarget} />
+      </CivicMap>
+
+      {/* Floating controls */}
+      <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-wrap items-start gap-2.5 lg:right-[400px]">
+        <div className={`pointer-events-auto flex flex-wrap items-center gap-2.5 p-2 ${GLASS_CARD}`}>
+          <SegmentedControl label="Map view" options={VIEW_OPTIONS} value={view} onChange={changeView} />
+
+          {view === 'issues' && (
+            <>
+              <FilterSelect
+                value={typeFilter}
+                onChange={setTypeFilter}
+                options={ISSUE_TYPES.map((type) => ({ value: type, label: getIssueTypeLabel(type) }))}
+                placeholder="All issue types"
+                label="Filter by issue type"
+              />
+              <Button
+                size="sm"
+                variant="secondary"
+                tone={sosOnly ? 'danger' : undefined}
+                aria-pressed={sosOnly}
+                leadingIcon={<Siren size={15} strokeWidth={2} aria-hidden="true" />}
+                onClick={() => setSosOnly(!sosOnly)}
+              >
+                SOS only
+              </Button>
+            </>
+          )}
+
+          {view === 'workers' && (
+            <>
+              <Button size="sm" variant="secondary" aria-pressed={onlineOnly} onClick={() => setOnlineOnly(!onlineOnly)}>
+                {onlineOnly ? 'Online only' : 'All workers'}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                aria-pressed={autoRefresh}
+                onClick={() => setAutoRefresh(!autoRefresh)}
+                leadingIcon={
+                  autoRefresh ? (
+                    <span aria-hidden="true" className="size-2 rounded-full bg-success" />
+                  ) : undefined
+                }
+              >
+                {autoRefresh ? 'Live (30 s)' : 'Auto-refresh'}
+              </Button>
+            </>
+          )}
+
+          {view === 'timemachine' && (
+            <>
+              <input
+                type="date"
+                aria-label="From"
+                value={tmStartDate}
+                onChange={(e) => setTmStartDate(e.target.value)}
+                className={`${CONTROL_CLASSES} ${borderClass(false)} !h-9 !w-auto`}
+              />
+              <span className="text-caption text-ink-subtle">to</span>
+              <input
+                type="date"
+                aria-label="To"
+                value={tmEndDate}
+                onChange={(e) => setTmEndDate(e.target.value)}
+                className={`${CONTROL_CLASSES} ${borderClass(false)} !h-9 !w-auto`}
+              />
+              <Button size="sm" onClick={fetchTimeMachine}>
+                Load
+              </Button>
+            </>
+          )}
+        </div>
+
+        <div className={`pointer-events-auto ml-auto flex items-center gap-2 p-2 ${GLASS_CARD}`}>
+          {lastRefreshed && (
+            <span className="hidden px-1 text-caption text-ink-subtle sm:block">
+              Updated {lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+            </span>
+          )}
+          {view !== 'timemachine' && (
+            <Button
+              size="sm"
+              variant="secondary"
+              isLoading={loading}
+              leadingIcon={<RefreshCw size={15} strokeWidth={2} aria-hidden="true" />}
+              onClick={handleRefresh}
+            >
+              Refresh
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Time machine playback, along the bottom */}
+      {view === 'timemachine' && tmSnapshots.length > 1 && (
+        <div className={`absolute bottom-4 left-1/2 z-10 flex w-[min(520px,calc(100%-2rem))] -translate-x-1/2 items-center gap-3 px-4 py-3 lg:left-[calc(50%-190px)] ${GLASS_CARD}`}>
+          <IconButton
+            icon={tmPlaying ? Pause : Play}
+            label={tmPlaying ? 'Pause' : 'Play'}
+            tone="soft"
+            onClick={() => setTmPlaying(!tmPlaying)}
+          />
+          <input
+            type="range"
+            aria-label="Day"
+            min={0}
+            max={tmSnapshots.length - 1}
+            value={tmIndex}
+            onChange={(e) => {
+              setTmPlaying(false);
+              setTmIndex(Number(e.target.value));
+            }}
+            className="min-w-0 flex-1 accent-[var(--color-primary)]"
+          />
+          <span className="tabular shrink-0 rounded-full bg-primary-soft px-2.5 py-1 text-caption text-primary">
+            {tmSnapshots[tmIndex]?.date || '—'} · {tmSnapshots[tmIndex]?.active_count ?? 0} active
+          </span>
+        </div>
+      )}
+
+      {/* Legend, with the counts behind it */}
+      {view !== 'timemachine' && (
+        <div className={`absolute bottom-4 left-40 z-10 max-w-[calc(100%-11rem)] px-4 py-3 lg:max-w-[calc(100%-35rem)] ${GLASS_CARD}`}>
+          {view === 'issues' ? (
+            <div className="flex max-w-xl flex-wrap items-center gap-x-4 gap-y-1.5 text-caption">
+              {sosCount > 0 && (
+                <span className="flex items-center gap-1.5 text-danger">
+                  <span aria-hidden="true" className="size-2.5 rounded-full bg-danger" />
+                  SOS <span className="tabular">{sosCount}</span>
                 </span>
-              </>
+              )}
+              {typeCounts.map(([type, count]) => (
+                <span key={type} className="flex items-center gap-1.5 text-ink-muted">
+                  <span aria-hidden="true" className="size-2.5 rounded-full" style={{ backgroundColor: issueTypeColor(type) }} />
+                  {getIssueTypeLabel(type)} <span className="tabular text-ink">{count}</span>
+                </span>
+              ))}
+              <span className="flex items-center gap-1.5 border-l border-divider pl-4 font-normal text-ink-subtle">
+                Size shows severity
+              </span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-4 text-caption">
+              <span className="flex items-center gap-1.5 text-ink-muted">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-success" />
+                Online <span className="tabular text-ink">{onlineCount}</span>
+              </span>
+              <span className="flex items-center gap-1.5 text-ink-muted">
+                <span aria-hidden="true" className="size-2.5 rounded-full bg-neutral" />
+                Offline <span className="tabular text-ink">{workerPoints.length - onlineCount}</span>
+              </span>
+            </div>
+          )}
+        </div>
+      )}
+
+      <IconButton
+        icon={LocateFixed}
+        label="Go to my location"
+        size="lg"
+        onClick={() => setLocateTrigger((n) => n + 1)}
+        className="!absolute bottom-24 right-4 z-10 !rounded-full border border-border !bg-surface shadow-elevation-2 lg:right-[396px]"
+      />
+
+      {/* Side panel: what the points on the map add up to */}
+      <aside
+        aria-label={view === 'workers' ? 'Workers on the map' : 'Issues on the map'}
+        className={`absolute bottom-4 right-4 top-4 z-10 hidden w-[360px] flex-col overflow-hidden lg:flex ${GLASS_CARD} !rounded-sheet`}
+      >
+        {view === 'workers' ? (
+          <>
+            <div className="border-b border-divider p-4">
+              <h2 className="text-heading font-bold text-ink">Workers</h2>
+              <p className="text-caption font-normal text-ink-subtle">
+                {workerPoints.length.toLocaleString()} with a known location
+              </p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <PanelStat label="Online" value={onlineCount} tone="success" />
+                <PanelStat label="Offline" value={workerPoints.length - onlineCount} tone="primary" />
+              </div>
+            </div>
+            <ul className="min-h-0 flex-1 space-y-1.5 overflow-y-auto p-3">
+              {workersByPresence.map((worker, index) => (
+                <li key={worker.id ?? `worker-${index}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedWorker(worker);
+                      setFocusTarget({ lat: worker.latitude, lng: worker.longitude });
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-control border p-2.5 text-left transition-colors ${
+                      selectedWorker?.id === worker.id
+                        ? 'border-primary bg-primary-soft'
+                        : 'border-divider bg-surface hover:border-border-strong/40'
+                    }`}
+                  >
+                    <Avatar
+                      name={worker.name}
+                      size="sm"
+                      tone={worker.is_online ? 'brand' : 'muted'}
+                      status={worker.is_online ? 'online' : 'offline'}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold text-ink">{worker.name}</span>
+                      <span className="block truncate text-caption font-normal text-ink-subtle">
+                        {worker.ward || 'No ward'}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : view === 'timemachine' ? (
+          <div className="p-4">
+            <h2 className="text-heading font-bold text-ink">Time machine</h2>
+            <p className="mt-1 text-sm text-ink-subtle">
+              Pick a date range and press Load, then play it back to watch issues open and close day by day.
+            </p>
+            {tmSnapshots.length > 0 && (
+              <div className="mt-4 grid grid-cols-2 gap-2">
+                <PanelStat label="Days loaded" value={tmSnapshots.length} tone="primary" />
+                <PanelStat label="Active that day" value={tmSnapshots[tmIndex]?.active_count ?? 0} tone="warning" />
+              </div>
             )}
+          </div>
+        ) : (
+          <>
+            <div className="border-b border-divider p-4">
+              <h2 className="text-heading font-bold text-ink">Active issues</h2>
+              <p className="text-caption font-normal text-ink-subtle">
+                {issuePoints.length.toLocaleString()} on the map
+                {busiestWards.length > 0 &&
+                  ` · busiest: ${busiestWards.map(([ward, count]) => `${ward} (${count})`).join(', ')}`}
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                <PanelStat label="SOS" value={sosCount} tone="danger" />
+                <PanelStat label="High severity" value={highCount} tone="warning" />
+                <PanelStat label="On map" value={issuePoints.length} tone="primary" />
+              </div>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <h3 className="px-1 pb-2 text-[12px] font-bold uppercase tracking-wide text-ink-subtle">
+                Needs attention
+              </h3>
+              {needsAttention.length === 0 ? (
+                <p className="px-1 text-sm text-ink-subtle">No SOS or high-severity issues right now.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {needsAttention.map((point) => (
+                    <li key={point.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedIssue(point);
+                          setFocusTarget({ lat: point.lat, lng: point.lng });
+                        }}
+                        className={`flex w-full items-center gap-2.5 rounded-control border p-2.5 text-left transition-colors ${
+                          selectedIssue?.id === point.id
+                            ? 'border-primary bg-primary-soft'
+                            : 'border-divider bg-surface hover:border-border-strong/40'
+                        }`}
+                      >
+                        <span
+                          className={`flex size-9 shrink-0 items-center justify-center rounded-control ${
+                            point.is_sos ? 'bg-danger-soft text-danger' : 'bg-warning-soft text-warning'
+                          }`}
+                        >
+                          {point.is_sos ? (
+                            <Siren size={16} strokeWidth={2} aria-hidden="true" />
+                          ) : (
+                            <MapPin size={16} strokeWidth={2} aria-hidden="true" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-bold text-ink">
+                            {getIssueTypeLabel(point.issue_type)}
+                          </span>
+                          <span className={`block truncate text-caption ${point.is_sos ? 'text-danger' : 'text-warning'}`}>
+                            {point.is_sos ? 'SOS' : 'High severity'}
+                            {point.ward_name ? ` · ${point.ward_name}` : ''}
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
           </>
         )}
+      </aside>
 
-        <div className="flex-1" />
-
-        {/* Stats badge */}
-        <div className="text-xs text-ink-subtle flex items-center gap-2">
-          {view === 'issues' ? (
-            <span className="bg-primary-soft text-primary-strong px-2.5 py-1 rounded-full font-semibold">
-              {issuePoints.length} issues
-            </span>
-          ) : view === 'workers' ? (
-            <>
-              <span className="bg-success-soft text-success px-2.5 py-1 rounded-full font-semibold">
-                {onlineCount} online
-              </span>
-              <span className="bg-surface-alt text-ink-subtle px-2.5 py-1 rounded-full font-semibold">
-                {workerPoints.length - onlineCount} offline
-              </span>
-            </>
-          ) : tmSnapshots.length > 0 ? (
-            <span className="bg-accent-soft text-accent px-2.5 py-1 rounded-full font-semibold">
-              {tmSnapshots.length} snapshots
-            </span>
-          ) : null}
-        </div>
-
-        {/* Last refreshed */}
-        {lastRefreshed && (
-          <span className="text-xs text-ink-subtle hidden sm:block">
-            Updated {lastRefreshed.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
-          </span>
-        )}
-
-        {/* Refresh button */}
-        <button
-          onClick={handleRefresh}
-          disabled={loading}
-          className="px-3 py-1.5 bg-primary text-on-primary text-xs font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-60 flex items-center gap-1.5 transition-colors"
-        >
-          {loading ? (
-            <Spinner size="sm" label={null} className="!w-3 !h-3" />
-          ) : (
-            <SvgIcon name="chevronDown" size={12} className="rotate-90" />
-          )}
-          Refresh
-        </button>
-      </div>
-
-      {/* Map */}
-      <div style={{ flex: 1, position: 'relative', minHeight: 0 }} className="rounded-xl overflow-hidden shadow-sm border border-divider">
-        <CivicMap defaultCenter={{ lat: 22.2587, lng: 71.1924 }} defaultZoom={7}>
-          {view === 'issues' && <IssueMarkers points={issuePoints} />}
-          {view === 'workers' && <WorkerMarkers workers={workerPoints} />}
-          {view === 'timemachine' && <IssueMarkers points={tmCurrentPoints} />}
-          <FitBoundsOnce positions={positions} viewKey={view} />
-          <PanToUser trigger={locateTrigger} />
-        </CivicMap>
-
-        {/* Floating My Location button */}
-        <button
-          onClick={() => setLocateTrigger((n) => n + 1)}
-          title="Go to my location"
-          style={{ position: 'absolute', bottom: 120, right: 12, zIndex: 10 }}
-          className="w-10 h-10 bg-surface rounded-full shadow-lg border border-border flex items-center justify-center hover:bg-surface-alt transition-colors"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="#1a56db" strokeWidth={2.5} style={{ width: 18, height: 18 }}>
-            <circle cx="12" cy="12" r="3" fill="#1a56db" />
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-          </svg>
-        </button>
-
-        {/* Legend */}
-        <div style={{ position: 'absolute', bottom: 16, left: 16, zIndex: 10 }}
-          className="bg-surface/95 backdrop-blur-sm rounded-xl shadow-lg p-3 text-xs"
-        >
-          {view === 'issues' ? (
-            <>
-              <div className="font-bold text-ink-muted mb-2 uppercase tracking-wide" style={{ fontSize: 10 }}>Issue Types</div>
-              <div className="space-y-1">
-                {ISSUE_TYPES.map((type) => [type, getIssueTypeLabel(type)]).map(([k, v]) => (
-                  <div key={k} className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: issueTypeColor(k) }} />
-                    <span className="text-ink-muted">{v}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 pt-2 border-t border-divider space-y-1">
-                <div className="font-semibold text-ink-subtle mb-1" style={{ fontSize: 10 }}>SIZE = SEVERITY</div>
-                {[['20px', 'High'], ['15px', 'Medium'], ['11px', 'Low']].map(([sz, l]) => (
-                  <div key={l} className="flex items-center gap-2">
-                    <span className="rounded-full bg-ink-subtle flex-shrink-0" style={{ width: sz, height: sz }} />
-                    <span className="text-ink-subtle">{l}</span>
-                  </div>
-                ))}
-              </div>
-            </>
-          ) : (
-            <>
-              <div className="font-bold text-ink-muted mb-2 uppercase tracking-wide" style={{ fontSize: 10 }}>Workers</div>
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-success flex-shrink-0 border-2 border-success/30" />
-                  <span className="text-ink-muted">Online</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-ink-subtle flex-shrink-0 border-2 border-border" />
-                  <span className="text-ink-muted">Offline</span>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Loading overlay */}
-        {loading && (
-          <div style={{ position: 'absolute', inset: 0, zIndex: 20 }} className="bg-surface/30 flex items-center justify-center">
-            <div className="bg-surface rounded-xl shadow-lg px-4 py-3 text-sm text-ink-muted font-medium flex items-center gap-2">
-              <Spinner size="sm" label={null} className="text-primary" />
-              Loading map data…
-            </div>
+      {/* Loading overlay */}
+      {loading && (
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface/30">
+          <div className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold text-ink-muted ${GLASS_CARD}`}>
+            <Spinner size="sm" label={null} className="text-primary" />
+            Loading map data…
           </div>
-        )}
+        </div>
+      )}
 
-        {/* No data notice */}
-        {!loading && positions.length === 0 && (
-          <div style={{ position: 'absolute', top: 16, left: '50%', transform: 'translateX(-50%)', zIndex: 20 }}>
-            <div className="bg-surface rounded-xl shadow-lg px-4 py-2.5 text-sm text-ink-subtle font-medium">
-              No {view === 'issues' ? 'active issues' : view === 'workers' ? 'workers' : 'data for selected range'} to display
-            </div>
+      {/* No data notice */}
+      {!loading && positions.length === 0 && (
+        <div className="absolute left-1/2 top-24 z-20 -translate-x-1/2 lg:left-[calc(50%-190px)]">
+          <div className={`px-4 py-2.5 text-sm font-semibold text-ink-subtle ${GLASS_CARD}`}>
+            No {view === 'issues' ? 'active issues' : view === 'workers' ? 'workers' : 'data for this date range'} to show
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

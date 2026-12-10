@@ -74,7 +74,7 @@ export default function GoogleSignInButton({ onIdToken, onError }: GoogleSignInB
           type: 'standard',
           theme: theme.scheme === 'dark' ? 'filled_black' : 'outline',
           size: 'large',
-          text: 'signin_with',
+          text: 'continue_with',
           shape: 'pill',
           width: BUTTON_WIDTH_PX,
         });

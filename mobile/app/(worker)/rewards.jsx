@@ -1,98 +1,49 @@
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
-// The core SafeAreaView is deprecated and is a no-op on Android; this
-// one reads the real insets on both platforms.
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState, useEffect } from 'react';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
-import Svg, { Circle, Path, Polyline, Polygon } from 'react-native-svg';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
+import WorkerLeaderboardRow from '../../src/features/workers/components/WorkerLeaderboardRow';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import BrandGradient from '../../src/components/ui/BrandGradient';
+import SegmentedControl from '../../src/components/ui/SegmentedControl';
+import StatCard from '../../src/components/ui/StatCard';
+import Card from '../../src/components/ui/Card';
+import IconTile from '../../src/components/ui/IconTile';
+import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
+import { useTheme, withAlpha } from '../../src/theme';
 
-const COLORS = {
-  primary: '#006AFF',
-  gray50: '#F9FAFB',
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray500: '#6B7280',
-  gray600: '#4B5563',
-  gray700: '#374151',
-  gray900: '#111827',
-  white: '#FFFFFF',
-  gold: '#F59E0B',
-  blue: '#3B82F6',
-  green: '#10B981',
-};
-
+/** An icon for each badge the backend awards workers; anything new gets the medal. */
 const BADGE_ICONS = {
-  super_active: '⭐',
-  issue_solver: '🏆',
-  team_player: '👥',
-  prompt_responder: '⚡',
-  perfect_attendance: '📅',
+  super_active: 'star',
+  issue_solver: 'trophy',
+  team_player: 'users',
+  prompt_responder: 'zap',
+  perfect_attendance: 'calendar',
 };
 
-// SVG Icon Components
-const CheckIcon = ({ size = 24, color = COLORS.green }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}>
-    <Polyline points="20 6 9 17 4 12" strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
+const PERIODS = [
+  { key: 'weekly', label: 'Weekly' },
+  { key: 'monthly', label: 'Monthly' },
+  { key: 'alltime', label: 'All time' },
+];
 
-const ScaleIcon = ({ size = 24, color = COLORS.blue }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}>
-    <Path d="M12 2L22 8V12L12 22L2 12V8L12 2Z" strokeLinecap="round" strokeLinejoin="round" />
-    <Path d="M12 12V22" strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
-
-const StarIcon = ({ size = 24, color = COLORS.gold }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-    <Polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  </Svg>
-);
-
-const RatingStarSmall = ({ size = 14, color = COLORS.gold }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
-    <Polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-  </Svg>
-);
-
-const BREAKDOWN_ICONS = {
-  check: 'check',
-  scale: 'scale',
-  star: 'star',
+const LEADERBOARD_TITLES = {
+  weekly: 'Weekly leaderboard',
+  monthly: 'Monthly leaderboard',
+  alltime: 'All-time leaderboard',
 };
 
-// Helper to render icon
-const renderBreakdownIcon = (iconType) => {
-  switch(iconType) {
-    case 'check':
-      return <CheckIcon />;
-    case 'scale':
-      return <ScaleIcon />;
-    case 'star':
-      return <StarIcon />;
-    default:
-      return <StarIcon />;
-  }
-};
-
-const renderRatingIcon = () => <RatingStarSmall />;
+const PILL_ALPHA = 0.35;
 
 // The period tabs, as the number of days of points counted; all time when undefined.
 const PERIOD_DAYS = { weekly: 7, monthly: 30, alltime: undefined };
 
 export default function RewardsPage() {
   const router = useRouter();
+  const theme = useTheme();
   const [profile, setProfile] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [stats, setStats] = useState(null);
@@ -126,438 +77,155 @@ export default function RewardsPage() {
     }
   };
 
-  const getPointBreakdown = () => {
-    // Use actual stats from backend
-    return [
-      { label: 'Tasks Completed Today', points: stats?.tasks_completed_today || 0, icon: 'check' },
-      { label: 'Tasks Pending', points: stats?.tasks_pending || 0, icon: 'scale' },
-      { label: 'Rating', points: Math.round((stats?.avg_rating || 0) * 10) / 10, icon: 'star' },
-    ];
-  };
+  const { colors } = theme;
+  // Work figures, not points: tasks done today, tasks still open, and the citizens' average rating
+  // (hidden by StatCard until someone has rated a fix).
+  const workStats = [
+    { label: 'Done today', value: stats?.tasks_completed_today ?? 0, tone: 'success', icon: 'check-circle' },
+    { label: 'Open tasks', value: stats?.tasks_pending ?? 0, tone: 'ink', icon: 'clock' },
+    {
+      label: 'Citizen rating',
+      value: stats?.avg_rating ? `${stats.avg_rating.toFixed(1)} / 5` : null,
+      tone: 'ink',
+      icon: 'star',
+    },
+  ];
 
-  if (loading) {
-    return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-          <Text style={styles.loadingText}>Loading rewards...</Text>
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  const breakdown = getPointBreakdown();
-  
   // Find current user in leaderboard
   const userLeaderboardEntry = leaderboard.find((u) => u.is_me) || {};
   const userPoints = userLeaderboardEntry.total_points || 0;
   const userRank = userLeaderboardEntry.rank || '--';
 
   return (
-    <SafeAreaView style={styles.container}>
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity onPress={() => router.back()}>
-            <Text style={styles.backButton}>← Back</Text>
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Rewards</Text>
-          <View style={{ width: 50 }} />
-        </View>
+    <View style={styles.container}>
+      <ScreenHeader title="Rewards" subtitle="Your points and where you stand" onBack={() => router.back()} />
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <SegmentedControl
+          segments={PERIODS}
+          value={timePeriod}
+          onChange={setTimePeriod}
+          accessibilityLabel="Points period"
+        />
 
-        {/* Points Card */}
-        <View style={styles.pointsCard}>
-          <Text style={styles.pointsLabel}>Your Points</Text>
-          <Text style={styles.pointsValue}>{userPoints}</Text>
-          <View style={styles.rankBadge}>
-            <Text style={styles.rankText}>Rank #{userRank}</Text>
+        {loading ? (
+          <View style={styles.loading}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>Loading rewards...</Text>
           </View>
-        </View>
-
-        {/* Time Period Selector */}
-        <View style={styles.timePeriodContainer}>
-          {['weekly', 'monthly', 'alltime'].map((period) => (
-            <TouchableOpacity
-              key={period}
-              onPress={() => setTimePeriod(period)}
-              style={[
-                styles.timePeriodButton,
-                timePeriod === period && styles.timePeriodButtonActive,
-              ]}
+        ) : (
+          <>
+            {/* Points card */}
+            <BrandGradient
+              tone="saffron"
+              style={[styles.pointsCard, { borderRadius: theme.radius.xl }]}
             >
-              <Text
-                style={[
-                  styles.timePeriodText,
-                  timePeriod === period && styles.timePeriodTextActive,
-                ]}
+              <View
+                style={styles.pointsRow}
+                accessible
+                accessibilityLabel={`Your points: ${userPoints}. Rank ${userRank}.`}
               >
-                {period === 'weekly'
-                  ? 'Weekly'
-                  : period === 'monthly'
-                  ? 'Monthly'
-                  : 'All Time'}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        {/* Points Breakdown */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Point Breakdown</Text>
-          <View style={styles.breakdownContainer}>
-            {breakdown.map((item, idx) => (
-              <View key={idx} style={styles.breakdownItem}>
-                <View style={styles.breakdownLeft}>
-                  <View style={styles.breakdownIcon}>
-                    {renderBreakdownIcon(item.icon)}
-                  </View>
-                  <Text style={styles.breakdownLabel}>{item.label}</Text>
+                <View style={styles.flex}>
+                  <Text style={[theme.type.label, { color: colors['on-saffron'] }]}>Your points</Text>
+                  <Text style={[theme.type.display, styles.tabular, { color: colors['on-saffron'] }]}>{userPoints}</Text>
                 </View>
-                <Text style={styles.breakdownPoints}>{item.points}</Text>
+                <View
+                  style={[
+                    styles.rankPill,
+                    { backgroundColor: withAlpha(colors.surface, PILL_ALPHA), borderRadius: theme.radius.full },
+                  ]}
+                >
+                  <Text style={[theme.type.label, theme.fonts.bold, { color: colors['on-saffron'] }]}>{`Rank #${userRank}`}</Text>
+                </View>
               </View>
-            ))}
-          </View>
-        </View>
+            </BrandGradient>
 
-        {/* Badges */}
-        {profile?.badges && profile.badges.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Earned Badges</Text>
-            <View style={styles.badgesGrid}>
-              {profile.badges.map((badge, idx) => (
-                <View key={idx} style={styles.badgeCard}>
-                  <Text style={styles.badgeIcon}>
-                    {BADGE_ICONS[badge] || 'medal'}
-                  </Text>
-                  <Text style={styles.badgeLabel}>{badge.replace(/_/g, ' ')}</Text>
-                </View>
+            {/* Work figures, kept apart from points */}
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>Your work</Text>
+            <View style={styles.breakdown}>
+              {workStats.map((item) => (
+                <StatCard key={item.label} value={item.value} label={item.label} tone={item.tone} icon={item.icon} />
               ))}
             </View>
-          </View>
-        )}
 
-        {/* Leaderboard */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>
-            {timePeriod === 'weekly'
-              ? 'Weekly Leaderboard'
-              : timePeriod === 'monthly'
-              ? 'Monthly Leaderboard'
-              : 'All-Time Leaderboard'}
-          </Text>
-          <View style={styles.leaderboardContainer}>
-            {leaderboard.slice(0, 10).map((entry, idx) => {
-              const isTop3 = idx < 3;
-              const backgroundColor = 
-                idx === 0 ? '#FEF3C7' : 
-                idx === 1 ? '#F3F4F6' : 
-                idx === 2 ? '#FED7AA' : 
-                COLORS.white;
-              
-              return (
-              <View key={entry.user_id || `${idx}`} style={[styles.leaderboardRow, { backgroundColor }]}>
-                <Text style={[styles.rankNumber, getRankColor(idx)]}>
-                  {idx + 1}
+            {/* Badges */}
+            {profile?.badges && profile.badges.length > 0 && (
+              <>
+                <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>
+                  Earned badges
                 </Text>
-                <View style={styles.leaderboardInfo}>
-                  <Text style={styles.leaderboardName}>
-                    {entry.name}
-                  </Text>
-                  <View style={styles.leaderboardRatingContainer}>
-                    <Text style={styles.leaderboardSubtext}>{entry.tasks_completed} tasks</Text>
-                    <Text style={styles.leaderboardSubtext}> • </Text>
-                    {entry.avg_rating ? (
-                      <View style={styles.leaderboardRating}>
-                        {renderRatingIcon()}
-                        <Text style={styles.leaderboardRatingText}> {entry.avg_rating}</Text>
-                      </View>
-                    ) : (
-                      <Text style={styles.leaderboardSubtext}>No rating</Text>
-                    )}
-                  </View>
+                <View style={styles.badges}>
+                  {profile.badges.map((badge, idx) => {
+                    const name = badge.replace(/_/g, ' ');
+                    return (
+                      <Card key={idx} padding={10} style={styles.badge}>
+                        <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${name}`}>
+                          <IconTile icon={BADGE_ICONS[badge] || 'medal'} tone="saffron" size={44} />
+                          <Text
+                            style={[theme.type.caption, theme.fonts.semibold, styles.badgeLabel, { color: colors.ink }]}
+                            numberOfLines={2}
+                          >
+                            {name}
+                          </Text>
+                        </View>
+                      </Card>
+                    );
+                  })}
                 </View>
-                <Text style={[styles.leaderboardPoints, isTop3 && { fontSize: 16, fontWeight: '900' }]}>
-                  {entry.total_points || 0}
-                </Text>
-              </View>
-              );
-            })}
-          </View>
-        </View>
+              </>
+            )}
 
-        {/* A ternary, not `error && …`: an empty error string rendered as a bare text node in a View. */}
-        {error ? (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{error}</Text>
-          </View>
-        ) : null}
+            {/* Leaderboard */}
+            <Card padding={0} style={styles.leaderboard}>
+              <Text style={[theme.type.heading, theme.fonts.bold, styles.cardTitle, { color: colors.ink }]}>
+                {LEADERBOARD_TITLES[timePeriod]}
+              </Text>
+              {leaderboard.length === 0 ? (
+                <EmptyState icon="trophy" title="No points yet" message="Resolve a task to start." isCompact />
+              ) : (
+                leaderboard.slice(0, 10).map((entry, idx) => (
+                  <WorkerLeaderboardRow
+                    key={entry.user_id || `${idx}`}
+                    entry={entry}
+                    rank={idx + 1}
+                    isMe={entry.is_me}
+                    hasDivider={idx > 0}
+                  />
+                ))
+              )}
+            </Card>
+
+            {/* A ternary, not `error && …`: an empty error string rendered as a bare text node in a View. */}
+            {error ? (
+              <View
+                style={[styles.errorBox, { backgroundColor: colors['danger-soft'], borderRadius: theme.radius.md }]}
+                accessibilityRole="alert"
+              >
+                <Text style={[theme.type.body, { color: colors['danger-strong'] }]}>{error}</Text>
+              </View>
+            ) : null}
+          </>
+        )}
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
 
-function getRankColor(index) {
-  if (index === 0) return { color: COLORS.gold, fontWeight: '700' };
-  if (index === 1) return { color: '#C0C0C0', fontWeight: '700' };
-  if (index === 2) return { color: '#CD7F32', fontWeight: '700' };
-  return { color: COLORS.gray600 };
-}
-
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.gray50,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 16,
-    paddingBottom: 100,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 24,
-    paddingHorizontal: 4,
-  },
-  backButton: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: COLORS.primary,
-  },
-  headerTitle: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: COLORS.gray900,
-  },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: COLORS.gray600,
-  },
-  pointsCard: {
-    backgroundColor: COLORS.primary,
-    borderRadius: 20,
-    paddingVertical: 32,
-    paddingHorizontal: 24,
-    marginBottom: 24,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
-    shadowRadius: 12,
-    elevation: 10,
-  },
-  pointsLabel: {
-    fontSize: 13,
-    color: 'rgba(255,255,255,0.9)',
-    fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
-  },
-  pointsValue: {
-    fontSize: 56,
-    fontWeight: '800',
-    color: COLORS.white,
-    marginVertical: 12,
-  },
-  rankBadge: {
-    backgroundColor: 'rgba(255,255,255,0.25)',
-    borderRadius: 24,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    marginTop: 8,
-  },
-  rankText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.white,
-  },
-  timePeriodContainer: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 24,
-  },
-  timePeriodButton: {
-    flex: 1,
-    borderWidth: 2,
-    borderColor: COLORS.gray200,
-    borderRadius: 12,
-    paddingVertical: 12,
-    alignItems: 'center',
-    backgroundColor: COLORS.white,
-  },
-  timePeriodButtonActive: {
-    borderColor: COLORS.primary,
-    backgroundColor: COLORS.primary,
-  },
-  timePeriodText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.gray700,
-  },
-  timePeriodTextActive: {
-    color: COLORS.white,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: COLORS.gray900,
-    marginBottom: 14,
-  },
-  breakdownContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  breakdownItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.gray100,
-  },
-  breakdownLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  breakdownIcon: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 4,
-  },
-  breakdownLabel: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.gray800,
-  },
-  breakdownPoints: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: COLORS.green,
-  },
-  badgesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  badgeCard: {
-    flex: 1,
-    minWidth: '30%',
-    backgroundColor: COLORS.white,
-    borderRadius: 14,
-    paddingVertical: 16,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    shadowColor: '#F59E0B',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 2,
-  },
-  badgeIcon: {
-    fontSize: 32,
-    marginBottom: 8,
-  },
-  badgeLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: COLORS.gray900,
-    textAlign: 'center',
-  },
-  leaderboardContainer: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  leaderboardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.gray100,
-  },
-  rankNumber: {
-    fontSize: 16,
-    fontWeight: '800',
-    minWidth: 35,
-    textAlign: 'center',
-  },
-  leaderboardInfo: {
-    flex: 1,
-    marginHorizontal: 14,
-  },
-  leaderboardName: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: COLORS.gray900,
-  },
-  leaderboardRatingContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 4,
-  },
-  leaderboardSubtext: {
-    fontSize: 12,
-    color: COLORS.gray500,
-  },
-  leaderboardRating: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  leaderboardRatingText: {
-    fontSize: 12,
-    color: COLORS.gray600,
-    fontWeight: '600',
-    marginLeft: 2,
-  },
-  leaderboardPoints: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: COLORS.primary,
-  },
-  errorBox: {
-    backgroundColor: '#FEE2E2',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    marginBottom: 16,
-    borderLeftWidth: 4,
-    borderLeftColor: '#DC2626',
-  },
-  errorText: {
-    fontSize: 13,
-    color: '#991B1B',
-    fontWeight: '500',
-  },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  content: { paddingHorizontal: 16, paddingBottom: 32, gap: 12 },
+  loading: { alignItems: 'center', gap: 12, paddingVertical: 48 },
+  pointsCard: { padding: 20, overflow: 'hidden' },
+  pointsRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  tabular: { fontVariant: ['tabular-nums'] },
+  rankPill: { paddingHorizontal: 12, paddingVertical: 6 },
+  sectionTitle: { marginTop: 8 },
+  breakdown: { flexDirection: 'row', gap: 10 },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  badge: { width: 104 },
+  badgeInner: { alignItems: 'center', gap: 6 },
+  badgeLabel: { textAlign: 'center', textTransform: 'capitalize' },
+  leaderboard: { marginTop: 8 },
+  cardTitle: { paddingHorizontal: 14, paddingTop: 14, paddingBottom: 6 },
+  errorBox: { padding: 12 },
 });

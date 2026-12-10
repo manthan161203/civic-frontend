@@ -33,20 +33,22 @@ export default function PriorityPicker({ priority, onChange }: PriorityPickerPro
           return (
             <Pressable
               key={option}
-              style={[
+              style={({ pressed }) => [
                 styles.option,
                 {
-                  borderRadius: theme.radius.md,
+                  borderRadius: theme.radius.full,
                   borderColor: isSelected ? theme.colors.primary : theme.colors.border,
-                  backgroundColor: isSelected ? theme.colors.primary : theme.colors.surface,
+                  borderWidth: isSelected ? 2 : 1,
+                  backgroundColor: isSelected ? theme.colors['primary-soft'] : theme.colors.surface,
                 },
+                pressed && styles.pressed,
               ]}
               onPress={() => onChange(option)}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
               accessibilityHint={PRIORITY_HINTS[option]}
             >
-              <Text style={[theme.type.label, { color: isSelected ? theme.colors['on-primary'] : theme.colors.ink }]}>
+              <Text style={[theme.type.label, { color: isSelected ? theme.colors.primary : theme.colors['ink-muted'] }]}>
                 {getIssuePriorityLabel(option)}
               </Text>
             </Pressable>
@@ -62,6 +64,7 @@ export default function PriorityPicker({ priority, onChange }: PriorityPickerPro
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 8, marginTop: 8 },
-  option: { flex: 1, minHeight: 48, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  option: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  pressed: { opacity: 0.8 },
   hint: { marginTop: 8 },
 });

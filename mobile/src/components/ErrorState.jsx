@@ -17,18 +17,18 @@
  *    assignment gets a plain explanation, not a red alarm.
  */
 
-import { View, Text, Pressable, StyleSheet } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../theme';
 import { toApiError } from '@civic/api-client';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
-import haptics from '../lib/haptics';
+import { haptics } from '../lib/haptics';
+import Button from './ui/Button';
+import IconTile from './ui/IconTile';
 
 /**
- * @param {{ error: unknown, onRetry?: () => void, compact?: boolean,
- *           accent?: string }} props  `accent` defaults to the theme's primary colour.
+ * @param {{ error: unknown, onRetry?: () => void, compact?: boolean }} props
  */
-export default function ErrorState({ error, onRetry, compact = false, accent }) {
+export default function ErrorState({ error, onRetry, compact = false }) {
   const theme = useTheme();
   const { colors } = theme;
   const { isOffline } = useNetworkStatus();
@@ -41,23 +41,23 @@ export default function ErrorState({ error, onRetry, compact = false, accent }) 
 
   const { icon, title, message, tone } = forbidden
     ? {
-        icon: 'lock-closed-outline',
+        icon: 'lock',
         title: 'Not available to you',
         message: 'This belongs to someone else, or to another area.',
-        tone: colors['ink-muted'],
+        tone: 'neutral',
       }
     : offline
       ? {
-          icon: 'cloud-offline-outline',
+          icon: 'cloud-off',
           title: "You're offline",
           message: 'This will load as soon as you have a connection.',
-          tone: colors.warning,
+          tone: 'warning',
         }
       : {
-          icon: 'alert-circle-outline',
+          icon: 'alert-circle',
           title: 'Could not load this',
           message: apiError.message,
-          tone: colors.danger,
+          tone: 'danger',
         };
 
   // Retry is offered only when it could plausibly succeed. A retry button on a
@@ -66,25 +66,25 @@ export default function ErrorState({ error, onRetry, compact = false, accent }) 
 
   return (
     <View style={[styles.wrap, compact && styles.wrapCompact]}>
-      <Ionicons name={icon} size={compact ? 32 : 44} color={tone} />
-      <Text style={[theme.type.title, styles.title, { color: colors.ink }]} accessibilityRole="header">
+      <IconTile icon={icon} tone={tone} size={compact ? 52 : 64} />
+      <Text style={[theme.type.heading, theme.fonts.bold, styles.centred, { color: colors.ink }]} accessibilityRole="header">
         {title}
       </Text>
-      <Text style={[theme.type.body, styles.message, { color: colors['ink-muted'] }]}>{message}</Text>
+      <Text style={[theme.type.body, styles.centred, styles.message, { color: colors['ink-muted'] }]}>{message}</Text>
 
       {canRetry && (
-        <Pressable
-          style={[styles.retry, { backgroundColor: accent ?? colors.primary, borderRadius: theme.radius.lg }]}
+        <Button
+          icon="refresh"
+          variant="secondary"
+          style={styles.retry}
           onPress={() => {
             haptics.tap();
             onRetry();
           }}
-          accessibilityRole="button"
           accessibilityLabel="Try again"
         >
-          <Ionicons name="refresh" size={16} color={colors['on-primary']} />
-          <Text style={[theme.type.label, styles.retryText, { color: colors['on-primary'] }]}>Try again</Text>
-        </Pressable>
+          Try again
+        </Button>
       )}
 
       {/* The header that lets someone quote a failure to whoever runs the
@@ -99,36 +99,10 @@ export default function ErrorState({ error, onRetry, compact = false, accent }) 
 }
 
 /**
- * "Nothing here" — deliberately a different component from the one above, so a
- * screen cannot accidentally present a failure as an empty result.
- *
- * @param {{ icon?: string, title: string, message?: string,
- *           action?: { label: string, onPress: () => void }, accent?: string }} props
+ * "Nothing here" lives in ui/EmptyState; it is re-exported here so the screens that import it
+ * beside ErrorState keep one import line.
  */
-export function EmptyState({ icon = 'file-tray-outline', title, message, action, accent }) {
-  const theme = useTheme();
-  const { colors } = theme;
-  return (
-    <View style={styles.wrap}>
-      <Ionicons name={icon} size={44} color={colors['ink-subtle']} />
-      <Text style={[theme.type.title, styles.title, { color: colors.ink }]}>{title}</Text>
-      {message && <Text style={[theme.type.body, styles.message, { color: colors['ink-muted'] }]}>{message}</Text>}
-
-      {action && (
-        <Pressable
-          style={[styles.retry, { backgroundColor: accent ?? colors.primary, borderRadius: theme.radius.lg }]}
-          onPress={() => {
-            haptics.tap();
-            action.onPress();
-          }}
-          accessibilityRole="button"
-        >
-          <Text style={[theme.type.label, styles.retryText, { color: colors['on-primary'] }]}>{action.label}</Text>
-        </Pressable>
-      )}
-    </View>
-  );
-}
+export { default as EmptyState } from './ui/EmptyState';
 
 const styles = StyleSheet.create({
   wrap: {
@@ -137,19 +111,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: 32,
     paddingVertical: 48,
-    gap: 8,
+    gap: 10,
   },
   wrapCompact: { flex: 0, paddingVertical: 32 },
-  title: { marginTop: 8, textAlign: 'center' },
-  message: { textAlign: 'center', maxWidth: 300 },
-  retry: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 20,
-    marginTop: 12,
-    minHeight: 48,
-  },
-  retryText: { fontWeight: '700' },
+  centred: { textAlign: 'center' },
+  message: { maxWidth: 300 },
+  retry: { marginTop: 8 },
   reference: { marginTop: 12 },
 });

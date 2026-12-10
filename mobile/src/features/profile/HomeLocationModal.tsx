@@ -13,7 +13,7 @@ import AddressPicker, { type PickedPoint } from '../locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
 import { useLocationTree } from '../locations/useLocationTree';
 import { profileApi } from './profile.api';
-import ProfileSheet, { fieldStyles } from './ProfileSheet';
+import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
 interface HomeLocationModalProps {
   user: UserResponse;
@@ -29,6 +29,7 @@ function savedPoint(user: UserResponse): PickedPoint | null {
 }
 
 export default function HomeLocationModal({ user, isVisible, onClose, onSaved }: HomeLocationModalProps) {
+  const fieldStyles = useFieldStyles();
   const { tree } = useLocationTree({ enabled: isVisible });
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const [address, setAddress] = useState('');

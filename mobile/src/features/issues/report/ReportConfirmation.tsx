@@ -4,9 +4,12 @@
  */
 
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import Button from '../../../components/ui/Button';
+import Card from '../../../components/ui/Card';
+import IconTile from '../../../components/ui/IconTile';
 import { useTheme } from '../../../theme';
 
 /** The short id officials and notifications use ("Issue #1A2B3C4D"). */
@@ -29,6 +32,8 @@ const NEXT_STEPS = [
 
 export default function ReportConfirmation({ outcome, onOpenReport, onReportAnother, onGoHome }: ReportConfirmationProps) {
   const theme = useTheme();
+  const { colors } = theme;
+  const insets = useSafeAreaInsets();
   const isReported = outcome.kind === 'reported';
   const reference = isReported ? outcome.issueId.slice(0, REFERENCE_LENGTH).toUpperCase() : null;
   const heading = isReported ? 'Report sent' : 'Saved on your phone';
@@ -39,94 +44,76 @@ export default function ReportConfirmation({ outcome, onOpenReport, onReportAnot
   }, [heading, reference]);
 
   return (
-    <View style={[styles.wrap, { backgroundColor: theme.colors.canvas }]}>
-      <View
-        style={[
-          styles.banner,
-          {
-            backgroundColor: isReported ? theme.colors['success-soft'] : theme.colors['warning-soft'],
-            borderRadius: theme.radius.lg,
-          },
-        ]}
-      >
-        <Ionicons
-          name={isReported ? 'checkmark-circle' : 'cloud-offline-outline'}
-          size={40}
-          color={isReported ? theme.colors.success : theme.colors.warning}
-        />
+    <ScrollView
+      style={{ backgroundColor: colors.canvas }}
+      contentContainerStyle={[styles.wrap, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 }]}
+    >
+      <View style={styles.hero}>
+        <IconTile icon={isReported ? 'check-circle' : 'cloud-off'} tone={isReported ? 'success' : 'warning'} size={80} />
         <Text
-          style={[theme.type.title, styles.center, { color: theme.colors.ink }]}
+          style={[theme.type.display, theme.fonts.extrabold, styles.center, { color: colors.ink }]}
           accessibilityRole="header"
           accessibilityLiveRegion="polite"
         >
           {heading}
         </Text>
         {reference ? (
-          <Text style={[theme.type.body, styles.center, { color: theme.colors.ink }]}>
-            Your reference is <Text style={styles.reference}>#{reference}</Text>
-          </Text>
+          <>
+            <Text style={[theme.type.body, styles.center, { color: colors['ink-muted'] }]}>Your reference is</Text>
+            <View style={[styles.reference, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
+              <Text style={[theme.type.title, theme.fonts.extrabold, styles.referenceText, { color: colors.primary }]}>
+                #{reference}
+              </Text>
+            </View>
+          </>
         ) : (
-          <Text style={[theme.type.body, styles.center, { color: theme.colors.ink }]}>
+          <Text style={[theme.type.body, styles.center, { color: colors['ink-muted'] }]}>
             It is sent with its photos as soon as you are back online. You do not need to do anything.
           </Text>
         )}
       </View>
 
       {isReported && (
-        <View style={styles.next}>
-          <Text style={[theme.type.heading, { color: theme.colors.ink }]} accessibilityRole="header">
+        <Card>
+          <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
             What happens next
           </Text>
-          {NEXT_STEPS.map((step, index) => (
-            <View key={step} style={styles.nextRow}>
-              <Text style={[theme.type.label, styles.number, { color: theme.colors.primary }]}>{index + 1}</Text>
-              <Text style={[theme.type.body, styles.flex, { color: theme.colors.ink }]}>{step}</Text>
-            </View>
-          ))}
-        </View>
+          <View style={styles.next}>
+            {NEXT_STEPS.map((step, index) => (
+              <View key={step} style={styles.nextRow}>
+                <View style={[styles.number, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
+                  <Text style={[theme.type.caption, theme.fonts.extrabold, { color: colors.primary }]}>{index + 1}</Text>
+                </View>
+                <Text style={[theme.type.body, styles.flex, { color: colors.ink }]}>{step}</Text>
+              </View>
+            ))}
+          </View>
+        </Card>
       )}
 
-      {isReported && (
-        <Pressable
-          style={({ pressed }) => [
-            styles.primary,
-            { backgroundColor: theme.colors.primary, borderRadius: theme.radius.lg },
-            pressed && styles.pressed,
-          ]}
-          onPress={() => onOpenReport(outcome.issueId)}
-          accessibilityRole="button"
-        >
-          <Text style={[theme.type.label, styles.bold, { color: theme.colors['on-primary'] }]}>Follow your report</Text>
-        </Pressable>
-      )}
-      <Pressable
-        style={({ pressed }) => [
-          styles.secondary,
-          { borderColor: theme.colors['border-strong'], borderRadius: theme.radius.lg },
-          pressed && styles.pressed,
-        ]}
-        onPress={isReported ? onReportAnother : onGoHome}
-        accessibilityRole="button"
-      >
-        <Text style={[theme.type.label, { color: theme.colors.ink }]}>
+      <View style={styles.actions}>
+        {isReported && (
+          <Button size="lg" trailingIcon="arrow-right" onPress={() => onOpenReport(outcome.issueId)}>
+            Follow your report
+          </Button>
+        )}
+        <Button size="lg" variant="secondary" onPress={isReported ? onReportAnother : onGoHome}>
           {isReported ? 'Report another problem' : 'Back to home'}
-        </Text>
-      </Pressable>
-    </View>
+        </Button>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, padding: 16, gap: 16 },
-  banner: { alignItems: 'center', gap: 8, padding: 20 },
+  wrap: { flexGrow: 1, paddingHorizontal: 20, gap: 20 },
+  hero: { alignItems: 'center', gap: 10, paddingVertical: 12 },
   center: { textAlign: 'center' },
-  reference: { fontWeight: '800', letterSpacing: 1 },
-  next: { gap: 10 },
-  nextRow: { flexDirection: 'row', gap: 12 },
-  number: { width: 16, textAlign: 'center' },
+  reference: { paddingHorizontal: 18, paddingVertical: 6 },
+  referenceText: { letterSpacing: 1 },
+  next: { gap: 12, marginTop: 12 },
+  nextRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
+  number: { width: 26, height: 26, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  primary: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  secondary: { minHeight: 48, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
-  bold: { fontWeight: '700' },
-  pressed: { opacity: 0.75 },
+  actions: { gap: 12 },
 });

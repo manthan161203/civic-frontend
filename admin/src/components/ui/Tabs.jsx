@@ -69,7 +69,7 @@ export default function Tabs({ tabs, value, onChange, label = 'Sections', classN
       role="tablist"
       aria-label={label}
       onKeyDown={onKeyDown}
-      className={`inline-flex items-center gap-0.5 rounded-control border border-border bg-surface-alt p-0.5 ${className}`}
+      className={`inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border bg-surface p-1 shadow-elevation-1 ${className}`}
     >
       {tabs.map((tab) => {
         const selected = tab.id === value;
@@ -88,15 +88,15 @@ export default function Tabs({ tabs, value, onChange, label = 'Sections', classN
             tabIndex={selected ? 0 : -1}
             disabled={tab.disabled}
             onClick={() => onChange(tab.id)}
-            className={`inline-flex items-center gap-1.5 rounded-control px-3 py-1.5 text-xs font-medium
-              transition-colors disabled:cursor-not-allowed disabled:opacity-40
-              ${selected ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted hover:text-ink'}`}
+            className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-label
+              transition-colors duration-[var(--duration-short-2)] disabled:cursor-not-allowed disabled:opacity-40
+              ${selected ? 'bg-ink text-canvas' : 'text-ink-muted hover:bg-surface-alt hover:text-ink'}`}
           >
             {tab.label}
             {tab.badge !== undefined && tab.badge !== null && (
               <span
-                className={`tabular rounded-full px-1.5 text-[10px] font-semibold ${
-                  selected ? 'bg-primary-soft text-primary-strong' : 'bg-border text-ink-muted'
+                className={`tabular rounded-full px-1.5 text-[11px] font-semibold ${
+                  selected ? 'bg-canvas/20 text-canvas' : 'bg-surface-alt text-ink-subtle'
                 }`}
               >
                 {tab.badge}

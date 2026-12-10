@@ -11,7 +11,8 @@ import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
 import { usePagedList } from '@/hooks/usePagedList';
-import { formatDateTime } from '@civic/domain';
+import { formatDateTime, getRoleLabel } from '@civic/domain';
+import { Plus } from 'lucide-react';
 
 import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
@@ -19,6 +20,7 @@ import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Tabs from '@/components/ui/Tabs';
+import Avatar from '@/components/ui/Avatar';
 import EmptyState from '@/components/ui/EmptyState';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
@@ -60,7 +62,7 @@ function ScopeCell({ scope }) {
   if (!id) return <span className="text-ink-subtle">—</span>;
   return (
     <span className="flex items-center gap-1.5">
-      <Badge tone="neutral">{level}</Badge>
+      <Badge tone="primary">{level}</Badge>
       <code className="tabular text-xs text-ink-muted">{id.slice(0, 8)}</code>
     </span>
   );
@@ -111,6 +113,7 @@ function GrantOverrideModal({ open, onClose }) {
     <Modal
       open={open}
       onClose={onClose}
+      icon="overrides"
       title="Grant override access"
       description="Gives one admin temporary access outside their own jurisdiction. Every use is recorded in the audit log."
       size="md"
@@ -138,7 +141,7 @@ function GrantOverrideModal({ open, onClose }) {
           <SelectField
             name="target_admin_id"
             label="Admin"
-            options={admins.map((a) => ({ value: a.id, label: `${a.name} · ${a.role}` }))}
+            options={admins.map((a) => ({ value: a.id, label: `${a.name} · ${getRoleLabel(a.role)}` }))}
             placeholder="Select an admin"
             // These describe the *options* request. Without them a failed admin
             // fetch rendered as an empty dropdown with no explanation.
@@ -233,7 +236,12 @@ export default function AdminOverridesPage() {
       {
         key: 'admin_name',
         header: 'Admin',
-        render: (o) => <span className="font-medium text-ink">{o.admin_name || 'Unknown'}</span>,
+        render: (o) => (
+          <span className="flex items-center gap-2.5">
+            <Avatar name={o.admin_name || 'Unknown'} size="xs" />
+            <span className="font-semibold text-ink">{o.admin_name || 'Unknown'}</span>
+          </span>
+        ),
       },
       {
         key: 'target_scope',
@@ -346,13 +354,13 @@ export default function AdminOverridesPage() {
   const auditTotal = auditQuery.data?.total ?? 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Admin overrides"
-        subtitle="Temporary access outside an admin’s own jurisdiction, and the record of how it was used"
+        subtitle="Temporary access outside an admin’s own area, and the record of how it was used."
         actions={
           isSuperAdmin && (
-            <Button size="sm" onClick={() => setShowGrant(true)}>
+            <Button leadingIcon={<Plus size={16} strokeWidth={2} aria-hidden="true" />} onClick={() => setShowGrant(true)}>
               Grant override
             </Button>
           )

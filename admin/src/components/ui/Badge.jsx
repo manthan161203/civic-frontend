@@ -13,56 +13,56 @@ import { resolveTone } from './statusTones';
  * scans source text for complete class names; a template literal produces no
  * class at all and the badge renders unstyled.
  *
- * @type {Record<Tone, { soft: string, solid: string, outline: string, rail: string }>}
+ * @type {Record<Tone, { soft: string, solid: string, outline: string, dot: string }>}
  */
 const TONE_CLASSES = {
   neutral: {
     soft: 'bg-neutral-soft text-neutral-strong',
     solid: 'bg-neutral text-on-primary',
     outline: 'border border-border-strong text-ink-muted',
-    rail: 'bg-neutral',
+    dot: 'bg-neutral',
   },
   primary: {
     soft: 'bg-primary-soft text-primary-strong',
     solid: 'bg-primary text-on-primary',
     outline: 'border border-primary text-primary',
-    rail: 'bg-primary',
+    dot: 'bg-primary',
   },
   success: {
     soft: 'bg-success-soft text-success-strong',
     solid: 'bg-success text-on-primary',
     outline: 'border border-success text-success',
-    rail: 'bg-success',
+    dot: 'bg-success',
   },
   warning: {
     soft: 'bg-warning-soft text-warning-strong',
     solid: 'bg-warning text-on-primary',
     outline: 'border border-warning text-warning',
-    rail: 'bg-warning',
+    dot: 'bg-warning',
   },
   danger: {
     soft: 'bg-danger-soft text-danger-strong',
     solid: 'bg-danger text-on-primary',
     outline: 'border border-danger text-danger',
-    rail: 'bg-danger',
+    dot: 'bg-danger',
   },
   info: {
     soft: 'bg-info-soft text-info-strong',
     solid: 'bg-info text-on-primary',
     outline: 'border border-info text-info',
-    rail: 'bg-info',
+    dot: 'bg-info',
   },
   accent: {
     soft: 'bg-accent-soft text-accent-strong',
     solid: 'bg-accent text-on-primary',
     outline: 'border border-accent text-accent',
-    rail: 'bg-accent',
+    dot: 'bg-accent',
   },
 };
 
 const SIZE_CLASSES = {
-  sm: 'px-1.5 py-0.5 text-[11px]',
-  md: 'px-2 py-0.5 text-xs',
+  sm: 'px-2 py-0.5 text-[11px]',
+  md: 'px-2.5 py-1 text-xs',
 };
 
 /**
@@ -88,14 +88,14 @@ export default function Badge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-control font-medium whitespace-nowrap ${
+      className={`inline-flex items-center gap-1.5 rounded-full font-semibold whitespace-nowrap ${
         palette[appearance]
       } ${SIZE_CLASSES[size]} ${className}`}
     >
       {dot && (
         <span
           aria-hidden="true"
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${palette.rail}`}
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${palette.dot}`}
         />
       )}
       {children}
@@ -122,25 +122,3 @@ export function StatusBadge({ kind, value, fallback = '—', ...rest }) {
   );
 }
 
-/**
- * The vertical colour bar on the leading edge of a table row.
- *
- * The console's organising idea: status is carried by a rail rather than by a
- * pill in every row, so a screen full of issues reads as a pattern you scan
- * instead of a field of coloured lozenges competing for attention.
- *
- * @param {{ kind: string, value: string|null|undefined, title?: string }} props
- */
-export function StatusRail({ kind, value, title }) {
-  const { tone, label } = resolveTone(kind, value, '');
-  const palette = TONE_CLASSES[tone] ?? TONE_CLASSES.neutral;
-  return (
-    <span
-      aria-hidden="true"
-      title={title ?? label}
-      className={`absolute inset-y-0 left-0 w-[3px] ${palette.rail}`}
-    />
-  );
-}
-
-export { TONE_CLASSES };

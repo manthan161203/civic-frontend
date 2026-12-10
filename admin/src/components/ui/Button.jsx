@@ -29,34 +29,39 @@ import Spinner from './Spinner';
  * @typedef {'sm'|'md'|'lg'} ButtonSize
  */
 
+/*
+ * Pill buttons (Civic Seva 2.0). The primary action carries the brand gradient, sized wider
+ * than the button so the deep-blue end sits under the label and white text keeps AA contrast;
+ * the lighter sky end is only ever at the edge.
+ */
 /** @type {Record<ButtonVariant, string>} */
 const VARIANTS = {
   primary:
-    'bg-primary text-on-primary hover:bg-primary-hover disabled:bg-primary/50',
+    'bg-gradient-brand bg-[length:160%_100%] bg-left text-on-brand shadow-[0_10px_20px_-12px_var(--color-primary)] hover:shadow-[0_12px_24px_-12px_var(--color-primary)] disabled:opacity-50 disabled:shadow-none',
   secondary:
-    'bg-surface text-ink border border-border-strong hover:bg-surface-alt disabled:text-ink-subtle',
+    'bg-surface text-ink border border-border shadow-elevation-1 hover:border-border-strong hover:bg-surface-alt disabled:text-ink-subtle',
   outline:
     'bg-transparent text-ink-muted border border-border hover:bg-surface-alt hover:text-ink disabled:text-ink-subtle',
   ghost:
-    'bg-transparent text-ink-muted hover:bg-surface-alt hover:text-ink disabled:text-ink-subtle',
+    'bg-transparent text-ink-muted hover:bg-primary-soft hover:text-primary disabled:text-ink-subtle',
   danger:
-    'bg-danger text-on-solid hover:bg-danger-strong disabled:bg-danger/50',
+    'bg-danger text-on-solid hover:bg-danger-strong disabled:opacity-50',
   success:
-    'bg-success text-on-solid hover:bg-success-strong disabled:bg-success/50',
+    'bg-success text-on-solid hover:bg-success-strong disabled:opacity-50',
 };
 
 /** A danger-toned variant of the quieter styles, for destructive row actions. */
 const DANGER_TONE = {
   ghost: 'bg-transparent text-danger hover:bg-danger-soft disabled:text-danger/40',
   outline: 'bg-transparent text-danger border border-danger/40 hover:bg-danger-soft',
-  secondary: 'bg-danger-soft text-danger-strong border border-danger/30 hover:bg-danger-soft',
+  secondary: 'bg-danger-soft text-danger-strong border border-danger/30 hover:border-danger/60',
 };
 
 /** @type {Record<ButtonSize, string>} */
 const SIZES = {
-  sm: 'h-7 px-2.5 text-xs gap-1.5',
-  md: 'h-9 px-3.5 text-sm gap-2',
-  lg: 'h-11 px-5 text-sm gap-2',
+  sm: 'h-8 px-3 text-xs gap-1.5',
+  md: 'h-10 px-4 text-sm gap-2',
+  lg: 'h-12 px-6 text-body gap-2',
 };
 
 /**
@@ -111,8 +116,9 @@ export default function Button({
       type={type}
       disabled={isDisabled}
       aria-busy={busy || undefined}
-      className={`relative inline-flex items-center justify-center rounded-control font-medium
-        transition-colors disabled:cursor-not-allowed
+      className={`relative inline-flex items-center justify-center whitespace-nowrap rounded-full font-semibold
+        transition-[background-color,border-color,box-shadow,color] duration-[var(--duration-short-4)] ease-standard
+        disabled:cursor-not-allowed
         ${variantClass} ${SIZES[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
       {...rest}
     >

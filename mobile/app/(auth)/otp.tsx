@@ -5,13 +5,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 
 import OtpInput, { emptyOtp } from '../../src/components/ui/OtpInput';
 import { authApi } from '../../src/features/auth/auth.api';
+import AuthLayout from '../../src/features/auth/AuthLayout';
 import { notify } from '../../src/lib/notify';
 import { useAuthStore } from '../../src/store/authStore';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
@@ -85,85 +85,72 @@ export default function OtpScreen() {
     }
   };
 
+  const subtitle = wasEmailed
+    ? `${deliveryMessage}. Check your inbox, and the spam folder if it is not there.`
+    : undefined;
+
   return (
-    <KeyboardAvoidingView
-      style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    <AuthLayout
+      title="Enter the code"
+      subtitle={subtitle}
+      onBack={() => router.back()}
+      backLabel="Change number"
     >
-      <View style={styles.inner}>
-        <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="Change number">
-          <Ionicons name="arrow-back" size={20} color={theme.colors.primary} />
-          <Text style={[theme.type.label, { color: theme.colors.primary }]}>Change number</Text>
-        </Pressable>
-
-        <Text style={[theme.type.display, { color: theme.colors.ink }]} accessibilityRole="header">
-          Enter the code
-        </Text>
+      {wasEmailed ? null : (
         <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-          {wasEmailed ? (
-            <>
-              {deliveryMessage}. Check your inbox, and the spam folder if it is not there.
-            </>
-          ) : (
-            <>
-              We sent a 6-digit code to <Text style={{ color: theme.colors.ink, fontWeight: '700' }}>{maskPhone(phone)}</Text>.
-            </>
-          )}
+          We sent a 6-digit code to <Text style={[theme.fonts.bold, { color: theme.colors.ink }]}>{maskPhone(phone)}</Text>.
         </Text>
+      )}
 
-        {devOtp ? (
-          <Text
-            style={[
-              theme.type.label,
-              styles.devCode,
-              { backgroundColor: theme.colors['warning-soft'], color: theme.colors['warning-strong'], borderRadius: theme.radius.md },
-            ]}
-          >
-            [DEV] OTP: {devOtp}
-          </Text>
-        ) : null}
+      {devOtp ? (
+        <Text
+          style={[
+            theme.type.label,
+            styles.devCode,
+            { backgroundColor: theme.colors['warning-soft'], color: theme.colors['warning-strong'], borderRadius: theme.radius.md },
+          ]}
+        >
+          [DEV] OTP: {devOtp}
+        </Text>
+      ) : null}
 
-        <OtpInput
-          digits={digits}
-          onChange={(next) => {
-            setDigits(next);
-            if (error) setError(null);
-          }}
-          onComplete={check}
-          hasError={Boolean(error)}
-          isDisabled={isChecking}
-        />
-        {error ? (
-          <Text style={[theme.type.body, styles.center, { color: theme.colors.danger }]} accessibilityRole="alert">
-            {error}
-          </Text>
-        ) : null}
-        {isChecking ? (
-          <Text style={[theme.type.body, styles.center, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
-            Checking…
-          </Text>
-        ) : null}
+      <OtpInput
+        digits={digits}
+        onChange={(next) => {
+          setDigits(next);
+          if (error) setError(null);
+        }}
+        onComplete={check}
+        hasError={Boolean(error)}
+        isDisabled={isChecking}
+      />
+      {error ? (
+        <Text style={[theme.type.body, styles.center, { color: theme.colors.danger }]} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
+      {isChecking ? (
+        <Text style={[theme.type.body, styles.center, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
+          Checking…
+        </Text>
+      ) : null}
 
-        <View style={styles.resend}>
-          {secondsLeft > 0 ? (
-            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
-              You can ask for a new code in {secondsLeft}s
-            </Text>
-          ) : (
-            <Pressable onPress={resend} style={styles.resendButton} accessibilityRole="button">
-              <Text style={[theme.type.label, { color: theme.colors.primary }]}>Send a new code</Text>
-            </Pressable>
-          )}
-        </View>
+      <View style={styles.resend}>
+        {secondsLeft > 0 ? (
+          <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
+            You can ask for a new code in {secondsLeft}s
+          </Text>
+        ) : (
+          <Pressable onPress={resend} style={styles.resendButton} accessibilityRole="button">
+            <Text style={[theme.type.label, { color: theme.colors.primary }]}>Send a new code</Text>
+          </Pressable>
+        )}
       </View>
-    </KeyboardAvoidingView>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  inner: { flex: 1, padding: 24, gap: 16, maxWidth: 480, width: '100%', alignSelf: 'center' },
-  back: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
   devCode: { textAlign: 'center', paddingVertical: 8 },
   center: { textAlign: 'center' },
   resend: { alignItems: 'center', minHeight: 48, justifyContent: 'center' },

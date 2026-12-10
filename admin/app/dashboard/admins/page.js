@@ -15,6 +15,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 
 import PageHeader from '@/components/ui/PageHeader';
+import Avatar from '@/components/ui/Avatar';
 import Card from '@/components/ui/Card';
 import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
@@ -103,12 +104,15 @@ export default function AdminsPage() {
         key: 'name',
         header: 'Name',
         render: (admin) => (
-          <>
-            <span className="block truncate font-medium text-ink">{admin.name || '—'}</span>
-            <span className="tabular block truncate text-xs text-ink-subtle">
-              {admin.phone || '—'}
+          <span className="flex items-center gap-3">
+            <Avatar name={admin.name} size="sm" tone={admin.is_active ? 'brand' : 'muted'} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-ink">{admin.name || '—'}</span>
+              <span className="tabular block truncate text-caption text-ink-subtle">
+                {admin.phone || '—'}
+              </span>
             </span>
-          </>
+          </span>
         ),
       },
       {
@@ -313,6 +317,7 @@ export default function AdminsPage() {
         open={Boolean(editing)}
         onClose={() => setEditing(null)}
         title={`Edit ${editing?.name ?? 'admin'}`}
+        icon="admins"
         size="lg"
       >
         {editing && (

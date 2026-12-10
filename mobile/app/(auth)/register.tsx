@@ -10,7 +10,7 @@ import { useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 import { isValidEmail } from '@civic/domain';
 
-import LoadingButton from '../../src/components/LoadingButton';
+import Button from '../../src/components/ui/Button';
 import TextField from '../../src/components/ui/TextField';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
@@ -86,7 +86,7 @@ export default function RegisterScreen() {
       footer={
         <Pressable onPress={() => router.replace('/(auth)/login')} style={styles.link} accessibilityRole="link">
           <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-            Already registered? <Text style={{ color: theme.colors.primary, fontWeight: '700' }}>Sign in</Text>
+            Already registered? <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>Sign in</Text>
           </Text>
         </Pressable>
       }
@@ -142,13 +142,13 @@ export default function RegisterScreen() {
         returnKeyType="go"
         error={errors.confirmPassword}
       />
-      <LoadingButton isLoading={isSending} onPress={register} size="lg" loadingText="Creating…">
+      <Button isLoading={isSending} onPress={register} size="lg" loadingText="Creating…">
         Create account
-      </LoadingButton>
+      </Button>
     </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  link: { minHeight: 44, justifyContent: 'center', alignItems: 'center' },
+  link: { minHeight: 48, justifyContent: 'center', alignItems: 'center' },
 });

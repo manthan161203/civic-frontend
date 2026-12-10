@@ -102,11 +102,11 @@ export function SkeletonText({ lines = 3, className = '' }) {
  */
 export function SkeletonCards({ count = 4 }) {
   return (
-    <div className="grid grid-cols-2 gap-3 md:grid-cols-4" aria-hidden="true">
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="rounded-card border border-border bg-surface p-4">
-          <Skeleton width="55%" height={10} />
-          <Skeleton width="35%" height={24} className="mt-3" />
+        <div key={i} className="rounded-card border border-border bg-surface p-5 shadow-elevation-1">
+          <Skeleton width="55%" height={12} />
+          <Skeleton width="35%" height={30} className="mt-3" />
         </div>
       ))}
     </div>

@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { m } from 'motion/react';
 import { duration, easing } from '@civic/ui-tokens';
 import IconButton from './IconButton';
+import Icon from './Icon';
 
 /**
  * The dialog.
@@ -41,6 +42,8 @@ import IconButton from './IconButton';
  * @property {string} [description]
  * @property {'sm'|'md'|'lg'|'xl'} [size='md']
  * @property {'center'|'side'} [placement='center']
+ * @property {string} [icon] a name from Icon, shown on a soft tile beside the title
+ * @property {React.ReactNode} [media] full-bleed content above the header, e.g. a side sheet's photo
  * @property {React.ReactNode} [footer] pinned below a scrolling body
  * @property {boolean} [dismissible=true] set false while a mutation is in flight
  * @property {React.RefObject<HTMLElement>} [initialFocus]
@@ -66,6 +69,8 @@ export default function Modal({
   description,
   size = 'md',
   placement = 'center',
+  icon,
+  media,
   footer,
   dismissible = true,
   initialFocus,
@@ -170,21 +175,27 @@ export default function Modal({
   if (!open || !mounted) return null;
 
   const isSide = placement === 'side';
-  const Panel = isSide ? m.div : 'div';
+  const Panel = m.div;
+  // Side sheets slide in from the right; dialogs rise and scale in a touch. Both stay still
+  // under reduced motion, through the app's MotionConfig.
   const panelMotion = isSide
     ? {
         initial: { x: '100%' },
         animate: { x: 0 },
         transition: { duration: duration.medium2 / 1000, ease: easing.emphasizedDecelerate },
       }
-    : {};
+    : {
+        initial: { opacity: 0, y: 8, scale: 0.98 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        transition: { duration: duration.medium1 / 1000, ease: easing.emphasizedDecelerate },
+      };
 
   return createPortal(
     <div
       className={
         isSide
-          ? 'fixed inset-0 z-50 flex justify-end bg-ink/40'
-          : 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/50 p-4 sm:items-center'
+          ? 'fixed inset-0 z-50 flex justify-end bg-ink/40 backdrop-blur-[2px]'
+          : 'fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/45 p-4 backdrop-blur-[3px] sm:items-center'
       }
       // Both halves of the gesture must land on the backdrop. Tracking only
       // the click is what lets a selection drag out of the panel destroy the
@@ -208,27 +219,33 @@ export default function Modal({
         {...panelMotion}
         className={
           isSide
-            ? `flex h-full w-full ${SIZES[size]} flex-col border-l border-border bg-surface shadow-xl outline-none`
-            : `my-auto flex w-full ${SIZES[size]} max-h-[calc(100vh-2rem)] flex-col
-          rounded-card border border-border bg-surface shadow-xl outline-none`
+            ? `flex h-full w-full ${SIZES[size]} flex-col overflow-hidden border-l border-border bg-surface shadow-elevation-3 outline-none sm:rounded-l-sheet`
+            : `my-auto flex w-full ${SIZES[size]} max-h-[calc(100vh-2rem)] flex-col overflow-hidden
+          rounded-sheet border border-border bg-surface shadow-elevation-3 outline-none`
         }
       >
+        {media}
         {(title || dismissible) && (
-          <header className="flex items-start justify-between gap-4 border-b border-divider px-5 py-3.5">
-            <div className="min-w-0">
+          <header className="flex items-start gap-3.5 px-6 pb-2 pt-5">
+            {icon && (
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                <Icon name={icon} size={20} />
+              </span>
+            )}
+            <div className="min-w-0 flex-1">
               {title && (
-                <h2 id={titleId} className="text-sm font-semibold text-ink">
+                <h2 id={titleId} className="text-heading font-bold tracking-tight text-ink">
                   {title}
                 </h2>
               )}
               {description && (
-                <p id={descriptionId} className="mt-1 text-xs text-ink-muted">
+                <p id={descriptionId} className="mt-1 text-label font-normal text-ink-subtle">
                   {description}
                 </p>
               )}
             </div>
             {dismissible && (
-              <IconButton icon="close" label="Close dialog" size="sm" onClick={requestClose} />
+              <IconButton icon="close" label="Close dialog" tone="soft" onClick={requestClose} />
             )}
           </header>
         )}
@@ -236,10 +253,10 @@ export default function Modal({
         {/* Only the body scrolls, so the header and the action buttons stay put
             on a long form — several current modals scroll the whole panel and
             push their own Save button off screen. */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
 
         {footer && (
-          <footer className="flex items-center justify-end gap-2 border-t border-divider bg-surface-alt px-5 py-3">
+          <footer className="flex flex-wrap items-center justify-end gap-2.5 border-t border-divider bg-surface-alt px-6 py-4">
             {footer}
           </footer>
         )}

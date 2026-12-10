@@ -23,11 +23,16 @@ import EmptyState from '@/components/ui/EmptyState';
 import Toolbar, { SearchInput, FilterSelect } from '@/components/ui/Toolbar';
 import { StatusBadge } from '@/components/ui/Badge';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
-import SvgIcon from '@/components/ui/SvgIcon';
+import Icon from '@/components/ui/Icon';
+import IconButton from '@/components/ui/IconButton';
+import Avatar from '@/components/ui/Avatar';
+import Tabs, { TabPanel } from '@/components/ui/Tabs';
+import { ArrowUpCircle, ImageOff, Sparkles } from 'lucide-react';
+import { BASE_URL } from '@/api/http';
 
 import AssignModal from './AssignModal';
 import IssueDetailSheet from './IssueDetailSheet';
-import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
+import { getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
 /**
  * Issue triage.
@@ -77,9 +82,35 @@ const PRIORITIES = ['urgent', 'high', 'medium', 'low'];
 
 const AGE_TONE_CLASS = {
   none: 'text-ink-muted',
-  watch: 'text-warning-strong',
-  late: 'font-semibold text-danger',
+  watch: 'font-semibold text-warning',
+  late: 'font-bold text-danger',
 };
+
+/** The status tabs. "All" is the empty filter; its tab id cannot be empty. */
+const ALL_STATUSES_TAB = 'all';
+
+/** The first reported photo as a small square, or a quiet placeholder when there is none. */
+function IssueThumbnail({ issue }) {
+  const [hasFailed, setHasFailed] = useState(false);
+  const url = getImageUrl(issue.before_photos?.[0], BASE_URL);
+  if (!url || hasFailed) {
+    return (
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-surface-alt text-ink-subtle">
+        <ImageOff size={18} strokeWidth={1.75} aria-hidden="true" />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- signed upload URLs, not static assets
+    <img
+      src={url}
+      alt=""
+      loading="lazy"
+      onError={() => setHasFailed(true)}
+      className="size-11 shrink-0 rounded-control bg-surface-alt object-cover"
+    />
+  );
+}
 
 export default function IssuesPage() {
   const searchParams = useSearchParams();
@@ -203,18 +234,21 @@ export default function IssuesPage() {
         header: 'Issue',
         width: '24rem',
         render: (issue) => (
-          <>
-            <button
-              type="button"
-              onClick={() => setDetailIssue(issue)}
-              className="block max-w-full truncate text-left font-medium text-ink hover:text-primary hover:underline"
-            >
-              {issue.description || 'Untitled'}
-            </button>
-            <span className="block truncate text-xs text-ink-subtle">
-              {issue.address || '—'}
-            </span>
-          </>
+          <div className="flex min-w-0 items-center gap-3">
+            <IssueThumbnail issue={issue} />
+            <div className="min-w-0">
+              <button
+                type="button"
+                onClick={() => setDetailIssue(issue)}
+                className="block max-w-full truncate rounded-tag text-left font-semibold text-ink hover:text-primary"
+              >
+                {issue.description || 'Untitled'}
+              </button>
+              <span className="block truncate text-caption font-normal text-ink-subtle">
+                {issue.address || '—'}
+              </span>
+            </div>
+          </div>
         ),
       },
       {
@@ -222,7 +256,7 @@ export default function IssuesPage() {
         header: 'Type',
         hideBelow: 'md',
         render: (issue) => (
-          <span className="text-xs capitalize text-ink-muted">
+          <span className="text-sm text-ink-muted">
             {getIssueTypeLabel(issue.issue_type) || '—'}
           </span>
         ),
@@ -231,17 +265,24 @@ export default function IssuesPage() {
         key: 'ward',
         header: 'Ward',
         hideBelow: 'lg',
-        render: (issue) => <span className="text-xs text-ink-muted">{issue.ward || '—'}</span>,
+        render: (issue) => <span className="text-sm text-ink-muted">{issue.ward || '—'}</span>,
       },
       {
         key: 'status',
         header: 'Status',
-        render: (issue) => <StatusBadge kind="issueStatus" value={issue.status} />,
+        render: (issue) => (
+          <span className="flex flex-wrap items-center gap-1">
+            <StatusBadge kind="issueStatus" value={issue.status} size="md" />
+            {issue.is_sos && <StatusBadge kind="issueFlag" value="sos" />}
+            {issue.is_escalated && <StatusBadge kind="issueFlag" value="escalated" />}
+            {issue.is_blocked && <StatusBadge kind="issueFlag" value="blocked" />}
+          </span>
+        ),
       },
       {
         key: 'priority',
         header: 'Priority',
-        render: (issue) => <StatusBadge kind="priority" value={issue.priority} />,
+        render: (issue) => <StatusBadge kind="priority" value={issue.priority} size="md" />,
       },
       {
         key: 'created_at',
@@ -251,7 +292,7 @@ export default function IssuesPage() {
         // triage asks "how long has this been sitting there".
         render: (issue) => (
           <span
-            className={`tabular text-xs ${AGE_TONE_CLASS[ageTone(issue.created_at, issue.status)]}`}
+            className={`tabular text-sm ${AGE_TONE_CLASS[ageTone(issue.created_at, issue.status)]}`}
             title={issue.created_at}
           >
             {elapsed(issue.created_at)}
@@ -276,35 +317,38 @@ export default function IssuesPage() {
         header: 'Assigned',
         render: (issue) =>
           issue.assigned_worker_id ? (
-            <span className="truncate text-xs text-ink">
-              {issue.assigned_worker_name ?? '—'}
+            <span className="flex min-w-0 items-center gap-2">
+              <Avatar name={issue.assigned_worker_name} size="xs" />
+              <span className="truncate text-sm text-ink-muted">{issue.assigned_worker_name ?? '—'}</span>
             </span>
           ) : (
-            <span className="text-xs text-ink-subtle">—</span>
+            <span className="flex items-center gap-2">
+              <Avatar name={null} size="xs" tone="muted" />
+              <span className="text-sm text-ink-subtle">Unassigned</span>
+            </span>
           ),
       },
       {
         key: '_actions',
         header: '',
         align: 'right',
-        width: '13rem',
+        width: '11rem',
         render: (issue) => (
           <div className="flex items-center justify-end gap-1">
-            <Button size="sm" variant="outline" onClick={() => setAssignIssue(issue)}>
+            <Button size="sm" variant="secondary" onClick={() => setAssignIssue(issue)}>
               {issue.assigned_worker_id ? 'Reassign' : 'Assign'}
             </Button>
-            <Button
+            <IconButton
+              icon={ArrowUpCircle}
+              label={issue.is_escalated ? 'Already escalated' : 'Escalate issue'}
               size="sm"
-              variant="ghost"
-              disabled={issue.is_escalated}
-              isLoading={escalate.isPending && escalate.variables === issue.id}
+              disabled={issue.is_escalated || (escalate.isPending && escalate.variables === issue.id)}
               onClick={() => escalate.mutate(issue.id)}
-            >
-              Escalate
-            </Button>
-            <Button
+            />
+            <IconButton
+              icon="trash"
+              label="Delete issue"
               size="sm"
-              variant="ghost"
               tone="danger"
               onClick={async () => {
                 const ok = await confirm({
@@ -315,15 +359,15 @@ export default function IssuesPage() {
                 });
                 if (ok) remove.mutate(issue.id);
               }}
-            >
-              Delete
-            </Button>
+            />
           </div>
         ),
       },
     ],
     [escalate, remove, confirm],
   );
+
+  const statusTab = filters.status || ALL_STATUSES_TAB;
 
   const hasFilters = Boolean(
     filters.status || filters.priority || filters.flag || filters.search,
@@ -351,19 +395,20 @@ export default function IssuesPage() {
       <PageHeader
         title="Issues"
         count={issuesQuery.isPending ? undefined : total}
-        subtitle="Triage, assign and escalate reports in your jurisdiction"
+        subtitle="Triage, assign and escalate reports in your area"
         actions={
           <>
             <Button
               variant="secondary"
               size="sm"
-              leadingIcon={<SvgIcon name="download" size={14} />}
+              leadingIcon={<Icon name="download" size={16} />}
               onClick={handleExport}
             >
               Export CSV
             </Button>
             <Button
               size="sm"
+              leadingIcon={<Sparkles size={16} strokeWidth={2} aria-hidden="true" />}
               isLoading={autoAssign.isPending}
               loadingText="Assigning…"
               onClick={async () => {
@@ -382,18 +427,29 @@ export default function IssuesPage() {
         }
       />
 
+      {/* Status as pill tabs. Only the tab in view shows a count, because only its total comes
+          back from the server; the other tabs would need a request each to be honest. */}
+      <Tabs
+        label="Filter by status"
+        value={statusTab}
+        onChange={(id) =>
+          setFilters((f) => ({ ...f, status: id === ALL_STATUSES_TAB ? '' : id }))
+        }
+        tabs={[
+          { id: ALL_STATUSES_TAB, label: 'All' },
+          ...STATUSES.map((s) => ({ id: s, label: getIssueStatusLabel(s) })),
+        ].map((tab) => ({
+          ...tab,
+          badge: tab.id === statusTab && !issuesQuery.isPending ? total.toLocaleString() : undefined,
+        }))}
+      />
+
       <Toolbar>
         <SearchInput
           value={filters.search}
           onChange={(v) => setFilters((f) => ({ ...f, search: v }))}
-          placeholder="Search issues…"
-        />
-        <FilterSelect
-          value={filters.status}
-          onChange={(v) => setFilters((f) => ({ ...f, status: v }))}
-          options={STATUSES.map((s) => ({ value: s, label: getIssueStatusLabel(s) }))}
-          placeholder="All statuses"
-          label="Filter by status"
+          placeholder="Search by description, ID or street"
+          width="min-w-56 flex-1"
         />
         <FilterSelect
           value={filters.priority}
@@ -419,76 +475,75 @@ export default function IssuesPage() {
           </Button>
         )}
 
-        <Toolbar.Spacer />
-
-        <Toolbar.Selection count={selectedIds.length} onClear={() => setSelectedIds([])}>
-          <Button
-            size="sm"
-            variant="secondary"
-            isLoading={bulk.isPending && bulk.variables === 'close'}
-            onClick={() => bulk.mutate('close')}
-          >
-            Close
-          </Button>
-          <Button
-            size="sm"
-            variant="secondary"
-            isLoading={bulk.isPending && bulk.variables === 'escalate'}
-            onClick={() => bulk.mutate('escalate')}
-          >
-            Escalate
-          </Button>
-        </Toolbar.Selection>
       </Toolbar>
 
-      <Card flush>
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(issue) => issue.id}
-          caption="Civic issues in your jurisdiction"
-          density="sm"
-          loading={issuesQuery.isPending}
-          error={issuesQuery.error}
-          onRetry={issuesQuery.refetch}
-          skeletonRows={Math.min(paged.pageSize, 10)}
-          selectable
-          selectedIds={selectedIds}
-          onSelectionChange={setSelectedIds}
-          onRowClick={setDetailIssue}
-          // Status as a rail on the row rather than relying on the badge alone —
-          // the pattern that lets a screenful of issues be scanned as a shape.
-          rail={{ kind: 'issueStatus', value: (issue) => issue.status }}
-          /* `/admin/issues` accepts no `sort` parameter. Rendering sort arrows
-             would reorder the 20 rows on this page while reading as a sort of
-             all {total} — see the invariant in DataTable. */
-          sortMode="none"
-          pagination={paged.paginationProps(total)}
-          empty={
-            <EmptyState
-              size="sm"
-              icon="search"
-              title={hasFilters ? 'No issues match these filters' : 'No issues yet'}
-              description={
-                hasFilters
-                  ? 'Try widening the status or priority filter.'
-                  : 'Reports submitted by citizens in your jurisdiction will appear here.'
-              }
-              action={
-                hasFilters ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setFilters({ status: '', priority: '', search: '' })}
-                  >
-                    Clear filters
-                  </Button>
-                ) : undefined
-              }
-            />
-          }
-        />
-      </Card>
+      <Toolbar.Selection count={selectedIds.length} onClear={() => setSelectedIds([])}>
+        <Button
+          size="sm"
+          variant="secondary"
+          isLoading={bulk.isPending && bulk.variables === 'close'}
+          onClick={() => bulk.mutate('close')}
+        >
+          Close
+        </Button>
+        <Button
+          size="sm"
+          variant="secondary"
+          isLoading={bulk.isPending && bulk.variables === 'escalate'}
+          onClick={() => bulk.mutate('escalate')}
+        >
+          Escalate
+        </Button>
+      </Toolbar.Selection>
+
+      <TabPanel id={statusTab} value={statusTab}>
+        <Card flush>
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(issue) => issue.id}
+            caption="Issues in your area"
+            density="sm"
+            loading={issuesQuery.isPending}
+            error={issuesQuery.error}
+            onRetry={issuesQuery.refetch}
+            skeletonRows={Math.min(paged.pageSize, 10)}
+            selectable
+            selectedIds={selectedIds}
+            onSelectionChange={setSelectedIds}
+            onRowClick={setDetailIssue}
+            maxHeight="70vh"
+            /* `/admin/issues` accepts no `sort` parameter. Rendering sort arrows
+               would reorder the 20 rows on this page while reading as a sort of
+               all {total} — see the invariant in DataTable. */
+            sortMode="none"
+            pagination={paged.paginationProps(total)}
+            empty={
+              <EmptyState
+                size="sm"
+                icon="search"
+                title={hasFilters ? 'No issues match these filters' : 'No issues yet'}
+                description={
+                  hasFilters
+                    ? 'Try widening the status or priority filter.'
+                    : 'Reports submitted by citizens in your jurisdiction will appear here.'
+                }
+                action={
+                  hasFilters ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => setFilters({ status: '', priority: '', flag: '', search: '' })}
+                    >
+                      Clear filters
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        </Card>
+      </TabPanel>
 
       <AssignModal
         open={Boolean(assignIssue)}

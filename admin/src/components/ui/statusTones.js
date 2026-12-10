@@ -109,11 +109,12 @@ export const STATUS_TONES = {
     dismissed: { tone: 'neutral', label: 'Dismissed' },
   },
 
+  /** Dispute.status — the backend enum is exactly open | under_review | accepted | rejected. */
   disputeStatus: {
-    open:      { tone: 'danger',  label: 'Open' },
-    reviewing: { tone: 'warning', label: 'Reviewing' },
-    resolved:  { tone: 'success', label: 'Resolved' },
-    rejected:  { tone: 'neutral', label: 'Rejected' },
+    open:         { tone: 'danger',  label: 'Open' },
+    under_review: { tone: 'warning', label: 'Under review' },
+    accepted:     { tone: 'success', label: 'Accepted' },
+    rejected:     { tone: 'neutral', label: 'Rejected' },
   },
 
   complaintStatus: {

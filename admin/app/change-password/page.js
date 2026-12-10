@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FormProvider } from 'react-hook-form';
+import { CircleCheck, Info } from 'lucide-react';
 
 import { authApi } from '@/features/auth/auth.api';
 import { useApiForm } from '@/hooks/useApiForm';
@@ -73,14 +74,14 @@ export default function ChangePasswordPage() {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4">
-      <div className="w-full max-w-md space-y-5">
-        <div className="flex flex-col items-center gap-3 text-center">
+      <div className="w-full max-w-md space-y-6">
+        <div className="flex flex-col items-center gap-5 text-center">
           <CivicLogo size="lg" />
           <div>
-            <h1 className="text-lg font-semibold text-ink">
+            <h1 className="text-[1.75rem] font-extrabold tracking-tight text-ink">
               {forced ? 'Set a new password' : 'Change your password'}
             </h1>
-            <p className="mt-1 text-sm text-ink-muted">
+            <p className="mt-1.5 text-sm text-ink-muted">
               {forced
                 ? 'Your account was created with a temporary password. Choose your own to continue.'
                 : 'You will be signed out of every device afterwards.'}
@@ -88,10 +89,13 @@ export default function ChangePasswordPage() {
           </div>
         </div>
 
-        <Card>
+        <Card padding="lg">
           {done ? (
-            <div className="py-6 text-center">
-              <p className="text-sm font-medium text-ink">Password changed</p>
+            <div className="flex flex-col items-center py-6 text-center">
+              <span className="mb-3 flex size-12 items-center justify-center rounded-control bg-success-soft text-success">
+                <CircleCheck size={24} strokeWidth={2} aria-hidden="true" />
+              </span>
+              <p className="text-base font-bold text-ink">Password changed</p>
               <p className="mt-1 text-sm text-ink-muted">
                 Taking you to the sign-in page…
               </p>
@@ -140,7 +144,8 @@ export default function ChangePasswordPage() {
                   }}
                 />
 
-                <p className="rounded-control bg-surface-alt px-3 py-2 text-xs text-ink-muted">
+                <p className="flex items-start gap-2 rounded-control bg-surface-alt px-3.5 py-2.5 text-caption font-normal text-ink-muted">
+                  <Info size={16} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0 text-primary" />
                   Changing your password signs you out everywhere, including here.
                   You will need to sign in again with the new one.
                 </p>

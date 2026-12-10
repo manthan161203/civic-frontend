@@ -8,6 +8,7 @@ import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import { StatCard } from '@/components/ui/Card';
 import { SkeletonText } from '@/components/ui/Skeleton';
@@ -22,6 +23,7 @@ import { humanise } from '@/components/ui/statusTones';
  */
 
 const WINDOWS = [7, 14, 30, 90];
+const WINDOW_OPTIONS = WINDOWS.map((d) => ({ value: String(d), label: `${d} days` }));
 
 /**
  * Daily resolutions as bars.
@@ -36,14 +38,14 @@ function DailyBars({ series }) {
 
   return (
     <div>
-      <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+      <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">
         Resolved per day
       </h3>
       <div className="flex h-20 items-end gap-px" role="img" aria-label={`Daily resolutions, peak ${max}`}>
         {series.map((d) => (
           <div
             key={d.date}
-            className="flex-1 rounded-t-[2px] bg-success"
+            className="flex-1 rounded-t-[3px] bg-success"
             // A zero day keeps a hairline so the axis stays legible; a day with
             // work always looks taller than a day without.
             style={{ height: `${Math.max((d.count / max) * 100, d.count > 0 ? 6 : 1)}%` }}
@@ -74,6 +76,7 @@ export default function WorkerReportModal({ worker, onClose }) {
       open
       onClose={onClose}
       title={worker.name}
+      icon="workers"
       description={[worker.department, worker.phone].filter(Boolean).join(' · ') || undefined}
       size="lg"
       footer={
@@ -83,27 +86,13 @@ export default function WorkerReportModal({ worker, onClose }) {
       }
     >
       <div className="space-y-4">
-        <div
-          className="flex items-center gap-0.5 rounded-control border border-border p-0.5"
-          role="group"
-          aria-label="Reporting window"
-        >
-          {WINDOWS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              aria-pressed={days === d}
-              onClick={() => setDays(d)}
-              className={`tabular flex-1 rounded-control px-2 py-1 text-xs font-medium transition-colors ${
-                days === d
-                  ? 'bg-primary text-on-primary'
-                  : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
-              }`}
-            >
-              {d} days
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Reporting window"
+          options={WINDOW_OPTIONS}
+          value={String(days)}
+          onChange={(value) => setDays(Number(value))}
+          className="w-full"
+        />
 
         <AsyncBoundary
           loading={reportQuery.isPending}
@@ -159,7 +148,7 @@ export default function WorkerReportModal({ worker, onClose }) {
 
               {report.by_issue_type && Object.keys(report.by_issue_type).length > 0 && (
                 <div>
-                  <h3 className="mb-2 text-[11px] font-medium uppercase tracking-wide text-ink-muted">
+                  <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">
                     What they worked on
                   </h3>
                   <div className="flex flex-wrap gap-1.5">

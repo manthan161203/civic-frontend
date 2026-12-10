@@ -15,6 +15,13 @@ import Toolbar from '@/components/ui/Toolbar';
 import EmptyState from '@/components/ui/EmptyState';
 import { ErrorPanel } from '@/components/ui/AsyncBoundary';
 import Spinner from '@/components/ui/Spinner';
+import Avatar from '@/components/ui/Avatar';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+
+const PRESENCE_OPTIONS = [
+  { value: 'online', label: 'Online now' },
+  { value: 'all', label: 'Everyone' },
+];
 
 /** Centre of Gujarat — the fallback view before any worker has reported a fix. */
 const DEFAULT_CENTER = { lat: 22.2587, lng: 71.1924 };
@@ -82,21 +89,18 @@ export default function WorkerMapTab() {
   return (
     <div className="space-y-3">
       <Toolbar>
-        <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-ink-muted">
-          <input
-            type="checkbox"
-            checked={onlineOnly}
-            onChange={(e) => setOnlineOnly(e.target.checked)}
-            className="h-3.5 w-3.5 accent-[var(--color-primary)]"
-          />
-          Online only
-        </label>
+        <SegmentedControl
+          label="Which workers to show"
+          options={PRESENCE_OPTIONS}
+          value={onlineOnly ? 'online' : 'all'}
+          onChange={(value) => setOnlineOnly(value === 'online')}
+        />
 
         <div className="flex-1" />
 
         {locationsQuery.isFetching && <Spinner size="sm" label="Refreshing positions" />}
 
-        <span className="tabular text-xs text-ink-muted">
+        <span className="tabular text-label font-normal text-ink-subtle">
           {workers.length} on the map
           {withoutFix > 0 && (
             <span className="text-ink-subtle"> · {withoutFix} with no position</span>
@@ -130,8 +134,8 @@ export default function WorkerMapTab() {
         </Card>
       ) : (
         <div
-          className="overflow-hidden rounded-card border border-border"
-          style={{ height: 'calc(100vh - 15rem)' }}
+          className="overflow-hidden rounded-card border border-border shadow-elevation-1"
+          style={{ height: 'calc(100vh - 17rem)' }}
         >
           <CivicMap defaultCenter={DEFAULT_CENTER} defaultZoom={7}>
             {workers.map((w) => (
@@ -142,10 +146,8 @@ export default function WorkerMapTab() {
                 title={w.name}
               >
                 <span
-                  className={`block h-3.5 w-3.5 rounded-full border-2 shadow ${
-                    w.is_online
-                      ? 'border-success-strong bg-success'
-                      : 'border-ink-subtle bg-ink-subtle'
+                  className={`block size-4 rounded-full border-[3px] border-surface shadow-elevation-2 ${
+                    w.is_online ? 'bg-success' : 'bg-neutral'
                   }`}
                 />
               </MapMarker>
@@ -156,19 +158,30 @@ export default function WorkerMapTab() {
                 position={{ lat: selected.latitude, lng: selected.longitude }}
                 onClose={() => setSelected(null)}
               >
-                <div className="min-w-40 space-y-1 p-0.5">
-                  <p className="text-sm font-semibold text-ink">{selected.name}</p>
-                  <p className="text-xs text-ink-muted">
-                    {[selected.ward, selected.department].filter(Boolean).join(' · ') || '—'}
-                  </p>
-                  <Badge tone={selected.is_online ? 'success' : 'neutral'} dot>
-                    {selected.is_online ? 'Online' : 'Offline'}
-                  </Badge>
-                  {selected.location_updated_at && (
-                    <p className="text-xs text-ink-subtle">
-                      Position {elapsed(selected.location_updated_at)} old
-                    </p>
-                  )}
+                <div className="min-w-48 space-y-2 p-0.5">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar
+                      name={selected.name}
+                      size="sm"
+                      status={selected.is_online ? 'online' : 'offline'}
+                    />
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-bold text-ink">{selected.name}</p>
+                      <p className="truncate text-caption text-ink-subtle">
+                        {[selected.ward, selected.department].filter(Boolean).join(' · ') || '—'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge tone={selected.is_online ? 'success' : 'neutral'} dot>
+                      {selected.is_online ? 'Online' : 'Offline'}
+                    </Badge>
+                    {selected.location_updated_at && (
+                      <span className="text-caption text-ink-subtle">
+                        Position {elapsed(selected.location_updated_at)} old
+                      </span>
+                    )}
+                  </div>
                 </div>
               </MapPopup>
             )}

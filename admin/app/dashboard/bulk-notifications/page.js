@@ -1,66 +1,68 @@
 'use client';
 /**
- * Bulk Geofence Notifications Dashboard
- * Interactive map-based interface for sending location-based push notifications
+ * Bulk location notifications: pick a point on the map and a radius, write the message, and
+ * send one push to every citizen inside the circle.
  */
 
 import { useState } from 'react';
+import { BellRing, CircleCheck, MapPin, Send } from 'lucide-react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { adminCommsApi } from '@/features/adminComms/adminComms.api';
-import { useUiStore } from '../../../src/store/uiStore';
-import { logger } from '../../../src/lib/logger';
+import { useUiStore } from '@/store/uiStore';
+import { logger } from '@/lib/logger';
 import { getErrorMessage } from '@civic/api-client';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import Modal from '@/components/ui/Modal';
+import PageHeader from '@/components/ui/PageHeader';
+import StatCard from '@/components/ui/StatCard';
+import Field, { CONTROL_CLASSES, borderClass, FormError } from '@/components/ui/Field';
 
 const COMPONENT_NAME = 'BulkNotificationsPage';
+const TITLE_MAX_LENGTH = 60;
+const BODY_MAX_LENGTH = 200;
+const RADIUS_PRESETS_KM = [0.5, 1, 2, 5];
+const INPUT_CLASSES = `${CONTROL_CLASSES} ${borderClass(false)}`;
 
 // ── Confirmation Modal ─────────────────────────────────────────────────────────
 function ConfirmModal({ formData, onConfirm, onCancel, loading }) {
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" onClick={onCancel}>
-      <div className="bg-surface rounded-lg shadow-lg p-6 w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
-        <h2 className="text-lg font-bold text-ink mb-4">Confirm Notification</h2>
-
-        <div className="space-y-4 mb-6">
-          <div className="bg-primary-soft border border-primary/20 rounded-lg p-4 space-y-3">
-            <div>
-              <p className="text-xs text-ink-muted uppercase font-semibold">Title</p>
-              <p className="text-sm font-semibold text-ink mt-1">{formData.title}</p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-muted uppercase font-semibold">Message</p>
-              <p className="text-sm text-ink-muted mt-1 whitespace-pre-wrap">{formData.body}</p>
-            </div>
-            <div className="border-t border-primary/30 pt-3">
-              <p className="text-xs text-ink-muted uppercase font-semibold">Coverage Area</p>
-              <p className="text-sm text-ink-muted mt-1">{formData.radius_km} km radius centered at {formData.latitude.toFixed(4)}°N, {formData.longitude.toFixed(4)}°E</p>
-            </div>
-          </div>
-
-          <div className="bg-warning-soft border border-warning/30 rounded-lg p-3">
-            <p className="text-xs text-warning-strong">
-              <strong>Note:</strong> This notification will be sent to all citizens with active FCM tokens in the selected area.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex gap-3">
-          <button
-            onClick={onCancel}
-            disabled={loading}
-            className="flex-1 py-2.5 border border-border rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface-alt disabled:opacity-50 transition-colors"
-          >
+    <Modal
+      open
+      onClose={onCancel}
+      title="Send this notification?"
+      description="It goes to every citizen with notifications on inside the circle, and cannot be recalled."
+      icon="broadcast"
+      size="sm"
+      dismissible={!loading}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
-          </button>
-          <button
-            onClick={onConfirm}
-            disabled={loading}
-            className="flex-1 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors"
-          >
-            {loading ? 'Sending…' : 'Send Notification'}
-          </button>
+          </Button>
+          <Button onClick={onConfirm} isLoading={loading} loadingText="Sending…">
+            Send notification
+          </Button>
+        </>
+      }
+    >
+      <dl className="space-y-3 rounded-2xl border border-border bg-surface-alt p-4">
+        <div>
+          <dt className="text-caption text-ink-subtle">Title</dt>
+          <dd className="mt-0.5 text-sm font-semibold text-ink">{formData.title}</dd>
         </div>
-      </div>
-    </div>
+        <div>
+          <dt className="text-caption text-ink-subtle">Message</dt>
+          <dd className="mt-0.5 whitespace-pre-wrap text-sm text-ink-muted">{formData.body}</dd>
+        </div>
+        <div className="border-t border-divider pt-3">
+          <dt className="text-caption text-ink-subtle">Area</dt>
+          <dd className="tabular mt-0.5 text-sm text-ink-muted">
+            {formData.radius_km} km around {formData.latitude.toFixed(4)}°N, {formData.longitude.toFixed(4)}°E
+          </dd>
+        </div>
+      </dl>
+    </Modal>
   );
 }
 
@@ -162,7 +164,6 @@ export default function BulkNotificationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Confirmation Modal */}
       {showConfirm && (
         <ConfirmModal
           formData={formData}
@@ -172,356 +173,209 @@ export default function BulkNotificationsPage() {
         />
       )}
 
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-ink">Bulk Location Notifications</h1>
-        <p className="text-sm text-ink-muted mt-1">Send push notifications to all citizens within a selected area</p>
-      </div>
+      <PageHeader
+        title="Bulk notifications"
+        subtitle="Send one push notification to every citizen inside a circle on the map."
+      />
 
-      {/* Success State */}
       {result && (
-        <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-5 border border-success/30 shadow-sm">
-          <div className="flex items-start gap-4">
-            <div className="flex-shrink-0">
-              <svg viewBox="0 0 24 24" fill="currentColor" className="w-6 h-6 text-success">
-                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" />
-              </svg>
-            </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-success-strong mb-2">Notification Sent Successfully!</h3>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-sm">
-                <div className="bg-surface rounded-lg p-3">
-                  <div className="text-2xl font-bold text-success">{result.recipients_notified}</div>
-                  <div className="text-xs text-ink-muted">Citizens Notified</div>
-                </div>
-                <div className="bg-surface rounded-lg p-3">
-                  <div className="text-2xl font-bold text-danger">{result.recipients_failed}</div>
-                  <div className="text-xs text-ink-muted">Failed</div>
-                </div>
-                <div className="bg-surface rounded-lg p-3">
-                  <div className="text-sm text-ink-muted font-medium">{formData.radius_km} km radius</div>
-                  <div className="text-xs text-ink-muted">Coverage</div>
-                </div>
-              </div>
-              <div className="mt-3 text-xs text-ink-muted bg-surface rounded-lg p-3">
-                <strong>Center:</strong> {formData.latitude.toFixed(4)}°N, {formData.longitude.toFixed(4)}°E
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Error State */}
-      {error && (
-        <div className="bg-danger-soft rounded-xl p-5 border border-danger/30">
-          <div className="flex items-start gap-3">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-danger flex-shrink-0 mt-0.5">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <div className="flex-1">
-              <h3 className="font-semibold text-danger-strong">Error</h3>
-              <p className="text-sm text-danger mt-0.5">{error}</p>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Map Section */}
-        <div className="lg:col-span-2">
-          <div className="bg-surface rounded-card border border-border overflow-hidden">
-            <div className="bg-surface-tint px-5 py-4 border-b border-border">
-              <h2 className="font-semibold text-ink flex items-center gap-2">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-primary">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-                  <circle cx="12" cy="10" r="3" />
-                </svg>
-                Select Location on Map
-              </h2>
-              <p className="text-xs text-ink-muted mt-1 flex items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-ink-subtle" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8.5C4 5.46 6.46 3 9.5 3S15 5.46 15 8.5c0 3.78-3.4 7.68-5.5 10.02C7.4 16.18 4 12.28 4 8.5zM9.5 11a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></svg>
-                Click on the map to select the center point for notifications
+        <Card>
+          <div className="mb-4 flex items-center gap-2.5">
+            <span className="flex size-9 items-center justify-center rounded-control bg-success-soft text-success">
+              <CircleCheck size={18} strokeWidth={2} aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-bold text-ink">Notification sent</h2>
+              <p className="tabular text-caption text-ink-subtle">
+                {formData.radius_km} km around {formData.latitude.toFixed(4)}°N, {formData.longitude.toFixed(4)}°E
               </p>
             </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <StatCard label="Citizens notified" value={result.recipients_notified} tone="success" icon="checkCircle" />
+            <StatCard
+              label="Failed"
+              value={result.recipients_failed}
+              tone={result.recipients_failed > 0 ? 'danger' : 'default'}
+              icon="xCircle"
+            />
+          </div>
+        </Card>
+      )}
 
-            <div style={{ width: '100%', height: '400px' }}>
+      <FormError message={error} />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <Card
+          className="lg:col-span-2"
+          flush
+          title="Where"
+          subtitle="Click the map to set the centre of the circle."
+        >
+          <div className="h-[400px] w-full">
             <CivicMap
               defaultCenter={{ lat: mapCenter.lat, lng: mapCenter.lng }}
               defaultZoom={13}
               onClick={handleMapClick}
             >
-              {/* Center Marker */}
               <MapMarker position={{ lat: formData.latitude, lng: formData.longitude }}>
-                <div className="flex items-center justify-center">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-danger rounded-full animate-pulse opacity-75" style={{ width: 24, height: 24 }} />
-                    <div className="w-6 h-6 bg-danger rounded-full border-2 border-surface shadow-lg" />
-                  </div>
-                </div>
+                <span className="relative flex size-6 items-center justify-center">
+                  <span className="absolute inline-flex size-full rounded-full bg-danger opacity-60 motion-safe:animate-ping" />
+                  <span className="relative size-6 rounded-full border-2 border-surface bg-danger shadow-elevation-2" />
+                </span>
               </MapMarker>
             </CivicMap>
-            </div>
-
-            {/* Geofence Info + Manual Input */}
-            <div className="px-5 py-4 bg-surface-alt border-t border-divider space-y-3">
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <label className="text-xs text-ink-muted uppercase tracking-wide font-semibold mb-1 block">Latitude</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={formData.latitude}
-                    onChange={(e) => handleChange('latitude', e.target.value)}
-                    className="w-full px-3 py-2 border border-border-strong rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs text-ink-muted uppercase tracking-wide font-semibold mb-1 block">Longitude</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={formData.longitude}
-                    onChange={(e) => handleChange('longitude', e.target.value)}
-                    className="w-full px-3 py-2 border border-border-strong rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-primary"
-                  />
-                </div>
-              </div>
-              
-              {/* Helper text */}
-              <div className="text-xs text-ink-muted bg-surface rounded px-3 py-2 border border-border">
-                <span className="inline-flex items-center gap-1">
-                  <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-warning" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg>
-                  <strong>Tip:</strong> Right-click on Google Maps, select a location, and copy the coordinates shown
-                </span>
-              </div>
-            </div>
           </div>
-        </div>
-
-        {/* Control Panel */}
-        <div className="space-y-5">
-          {/* Radius Control */}
-          <div className="bg-surface rounded-card border border-border p-5">
-            <h3 className="font-semibold text-ink mb-4 flex items-center gap-2">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-accent">
-                <circle cx="12" cy="12" r="10" />
-                <path d="M12 12L12 7" />
-              </svg>
-              Coverage Radius
-            </h3>
-
-            <div className="space-y-3">
-              <input
-                type="range"
-                min="0.1"
-                max="10"
-                step="0.1"
-                value={formData.radius_km}
-                onChange={(e) => handleChange('radius_km', e.target.value)}
-                className="w-full h-2 bg-accent-soft rounded-lg appearance-none cursor-pointer accent-[var(--color-accent)]"
-              />
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="bg-accent-soft rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-accent">{formData.radius_km}</div>
-                  <div className="text-xs text-ink-muted mt-1">Kilometers</div>
-                </div>
-                <div className="bg-accent-soft rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-accent">{radiusMeters}</div>
-                  <div className="text-xs text-ink-muted mt-1">Meters</div>
-                </div>
-              </div>
-
-              <input
-                type="number"
-                step="0.1"
-                min="0.1"
-                max="10"
-                value={formData.radius_km}
-                onChange={(e) => handleChange('radius_km', e.target.value)}
-                className="w-full px-3 py-2 border border-border-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-accent"
-              />
-            </div>
+          <div className="grid grid-cols-2 gap-4 border-t border-divider bg-surface-alt px-5 py-4">
+            <Field label="Latitude" htmlFor="bulk-latitude">
+              {() => (
+                <input
+                  id="bulk-latitude"
+                  type="number"
+                  step="0.0001"
+                  value={formData.latitude}
+                  onChange={(e) => handleChange('latitude', e.target.value)}
+                  className={`${INPUT_CLASSES} tabular font-mono`}
+                />
+              )}
+            </Field>
+            <Field label="Longitude" htmlFor="bulk-longitude">
+              {() => (
+                <input
+                  id="bulk-longitude"
+                  type="number"
+                  step="0.0001"
+                  value={formData.longitude}
+                  onChange={(e) => handleChange('longitude', e.target.value)}
+                  className={`${INPUT_CLASSES} tabular font-mono`}
+                />
+              )}
+            </Field>
           </div>
+        </Card>
 
-          {/* Quick Presets */}
-          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl border border-warning/30 p-4">
-            <div className="text-xs font-semibold text-warning-strong uppercase tracking-wide mb-2">Quick Radius</div>
-            <div className="grid grid-cols-2 gap-2">
-              {[0.5, 1, 2, 5].map((r) => (
-                <button
-                  key={r}
-                  onClick={() => handleChange('radius_km', r)}
-                  className={`py-2 px-3 rounded-lg text-xs font-semibold transition-all ${
-                    formData.radius_km === r
-                      ? 'bg-warning text-on-solid shadow-md'
-                      : 'bg-surface text-warning border border-warning/30 hover:border-warning'
-                  }`}
-                >
-                  {r} km
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Message Section */}
-      <div className="bg-surface rounded-card border border-border p-6">
-        <h2 className="font-semibold text-ink text-lg mb-5 flex items-center gap-2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5 text-primary">
-            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
-          </svg>
-          Message Content
-        </h2>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Input Section */}
+        <Card title="How far" subtitle="Everyone inside this radius gets the push.">
           <div className="space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-ink-muted mb-2">
-                Notification Title
-                <span className="text-xs font-normal text-ink-subtle ml-1">({formData.title.length}/60)</span>
-              </label>
-              <input
-                type="text"
-                value={formData.title}
-                onChange={(e) => handleChange('title', e.target.value)}
-                placeholder="e.g., Water Maintenance Alert"
-                maxLength={60}
-                className="w-full px-4 py-2.5 border border-border-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-colors"
-              />
+            <div className="flex items-baseline gap-2">
+              <span className="tabular text-[2rem] font-extrabold leading-none tracking-tight text-primary">
+                {formData.radius_km}
+              </span>
+              <span className="text-sm font-semibold text-ink-muted">km</span>
+              <span className="tabular ml-auto text-caption text-ink-subtle">{radiusMeters.toLocaleString()} m</span>
             </div>
-
+            <input
+              type="range"
+              min="0.1"
+              max="10"
+              step="0.1"
+              aria-label="Radius in kilometres"
+              value={formData.radius_km}
+              onChange={(e) => handleChange('radius_km', e.target.value)}
+              className="w-full cursor-pointer accent-[var(--color-primary)]"
+            />
             <div>
-              <label className="block text-sm font-semibold text-ink-muted mb-2">
-                Message Body
-                <span className="text-xs font-normal text-ink-subtle ml-1">({formData.body.length}/200)</span>
-              </label>
-              <textarea
-                value={formData.body}
-                onChange={(e) => handleChange('body', e.target.value)}
-                placeholder="e.g., Water pipe repair tomorrow. Expect low pressure from 8 AM to 4 PM."
-                maxLength={200}
-                rows={5}
-                className="w-full px-4 py-2.5 border border-border-strong rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none transition-colors"
-              />
-            </div>
-          </div>
-
-          {/* Preview Section */}
-          <div className="space-y-2">
-            <div className="text-xs font-semibold text-ink-muted uppercase tracking-wide mb-3">Live Preview</div>
-            
-            {/* Android-style notification */}
-            <div className="bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900 rounded-2xl p-4 shadow-2xl">
-              {/* Notification card */}
-              <div className="bg-surface rounded-xl overflow-hidden shadow-lg">
-                {/* Notification header */}
-                <div className="bg-primary text-on-primary px-4 py-3">
-                  <div className="flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5">
-                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                    </svg>
-                    <span className="font-semibold text-sm">Civic App</span>
-                  </div>
-                </div>
-
-                {/* Notification content */}
-                <div className="p-4 space-y-3">
-                  <div>
-                    <div className="text-sm font-bold text-ink">
-                      {formData.title || 'Notification Title'}
-                    </div>
-                    <div className="text-xs text-ink-muted mt-2 leading-relaxed">
-                      {formData.body || 'Your message will appear here...'}
-                    </div>
-                  </div>
-
-                  {/* Coverage badge */}
-                  <div className="pt-2 border-t border-divider flex items-center gap-2">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-4 h-4 text-danger flex-shrink-0">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
-                      <circle cx="12" cy="10" r="3" />
-                    </svg>
-                    <span className="text-xs text-ink-muted">
-                      Sent to citizens within <strong>{formData.radius_km} km</strong>
-                    </span>
-                  </div>
-
-                  {/* Location coords */}
-                  <div className="text-xs text-ink-subtle bg-surface-alt rounded p-2 flex items-center gap-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-danger shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
-                    Center: {formData.latitude.toFixed(4)}°N, {formData.longitude.toFixed(4)}°E
-                  </div>
-                </div>
-
-                {/* Action buttons */}
-                <div className="bg-surface-alt px-4 py-3 flex gap-2 border-t border-divider">
-                  <button className="text-xs font-semibold text-ink-muted py-1 px-3 rounded hover:bg-border transition-colors">
-                    Dismiss
-                  </button>
-                  <button className="text-xs font-semibold text-primary py-1 px-3 rounded hover:bg-primary-soft transition-colors">
-                    View
-                  </button>
-                </div>
-              </div>
-
-              {/* Info text */}
-              <div className="mt-3 text-xs text-ink-subtle text-center">
-                This is how the notification appears to citizens
+              <p className="mb-1.5 text-label text-ink">Quick radius</p>
+              <div className="grid grid-cols-4 gap-1.5">
+                {RADIUS_PRESETS_KM.map((r) => (
+                  <Button
+                    key={r}
+                    size="sm"
+                    variant={formData.radius_km === r ? 'primary' : 'secondary'}
+                    aria-pressed={formData.radius_km === r}
+                    onClick={() => handleChange('radius_km', r)}
+                  >
+                    {r} km
+                  </Button>
+                ))}
               </div>
             </div>
+            <Field label="Exact radius (km)" htmlFor="bulk-radius">
+              {() => (
+                <input
+                  id="bulk-radius"
+                  type="number"
+                  step="0.1"
+                  min="0.1"
+                  max="10"
+                  value={formData.radius_km}
+                  onChange={(e) => handleChange('radius_km', e.target.value)}
+                  className={`${INPUT_CLASSES} tabular`}
+                />
+              )}
+            </Field>
+          </div>
+        </Card>
+      </div>
+
+      <Card title="What" subtitle="Short and specific: it shows as a phone notification.">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="space-y-4">
+            <Field label="Title" htmlFor="bulk-title" hint={`${formData.title.length}/${TITLE_MAX_LENGTH}`} required>
+              {({ describedBy }) => (
+                <input
+                  id="bulk-title"
+                  type="text"
+                  value={formData.title}
+                  onChange={(e) => handleChange('title', e.target.value)}
+                  placeholder="e.g. Water maintenance alert"
+                  maxLength={TITLE_MAX_LENGTH}
+                  aria-describedby={describedBy}
+                  className={`${INPUT_CLASSES} font-semibold`}
+                />
+              )}
+            </Field>
+            <Field label="Message" htmlFor="bulk-body" hint={`${formData.body.length}/${BODY_MAX_LENGTH}`} required>
+              {({ describedBy }) => (
+                <textarea
+                  id="bulk-body"
+                  value={formData.body}
+                  onChange={(e) => handleChange('body', e.target.value)}
+                  placeholder="e.g. Water pipe repair tomorrow. Expect low pressure from 8 AM to 4 PM."
+                  maxLength={BODY_MAX_LENGTH}
+                  rows={5}
+                  aria-describedby={describedBy}
+                  className={`${INPUT_CLASSES} h-auto resize-y py-2.5 leading-relaxed`}
+                />
+              )}
+            </Field>
+          </div>
+
+          <div className="flex flex-col items-center rounded-card border border-primary/15 bg-primary-soft p-5">
+            <p className="mb-4 self-start text-[11px] font-bold uppercase tracking-[0.08em] text-primary">
+              Live preview · Phone notification
+            </p>
+            <div aria-hidden="true" className="w-full max-w-sm rounded-2xl bg-surface p-3.5 shadow-elevation-2">
+              <div className="flex items-center gap-2 text-caption text-ink-subtle">
+                <span className="flex size-5 items-center justify-center rounded-[6px] bg-gradient-brand text-on-brand">
+                  <BellRing size={11} strokeWidth={2.25} />
+                </span>
+                Civic Seva · now
+              </div>
+              <p className="mt-2 break-words text-sm font-bold text-ink">{formData.title || 'Notification title'}</p>
+              <p className="mt-1 whitespace-pre-line break-words text-xs leading-relaxed text-ink-muted">
+                {formData.body || 'Your message will appear here…'}
+              </p>
+            </div>
+            <p className="mt-3 flex items-center gap-1.5 self-start text-caption text-ink-muted">
+              <MapPin size={13} strokeWidth={2} aria-hidden="true" className="text-danger" />
+              Sent to citizens within {formData.radius_km} km
+            </p>
           </div>
         </div>
-      </div>
 
-      {/* Action Buttons */}
-      <div className="flex gap-3">
-        <button
-          onClick={() => setShowConfirm(true)}
-          disabled={loading || !isValid}
-          className="flex-1 px-6 py-3 bg-primary text-on-primary font-semibold rounded-lg hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
-            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
-            <polyline points="17 8 12 3 7 8" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-          Send Notification
-        </button>
-
-        <button
-          onClick={clearForm}
-          disabled={loading}
-          className="px-6 py-3 bg-surface-alt text-ink-muted font-semibold rounded-lg hover:bg-border disabled:opacity-50 transition-colors"
-        >
-          Clear
-        </button>
-      </div>
-
-      {/* Information Box */}
-      <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-5 border border-success/30">
-        <div className="flex gap-3">
-          <svg viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5 text-success flex-shrink-0 mt-0.5">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-          </svg>
-          <div className="text-sm text-success-strong space-y-2">
-            <div className="flex items-center gap-1"><svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5 text-success" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg><strong>How it works:</strong></div>
-            <ul className="list-disc list-inside text-xs ml-2 space-y-1">
-              <li>Click on the map to set the notification center point</li>
-              <li>Adjust the radius to define the geofence area</li>
-              <li>Compose your message and preview how it will appear</li>
-              <li>Send to all citizens with FCM tokens in the selected area</li>
-            </ul>
-          </div>
+        <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-t border-divider pt-4">
+          <Button variant="secondary" onClick={clearForm} disabled={loading}>
+            Clear
+          </Button>
+          <Button
+            onClick={() => setShowConfirm(true)}
+            disabled={loading || !isValid}
+            leadingIcon={<Send size={16} strokeWidth={2} aria-hidden="true" />}
+          >
+            Send notification
+          </Button>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
-
-
-
