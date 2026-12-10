@@ -1,6 +1,7 @@
 /**
- * The issue's photos: a swipeable strip with a "2 of 3" count, and a full-screen viewer
- * that fades and scales in when a photo is tapped.
+ * The issue's photos: a swipeable strip with a "2 / 3 photos" count, and a full-screen viewer
+ * that fades and scales in when a photo is tapped. The strip fills the width it is given, so it
+ * works as the screen's hero and inside a card alike.
  *
  * Not a shared-element transition: Reanimated still ships those behind a feature flag,
  * so the viewer uses the token fade and scale, which turn off with reduce motion.
@@ -12,20 +13,23 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
   useWindowDimensions,
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
 } from 'react-native';
 import Animated, { FadeIn, FadeOut, ReduceMotion, ZoomIn } from 'react-native-reanimated';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration } from '@civic/ui-tokens';
 
 import AppImage from '../../../components/AppImage';
-import { useTheme } from '../../../theme';
+import IconButton from '../../../components/ui/IconButton';
+import Pill from '../../../components/ui/Pill';
+import { useTheme, withAlpha } from '../../../theme';
 
-const PHOTO_HEIGHT = 240;
+const DEFAULT_PHOTO_HEIGHT = 240;
+const VIEWER_BACKDROP_ALPHA = 0.94;
 const VIEWER_ENTER = ZoomIn.duration(duration.medium2).reduceMotion(ReduceMotion.System);
 const BACKDROP_ENTER = FadeIn.duration(duration.short4).reduceMotion(ReduceMotion.System);
 const BACKDROP_EXIT = FadeOut.duration(duration.short3).reduceMotion(ReduceMotion.System);
@@ -34,11 +38,22 @@ interface IssuePhotosProps {
   urls: string[];
   /** Read out for each photo, e.g. "Pothole photo". */
   description: string;
+  height?: number;
+  /** How far above the bottom edge the count sits; the hero lifts it clear of the sheet. */
+  counterOffset?: number;
 }
 
-export default function IssuePhotos({ urls, description }: IssuePhotosProps) {
+export default function IssuePhotos({
+  urls,
+  description,
+  height = DEFAULT_PHOTO_HEIGHT,
+  counterOffset = 12,
+}: IssuePhotosProps) {
   const theme = useTheme();
-  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const window = useWindowDimensions();
+  const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
+  const width = measuredWidth ?? window.width;
   const [visibleIndex, setVisibleIndex] = useState(0);
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -48,8 +63,10 @@ export default function IssuePhotos({ urls, description }: IssuePhotosProps) {
     setVisibleIndex(Math.round(event.nativeEvent.contentOffset.x / Math.max(width, 1)));
   };
 
+  const measure = (event: LayoutChangeEvent) => setMeasuredWidth(event.nativeEvent.layout.width);
+
   return (
-    <View>
+    <View onLayout={measure}>
       <ScrollView
         horizontal
         pagingEnabled
@@ -64,25 +81,27 @@ export default function IssuePhotos({ urls, description }: IssuePhotosProps) {
             accessibilityRole="imagebutton"
             accessibilityLabel={`${description} ${index + 1} of ${urls.length}. Opens full screen.`}
           >
-            <AppImage source={{ uri: url }} style={{ width, height: PHOTO_HEIGHT }} />
+            <AppImage source={{ uri: url }} style={{ width, height }} accessibilityIgnoresInvertColors />
           </Pressable>
         ))}
       </ScrollView>
       {urls.length > 1 && (
         <View
-          style={[styles.counter, { backgroundColor: theme.colors.chrome, borderRadius: theme.radius.full }]}
+          style={[styles.counter, { bottom: counterOffset }]}
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Text style={[theme.type.caption, { color: theme.colors['on-solid'] }]}>
-            {visibleIndex + 1} of {urls.length}
-          </Text>
+          <Pill label={`${visibleIndex + 1} / ${urls.length} photos`} isOnPhoto />
         </View>
       )}
 
       <Modal visible={openIndex !== null} transparent animationType="none" onRequestClose={() => setOpenIndex(null)}>
         {openIndex !== null && (
-          <Animated.View entering={BACKDROP_ENTER} exiting={BACKDROP_EXIT} style={styles.viewer}>
+          <Animated.View
+            entering={BACKDROP_ENTER}
+            exiting={BACKDROP_EXIT}
+            style={[styles.viewer, { backgroundColor: withAlpha(theme.colors.ink, VIEWER_BACKDROP_ALPHA) }]}
+          >
             <Animated.View entering={VIEWER_ENTER} style={styles.viewerImage}>
               <AppImage
                 source={{ uri: urls[openIndex] }}
@@ -91,15 +110,15 @@ export default function IssuePhotos({ urls, description }: IssuePhotosProps) {
                 accessibilityLabel={`${description} ${openIndex + 1} of ${urls.length}`}
               />
             </Animated.View>
-            <Pressable
-              onPress={() => setOpenIndex(null)}
-              style={[styles.close, { borderRadius: theme.radius.full }]}
-              hitSlop={8}
-              accessibilityRole="button"
+            <IconButton
+              icon="close"
               accessibilityLabel="Close photo"
-            >
-              <Ionicons name="close" size={26} color="#ffffff" />
-            </Pressable>
+              onPress={() => setOpenIndex(null)}
+              variant="glass"
+              size={48}
+              iconSize={24}
+              style={[styles.close, { top: insets.top + 12 }]}
+            />
           </Animated.View>
         )}
       </Modal>
@@ -108,18 +127,9 @@ export default function IssuePhotos({ urls, description }: IssuePhotosProps) {
 }
 
 const styles = StyleSheet.create({
-  counter: { position: 'absolute', right: 12, bottom: 12, paddingHorizontal: 10, paddingVertical: 4, opacity: 0.85 },
-  viewer: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.92)', justifyContent: 'center' },
+  counter: { position: 'absolute', left: 16 },
+  viewer: { flex: 1, justifyContent: 'center' },
   viewerImage: { flex: 1, margin: 16 },
   fill: { width: '100%', height: '100%' },
-  close: {
-    position: 'absolute',
-    top: 24,
-    right: 16,
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
-  },
+  close: { position: 'absolute', right: 16 },
 });

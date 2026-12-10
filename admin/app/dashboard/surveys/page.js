@@ -1,6 +1,8 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ClipboardCheck, Gauge, Repeat } from 'lucide-react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { surveysApi } from '@/features/surveys/surveys.api';
@@ -9,7 +11,9 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 
 import PageHeader from '@/components/ui/PageHeader';
-import Card, { StatCard } from '@/components/ui/Card';
+import Card from '@/components/ui/Card';
+import StatCard from '@/components/ui/StatCard';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
@@ -17,7 +21,7 @@ import Toolbar, { SearchInput, FilterSelect } from '@/components/ui/Toolbar';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import { SkeletonText } from '@/components/ui/Skeleton';
-import SvgIcon from '@/components/ui/SvgIcon';
+import Icon from '@/components/ui/Icon';
 import { resolveTone } from '@/components/ui/statusTones';
 
 /**
@@ -58,6 +62,7 @@ const RESOLVED_OPTIONS = [
 ];
 
 const WINDOWS = [7, 30, 90];
+const WINDOW_OPTIONS = WINDOWS.map((window) => ({ value: String(window), label: `${window} days` }));
 
 /**
  * CSV of exactly what is on screen.
@@ -139,12 +144,12 @@ export default function SurveysPage() {
         header: 'Issue',
         width: '7rem',
         render: (s) => (
-          <a
+          <Link
             href={`/dashboard/issues?issue_id=${s.issue_id}`}
-            className="tabular font-medium text-primary hover:underline"
+            className="tabular font-semibold text-primary hover:underline"
           >
             #{String(s.issue_id ?? '').slice(0, 8)}
-          </a>
+          </Link>
         ),
       },
       {
@@ -205,37 +210,26 @@ export default function SurveysPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Satisfaction surveys"
         count={statsQuery.isPending ? undefined : total}
         subtitle={`Responses from citizens whose issues were resolved in the last ${days} days`}
         actions={
           <>
-            <div className="flex items-center gap-0.5 rounded-control border border-border p-0.5">
-              {WINDOWS.map((d) => (
-                <button
-                  key={d}
-                  type="button"
-                  aria-pressed={days === d}
-                  onClick={() => setDays(d)}
-                  className={`tabular rounded-control px-2.5 py-1 text-xs font-medium transition-colors ${
-                    days === d
-                      ? 'bg-primary text-on-primary'
-                      : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
-                  }`}
-                >
-                  {d}d
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label="Time window"
+              size="sm"
+              options={WINDOW_OPTIONS}
+              value={String(days)}
+              onChange={(value) => setDays(Number(value))}
+            />
 
             <Button
-              size="sm"
               variant="secondary"
               disabled={rows.length === 0}
               onClick={() => exportCsv(rows, days)}
-              leadingIcon={<SvgIcon name="download" size={13} />}
+              leadingIcon={<Icon name="download" size={16} />}
             >
               Export {rows.length} rows
             </Button>
@@ -253,9 +247,9 @@ export default function SurveysPage() {
             so the branch below would dereference `stats` while the query is
             still pending even though AsyncBoundary would never render it. */}
         {!stats || total === 0 ? (
-          <Card>
-            <EmptyState
-              icon="infoCircle"
+          <EmptyState
+              bordered
+              icon={ClipboardCheck}
               title="No responses in this window"
               description={
                 days === 90
@@ -270,16 +264,16 @@ export default function SurveysPage() {
                 ) : undefined
               }
             />
-          </Card>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              <StatCard label="Responses" value={total.toLocaleString()} />
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <StatCard label="Responses" value={total.toLocaleString()} icon="surveys" />
               <StatCard
                 label="Fully resolved"
                 value={`${pct(stats.fully_resolved_count)}%`}
                 hint={`${stats.fully_resolved_count ?? 0} of ${total}`}
                 tone={pct(stats.fully_resolved_count) < 60 ? 'warning' : 'success'}
+                icon="checkCircle"
               />
               <StatCard
                 label="Avg speed"
@@ -289,28 +283,30 @@ export default function SurveysPage() {
                     ? resolveTone('surveySpeed', String(Math.round(stats.avg_speed_rating))).label
                     : 'No ratings yet'
                 }
+                icon={<Gauge size={18} strokeWidth={1.75} aria-hidden="true" />}
               />
               <StatCard
                 label="Would report again"
                 value={`${pct(stats.would_report_again_count)}%`}
                 hint={`${stats.would_report_again_count ?? 0} said yes`}
                 tone={pct(stats.would_report_again_count) < 60 ? 'danger' : 'success'}
+                icon={<Repeat size={18} strokeWidth={1.75} aria-hidden="true" />}
               />
             </div>
 
             {stats.speed_breakdown && (
               <Card title="Speed rating" subtitle="How fast citizens felt the fix arrived">
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {['3', '2', '1'].map((rating) => {
                     const count = stats.speed_breakdown[rating] ?? 0;
                     const share = pct(count);
                     const { tone, label } = resolveTone('surveySpeed', rating);
                     return (
                       <div key={rating} className="flex items-center gap-3">
-                        <span className="w-16 shrink-0 text-xs text-ink-muted">{label}</span>
-                        <div className="h-4 flex-1 overflow-hidden rounded-control bg-surface-alt">
+                        <span className="w-16 shrink-0 text-sm font-semibold text-ink-muted">{label}</span>
+                        <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-alt">
                           <div
-                            className={`h-full rounded-control ${
+                            className={`h-full rounded-full ${
                               { success: 'bg-success', warning: 'bg-warning', danger: 'bg-danger' }[
                                 tone
                               ]
@@ -320,7 +316,7 @@ export default function SurveysPage() {
                             style={{ width: `${share}%` }}
                           />
                         </div>
-                        <span className="tabular w-20 shrink-0 text-right text-xs text-ink-muted">
+                        <span className="tabular w-24 shrink-0 text-right text-xs text-ink-muted">
                           {count.toLocaleString()} · {share}%
                         </span>
                       </div>
@@ -368,7 +364,6 @@ export default function SurveysPage() {
                 columns={columns}
                 getRowId={(s) => s.id}
                 caption="Survey responses"
-                density="sm"
                 skeletonRows={8}
                 loading={listQuery.isPending}
                 error={listQuery.error}

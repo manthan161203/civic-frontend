@@ -53,6 +53,9 @@ const TEXT_PAIRS = [
   ['on-primary', 'primary'],
   ...['danger', 'warning', 'success', 'info', 'accent', 'neutral'].map((tone) => ['on-solid', tone]),
   ['chrome-ink', 'chrome'],
+  ['on-saffron', 'saffron'],
+  ['saffron-strong', 'saffron-soft'],
+  ['saffron-strong', 'surface'],
   ...['danger', 'warning', 'success', 'info', 'accent', 'neutral'].flatMap((tone) => [
     [tone, `${tone}-soft`],
     [`${tone}-strong`, `${tone}-soft`],

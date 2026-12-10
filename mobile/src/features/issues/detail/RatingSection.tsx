@@ -4,8 +4,8 @@
  */
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
 
+import Icon from '../../../components/ui/Icon';
 import { useTheme } from '../../../theme';
 import DetailSection from './DetailSection';
 
@@ -20,18 +20,19 @@ interface RatingSectionProps {
 
 export default function RatingSection({ rating, isSubmitting, onRate }: RatingSectionProps) {
   const theme = useTheme();
-  const starColor = theme.colors.warning;
+  const starColor = theme.colors.saffron;
 
   if (rating) {
     return (
       <DetailSection title="Your rating">
         <View style={styles.row} accessible accessibilityLabel={`You rated the fix ${rating} out of 5`}>
           {STARS.map((star) => (
-            <Ionicons
+            <Icon
               key={star}
-              name={rating >= star ? 'star' : 'star-outline'}
-              size={24}
-              color={rating >= star ? starColor : theme.colors['border-strong']}
+              name="star"
+              size={26}
+              color={rating >= star ? theme.colors['saffron-strong'] : theme.colors['border-strong']}
+              fill={rating >= star ? starColor : 'none'}
             />
           ))}
         </View>
@@ -55,7 +56,7 @@ export default function RatingSection({ rating, isSubmitting, onRate }: RatingSe
             accessibilityLabel={`${star} star${star === 1 ? '' : 's'}`}
             accessibilityState={{ disabled: isSubmitting }}
           >
-            <Ionicons name="star-outline" size={30} color={starColor} />
+            <Icon name="star" size={30} color={theme.colors['saffron-strong']} />
           </Pressable>
         ))}
       </View>

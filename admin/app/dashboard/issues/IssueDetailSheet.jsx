@@ -2,12 +2,15 @@
 
 import { useState } from 'react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
-import { formatDateTime, getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { formatDateTime, getImageUrl, getIssueTypeLabel, humanise } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 import { BASE_URL } from '@/api/http';
 import { useIssueComments, useIssueTimeline } from '@/features/issues/issues.queries';
-import Modal from '@/components/ui/Modal';
+import { useWorkerSuggestions } from '@/features/adminIssues/adminIssues.queries';
+import { ImageOff, Sparkles } from 'lucide-react';
+import Sheet from '@/components/ui/Sheet';
 import Button from '@/components/ui/Button';
+import Avatar from '@/components/ui/Avatar';
 import { StatusBadge } from '@/components/ui/Badge';
 import { SkeletonText } from '@/components/ui/Skeleton';
 
@@ -21,23 +24,107 @@ import { SkeletonText } from '@/components/ui/Skeleton';
  */
 
 const LATEST_COMMENTS_SHOWN = 3;
+const SUGGESTIONS_SHOWN = 3;
 
-/** One label/value row. */
-function Row({ label, children }) {
+/** "350 m" or "1.2 km"; nothing when either side has no GPS fix. */
+function formatDistance(distanceKm) {
+  if (typeof distanceKm !== 'number') return null;
+  return distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m` : `${distanceKm.toFixed(1)} km`;
+}
+
+/** The ranked workers for an issue that still needs one, the best first, as the API orders them. */
+function SuggestedWorkers({ issueId }) {
+  const suggestionsQuery = useWorkerSuggestions(issueId);
+  if (suggestionsQuery.isPending) return <SkeletonText lines={2} />;
+  if (suggestionsQuery.error) {
+    return <p className="text-sm text-danger">Suggestions could not be loaded.</p>;
+  }
+  const suggestions = (suggestionsQuery.data?.suggestions ?? []).slice(0, SUGGESTIONS_SHOWN);
+  if (suggestions.length === 0) {
+    return <p className="text-sm text-ink-subtle">No worker is available in this area right now.</p>;
+  }
   return (
-    <div className="flex items-baseline justify-between gap-4 border-b border-divider py-2 last:border-0">
-      <dt className="shrink-0 text-xs text-ink-muted">{label}</dt>
-      <dd className="min-w-0 truncate text-right text-sm text-ink">{children}</dd>
+    <ul className="space-y-2">
+      {suggestions.map((suggestion, index) => {
+        const isBest = index === 0;
+        const details = [
+          formatDistance(suggestion.distance_km),
+          `${suggestion.open_tasks} open ${suggestion.open_tasks === 1 ? 'task' : 'tasks'}`,
+          suggestion.is_on_shift ? 'On shift' : 'Off shift',
+        ].filter(Boolean);
+        return (
+          <li
+            key={suggestion.worker_id}
+            className={`flex items-center gap-3 rounded-control p-2.5 ${
+              isBest ? 'border-2 border-primary bg-primary-soft' : 'border border-divider'
+            }`}
+          >
+            <Avatar
+              name={suggestion.name}
+              tone={isBest ? 'brand' : 'muted'}
+              status={suggestion.is_online ? (suggestion.is_available ? 'online' : 'busy') : 'offline'}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-bold text-ink">{suggestion.name}</p>
+              <p className="truncate text-caption font-normal text-ink-subtle">{details.join(' · ')}</p>
+            </div>
+            {isBest && <span className="text-caption font-bold text-primary">Best</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** One fact on a small tile; the tiles sit two to a row. */
+function Fact({ label, children, isWide = false }) {
+  return (
+    <div className={`min-w-0 rounded-control border border-divider px-3 py-2.5 ${isWide ? 'col-span-2' : ''}`}>
+      <dt className="text-caption font-normal text-ink-subtle">{label}</dt>
+      <dd className="mt-0.5 min-w-0 truncate text-sm font-bold text-ink">{children}</dd>
     </div>
   );
 }
 
 function Section({ title, children }) {
   return (
-    <section className="space-y-2">
-      <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">{title}</h3>
+    <section className="space-y-2.5">
+      <h3 className="text-[12px] font-bold uppercase tracking-wide text-ink-subtle">{title}</h3>
       {children}
     </section>
+  );
+}
+
+/**
+ * The first reported photo across the top of the sheet, with the photo count and, when the
+ * photo was classified, what the AI took it for and how sure it was.
+ */
+function HeroPhoto({ url, alt, photoCount, aiLabel }) {
+  const [hasFailed, setHasFailed] = useState(false);
+  return (
+    <div className="relative h-48 shrink-0 bg-surface-alt">
+      {url && !hasFailed ? (
+        // eslint-disable-next-line @next/next/no-img-element -- signed upload URLs, not static assets
+        <img src={url} alt={alt} onError={() => setHasFailed(true)} className="h-full w-full object-cover" />
+      ) : (
+        <div className="flex h-full flex-col items-center justify-center gap-1.5 text-sm text-ink-subtle">
+          <ImageOff size={24} strokeWidth={1.75} aria-hidden="true" />
+          {url ? 'Photo could not be loaded' : 'No photo'}
+        </div>
+      )}
+      {(photoCount > 1 || aiLabel) && (
+        <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-caption text-canvas backdrop-blur-sm">
+          {photoCount > 1 && `1 / ${photoCount}`}
+          {photoCount > 1 && aiLabel && <span aria-hidden="true">·</span>}
+          {aiLabel && (
+            <>
+              <Sparkles size={12} strokeWidth={2} aria-hidden="true" />
+              {aiLabel}
+            </>
+          )}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -45,19 +132,19 @@ function Photo({ url, alt }) {
   const [hasFailed, setHasFailed] = useState(false);
   if (hasFailed) {
     return (
-      <div className="flex h-28 items-center justify-center rounded-card bg-surface-alt text-xs text-ink-subtle">
+      <div className="flex h-28 items-center justify-center rounded-control bg-surface-alt text-xs text-ink-subtle">
         Photo could not be loaded
       </div>
     );
   }
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="block focus-visible:outline-2">
+    <a href={url} target="_blank" rel="noreferrer" className="block rounded-control">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={url}
         alt={alt}
         onError={() => setHasFailed(true)}
-        className="h-28 w-full rounded-card bg-surface-alt object-cover"
+        className="h-28 w-full rounded-control bg-surface-alt object-cover"
       />
     </a>
   );
@@ -84,22 +171,33 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
   );
   const comments = flattenComments(commentsQuery.data ?? []);
   const canAssign = Boolean(onAssign) && ['open', 'assigned'].includes(issue.status);
+  const aiLabel =
+    issue.ai_issue_type && typeof issue.ai_confidence === 'number'
+      ? `AI: ${humanise(issue.ai_issue_type)} ${Math.round(issue.ai_confidence * 100)}%`
+      : null;
 
   return (
-    <Modal
+    <Sheet
       open={open}
       onClose={onClose}
-      placement="side"
       size="lg"
       title={typeLabel}
       description={issue.address || issue.ward || undefined}
+      media={
+        <HeroPhoto
+          url={beforePhotos[0]}
+          alt={`${typeLabel}, reported photo`}
+          photoCount={beforePhotos.length + afterPhotos.length}
+          aiLabel={aiLabel}
+        />
+      }
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={onClose}>
+          <Button variant="secondary" className="flex-1" onClick={onClose}>
             Close
           </Button>
           {canAssign && (
-            <Button size="sm" onClick={() => onAssign(issue)}>
+            <Button className="flex-1" onClick={() => onAssign(issue)}>
               {issue.assigned_worker_id ? 'Reassign' : 'Assign a worker'}
             </Button>
           )}
@@ -108,16 +206,17 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
     >
       <div className="space-y-5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <StatusBadge kind="issueStatus" value={issue.status} />
-          <StatusBadge kind="priority" value={issue.priority} />
+          <StatusBadge kind="issueStatus" value={issue.status} size="md" />
+          <StatusBadge kind="priority" value={issue.priority} size="md" />
+          {issue.is_sos && <StatusBadge kind="issueFlag" value="sos" appearance="solid" size="md" />}
           {/* `issueFlag`, not `issueStatus`: escalated and blocked sit alongside the status. */}
-          {issue.is_escalated && <StatusBadge kind="issueFlag" value="escalated" appearance="solid" />}
-          {issue.is_blocked && <StatusBadge kind="issueFlag" value="blocked" appearance="solid" />}
+          {issue.is_escalated && <StatusBadge kind="issueFlag" value="escalated" appearance="solid" size="md" />}
+          {issue.is_blocked && <StatusBadge kind="issueFlag" value="blocked" appearance="solid" size="md" />}
         </div>
 
-        <p className="whitespace-pre-wrap text-sm text-ink">{issue.description}</p>
+        <p className="whitespace-pre-wrap text-body text-ink">{issue.description}</p>
         {issue.is_blocked && issue.blocked_reason && (
-          <p className="rounded-control bg-danger-soft px-3 py-2 text-sm text-danger" role="note">
+          <p className="rounded-control bg-danger-soft px-3.5 py-2.5 text-sm text-danger" role="note">
             Blocked: {issue.blocked_reason}
           </p>
         )}
@@ -136,7 +235,7 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
         )}
 
         {issue.latitude != null && issue.longitude != null && (
-          <div className="overflow-hidden rounded-card border border-border" style={{ height: 190 }}>
+          <div className="overflow-hidden rounded-control border border-border" style={{ height: 190 }}>
             <CivicMap
               defaultCenter={{ lat: issue.latitude, lng: issue.longitude }}
               defaultZoom={15}
@@ -147,34 +246,43 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
           </div>
         )}
 
-        <dl>
-          <Row label="Ward">{issue.ward || '—'}</Row>
-          <Row label="Department">
-            <span className="capitalize">{issue.department || '—'}</span>
-          </Row>
-          <Row label="Assigned to">
-            {issue.assigned_worker_id ? (
-              workerName || 'Assigned'
-            ) : (
-              <span className="text-ink-subtle">Unassigned</span>
-            )}
-          </Row>
-          <Row label="Upvotes">
-            <span className="tabular">{issue.upvote_count ?? 0}</span>
-          </Row>
-          <Row label="Reported">
-            <span className="tabular">{formatDateTime(issue.created_at, 'en-IN')}</span>
-          </Row>
+        <dl className="grid grid-cols-2 gap-2.5">
           {/* The number an operator is actually judging the row on. */}
-          <Row label="Open for">
+          <Fact label="Open for">
             <span className="tabular">{elapsed(issue.created_at)}</span>
-          </Row>
+          </Fact>
+          <Fact label="Ward">{issue.ward || '—'}</Fact>
+          <Fact label="Assigned to">
+            {issue.assigned_worker_id ? (
+              <span className="flex items-center gap-2">
+                <Avatar name={workerName} size="xs" />
+                <span className="truncate">{workerName || 'Assigned'}</span>
+              </span>
+            ) : (
+              <span className="font-normal text-ink-subtle">Unassigned</span>
+            )}
+          </Fact>
+          <Fact label="Upvotes">
+            <span className="tabular">{issue.upvote_count ?? 0}</span>
+          </Fact>
+          <Fact label="Reported">
+            <span className="tabular">{formatDateTime(issue.created_at, 'en-IN')}</span>
+          </Fact>
+          <Fact label="Department">
+            <span className="capitalize">{issue.department || '—'}</span>
+          </Fact>
           {issue.resolution_notes && (
-            <Row label="Resolution notes">
-              <span className="whitespace-pre-wrap">{issue.resolution_notes}</span>
-            </Row>
+            <Fact label="Resolution notes" isWide>
+              <span className="whitespace-pre-wrap font-normal">{issue.resolution_notes}</span>
+            </Fact>
           )}
         </dl>
+
+        {canAssign && (
+          <Section title="Suggested workers">
+            <SuggestedWorkers issueId={open ? issue.id : null} />
+          </Section>
+        )}
 
         <Section title="What happened">
           {timelineQuery.isPending ? (
@@ -182,12 +290,12 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
           ) : timelineQuery.error ? (
             <p className="text-sm text-danger">The history could not be loaded.</p>
           ) : (
-            <ol className="space-y-2">
+            <ol className="space-y-3">
               {events.map((event, index) => (
                 <li key={`${event.event}-${event.at}-${index}`} className="flex gap-3">
                   <span
                     aria-hidden="true"
-                    className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${index === 0 ? 'bg-primary' : 'bg-border-strong'}`}
+                    className={`mt-1.5 size-2.5 shrink-0 rounded-full ${index === 0 ? 'bg-primary ring-4 ring-primary-soft' : 'bg-border-strong'}`}
                   />
                   <div className="min-w-0">
                     <p className={`text-sm text-ink ${index === 0 ? 'font-semibold' : ''}`}>
@@ -213,7 +321,7 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
               {comments.slice(0, LATEST_COMMENTS_SHOWN).map((comment) => (
                 <li
                   key={comment.id}
-                  className={`rounded-control border px-3 py-2 ${
+                  className={`rounded-control border px-3.5 py-2.5 ${
                     comment.is_internal ? 'border-warning/40 bg-warning-soft' : 'border-border bg-surface-alt'
                   }`}
                 >
@@ -234,6 +342,6 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
           )}
         </Section>
       </div>
-    </Modal>
+    </Sheet>
   );
 }

@@ -10,6 +10,7 @@ import Card from '@/components/ui/Card';
 import DataTable from '@/components/ui/DataTable';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import EmptyState from '@/components/ui/EmptyState';
+import Avatar from '@/components/ui/Avatar';
 
 /**
  * Worker leaderboard.
@@ -31,7 +32,7 @@ function RateBar({ value }) {
 
   return (
     <span className="flex items-center gap-2">
-      <span className="h-1.5 w-14 overflow-hidden rounded-full bg-surface-alt">
+      <span className="h-2 w-16 overflow-hidden rounded-full bg-surface-alt">
         <span className={`block h-full rounded-full ${tone}`} style={{ width: `${rate}%` }} />
       </span>
       <span className="tabular text-xs text-ink-muted">{rate}%</span>
@@ -55,19 +56,30 @@ export default function LeaderboardTab() {
         header: '#',
         width: '3rem',
         align: 'right',
-        render: (w) => <span className="tabular text-xs text-ink-subtle">{w.rank}</span>,
+        render: (w) => (
+          <span
+            className={`tabular inline-flex size-7 items-center justify-center rounded-[9px] text-caption font-extrabold ${
+              w.rank <= 3 ? 'bg-saffron-soft text-saffron-strong' : 'text-ink-subtle'
+            }`}
+          >
+            {w.rank}
+          </span>
+        ),
       },
       {
         key: 'name',
         header: 'Worker',
         sortable: true,
         render: (w) => (
-          <>
-            <span className="block truncate font-medium text-ink">{w.name}</span>
-            <span className="tabular block truncate text-xs text-ink-subtle">
-              {[w.department, w.ward].filter(Boolean).join(' · ') || '—'}
+          <span className="flex items-center gap-3">
+            <Avatar name={w.name} size="sm" status={w.is_online ? 'online' : 'offline'} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-ink">{w.name}</span>
+              <span className="block truncate text-caption capitalize text-ink-subtle">
+                {[w.department, w.ward].filter(Boolean).join(' · ') || '—'}
+              </span>
             </span>
-          </>
+          </span>
         ),
       },
       {

@@ -5,20 +5,20 @@
 
 @theme static {
   /* Colour roles, light. [data-theme="dark"] below swaps them. */
-  --color-canvas: #f8fafc;
+  --color-canvas: #f6f8fc;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-alt: #f8fafc;
-  --color-surface-tint: #eff4ff;
-  --color-border: #e5e7eb;
+  --color-surface-alt: #f6f8fc;
+  --color-surface-tint: #eef3ff;
+  --color-border: #e6eaf2;
   --color-border-strong: #7c8597;
-  --color-divider: #f1f5f9;
-  --color-ink: #111827;
-  --color-ink-muted: #4b5563;
-  --color-ink-subtle: #6b7280;
+  --color-divider: #eef1f7;
+  --color-ink: #0b1220;
+  --color-ink-muted: #3b4559;
+  --color-ink-subtle: #5f6880;
   --color-primary: #1d4ed8;
   --color-primary-hover: #1e40af;
-  --color-primary-soft: #eff4ff;
+  --color-primary-soft: #eef3ff;
   --color-primary-strong: #1e3a8a;
   --color-on-primary: #ffffff;
   --color-on-solid: #ffffff;
@@ -29,21 +29,25 @@
   --color-warning-soft: #fef3c7;
   --color-warning-strong: #78350f;
   --color-success: #065f46;
-  --color-success-soft: #d1fae5;
+  --color-success-soft: #dcfce7;
   --color-success-strong: #064e3b;
   --color-info: #155e75;
-  --color-info-soft: #cffafe;
+  --color-info-soft: #e0f2fe;
   --color-info-strong: #164e63;
   --color-accent: #5b21b6;
   --color-accent-soft: #ede9fe;
   --color-accent-strong: #4c1d95;
+  --color-saffron: #f59e0b;
+  --color-saffron-soft: #fff4dc;
+  --color-saffron-strong: #92400e;
+  --color-on-saffron: #1f1300;
   --color-neutral: #475569;
   --color-neutral-soft: #f1f5f9;
   --color-neutral-strong: #334155;
-  --color-chrome: #0f172a;
-  --color-chrome-hover: #1e293b;
-  --color-chrome-border: #1e293b;
-  --color-chrome-ink: #94a3b8;
+  --color-chrome: #ffffff;
+  --color-chrome-hover: #f1f5ff;
+  --color-chrome-border: #e6eaf2;
+  --color-chrome-ink: #3b4559;
 
   /* Chart series, in order: --color-chart-1 ... */
   --color-chart-1: #257de0;
@@ -54,35 +58,35 @@
   --color-chart-6: #008a17;
 
   /* Type: text-display, text-title, text-heading, text-body, text-label, text-caption. */
-  --text-display: 2rem;
-  --text-display--line-height: 2.5rem;
-  --text-display--font-weight: 700;
-  --text-title: 1.375rem;
-  --text-title--line-height: 1.75rem;
+  --text-display: 2.5rem;
+  --text-display--line-height: 3rem;
+  --text-display--font-weight: 800;
+  --text-title: 1.5rem;
+  --text-title--line-height: 2rem;
   --text-title--font-weight: 700;
   --text-heading: 1.125rem;
-  --text-heading--line-height: 1.5rem;
+  --text-heading--line-height: 1.625rem;
   --text-heading--font-weight: 600;
   --text-body: 1rem;
   --text-body--line-height: 1.5rem;
   --text-body--font-weight: 400;
   --text-label: 0.875rem;
   --text-label--line-height: 1.25rem;
-  --text-label--font-weight: 500;
+  --text-label--font-weight: 600;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1rem;
-  --text-caption--font-weight: 400;
+  --text-caption--font-weight: 500;
 
   /* Radius by role: rounded-tag, rounded-control, rounded-card, rounded-sheet. */
-  --radius-tag: 4px;
-  --radius-control: 6px;
-  --radius-card: 12px;
-  --radius-sheet: 16px;
+  --radius-tag: 6px;
+  --radius-control: 12px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
 
   /* Elevation: shadow-elevation-1, -2, -3. */
-  --shadow-elevation-1: 0 1px 2px rgb(17 24 39 / 6%);
-  --shadow-elevation-2: 0 8px 24px rgb(17 24 39 / 12%);
-  --shadow-elevation-3: 0 16px 48px rgb(17 24 39 / 18%);
+  --shadow-elevation-1: 0 2px 8px rgb(15 23 42 / 6%);
+  --shadow-elevation-2: 0 12px 28px rgb(15 23 42 / 10%);
+  --shadow-elevation-3: 0 24px 60px rgb(15 23 42 / 16%);
 
   /* Easing: ease-emphasized, ease-emphasized-decelerate, ... */
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
@@ -96,6 +100,8 @@
 /* Durations for CSS transitions and keyframes; Tailwind has no theme key for them. */
 :root {
   color-scheme: light;
+  --gradient-brand: linear-gradient(135deg, #1d4ed8, #2563eb, #0ea5e9);
+  --gradient-saffron: linear-gradient(135deg, #fbbf24, #f59e0b);
   --duration-short-1: 50ms;
   --duration-short-2: 100ms;
   --duration-short-3: 150ms;
@@ -113,17 +119,19 @@
 /* Dark: lighter surfaces stand in for shadows. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --color-canvas: #070b14;
-  --color-surface: #0b1020;
-  --color-surface-raised: #111830;
-  --color-surface-alt: #0f1528;
+  --gradient-brand: linear-gradient(135deg, #1e3a8a, #1d4ed8, #0369a1);
+  --gradient-saffron: linear-gradient(135deg, #fcd34d, #fbbf24);
+  --color-canvas: #0b1220;
+  --color-surface: #111a2e;
+  --color-surface-raised: #16213a;
+  --color-surface-alt: #0f1729;
   --color-surface-tint: #16224a;
-  --color-border: #222a3d;
-  --color-border-strong: #5b6780;
-  --color-divider: #161d2e;
+  --color-border: #22304a;
+  --color-border-strong: #6b7894;
+  --color-divider: #18223a;
   --color-ink: #e8ecf5;
   --color-ink-muted: #a3acbf;
-  --color-ink-subtle: #8a93a8;
+  --color-ink-subtle: #8f98ad;
   --color-primary: #7aa2ff;
   --color-primary-hover: #9bb8ff;
   --color-primary-soft: #16224a;
@@ -145,12 +153,16 @@
   --color-accent: #c4b5fd;
   --color-accent-soft: #24163f;
   --color-accent-strong: #ddd6fe;
+  --color-saffron: #fbbf24;
+  --color-saffron-soft: #3a2a0b;
+  --color-saffron-strong: #fde68a;
+  --color-on-saffron: #1f1300;
   --color-neutral: #94a3b8;
   --color-neutral-soft: #1a2233;
   --color-neutral-strong: #cbd5e1;
-  --color-chrome: #050811;
-  --color-chrome-hover: #111830;
-  --color-chrome-border: #1a2233;
+  --color-chrome: #0d1526;
+  --color-chrome-hover: #16213a;
+  --color-chrome-border: #1e2a44;
   --color-chrome-ink: #a3acbf;
   --color-chart-1: #338ced;
   --color-chart-2: #e76624;

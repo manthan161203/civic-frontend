@@ -3,8 +3,10 @@
  * optional landmark, and the ward.
  */
 
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+
+import Icon from '../../../components/ui/Icon';
+import TextField from '../../../components/ui/TextField';
 
 import AddressPicker from '../../locations/AddressPicker';
 import LocationCascadePicker from '../../locations/LocationCascadePicker';
@@ -29,9 +31,12 @@ export default function ReportLocation({ location, landmark, onLandmarkChange, e
         <Text style={reportStyles.question}>Where is it?</Text>
         <Text style={reportStyles.hint}>Use your location, search an address, or tap the map to move the pin.</Text>
         {location.isLocationDenied && (
-          <Text style={[theme.type.body, styles.notice, { color: theme.colors.warning }]}>
-            Location access is off, so the pin is not on you. Search an address or tap the map.
-          </Text>
+          <View style={[styles.notice, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
+            <Icon name="alert-triangle" size={16} color={theme.colors['warning-strong']} />
+            <Text style={[theme.type.caption, styles.flex, { color: theme.colors['warning-strong'] }]}>
+              Location access is off, so the pin is not on you. Search an address or tap the map.
+            </Text>
+          </View>
         )}
         {/* The map reads its starting point once, so it waits for the first GPS attempt. */}
         {location.isLocating ? (
@@ -52,23 +57,25 @@ export default function ReportLocation({ location, landmark, onLandmarkChange, e
             {error}
           </Text>
         ) : null}
-        <Text style={reportStyles.label}>Landmark or details (optional)</Text>
-        <TextInput
-          style={reportStyles.input}
-          value={landmark}
-          onChangeText={onLandmarkChange}
-          placeholder="Near the school gate, opposite the temple…"
-          placeholderTextColor={theme.colors['ink-subtle']}
-          accessibilityLabel="Landmark or details"
-        />
+        <View style={styles.landmark}>
+          <TextField
+            label="Landmark or details (optional)"
+            value={landmark}
+            onChangeText={onLandmarkChange}
+            placeholder="Near the school gate, opposite the temple…"
+            accessibilityLabel="Landmark or details"
+          />
+        </View>
       </View>
 
       <View style={reportStyles.section}>
         <Text style={reportStyles.question}>Ward (optional)</Text>
         {location.isWardFromPoint && (
           <View style={[styles.wardHint, { backgroundColor: theme.colors['success-soft'], borderRadius: theme.radius.md }]}>
-            <Ionicons name="location" size={14} color={theme.colors.success} />
-            <Text style={[theme.type.caption, { color: theme.colors.success }]}>The ward nearest the pin</Text>
+            <Icon name="pin" size={14} color={theme.colors['success-strong']} />
+            <Text style={[theme.type.caption, theme.fonts.semibold, { color: theme.colors['success-strong'] }]}>
+              The ward nearest the pin
+            </Text>
           </View>
         )}
         <LocationCascadePicker selection={location.selection} onChange={location.setSelection} />
@@ -78,7 +85,9 @@ export default function ReportLocation({ location, landmark, onLandmarkChange, e
 }
 
 const styles = StyleSheet.create({
-  notice: { marginBottom: 10 },
+  notice: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, padding: 10, marginBottom: 10 },
+  flex: { flex: 1 },
+  landmark: { marginTop: 14 },
   locating: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 24, justifyContent: 'center' },
   wardHint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8, paddingHorizontal: 10, paddingVertical: 6 },
 });

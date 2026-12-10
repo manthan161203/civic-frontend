@@ -1,45 +1,68 @@
-/** The issue screen's shape while it loads: photo, pills, text, the status card, comments. */
+/**
+ * The issue screen's shape while it loads: the photo hero, then the sheet with the chips, the
+ * title, the three facts, the progress card and the comments. The back button is live already.
+ */
 
+import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SkeletonBlock } from '../../../components/Skeleton';
 import { useTheme } from '../../../theme';
 
-export default function IssueDetailSkeleton() {
+export const HERO_HEIGHT = 280;
+export const SHEET_OVERLAP = 28;
+
+export default function IssueDetailSkeleton({ topBar }: { topBar?: ReactNode }) {
   const theme = useTheme();
-  const card = [styles.card, { backgroundColor: theme.colors.surface }];
+  const insets = useSafeAreaInsets();
+  const card = [
+    styles.card,
+    { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
+  ];
   return (
-    <View
-      style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
-      accessibilityRole="progressbar"
-      accessibilityLabel="Loading the issue"
-    >
-      <SkeletonBlock height={240} radius={0} />
-      <View style={card}>
-        <View style={styles.row}>
-          <SkeletonBlock width={80} height={22} radius={11} />
-          <SkeletonBlock width={64} height={22} radius={11} />
+    <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
+      <View accessibilityRole="progressbar" accessibilityLabel="Loading the issue" style={styles.fill}>
+        <SkeletonBlock height={HERO_HEIGHT} radius={0} />
+        <View
+          style={[
+            styles.sheet,
+            {
+              backgroundColor: theme.colors.canvas,
+              borderTopLeftRadius: SHEET_OVERLAP,
+              borderTopRightRadius: SHEET_OVERLAP,
+            },
+          ]}
+        >
+          <View style={styles.row}>
+            <SkeletonBlock width={88} height={24} radius={12} />
+            <SkeletonBlock width={72} height={24} radius={12} />
+          </View>
+          <SkeletonBlock width="90%" height={22} />
+          <SkeletonBlock width="60%" height={22} />
+          <SkeletonBlock width="50%" height={14} />
+          <View style={styles.row}>
+            <SkeletonBlock width="31%" height={56} radius={16} />
+            <SkeletonBlock width="31%" height={56} radius={16} />
+            <SkeletonBlock width="31%" height={56} radius={16} />
+          </View>
+          <View style={card}>
+            <SkeletonBlock width={96} height={18} />
+            <SkeletonBlock width="70%" height={14} />
+            <SkeletonBlock width="60%" height={14} />
+            <SkeletonBlock width="65%" height={14} />
+          </View>
         </View>
-        <SkeletonBlock width="90%" height={18} />
-        <SkeletonBlock width="70%" height={18} />
-        <SkeletonBlock width="50%" height={12} />
       </View>
-      <View style={card}>
-        <SkeletonBlock width={96} height={22} radius={11} />
-        <SkeletonBlock width="60%" height={14} />
-        <SkeletonBlock height={24} />
-        <SkeletonBlock width="80%" height={14} />
-      </View>
-      <View style={card}>
-        <SkeletonBlock width={120} height={16} />
-        <SkeletonBlock height={56} />
-      </View>
+      <View style={[styles.topBar, { top: insets.top + 8 }]}>{topBar}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  card: { marginTop: 8, padding: 16, gap: 12 },
-  row: { flexDirection: 'row', gap: 8 },
+  sheet: { marginTop: -SHEET_OVERLAP, padding: 20, gap: 12 },
+  row: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  card: { padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth },
+  topBar: { position: 'absolute', left: 16, right: 16 },
 });

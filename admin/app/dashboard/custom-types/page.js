@@ -21,6 +21,8 @@ import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import Tabs, { TabPanel } from '@/components/ui/Tabs';
+import { Tags } from 'lucide-react';
 import EmptyState from '@/components/ui/EmptyState';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import { SkeletonText } from '@/components/ui/Skeleton';
@@ -57,7 +59,7 @@ export default function CustomIssueTypesPage() {
   const types = typesQuery.data ?? [];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Issue types"
         count={typesQuery.isPending ? undefined : types.length}
@@ -68,77 +70,70 @@ export default function CustomIssueTypesPage() {
         }
       />
 
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Approval status">
-        {TABS.map((candidate) => (
-          <button
-            key={candidate.key}
-            type="button"
-            role="tab"
-            aria-selected={tabKey === candidate.key}
-            onClick={() => setTabKey(candidate.key)}
-            className={`rounded-control px-3 py-1.5 text-sm font-medium transition-colors ${
-              tabKey === candidate.key
-                ? 'bg-primary text-on-primary'
-                : 'bg-surface-alt text-ink-muted hover:bg-border hover:text-ink'
-            }`}
-          >
-            {candidate.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={TABS.map((candidate) => ({ id: candidate.key, label: candidate.label }))}
+        value={tabKey}
+        onChange={setTabKey}
+        label="Approval status"
+      />
 
-      <AsyncBoundary
-        loading={typesQuery.isPending}
-        error={typesQuery.error}
-        onRetry={typesQuery.refetch}
-        skeleton={<SkeletonText lines={5} />}
-      >
-        {types.length === 0 ? (
-          <Card>
-            <EmptyState
-              icon="infoCircle"
-              title={tab.isApproved ? 'No approved types yet' : 'Nothing waiting for approval'}
-              description={
-                tab.isApproved
-                  ? 'Approved types appear in the report screen for every citizen.'
-                  : 'When citizens type a label under "Other", it shows up here with how often it was used.'
-              }
-            />
-          </Card>
-        ) : (
-          <Card flush>
-            <ul className="divide-y divide-divider">
-              {types.map((customType) => (
-                <li key={customType.id} className="flex items-center justify-between gap-4 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-ink">{customType.label}</p>
-                    <p className="text-xs text-ink-muted">
-                      Used {customType.usage_count.toLocaleString()}{' '}
-                      {customType.usage_count === 1 ? 'time' : 'times'}
-                    </p>
-                  </div>
-                  {customType.is_approved ? (
-                    <Badge tone="success">Approved</Badge>
-                  ) : canApprove ? (
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      isLoading={approve.isPending && approve.variables === customType.id}
-                      disabled={approve.isPending}
-                      onClick={() => approve.mutate(customType.id)}
-                      aria-label={`Approve ${customType.label}`}
-                    >
-                      Approve
-                    </Button>
-                  ) : (
-                    <Badge tone="neutral">Waiting</Badge>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </Card>
-        )}
-      </AsyncBoundary>
+      <TabPanel id={tabKey} value={tabKey}>
+        <AsyncBoundary
+          loading={typesQuery.isPending}
+          error={typesQuery.error}
+          onRetry={typesQuery.refetch}
+          skeleton={<SkeletonText lines={5} />}
+        >
+          {types.length === 0 ? (
+            <Card>
+              <EmptyState
+                icon={Tags}
+                title={tab.isApproved ? 'No approved types yet' : 'Nothing waiting for approval'}
+                description={
+                  tab.isApproved
+                    ? 'Approved types appear in the report screen for every citizen.'
+                    : 'When citizens type a label under "Other", it shows up here with how often it was used.'
+                }
+              />
+            </Card>
+          ) : (
+            <Card flush>
+              <ul className="divide-y divide-divider">
+                {types.map((customType) => (
+                  <li key={customType.id} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-surface-alt">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+                      <Tags size={18} strokeWidth={1.75} aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-ink">{customType.label}</p>
+                      <p className="tabular text-caption text-ink-subtle">
+                        Used {customType.usage_count.toLocaleString()}{' '}
+                        {customType.usage_count === 1 ? 'time' : 'times'}
+                      </p>
+                    </div>
+                    {customType.is_approved ? (
+                      <Badge tone="success" size="md" dot>Approved</Badge>
+                    ) : canApprove ? (
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        isLoading={approve.isPending && approve.variables === customType.id}
+                        disabled={approve.isPending}
+                        onClick={() => approve.mutate(customType.id)}
+                        aria-label={`Approve ${customType.label}`}
+                      >
+                        Approve
+                      </Button>
+                    ) : (
+                      <Badge tone="warning" size="md" dot>Waiting</Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+        </AsyncBoundary>
+      </TabPanel>
     </div>
   );
 }

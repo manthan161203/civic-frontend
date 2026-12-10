@@ -1,36 +1,30 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect } from 'react';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { View, Text } from 'react-native';
 import OfflineBanner from '../../src/components/OfflineBanner';
-import { Colors } from '../../src/theme';
+import TabBar from '../../src/components/ui/TabBar';
+import { useTheme } from '../../src/theme';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
-function BadgeIcon({ name, color, size, count }) {
-  return (
-    <View>
-      <Ionicons name={name} size={size} color={color} />
-      {count > 0 && (
-        <View style={{
-          position: 'absolute', top: -4, right: -6,
-          backgroundColor: Colors.danger, borderRadius: 8,
-          minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center',
-        }}>
-          <Text style={{ color: Colors.white, fontSize: 10, fontWeight: '700' }}>
-            {count > 99 ? '99+' : count}
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-}
+/*
+ * The floating tab bar: Home, Map, the saffron Report button, Rewards, Profile. Alerts,
+ * announcements and the assistant have no tab of their own any more; Home opens them (the bell,
+ * the announcement card and the "Ask" quick action), and they keep HIDDEN_TAB_OPTIONS.
+ */
+const CITIZEN_TABS = [
+  { name: 'index', label: 'Home', icon: 'home' },
+  { name: 'map', label: 'Map', icon: 'map' },
+  { name: 'report', label: 'Report', icon: 'plus', isCentral: true, accessibilityLabel: 'Report an issue' },
+  { name: 'performance', label: 'Rewards', icon: 'award' },
+  { name: 'profile', label: 'Profile', icon: 'user' },
+];
 
 export default function CitizenLayout() {
   const { user } = useAuthStore();
-  const { unreadCount, fetchNotifications, announcementBadge, fetchAnnouncementBadge } = useNotificationStore();
+  const { fetchNotifications, fetchAnnouncementBadge } = useNotificationStore();
   const router = useRouter();
+  const theme = useTheme();
 
   useEffect(() => {
     // Redirect workers to worker tabs; admin roles are blocked at root layout
@@ -46,82 +40,27 @@ export default function CitizenLayout() {
     <>
       <OfflineBanner />
       <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors.citizen,
-        tabBarInactiveTintColor: Colors.textLight,
-        tabBarStyle: { borderTopWidth: 1, borderTopColor: Colors.divider, paddingBottom: 4 },
-        headerStyle: { backgroundColor: Colors.citizen },
-        headerTintColor: Colors.white,
-        headerTitleStyle: { fontWeight: '700' },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => <Ionicons name="home" size={size} color={color} />,
+        tabBar={(props) => <TabBar {...props} items={CITIZEN_TABS} />}
+        screenOptions={{
+          // Every screen draws its own header (src/components/ui/ScreenHeader).
+          headerShown: false,
+          sceneStyle: { backgroundColor: theme.colors.canvas },
         }}
-      />
-      <Tabs.Screen
-        name="map"
-        options={{
-          title: 'Map',
-          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="report"
-        options={{
-          title: 'Report',
-          tabBarIcon: ({ color, size }) => <Ionicons name="add-circle" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: 'Alerts',
-          tabBarIcon: ({ color, size }) => (
-            <BadgeIcon name="notifications" size={size} color={color} count={unreadCount} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="announcements"
-        options={{
-          title: 'Announcements',
-          tabBarIcon: ({ color, size }) => <BadgeIcon name="megaphone" size={size} color={color} count={announcementBadge} />,
-        }}
-      />
-      <Tabs.Screen
-        name="performance"
-        options={{
-          title: 'Rewards',
-          tabBarIcon: ({ color, size }) => <Ionicons name="trophy" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="chat"
-        options={{
-          title: 'AI Chat',
-          headerShown: true,
-          headerStyle: { backgroundColor: '#1a56db' },
-          headerTintColor: '#fff',
-          tabBarIcon: ({ color, size }) => <Ionicons name="chatbubble-ellipses" size={size} color={color} />,
-        }}
-      />
-      {/* Opened with router.push or a redirect, without a tab button; see HIDDEN_TAB_OPTIONS. */}
-      <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
-      <Tabs.Screen name="subscriptions" options={HIDDEN_TAB_OPTIONS} />
-      <Tabs.Screen name="setup" options={{ ...HIDDEN_TAB_OPTIONS, tabBarStyle: { display: 'none' } }} />
-    </Tabs>
+      >
+        <Tabs.Screen name="index" options={{ title: 'Home' }} />
+        <Tabs.Screen name="map" options={{ title: 'Map' }} />
+        {/* The report flow is full screen, with its own close button. */}
+        <Tabs.Screen name="report" options={{ title: 'Report', tabBarStyle: { display: 'none' } }} />
+        <Tabs.Screen name="performance" options={{ title: 'Rewards' }} />
+        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+        {/* Opened with router.push or a redirect, without a tab button; see HIDDEN_TAB_OPTIONS. */}
+        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Alerts' }} />
+        <Tabs.Screen name="announcements" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Announcements' }} />
+        <Tabs.Screen name="chat" options={{ ...HIDDEN_TAB_OPTIONS, title: 'AI Chat' }} />
+        <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
+        <Tabs.Screen name="subscriptions" options={HIDDEN_TAB_OPTIONS} />
+        <Tabs.Screen name="setup" options={{ ...HIDDEN_TAB_OPTIONS, tabBarStyle: { display: 'none' } }} />
+      </Tabs>
     </>
   );
 }
-

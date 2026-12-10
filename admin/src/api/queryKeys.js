@@ -53,6 +53,11 @@ export const qk = {
     all: ['locations'],
   },
 
+  messages: {
+    all: ['admin', 'messages'],
+    unreadCount: () => ['admin', 'messages', 'unread-count'],
+  },
+
   announcements: {
     all: ['admin', 'announcements'],
     list: (params) => ['admin', 'announcements', 'list', params],

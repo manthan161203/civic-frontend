@@ -6,6 +6,7 @@ import {
   AdvancedMarkerAnchorPoint,
   APIProvider,
   ColorScheme,
+  ControlPosition,
   Map as GoogleMap,
   useMap,
 } from '@vis.gl/react-google-maps';
@@ -18,6 +19,7 @@ import type {
   CivicMapCamera,
   CivicMapProps,
   LatLng,
+  MapControlsPosition,
   MapMarkerProps,
   MapPopupProps,
 } from './civicMap.types';
@@ -26,6 +28,16 @@ import type {
  * The console's maps on Google Maps, used when the browser key and Map ID are both set
  * (civicMap.constants.ts). The pages see the same components and props as on MapLibre.
  */
+
+/** The zoom buttons' corner, in Google's terms. */
+// vis.gl's ControlPosition copies Google's numbers (TOP_LEFT 1, TOP_RIGHT 3, BOTTOM_LEFT 10,
+// BOTTOM_RIGHT 12), but its type also lists newer logical positions the map options' type does not.
+const CONTROL_POSITIONS: Record<MapControlsPosition, google.maps.ControlPosition> = {
+  'top-left': ControlPosition.TOP_LEFT as google.maps.ControlPosition,
+  'top-right': ControlPosition.TOP_RIGHT as google.maps.ControlPosition,
+  'bottom-left': ControlPosition.BOTTOM_LEFT as google.maps.ControlPosition,
+  'bottom-right': ControlPosition.BOTTOM_RIGHT as google.maps.ControlPosition,
+};
 
 // Popups sit above every marker, whatever order React mounted them in.
 const POPUP_Z_INDEX = 1000;
@@ -50,6 +62,7 @@ export function GoogleCivicMap({
   defaultZoom,
   onClick,
   showControls = true,
+  controlsPosition = 'top-right',
   className,
   style,
   children,
@@ -66,6 +79,7 @@ export function GoogleCivicMap({
         defaultZoom={defaultZoom}
         disableDefaultUI
         zoomControl={showControls}
+        zoomControlOptions={{ position: CONTROL_POSITIONS[controlsPosition] }}
         clickableIcons={false}
         // Scroll zooms the map, as it did on MapLibre, instead of asking for Ctrl + scroll.
         gestureHandling="greedy"
@@ -130,9 +144,9 @@ export function GoogleMapPopup({ position, onClose, children }: MapPopupProps) {
       // close button and anything the page puts in the card dead.
       clickable
     >
-      <div className="relative mb-4 max-w-80 rounded-card border border-border bg-surface-raised p-3 pr-10 text-ink shadow-elevation-2">
-        <div className="absolute right-1 top-1">
-          <IconButton icon="close" label="Close" size="sm" onClick={onClose} />
+      <div className="relative mb-4 max-w-80 rounded-card border border-border bg-surface-raised py-3.5 pl-4 pr-11 text-ink shadow-elevation-3">
+        <div className="absolute right-2 top-2">
+          <IconButton icon="close" label="Close" size="sm" tone="soft" onClick={onClose} />
         </div>
         {children}
       </div>

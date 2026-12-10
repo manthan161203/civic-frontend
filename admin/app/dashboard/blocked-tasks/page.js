@@ -2,11 +2,13 @@
 
 import { useMemo, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { MessageSquareQuote } from 'lucide-react';
+import { getIssueTypeLabel } from '@civic/domain';
 
 import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { qk } from '@/api/queryKeys';
-import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -18,6 +20,8 @@ import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
 import Badge from '@/components/ui/Badge';
+import Avatar from '@/components/ui/Avatar';
+import Toolbar from '@/components/ui/Toolbar';
 import { TextField, TextAreaField, ChoiceField, FormError } from '@/components/ui/form';
 
 /**
@@ -88,9 +92,10 @@ function UnblockModal({ open, task, ids, onClose, onDone }) {
       description={
         bulk
           ? 'The same note is recorded against every task, and each assigned worker is notified.'
-          : task.issue_type
+          : getIssueTypeLabel(task.issue_type) || task.issue_type
       }
       size="md"
+      icon="checkCircle"
       dismissible={!form.formState.isSubmitting}
       footer={
         <>
@@ -113,7 +118,7 @@ function UnblockModal({ open, task, ids, onClose, onDone }) {
           <FormError message={form.serverError} />
 
           {!bulk && (
-            <dl className="rounded-control bg-surface-alt px-3 py-2">
+            <dl className="grid grid-cols-2 gap-2.5">
               {[
                 ['Reason given', task.blocked_reason || 'None recorded'],
                 ['Worker', task.assigned_worker_name || 'Unassigned'],
@@ -123,10 +128,15 @@ function UnblockModal({ open, task, ids, onClose, onDone }) {
                     ? `${task.blocked_duration_hours.toFixed(1)} hours`
                     : 'Unknown',
                 ],
-              ].map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 py-1">
-                  <dt className="text-xs text-ink-muted">{label}</dt>
-                  <dd className="min-w-0 truncate text-right text-sm text-ink">{value}</dd>
+              ].map(([label, value], index) => (
+                <div
+                  key={label}
+                  className={`min-w-0 rounded-control border border-divider px-3 py-2.5 ${index === 0 ? 'col-span-2' : ''}`}
+                >
+                  <dt className="text-caption font-normal text-ink-subtle">{label}</dt>
+                  <dd className={`mt-0.5 text-sm font-bold text-ink ${index === 0 ? 'whitespace-pre-wrap' : 'truncate'}`}>
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -171,8 +181,9 @@ function RespondModal({ task, open, onClose }) {
       open={open}
       onClose={onClose}
       title="Respond to block"
-      description={task?.issue_type}
+      description={getIssueTypeLabel(task?.issue_type) || task?.issue_type}
       size="md"
+      icon="messages"
       dismissible={!form.formState.isSubmitting}
       footer={
         <>
@@ -195,11 +206,14 @@ function RespondModal({ task, open, onClose }) {
           <FormError message={form.serverError} />
 
           {task?.blocked_reason && (
-            <blockquote className="rounded-control border-l-2 border-warning bg-surface-alt px-3 py-2 text-sm text-ink">
-              <span className="mb-0.5 block text-[11px] uppercase tracking-wide text-ink-muted">
-                {task.assigned_worker_name || 'The worker'} said
+            <blockquote className="flex gap-3 rounded-control bg-warning-soft px-3.5 py-3 text-sm text-ink">
+              <MessageSquareQuote size={18} strokeWidth={1.75} aria-hidden="true" className="mt-0.5 shrink-0 text-warning" />
+              <span className="min-w-0">
+                <span className="mb-0.5 block text-caption text-warning">
+                  {task.assigned_worker_name || 'The worker'} said
+                </span>
+                {task.blocked_reason}
               </span>
-              {task.blocked_reason}
             </blockquote>
           )}
 
@@ -257,13 +271,13 @@ export default function BlockedTasksPage() {
         header: 'Issue',
         render: (t) => (
           <>
-            <a
+            <Link
               href={`/dashboard/issues?issue_id=${t.id}`}
-              className="block truncate font-medium text-ink hover:text-primary hover:underline"
+              className="block truncate rounded-tag font-semibold text-ink hover:text-primary"
             >
-              {t.issue_type || 'Untyped'}
-            </a>
-            <span className="tabular block text-xs text-ink-subtle">
+              {getIssueTypeLabel(t.issue_type) || t.issue_type || 'Untyped'}
+            </Link>
+            <span className="tabular block text-caption font-normal text-ink-subtle">
               #{String(t.id ?? '').slice(0, 8)}
             </span>
           </>
@@ -280,7 +294,7 @@ export default function BlockedTasksPage() {
           ) : (
             // Worth flagging rather than dashing: a block with no reason is
             // one an admin cannot act on without chasing the worker.
-            <span className="text-warning-strong">No reason given</span>
+            <span className="font-semibold text-warning">No reason given</span>
           ),
       },
       {
@@ -295,9 +309,15 @@ export default function BlockedTasksPage() {
         hideBelow: 'md',
         render: (t) =>
           t.assigned_worker_name ? (
-            <span className="text-ink-muted">{t.assigned_worker_name}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <Avatar name={t.assigned_worker_name} size="xs" />
+              <span className="truncate text-ink-muted">{t.assigned_worker_name}</span>
+            </span>
           ) : (
-            <span className="text-ink-subtle">Unassigned</span>
+            <span className="flex items-center gap-2">
+              <Avatar name={null} size="xs" tone="muted" />
+              <span className="text-ink-subtle">Unassigned</span>
+            </span>
           ),
       },
       {
@@ -321,7 +341,7 @@ export default function BlockedTasksPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Blocked tasks"
         count={tasksQuery.isPending ? undefined : total}
@@ -342,19 +362,13 @@ export default function BlockedTasksPage() {
           selectable
           selectedIds={selectedIds}
           onSelectionChange={setSelectedIds}
-          rail={{ kind: 'issueStatus', value: (t) => t.status }}
+          maxHeight="70vh"
           bulkActions={
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-ink-muted">
-                {selectedIds.length} selected on this page
-              </span>
-              <Button size="sm" onClick={() => setBulkOpen(true)}>
+            <Toolbar.Selection count={selectedIds.length} onClear={() => setSelectedIds([])}>
+              <Button size="sm" variant="secondary" onClick={() => setBulkOpen(true)}>
                 Unblock selected
               </Button>
-              <Button size="sm" variant="ghost" onClick={() => setSelectedIds([])}>
-                Clear
-              </Button>
-            </div>
+            </Toolbar.Selection>
           }
           pagination={paged.paginationProps(total)}
           empty={

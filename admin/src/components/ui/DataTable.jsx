@@ -5,8 +5,7 @@ import Skeleton from './Skeleton';
 import EmptyState from './EmptyState';
 import Pagination from './Pagination';
 import { ErrorPanel } from './AsyncBoundary';
-import { StatusRail } from './Badge';
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 
 /**
  * The table.
@@ -89,9 +88,9 @@ import SvgIcon from './SvgIcon';
  *
  * @property {(row: TRow) => void} [onRowClick]
  * @property {(row: TRow) => string} [rowClassName]
- * @property {{ kind: string, value: (row: TRow) => string }} [rail]
- *           the leading status bar — the console's main status affordance
  * @property {'sm'|'md'} [density='md']
+ * @property {string} [maxHeight] caps the table's height so the sticky header stays in view
+ *           while the rows scroll, e.g. '70vh'
  */
 
 const ALIGN = { left: 'text-left', center: 'text-center', right: 'text-right' };
@@ -118,8 +117,8 @@ export default function DataTable({
   pagination = null,
   onRowClick,
   rowClassName,
-  rail,
   density = 'md',
+  maxHeight,
 }) {
   const captionId = useId();
   const selectAllRef = useRef(null);
@@ -227,29 +226,30 @@ export default function DataTable({
   // not honour height reliably across browsers, and padding also keeps the
   // skeleton rows exactly the same height as the real ones, so nothing shifts
   // when data lands.
-  const cellPad = density === 'sm' ? 'px-3 py-1.5' : 'px-3 py-2.5';
+  const cellPad = density === 'sm' ? 'px-4 py-2' : 'px-4 py-3';
 
   return (
     <div>
       {bulkActions && selected.size > 0 && (
-        <div className="border-b border-divider px-3 py-2">{bulkActions}</div>
+        <div className="px-3 pt-3">{bulkActions}</div>
       )}
 
       {error ? (
         <ErrorPanel error={error} onRetry={onRetry} compact />
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-sm" aria-describedby={caption ? captionId : undefined}>
+        <div className="overflow-auto" style={maxHeight ? { maxHeight } : undefined}>
+          <table className="w-full border-separate border-spacing-0 text-sm" aria-describedby={caption ? captionId : undefined}>
             {caption && (
               <caption id={captionId} className="sr-only">
                 {caption}
               </caption>
             )}
 
-            <thead>
-              <tr className="border-b border-border bg-surface-alt">
+            {/* Sticky, so the column names stay in view while a long page of rows scrolls. */}
+            <thead className="sticky top-0 z-10">
+              <tr className="bg-surface-alt">
                 {selectable && (
-                  <th scope="col" className="w-9 px-3 py-2">
+                  <th scope="col" className="w-10 border-b border-border px-4 py-2.5">
                     <input
                       ref={selectAllRef}
                       type="checkbox"
@@ -257,7 +257,7 @@ export default function DataTable({
                       checked={allOnPageSelected}
                       onChange={toggleAll}
                       disabled={pageIds.length === 0}
-                      className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+                      className="size-4 rounded-tag accent-[var(--color-primary)]"
                     />
                   </th>
                 )}
@@ -273,8 +273,8 @@ export default function DataTable({
                       aria-sort={
                         active ? (activeSort.dir === 'asc' ? 'ascending' : 'descending') : undefined
                       }
-                      className={`${cellPad} text-[11px] font-semibold uppercase tracking-wide
-                        text-ink-muted ${ALIGN[column.align ?? 'left']}
+                      className={`${cellPad} whitespace-nowrap border-b border-border text-[12px] font-bold uppercase tracking-wide
+                        text-ink-subtle ${ALIGN[column.align ?? 'left']}
                         ${column.hideBelow ? HIDE[column.hideBelow] : ''}`}
                     >
                       {canSort ? (
@@ -285,9 +285,10 @@ export default function DataTable({
                         >
                           {column.header}
                           <span className={active ? 'text-primary' : 'text-ink-subtle/50'}>
-                            <SvgIcon
+                            <Icon
                               name={active && activeSort.dir === 'desc' ? 'chevronDown' : 'chevronUp'}
-                              size={11}
+                              size={13}
+                              strokeWidth={2.25}
                             />
                           </span>
                         </button>
@@ -303,16 +304,16 @@ export default function DataTable({
             <tbody>
               {loading ? (
                 Array.from({ length: skeletonRows }, (_, i) => (
-                  <tr key={`skeleton-${i}`} className="border-b border-divider">
+                  <tr key={`skeleton-${i}`}>
                     {selectable && (
-                      <td className={cellPad}>
+                      <td className={`${cellPad} border-b border-divider`}>
                         <Skeleton width={14} height={14} />
                       </td>
                     )}
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className={`${cellPad} ${column.hideBelow ? HIDE[column.hideBelow] : ''}`}
+                        className={`${cellPad} border-b border-divider ${column.hideBelow ? HIDE[column.hideBelow] : ''}`}
                       >
                         <Skeleton height={12} width={`${55 + ((i * 7) % 35)}%`} />
                       </td>
@@ -346,35 +347,30 @@ export default function DataTable({
                             }
                           : undefined
                       }
-                      className={`relative border-b border-divider transition-colors
-                        ${isSelected ? 'bg-primary-soft/60' : 'hover:bg-surface-alt'}
+                      className={`relative transition-colors duration-[var(--duration-short-2)]
+                        ${isSelected ? 'bg-primary-soft' : 'hover:bg-surface-alt'}
                         ${onRowClick ? 'cursor-pointer' : ''}
                         ${rowClassName?.(row) ?? ''}`}
                     >
                       {selectable && (
-                        <td className={`${cellPad} relative`}>
-                          {rail && <StatusRail kind={rail.kind} value={rail.value(row)} />}
+                        <td className={`${cellPad} border-b border-divider`}>
                           <input
                             type="checkbox"
                             aria-label={`Select row ${index + 1}`}
                             checked={isSelected}
                             onChange={() => toggleOne(id)}
-                            className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+                            className="size-4 rounded-tag accent-[var(--color-primary)]"
                           />
                         </td>
                       )}
 
-                      {columns.map((column, columnIndex) => (
+                      {columns.map((column) => (
                         <td
                           key={column.key}
-                          className={`${cellPad} ${ALIGN[column.align ?? 'left']}
+                          className={`${cellPad} border-b border-divider text-ink ${ALIGN[column.align ?? 'left']}
                             ${column.hideBelow ? HIDE[column.hideBelow] : ''}
-                            ${column.className ?? ''}
-                            ${!selectable && columnIndex === 0 ? 'relative' : ''}`}
+                            ${column.className ?? ''}`}
                         >
-                          {!selectable && columnIndex === 0 && rail && (
-                            <StatusRail kind={rail.kind} value={rail.value(row)} />
-                          )}
                           {column.render
                             ? column.render(row, index)
                             : formatCell(row?.[column.key])}

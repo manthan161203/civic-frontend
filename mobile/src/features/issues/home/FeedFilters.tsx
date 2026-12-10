@@ -5,11 +5,13 @@
  */
 
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { StyleSheet, Text, View } from 'react-native';
 import type { IssuePriority, IssueStatus } from '@civic/api-types';
 
-import { useTheme, type Theme } from '../../../theme';
+import Button from '../../../components/ui/Button';
+import Chip from '../../../components/ui/Chip';
+import Sheet from '../../../components/ui/Sheet';
+import { useTheme } from '../../../theme';
 import type { IssueSort } from '../issues.api';
 import { DEFAULT_FEED_FILTERS, type FeedFilters as Filters } from './useHomeFeed';
 
@@ -45,37 +47,23 @@ interface ChoiceRowProps<T> {
   options: { value: T; label: string }[];
   chosen: T;
   onChoose: (value: T) => void;
-  theme: Theme;
 }
 
-function ChoiceRow<T>({ title, options, chosen, onChoose, theme }: ChoiceRowProps<T>) {
+function ChoiceRow<T>({ title, options, chosen, onChoose }: ChoiceRowProps<T>) {
+  const theme = useTheme();
   return (
     <View style={styles.group}>
       <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>{title}</Text>
       <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={title}>
-        {options.map((option) => {
-          const isChosen = option.value === chosen;
-          return (
-            <Pressable
-              key={option.label}
-              onPress={() => onChoose(option.value)}
-              style={[
-                styles.choice,
-                {
-                  borderRadius: theme.radius.full,
-                  borderColor: isChosen ? theme.colors.primary : theme.colors.border,
-                  backgroundColor: isChosen ? theme.colors['primary-soft'] : theme.colors.surface,
-                },
-              ]}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: isChosen }}
-            >
-              <Text style={[theme.type.label, { color: isChosen ? theme.colors.primary : theme.colors.ink }]}>
-                {option.label}
-              </Text>
-            </Pressable>
-          );
-        })}
+        {options.map((option) => (
+          <Chip
+            key={option.label}
+            label={option.label}
+            variant="choice"
+            isSelected={option.value === chosen}
+            onPress={() => onChoose(option.value)}
+          />
+        ))}
       </View>
     </View>
   );
@@ -89,98 +77,46 @@ export default function FeedFilters({ filters, onChange }: FeedFiltersProps) {
 
   return (
     <>
-      <View style={[styles.bar, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.divider }]}>
-        <Pressable
+      <View style={styles.bar}>
+        <Chip
+          label={`Filters${activeCount ? ` · ${activeCount}` : ''}`}
+          icon="sliders"
+          isSelected={activeCount > 0}
           onPress={() => setIsOpen(true)}
-          style={[
-            styles.filterButton,
-            {
-              borderRadius: theme.radius.full,
-              borderColor: activeCount ? theme.colors.primary : theme.colors['border-strong'],
-              backgroundColor: activeCount ? theme.colors['primary-soft'] : theme.colors.surface,
-            },
-          ]}
-          accessibilityRole="button"
           accessibilityLabel={activeCount ? `Filters, ${activeCount} on` : 'Filters'}
-        >
-          <Ionicons name="options-outline" size={18} color={activeCount ? theme.colors.primary : theme.colors.ink} />
-          <Text style={[theme.type.label, { color: activeCount ? theme.colors.primary : theme.colors.ink }]}>
-            Filters{activeCount ? ` · ${activeCount}` : ''}
-          </Text>
-        </Pressable>
-        <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>{sortLabel}</Text>
+        />
+        <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>{sortLabel}</Text>
       </View>
 
-      <Modal visible={isOpen} transparent animationType="slide" onRequestClose={() => setIsOpen(false)}>
-        <View style={styles.overlay}>
-          <Pressable
-            style={styles.backdrop}
-            onPress={() => setIsOpen(false)}
-            accessibilityRole="button"
-            accessibilityLabel="Close filters"
-          />
-          <View
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: theme.colors['surface-raised'],
-                borderTopLeftRadius: theme.radius.xl,
-                borderTopRightRadius: theme.radius.xl,
-              },
-            ]}
-            accessibilityViewIsModal
-          >
-            <Text style={[theme.type.title, { color: theme.colors.ink }]} accessibilityRole="header">
-              Filter your issues
-            </Text>
-            <ScrollView style={styles.scroll}>
-              <ChoiceRow
-                title="Status"
-                options={STATUS_OPTIONS}
-                chosen={filters.status}
-                onChoose={(status) => onChange({ status })}
-                theme={theme}
-              />
-              <ChoiceRow
-                title="Priority"
-                options={PRIORITY_OPTIONS}
-                chosen={filters.priority}
-                onChoose={(priority) => onChange({ priority })}
-                theme={theme}
-              />
-              <ChoiceRow
-                title="Sort"
-                options={SORT_OPTIONS}
-                chosen={filters.sort}
-                onChoose={(sort) => onChange({ sort })}
-                theme={theme}
-              />
-            </ScrollView>
-            <View style={styles.actions}>
-              <Pressable
-                onPress={() => onChange(DEFAULT_FEED_FILTERS)}
-                disabled={activeCount === 0}
-                style={[
-                  styles.action,
-                  styles.clear,
-                  { borderColor: theme.colors['border-strong'], borderRadius: theme.radius.lg },
-                  activeCount === 0 && styles.dimmed,
-                ]}
-                accessibilityRole="button"
-              >
-                <Text style={[theme.type.label, { color: theme.colors.ink }]}>Clear</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => setIsOpen(false)}
-                style={[styles.action, styles.show, { backgroundColor: theme.colors.primary, borderRadius: theme.radius.lg }]}
-                accessibilityRole="button"
-              >
-                <Text style={[theme.type.label, styles.bold, { color: theme.colors['on-primary'] }]}>Show issues</Text>
-              </Pressable>
-            </View>
+      <Sheet
+        isVisible={isOpen}
+        onClose={() => setIsOpen(false)}
+        title="Filter your issues"
+        footer={
+          <View style={styles.actions}>
+            <Button
+              variant="secondary"
+              onPress={() => onChange(DEFAULT_FEED_FILTERS)}
+              disabled={activeCount === 0}
+              style={styles.clear}
+            >
+              Clear
+            </Button>
+            <Button onPress={() => setIsOpen(false)} style={styles.show}>
+              Show issues
+            </Button>
           </View>
-        </View>
-      </Modal>
+        }
+      >
+        <ChoiceRow title="Status" options={STATUS_OPTIONS} chosen={filters.status} onChoose={(status) => onChange({ status })} />
+        <ChoiceRow
+          title="Priority"
+          options={PRIORITY_OPTIONS}
+          chosen={filters.priority}
+          onChoose={(priority) => onChange({ priority })}
+        />
+        <ChoiceRow title="Sort" options={SORT_OPTIONS} chosen={filters.sort} onChoose={(sort) => onChange({ sort })} />
+      </Sheet>
     </>
   );
 }
@@ -191,21 +127,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingTop: 12,
   },
-  filterButton: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 14, borderWidth: 1 },
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0, 0, 0, 0.5)' },
-  sheet: { padding: 20, paddingBottom: 28, maxHeight: '85%' },
-  scroll: { flexGrow: 0 },
-  group: { marginTop: 16, gap: 8 },
+  group: { gap: 8 },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  choice: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, borderWidth: 1.5 },
-  actions: { flexDirection: 'row', gap: 12, marginTop: 20 },
-  action: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  clear: { flex: 1, borderWidth: 1 },
+  actions: { flexDirection: 'row', gap: 12 },
+  clear: { flex: 1 },
   show: { flex: 2 },
-  dimmed: { opacity: 0.5 },
-  bold: { fontWeight: '700' },
 });

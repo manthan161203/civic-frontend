@@ -1,4 +1,4 @@
-/** One card of the issue screen: a surface with an optional heading. */
+/** One card of the issue screen: a white card on the canvas with an optional heading. */
 
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -13,9 +13,20 @@ interface DetailSectionProps {
 export default function DetailSection({ title, children }: DetailSectionProps) {
   const theme = useTheme();
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surface, padding: theme.space[4] }]}>
+    <View
+      style={[
+        styles.section,
+        theme.elevation[1],
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.lg,
+          padding: theme.space[4],
+        },
+      ]}
+    >
       {title && (
-        <Text style={[theme.type.heading, styles.title, { color: theme.colors.ink }]} accessibilityRole="header">
+        <Text style={[theme.type.heading, theme.fonts.bold, styles.title, { color: theme.colors.ink }]} accessibilityRole="header">
           {title}
         </Text>
       )}
@@ -25,6 +36,6 @@ export default function DetailSection({ title, children }: DetailSectionProps) {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: 8 },
+  section: { marginTop: 12, borderWidth: StyleSheet.hairlineWidth },
   title: { marginBottom: 12 },
 });

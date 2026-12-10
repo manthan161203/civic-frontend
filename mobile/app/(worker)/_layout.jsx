@@ -1,39 +1,34 @@
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { View, Text, AppState } from 'react-native';
+import { AppState } from 'react-native';
 import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import { workersApi } from '../../src/features/workers/workers.api';
 import OfflineBanner from '../../src/components/OfflineBanner';
-import { Colors } from '../../src/theme';
+import TabBar from '../../src/components/ui/TabBar';
+import { useTheme } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
-function BadgeIcon({ name, color, size, count }) {
-  return (
-    <View>
-      <Ionicons name={name} size={size} color={color} />
-      {count > 0 && (
-        <View style={{
-          position: 'absolute', top: -4, right: -6,
-          backgroundColor: Colors.danger, borderRadius: 8,
-          minWidth: 16, height: 16, justifyContent: 'center', alignItems: 'center',
-        }}>
-          <Text style={{ color: Colors.white, fontSize: 10, fontWeight: '700' }}>
-            {count > 99 ? '99+' : count}
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-}
+/*
+ * The same floating tab bar as citizens, with Tasks as the saffron action in the middle. Alerts
+ * and rewards have no tab of their own any more: Today opens alerts (the bell) and Stats opens
+ * rewards; history, shifts and the leaderboard are opened from Stats and Profile as before.
+ */
+const WORKER_TABS = [
+  { name: 'index', label: 'Today', icon: 'home' },
+  { name: 'map', label: 'Map', icon: 'map' },
+  { name: 'tasks', label: 'Tasks', icon: 'list-checks', isCentral: true, accessibilityLabel: 'My tasks' },
+  { name: 'performance', label: 'Stats', icon: 'chart' },
+  { name: 'profile', label: 'Profile', icon: 'user' },
+];
 
 export default function WorkerLayout() {
   const { user } = useAuthStore();
-  const { unreadCount, fetchNotifications } = useNotificationStore();
+  const { fetchNotifications } = useNotificationStore();
   const router = useRouter();
+  const theme = useTheme();
   const locationIntervalRef = useRef(null);
 
   useEffect(() => {
@@ -87,75 +82,29 @@ export default function WorkerLayout() {
     <>
       <OfflineBanner />
       <Tabs
-      screenOptions={{
-        tabBarActiveTintColor: Colors.worker,
-        tabBarInactiveTintColor: Colors.textLight,
-        tabBarStyle: { borderTopWidth: 1, borderTopColor: Colors.divider, paddingBottom: 4 },
-        headerStyle: { backgroundColor: Colors.worker },
-        headerTintColor: Colors.white,
-        headerTitleStyle: { fontWeight: '700' },
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Dashboard',
-          tabBarIcon: ({ color, size }) => <Ionicons name="speedometer" size={size} color={color} />,
+        tabBar={(props) => <TabBar {...props} items={WORKER_TABS} />}
+        screenOptions={{
+          // Every screen draws its own header (src/components/ui/ScreenHeader).
+          headerShown: false,
+          sceneStyle: { backgroundColor: theme.colors.canvas },
         }}
-      />
-      <Tabs.Screen
-        name="tasks"
-        options={{
-          title: 'Tasks',
-          tabBarIcon: ({ color, size }) => <Ionicons name="list" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="map"
-        options={{
-          title: 'Map',
-          tabBarIcon: ({ color, size }) => <Ionicons name="map" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="performance"
-        options={{
-          title: 'Performance',
-          tabBarIcon: ({ color, size }) => <Ionicons name="trophy" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="notifications"
-        options={{
-          title: 'Alerts',
-          tabBarIcon: ({ color, size }) => (
-            <BadgeIcon name="notifications" size={size} color={color} count={unreadCount} />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: 'Profile',
-          tabBarIcon: ({ color, size }) => <Ionicons name="person" size={size} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="rewards"
-        options={{
-          title: 'Rewards',
-          tabBarIcon: ({ color, size }) => <Ionicons name="trophy" size={size} color={color} />,
-        }}
-      />
-      {/* Hidden screens */}
-      <Tabs.Screen name="history" options={HIDDEN_TAB_OPTIONS} />
-      <Tabs.Screen name="shifts" options={HIDDEN_TAB_OPTIONS} />
-      <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
-      {/* `task-detail` was removed: it was hidden from the tabs, nothing
-          navigated to it, and it called two workersApi methods that do not
-          exist (getTaskDetail / updateTaskStatus). The live screen is
-          app/task/[id].jsx, which every path already used. */}
-    </Tabs>
+      >
+        <Tabs.Screen name="index" options={{ title: 'Today' }} />
+        <Tabs.Screen name="map" options={{ title: 'Map' }} />
+        <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
+        <Tabs.Screen name="performance" options={{ title: 'Stats' }} />
+        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+        {/* Opened with router.push, without a tab button; see HIDDEN_TAB_OPTIONS. */}
+        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Alerts' }} />
+        <Tabs.Screen name="rewards" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Rewards' }} />
+        <Tabs.Screen name="history" options={HIDDEN_TAB_OPTIONS} />
+        <Tabs.Screen name="shifts" options={HIDDEN_TAB_OPTIONS} />
+        <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
+        {/* `task-detail` was removed: it was hidden from the tabs, nothing
+            navigated to it, and it called two workersApi methods that do not
+            exist (getTaskDetail / updateTaskStatus). The live screen is
+            app/task/[id].jsx, which every path already used. */}
+      </Tabs>
     </>
   );
 }

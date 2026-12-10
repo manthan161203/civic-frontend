@@ -68,12 +68,13 @@ export default function OtpInput({ digits, onChange, onComplete, hasError = fals
           }}
           style={[
             theme.type.title,
+            theme.fonts.extrabold,
             styles.box,
             {
               color: theme.colors.ink,
               borderRadius: theme.radius.md,
-              borderColor: hasError ? theme.colors.danger : digit ? theme.colors.primary : theme.colors['border-strong'],
-              backgroundColor: digit ? theme.colors['primary-soft'] : theme.colors.surface,
+              borderColor: hasError ? theme.colors.danger : digit ? theme.colors.primary : theme.colors.border,
+              backgroundColor: digit ? theme.colors['primary-soft'] : theme.colors['surface-alt'],
             },
           ]}
           value={digit}

@@ -1,0 +1,44 @@
+/**
+ * Inter, the Civic Seva 2.0 typeface (FONT_FAMILY in @civic/ui-tokens), in the five weights the
+ * type scale uses. app/_layout.jsx loads these behind the splash screen.
+ *
+ * Each weight is its own family name ("Inter_700Bold"), so a text style picks a weight with
+ * `fontFamily` and leaves `fontWeight` unset: Android and the browser would otherwise draw a
+ * synthetic bold on top of a face that is already bold. Each weight is imported from its own
+ * entry point so the bundle carries five font files, not all eighteen.
+ */
+
+import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
+import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
+import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
+import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { Inter_800ExtraBold } from '@expo-google-fonts/inter/800ExtraBold';
+import type { FontWeight } from '@civic/ui-tokens';
+
+/** What `useFonts` loads: family name to font file. */
+export const INTER_FONT_ASSETS = {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  Inter_800ExtraBold,
+};
+
+export const INTER_FAMILY_BY_WEIGHT: Readonly<Record<FontWeight, keyof typeof INTER_FONT_ASSETS>> = {
+  '400': 'Inter_400Regular',
+  '500': 'Inter_500Medium',
+  '600': 'Inter_600SemiBold',
+  '700': 'Inter_700Bold',
+  '800': 'Inter_800ExtraBold',
+};
+
+/** Text styles that set only the font family, by weight name. */
+export const fonts = {
+  regular: { fontFamily: INTER_FAMILY_BY_WEIGHT['400'] },
+  medium: { fontFamily: INTER_FAMILY_BY_WEIGHT['500'] },
+  semibold: { fontFamily: INTER_FAMILY_BY_WEIGHT['600'] },
+  bold: { fontFamily: INTER_FAMILY_BY_WEIGHT['700'] },
+  extrabold: { fontFamily: INTER_FAMILY_BY_WEIGHT['800'] },
+} as const;
+
+export type FontName = keyof typeof fonts;

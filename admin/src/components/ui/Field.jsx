@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 
 /**
  * Label, hint, error and required marker around one control.
@@ -43,7 +43,7 @@ export default function Field({
 
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-1 block text-xs font-medium text-ink">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-label text-ink">
         {label}
         {required && (
           <span className="ml-0.5 text-danger" aria-hidden="true">
@@ -55,15 +55,15 @@ export default function Field({
       {children({ describedBy, invalid: Boolean(error) })}
 
       {hint && !error && (
-        <p id={hintId} className="mt-1 text-xs text-ink-subtle">
+        <p id={hintId} className="mt-1.5 text-caption font-normal text-ink-subtle">
           {hint}
         </p>
       )}
 
       {error && (
-        <p id={errorId} className="mt-1 flex items-start gap-1 text-xs text-danger">
+        <p id={errorId} className="mt-1.5 flex items-start gap-1 text-caption text-danger">
           <span className="mt-px shrink-0">
-            <SvgIcon name="alertCircle" size={12} />
+            <Icon name="alertCircle" size={13} strokeWidth={2} />
           </span>
           {error}
         </p>
@@ -74,12 +74,21 @@ export default function Field({
 
 /** Shared input chrome, so a text box and a select cannot drift apart. */
 export const CONTROL_CLASSES =
-  'h-9 w-full rounded-control border bg-surface px-2.5 text-sm text-ink outline-none ' +
-  'placeholder:text-ink-subtle disabled:bg-surface-alt disabled:text-ink-subtle';
+  'h-11 w-full rounded-control border bg-surface-alt px-3.5 text-sm text-ink outline-none ' +
+  'transition-[border-color,box-shadow,background-color] duration-[var(--duration-short-2)] ' +
+  'placeholder:text-ink-subtle focus:bg-surface focus-visible:outline-none ' +
+  'disabled:cursor-not-allowed disabled:text-ink-subtle disabled:opacity-70';
 
-/** @param {boolean} invalid */
+/**
+ * The border and the focus halo: a 4px soft ring in the primary tint (danger when invalid),
+ * which stands in for the global outline on form controls.
+ *
+ * @param {boolean} invalid
+ */
 export const borderClass = (invalid) =>
-  invalid ? 'border-danger focus:border-danger' : 'border-border focus:border-primary';
+  invalid
+    ? 'border-danger focus:border-danger focus:ring-4 focus:ring-danger-soft'
+    : 'border-border hover:border-border-strong/60 focus:border-primary focus:ring-4 focus:ring-primary-soft';
 
 /**
  * The banner for an error that does not belong to any single field.
@@ -91,10 +100,10 @@ export function FormError({ message }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-control border border-danger/30 bg-danger-soft px-3 py-2"
+      className="flex items-start gap-2 rounded-control border border-danger/30 bg-danger-soft px-3.5 py-2.5"
     >
       <span className="mt-px shrink-0 text-danger">
-        <SvgIcon name="alertCircle" size={14} />
+        <Icon name="alertCircle" size={16} strokeWidth={2} />
       </span>
       <p className="text-sm text-danger-strong">{message}</p>
     </div>

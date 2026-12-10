@@ -1,13 +1,14 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { duration, easing } from '@civic/ui-tokens';
 import { bezier, exitFade } from '../lib/motion';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useUiStore } from '../store/uiStore';
-import { Colors, Typography, Radius, Spacing, Shadow } from '../theme';
-import haptics from '../lib/haptics';
+import { useTheme } from '../theme';
+import { haptics } from '../lib/haptics';
+import Icon from './ui/Icon';
+import IconTile from './ui/IconTile';
 
 /**
  * Transient messages.
@@ -15,8 +16,9 @@ import haptics from '../lib/haptics';
  * Three things were wrong with the previous version:
  *
  *  1. **Pinned at `bottom: 20`**, so on any device with a tab bar it appeared
- *     behind the tabs, and on a gesture-navigation device it sat under the home
- *     indicator. It now clears both.
+ *     behind the tabs. It now sits at the top, under the status bar, clear of
+ *     the floating tab bar and of any sticky action bar (docs/DESIGN-SYSTEM.md,
+ *     section 4).
  *  2. **No icon and no dismiss.** A success and an error were the same shape in
  *     different colours, which is unreadable to anyone with a colour-vision
  *     deficiency and unreadable to everyone in bright sun.
@@ -27,14 +29,14 @@ import haptics from '../lib/haptics';
 /** Above this many, the oldest are dropped rather than stacked. */
 const MAX_VISIBLE = 3;
 
-/** Tab-bar height plus a gap. Toasts are shown over tabbed screens. */
-const TAB_BAR_CLEARANCE = 64;
+/** The gap between the status bar and the first toast. */
+const TOP_GAP = 8;
 
 const VARIANTS = {
-  success: { color: Colors.success, icon: 'checkmark-circle' },
-  error: { color: Colors.danger, icon: 'alert-circle' },
-  warning: { color: Colors.warning, icon: 'warning' },
-  info: { color: Colors.info, icon: 'information-circle' },
+  success: { tone: 'success', icon: 'check-circle' },
+  error: { tone: 'danger', icon: 'alert-circle' },
+  warning: { tone: 'warning', icon: 'alert-triangle' },
+  info: { tone: 'info', icon: 'info' },
 };
 
 export default function Toast() {
@@ -52,7 +54,7 @@ export default function Toast() {
       pointerEvents="box-none"
       style={[
         styles.container,
-        { bottom: insets.bottom + TAB_BAR_CLEARANCE },
+        { top: insets.top + TOP_GAP },
       ]}
     >
       {visible.map((toast) => (
@@ -73,6 +75,7 @@ const toastEntering = FadeInDown.duration(duration.short4)
   .reduceMotion(ReduceMotion.System);
 
 function ToastItem({ toast, onDismiss }) {
+  const theme = useTheme();
   const variant = VARIANTS[toast.type] ?? VARIANTS.info;
 
   useEffect(() => {
@@ -102,22 +105,29 @@ function ToastItem({ toast, onDismiss }) {
     <Animated.View
       entering={toastEntering}
       exiting={exitFade}
-      style={styles.toast}
+      style={[
+        styles.toast,
+        theme.elevation[2],
+        // A light surface with a coloured icon tile, rather than a saturated block with
+        // white text: it stays legible in sunlight and does not rely on hue alone.
+        { backgroundColor: theme.colors['surface-raised'], borderColor: theme.colors.border, borderRadius: theme.radius.lg },
+      ]}
       accessibilityLiveRegion="polite"
       accessibilityRole="alert"
     >
-      <Ionicons name={variant.icon} size={18} color={variant.color} />
-      <Text style={styles.text} numberOfLines={3}>
+      <IconTile icon={variant.icon} tone={variant.tone} size={34} />
+      <Text style={[theme.type.label, theme.fonts.medium, styles.text, { color: theme.colors.ink }]} numberOfLines={3}>
         {toast.message}
       </Text>
-      <TouchableOpacity
+      <Pressable
         onPress={onDismiss}
-        hitSlop={10}
+        hitSlop={12}
+        style={styles.dismiss}
         accessibilityRole="button"
         accessibilityLabel="Dismiss"
       >
-        <Ionicons name="close" size={16} color={Colors.textLight} />
-      </TouchableOpacity>
+        <Icon name="close" size={16} color={theme.colors['ink-subtle']} />
+      </Pressable>
     </Animated.View>
   );
 }
@@ -125,28 +135,20 @@ function ToastItem({ toast, onDismiss }) {
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    left: Spacing.md,
-    right: Spacing.md,
+    left: 16,
+    right: 16,
     zIndex: 9999,
-    gap: Spacing.sm,
+    gap: 8,
   },
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.md,
-    // A light surface with a coloured icon, rather than a saturated block with
-    // white text: it stays legible in sunlight and does not rely on hue alone
-    // to carry the meaning.
-    backgroundColor: Colors.white,
-    paddingVertical: Spacing.md,
-    paddingHorizontal: Spacing.lg,
-    borderRadius: Radius.md,
-    ...Platform.select({ android: { elevation: 6 }, default: Shadow.md }),
+    gap: 12,
+    paddingVertical: 10,
+    paddingLeft: 10,
+    paddingRight: 6,
+    borderWidth: StyleSheet.hairlineWidth,
   },
-  text: {
-    flex: 1,
-    color: Colors.textPrimary,
-    fontSize: Typography.base,
-    fontWeight: Typography.medium,
-  },
+  text: { flex: 1 },
+  dismiss: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
 });

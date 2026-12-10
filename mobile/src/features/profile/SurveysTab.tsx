@@ -1,9 +1,12 @@
 /** The satisfaction surveys the citizen answered after a resolution. */
 
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
 
-import { cardStyles } from './ComplaintsTab';
+import Card from '../../components/ui/Card';
+import EmptyState from '../../components/ui/EmptyState';
+import Pill from '../../components/ui/Pill';
+import { useTheme } from '../../theme';
+import { formatDate, type Tone } from './profileTab.utils';
 
 export interface Survey {
   id: string;
@@ -15,56 +18,54 @@ export interface Survey {
 }
 
 const SPEED_LABELS: Record<number, string> = { 1: 'Slow', 2: 'Average', 3: 'Fast' };
-const SPEED_COLORS: Record<number, string> = { 1: '#ef4444', 2: '#f59e0b', 3: '#22c55e' };
-const YES_COLOR = '#22c55e';
-const NO_COLOR = '#ef4444';
+const SPEED_TONES: Record<number, Tone> = { 1: 'danger', 2: 'warning', 3: 'success' };
 
 function YesNoRow({ label, value }: { label: string; value: boolean }) {
+  const theme = useTheme();
+  const { colors } = theme;
   return (
     <View style={styles.row}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={[styles.value, { color: value ? YES_COLOR : NO_COLOR }]}>{value ? 'Yes' : 'No'}</Text>
+      <Text style={[theme.type.label, theme.fonts.regular, { color: colors['ink-muted'] }]}>{label}</Text>
+      <Text style={[theme.type.label, theme.fonts.bold, { color: value ? colors.success : colors.danger }]}>
+        {value ? 'Yes' : 'No'}
+      </Text>
     </View>
   );
 }
 
 export default function SurveysTab({ surveys, isLoading }: { surveys: Survey[]; isLoading: boolean }) {
-  if (isLoading) return <ActivityIndicator color="#1a56db" style={cardStyles.spinner} />;
+  const theme = useTheme();
+  const { colors } = theme;
+  if (isLoading) return <ActivityIndicator color={colors.primary} style={styles.spinner} />;
   if (surveys.length === 0) {
-    return (
-      <View style={cardStyles.empty}>
-        <Ionicons name="star-outline" size={40} color="#d1d5db" />
-        <Text style={cardStyles.emptyText}>No surveys submitted yet</Text>
-      </View>
-    );
+    return <EmptyState icon="star" title="No surveys submitted yet" isCompact />;
   }
   return (
-    <View>
+    <View style={styles.list}>
       {surveys.map((survey) => (
-        <View key={survey.id} style={cardStyles.card}>
+        <Card key={survey.id} style={styles.card}>
           <View style={styles.row}>
-            <Text style={styles.label}>Speed</Text>
-            <View style={[styles.speedBadge, { backgroundColor: SPEED_COLORS[survey.speed_rating] }]}>
-              <Text style={styles.speedText}>{SPEED_LABELS[survey.speed_rating]}</Text>
-            </View>
+            <Text style={[theme.type.label, theme.fonts.regular, { color: colors['ink-muted'] }]}>Speed</Text>
+            <Pill label={SPEED_LABELS[survey.speed_rating] ?? ''} tone={SPEED_TONES[survey.speed_rating] ?? 'neutral'} />
           </View>
           <YesNoRow label="Fully Resolved" value={survey.fully_resolved} />
           <YesNoRow label="Would Report Again" value={survey.would_report_again} />
-          {survey.feedback ? <Text style={styles.feedback}>&ldquo;{survey.feedback}&rdquo;</Text> : null}
-          <Text style={cardStyles.date}>
-            {survey.created_at ? new Date(survey.created_at).toLocaleDateString() : ''}
-          </Text>
-        </View>
+          {survey.feedback ? (
+            <Text style={[theme.type.label, theme.fonts.regular, styles.feedback, { color: colors.ink }]}>
+              &ldquo;{survey.feedback}&rdquo;
+            </Text>
+          ) : null}
+          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDate(survey.created_at)}</Text>
+        </Card>
       ))}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 },
-  label: { fontSize: 13, color: '#6b7280' },
-  value: { fontSize: 13, fontWeight: '700' },
-  speedBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 20 },
-  speedText: { fontSize: 12, fontWeight: '700', color: '#fff' },
-  feedback: { fontSize: 13, color: '#374151', fontStyle: 'italic', marginTop: 6, marginBottom: 6, lineHeight: 20 },
+  spinner: { marginTop: 24 },
+  list: { gap: 10 },
+  card: { gap: 6 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  feedback: { fontStyle: 'italic' },
 });

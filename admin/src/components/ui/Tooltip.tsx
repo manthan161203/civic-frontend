@@ -25,7 +25,7 @@ export default function Tooltip({ label, children, side = 'top' }: TooltipProps)
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner side={side} sideOffset={6} className="z-50">
           <BaseTooltip.Popup
-            className="rounded-control bg-ink px-2 py-1 text-xs font-medium text-canvas shadow-elevation-2
+            className="rounded-[8px] bg-ink px-2.5 py-1.5 text-xs font-semibold text-canvas shadow-elevation-2
               transition-opacity duration-[var(--duration-short-2)]
               data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           >

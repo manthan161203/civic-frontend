@@ -12,10 +12,12 @@ import { fileURLToPath } from 'node:url';
 
 import {
   COLOR_ROLES,
+  brandGradient,
   darkChartColors,
   darkColors,
   lightChartColors,
   lightColors,
+  saffronGradient,
 } from '../src/colors.ts';
 import { elevation, radius } from '../src/layout.ts';
 import { cubicBezierCss, duration, easing } from '../src/motion.ts';
@@ -35,6 +37,10 @@ const ADMIN_RADIUS_ROLES = {
 
 function kebab(name: string): string {
   return name.replace(/([a-z])([A-Z0-9])/g, '$1-$2').toLowerCase();
+}
+
+function gradientCss(stops: readonly string[]): string {
+  return `linear-gradient(135deg, ${stops.join(', ')})`;
 }
 
 function rem(pixels: number): string {
@@ -82,6 +88,8 @@ function buildCss(): string {
   lines.push('/* Durations for CSS transitions and keyframes; Tailwind has no theme key for them. */');
   lines.push(':root {');
   lines.push('  color-scheme: light;');
+  lines.push(`  --gradient-brand: ${gradientCss(brandGradient.light)};`);
+  lines.push(`  --gradient-saffron: ${gradientCss(saffronGradient.light)};`);
   for (const [name, milliseconds] of Object.entries(duration)) {
     lines.push(`  --duration-${kebab(name)}: ${milliseconds}ms;`);
   }
@@ -89,6 +97,8 @@ function buildCss(): string {
   lines.push('/* Dark: lighter surfaces stand in for shadows. */');
   lines.push('[data-theme="dark"] {');
   lines.push('  color-scheme: dark;');
+  lines.push(`  --gradient-brand: ${gradientCss(brandGradient.dark)};`);
+  lines.push(`  --gradient-saffron: ${gradientCss(saffronGradient.dark)};`);
   for (const role of COLOR_ROLES) {
     lines.push(`  --color-${role}: ${darkColors[role]};`);
   }

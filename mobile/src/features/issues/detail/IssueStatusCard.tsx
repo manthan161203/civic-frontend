@@ -1,16 +1,16 @@
 /**
- * Where the issue stands, at the top of the screen: its status, who has it, the five steps,
- * and what happened so far (Civic Clear principle 2: status is always visible).
+ * Where the issue stands: who has it, any escalation or block, and the four steps with what
+ * happened so far (principle 2: status is always visible). The status chip itself is at the top
+ * of the screen (IssueHeader).
  */
 
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import type { IssueResponse, IssueTimelineEvent } from '@civic/api-types';
 
-import Pill, { StatusPill } from '../../../components/ui/Pill';
+import Icon from '../../../components/ui/Icon';
+import Pill from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
 import DetailSection from './DetailSection';
-import IssueProgress from './IssueProgress';
 import IssueTimeline from './IssueTimeline';
 
 const FINISHED_STATUSES = ['resolved', 'closed'];
@@ -29,32 +29,36 @@ interface IssueStatusCardProps {
 
 export default function IssueStatusCard({ issue, timeline }: IssueStatusCardProps) {
   const theme = useTheme();
+  const { colors } = theme;
+  const hasFlags = issue.is_escalated || issue.is_blocked;
   return (
-    <DetailSection>
-      <View style={[styles.pills, { gap: theme.space[2] }]}>
-        <StatusPill status={issue.status} />
-        {issue.is_escalated && (
-          <Pill
-            label={issue.escalation_level > 0 ? `Escalated, level ${issue.escalation_level}` : 'Escalated'}
-            tone="accent"
-          />
-        )}
-        {issue.is_blocked && <Pill label="Work blocked" tone="danger" />}
+    <DetailSection title="Progress">
+      <View style={styles.owner}>
+        <Icon name="user-circle" size={18} color={colors['ink-muted']} />
+        <Text style={[theme.type.body, theme.fonts.medium, styles.flex, { color: colors.ink }]}>{describeOwner(issue)}</Text>
       </View>
-      <View style={[styles.owner, { gap: theme.space[2] }]}>
-        <Ionicons name="person-circle-outline" size={20} color={theme.colors['ink-muted']} />
-        <Text style={[theme.type.body, { color: theme.colors.ink }]}>{describeOwner(issue)}</Text>
-      </View>
-      {issue.is_blocked && issue.blocked_reason && (
-        <Text style={[theme.type.caption, { color: theme.colors.danger }]}>Blocked: {issue.blocked_reason}</Text>
-      )}
-      <IssueProgress status={issue.status} />
-      <IssueTimeline events={timeline} />
+      {hasFlags ? (
+        <View style={styles.pills}>
+          {issue.is_escalated && (
+            <Pill
+              label={issue.escalation_level > 0 ? `Escalated, level ${issue.escalation_level}` : 'Escalated'}
+              tone="accent"
+            />
+          )}
+          {issue.is_blocked && <Pill label="Work blocked" tone="danger" />}
+        </View>
+      ) : null}
+      {issue.is_blocked && issue.blocked_reason ? (
+        <Text style={[theme.type.caption, styles.blocked, { color: colors.danger }]}>Blocked: {issue.blocked_reason}</Text>
+      ) : null}
+      <IssueTimeline status={issue.status} events={timeline} workerName={issue.assigned_worker_name} />
     </DetailSection>
   );
 }
 
 const styles = StyleSheet.create({
-  pills: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
-  owner: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
+  owner: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
+  flex: { flex: 1 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  blocked: { marginBottom: 12 },
 });

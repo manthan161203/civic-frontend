@@ -7,12 +7,13 @@
  * there is no box inviting a comment it would refuse.
  */
 
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { useState, type Ref } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import type { UserResponse } from '@civic/api-types';
 
 import { SkeletonBlock } from '../../../components/Skeleton';
+import Icon from '../../../components/ui/Icon';
+import IconTile from '../../../components/ui/IconTile';
 import { useTheme } from '../../../theme';
 import CommentBubble from './CommentBubble';
 import type { CommentsLoadError, CommentThread } from './useIssueDetail';
@@ -34,6 +35,8 @@ interface CommentsSectionProps {
   onPost: (text: string, parentId: string | null) => Promise<boolean>;
   onReport: (commentId: string) => void;
   onDelete: (commentId: string) => void;
+  /** Receives the comment box, so the screen's Comment button can focus it. */
+  inputRef?: Ref<TextInputInstance>;
 }
 
 function countComments(threads: readonly CommentThread[]): number {
@@ -64,6 +67,7 @@ export default function CommentsSection({
   onPost,
   onReport,
   onDelete,
+  inputRef,
 }: CommentsSectionProps) {
   const theme = useTheme();
   const [draft, setDraft] = useState('');
@@ -96,15 +100,26 @@ export default function CommentsSection({
   );
 
   return (
-    <View style={[styles.section, { backgroundColor: theme.colors.surface, padding: theme.space[4] }]}>
+    <View
+      style={[
+        styles.section,
+        theme.elevation[1],
+        {
+          backgroundColor: theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.lg,
+          padding: theme.space[4],
+        },
+      ]}
+    >
       <View style={[styles.header, { gap: theme.space[2] }]}>
-        <Ionicons name="chatbubbles-outline" size={18} color={theme.colors['ink-muted']} />
-        <Text style={[theme.type.heading, { color: theme.colors.ink }]} accessibilityRole="header">
+        <Icon name="messages" size={18} color={theme.colors['ink-muted']} />
+        <Text style={[theme.type.heading, theme.fonts.bold, { color: theme.colors.ink }]} accessibilityRole="header">
           Comments
         </Text>
         {!loadError && !isLoading && commentCount > 0 && (
           <View style={[styles.countPill, { backgroundColor: theme.colors['neutral-soft'], borderRadius: theme.radius.full }]}>
-            <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>{commentCount}</Text>
+            <Text style={[theme.type.caption, theme.fonts.bold, { color: theme.colors['ink-muted'] }]}>{commentCount}</Text>
           </View>
         )}
       </View>
@@ -113,7 +128,7 @@ export default function CommentsSection({
         <CommentsSkeleton />
       ) : loadError ? (
         <View style={styles.empty}>
-          <Ionicons name="lock-closed-outline" size={28} color={theme.colors['ink-subtle']} />
+          <IconTile icon="lock" tone="neutral" size={48} />
           <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
             {loadError === 'forbidden'
               ? 'Comments on this issue are visible only to the people working on it.'
@@ -122,7 +137,7 @@ export default function CommentsSection({
         </View>
       ) : threads.length === 0 ? (
         <View style={styles.empty}>
-          <Ionicons name="chatbubble-ellipses-outline" size={28} color={theme.colors['ink-subtle']} />
+          <IconTile icon="message" tone="primary" size={48} />
           <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
             No comments yet. Ask a question, or add something the crew should know.
           </Text>
@@ -148,20 +163,20 @@ export default function CommentsSection({
         <View
           style={[
             styles.replyingBar,
-            { backgroundColor: theme.colors['primary-soft'], borderLeftColor: theme.colors.primary, borderRadius: theme.radius.md },
+            { backgroundColor: theme.colors['primary-soft'], borderRadius: theme.radius.md },
           ]}
         >
-          <Ionicons name="return-down-forward-outline" size={14} color={theme.colors.primary} />
+          <Icon name="message" size={14} color={theme.colors.primary} />
           <Text style={[theme.type.label, styles.replyingText, { color: theme.colors.primary }]} numberOfLines={1}>
             Replying to {replyTarget.authorName}
           </Text>
           <Pressable
             onPress={() => setReplyTarget(null)}
-            hitSlop={12}
+            hitSlop={14}
             accessibilityRole="button"
             accessibilityLabel="Cancel reply"
           >
-            <Ionicons name="close-circle" size={20} color={theme.colors['ink-subtle']} />
+            <Icon name="x-circle" size={20} color={theme.colors['ink-subtle']} />
           </Pressable>
         </View>
       )}
@@ -175,6 +190,7 @@ export default function CommentsSection({
             ]}
           >
             <TextInput
+              ref={inputRef}
               style={[theme.type.body, styles.input, { color: theme.colors.ink }]}
               placeholder={replyTarget ? `Reply to ${replyTarget.authorName}…` : 'Add a comment…'}
               placeholderTextColor={theme.colors['ink-subtle']}
@@ -196,7 +212,7 @@ export default function CommentsSection({
             {isPosting ? (
               <ActivityIndicator size="small" color={theme.colors['on-primary']} />
             ) : (
-              <Ionicons name="send" size={16} color={theme.colors['on-primary']} />
+              <Icon name="send" size={18} color={theme.colors['on-primary']} />
             )}
           </Pressable>
         </View>
@@ -206,7 +222,7 @@ export default function CommentsSection({
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: 8 },
+  section: { marginTop: 12, borderWidth: StyleSheet.hairlineWidth },
   header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
   countPill: { paddingHorizontal: 8, paddingVertical: 2 },
   skeletonRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
@@ -222,7 +238,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     marginTop: 4,
     marginBottom: 8,
-    borderLeftWidth: 3,
   },
   replyingText: { flex: 1 },
   inputRow: { flexDirection: 'row', alignItems: 'flex-end', paddingTop: 12, marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth },

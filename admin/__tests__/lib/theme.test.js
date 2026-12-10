@@ -1,13 +1,12 @@
 /**
- * Light, dark and system themes: the stored choice, what it resolves to, and the boot script
- * that applies it before the first paint.
+ * Light and dark themes: the stored choice, the light default, and the boot script that applies
+ * it before the first paint.
  */
 
 import {
   THEME_BOOT_SCRIPT,
   THEME_STORAGE_KEY,
   readThemePreference,
-  resolveTheme,
   saveThemePreference,
 } from '@/lib/theme';
 
@@ -26,20 +25,13 @@ beforeEach(() => {
   mockSystemScheme(false);
 });
 
-describe('resolveTheme', () => {
-  it('follows the system only in system mode', () => {
-    expect(resolveTheme('system', true)).toBe('dark');
-    expect(resolveTheme('system', false)).toBe('light');
-    expect(resolveTheme('light', true)).toBe('light');
-    expect(resolveTheme('dark', false)).toBe('dark');
-  });
-});
-
 describe('the stored preference', () => {
-  it('defaults to system, and ignores a value it does not know', () => {
-    expect(readThemePreference()).toBe('system');
+  it('defaults to light, and ignores a value it does not know', () => {
+    expect(readThemePreference()).toBe('light');
     window.localStorage.setItem(THEME_STORAGE_KEY, 'sepia');
-    expect(readThemePreference()).toBe('system');
+    expect(readThemePreference()).toBe('light');
+    window.localStorage.setItem(THEME_STORAGE_KEY, 'system');
+    expect(readThemePreference()).toBe('light');
   });
 
   it('is saved and applied to the page', () => {
@@ -53,22 +45,19 @@ describe('the stored preference', () => {
 describe('the boot script', () => {
   it('applies a stored dark choice', () => {
     window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
-    // eslint-disable-next-line no-new-func -- runs the exact inline script the layout ships
     new Function(THEME_BOOT_SCRIPT)();
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
-  it('follows a dark system when nothing is stored', () => {
+  it('opens light on a dark system when nothing is stored', () => {
     mockSystemScheme(true);
-    // eslint-disable-next-line no-new-func -- runs the exact inline script the layout ships
     new Function(THEME_BOOT_SCRIPT)();
-    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('light');
   });
 
   it('keeps a stored light choice on a dark system', () => {
     mockSystemScheme(true);
     window.localStorage.setItem(THEME_STORAGE_KEY, 'light');
-    // eslint-disable-next-line no-new-func -- runs the exact inline script the layout ships
     new Function(THEME_BOOT_SCRIPT)();
     expect(document.documentElement.dataset.theme).toBe('light');
   });

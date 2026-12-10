@@ -1,34 +1,63 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { MessagesSquare, PenLine } from 'lucide-react';
 import { adminOversightApi } from '@/features/adminOversight/adminOversight.api';
 import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
-import { getErrorMessage } from '../../../src/lib/apiError';
-import { useUiStore } from '../../../src/store/uiStore';
-import { useAuthStore } from '../../../src/store/authStore';
-import { formatDate, formatDateTime } from '@civic/domain';
-import LoadingButton from '../../../src/components/ui/LoadingButton';
+import { getErrorMessage } from '@/lib/apiError';
+import { useUiStore } from '@/store/uiStore';
+import { useAuthStore } from '@/store/authStore';
+import { formatDate, formatDateTime, getRoleLabel } from '@civic/domain';
+import Button from '@/components/ui/Button';
+import Modal from '@/components/ui/Modal';
+import Badge from '@/components/ui/Badge';
+import Avatar from '@/components/ui/Avatar';
+import Card from '@/components/ui/Card';
+import Tabs from '@/components/ui/Tabs';
+import PageHeader from '@/components/ui/PageHeader';
+import Pagination from '@/components/ui/Pagination';
 import Skeleton, { SkeletonText } from '@/components/ui/Skeleton';
 import EmptyState from '@/components/ui/EmptyState';
+import Field, { CONTROL_CLASSES, borderClass, FormError } from '@/components/ui/Field';
+
+const PAGE_SIZE = 20;
+const UNREAD_REFRESH_MS = 30000;
 
 const MESSAGE_TYPES = {
-  general: { label: 'General', color: 'bg-surface-alt text-ink-muted' },
-  issue: { label: 'Issue', color: 'bg-primary-soft text-primary-strong' },
-  worker: { label: 'Worker', color: 'bg-success-soft text-success' },
-  incident: { label: 'Incident', color: 'bg-warning-soft text-warning' },
-  escalation: { label: 'Escalation', color: 'bg-danger-soft text-danger' },
+  general: { label: 'General', tone: 'neutral' },
+  issue: { label: 'Issue', tone: 'primary' },
+  worker: { label: 'Worker', tone: 'success' },
+  incident: { label: 'Incident', tone: 'warning' },
+  escalation: { label: 'Escalation', tone: 'danger' },
 };
 
 const URGENCY_TYPES = {
-  normal: { label: 'Normal', color: 'bg-primary-soft text-primary' },
-  urgent: { label: 'Urgent', color: 'bg-warning-soft text-warning' },
-  critical: { label: 'Critical', color: 'bg-danger-soft text-danger' },
+  normal: { label: 'Normal', tone: 'primary' },
+  urgent: { label: 'Urgent', tone: 'warning' },
+  critical: { label: 'Critical', tone: 'danger' },
 };
 
+function MessageChips({ message }) {
+  const type = MESSAGE_TYPES[message.message_type];
+  const urgency = URGENCY_TYPES[message.is_urgent];
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {type && <Badge tone={type.tone}>{type.label}</Badge>}
+      {message.is_urgent !== 'normal' && urgency && (
+        <Badge tone={urgency.tone} dot>
+          {urgency.label}
+        </Badge>
+      )}
+    </span>
+  );
+}
+
+const SELECT_CLASSES = `${CONTROL_CLASSES} ${borderClass(false)}`;
+
 // Send Message Modal
-function SendMessageModal({ onClose, onSent }) {
+function SendMessageModal({ onClose, onSent, initialReceiverId = '' }) {
   const { addToast } = useUiStore();
   const [form, setForm] = useState({
-    receiver_id: '',
+    receiver_id: initialReceiverId,
     subject: '',
     body: '',
     message_type: 'general',
@@ -43,11 +72,10 @@ function SendMessageModal({ onClose, onSent }) {
   useEffect(() => {
     adminPeopleApi.listAdmins({ page: 1, size: 100 })
       .then((page) => {
-        const adminList = page.items;
-        setAdmins(adminList);
+        setAdmins(page.items);
         setLoading(false);
       })
-      .catch(err => {
+      .catch(() => {
         setError('Failed to load admin list');
         setLoading(false);
       });
@@ -75,75 +103,117 @@ function SendMessageModal({ onClose, onSent }) {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-        <div className="w-full max-w-md rounded-card bg-surface p-6 shadow-lg">
-          {/* Shaped like the message it is about to show, so the panel does not
-              jump size the moment the data lands. */}
-          <SkeletonText lines={5} />
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 overflow-y-auto" onClick={onClose}>
-      <div className="bg-surface rounded-lg shadow-lg w-full max-w-md my-8" onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center p-6 border-b border-border">
-          <h2 className="text-lg font-bold text-ink">New Message</h2>
-          <button onClick={onClose} className="text-ink-subtle hover:text-ink-muted">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </button>
-        </div>
+    <Modal
+      open
+      onClose={onClose}
+      title="New message"
+      description="To another admin in the console."
+      icon="messages"
+      dismissible={!saving}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button type="submit" form="send-message" isLoading={saving} loadingText="Sending…" disabled={loading}>
+            Send
+          </Button>
+        </>
+      }
+    >
+      {loading ? (
+        // Shaped like the form it is about to show, so the panel does not jump size.
+        <SkeletonText lines={5} />
+      ) : (
+        <form id="send-message" onSubmit={handleSubmit} className="space-y-4">
+          <FormError message={error} />
 
-        {error && <div className="p-4 bg-danger-soft text-danger text-sm border-b border-danger/30">{error}</div>}
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase">Recipient</label>
-            <select value={form.receiver_id} onChange={(e) => setForm({ ...form, receiver_id: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
-              <option value="">Select recipient</option>
-              {admins.map(a => <option key={a.id} value={a.id}>{a.name} ({a.role})</option>)}
-            </select>
-          </div>
+          <Field label="Recipient" htmlFor="message-recipient" required>
+            {() => (
+              <select
+                id="message-recipient"
+                value={form.receiver_id}
+                onChange={(e) => setForm({ ...form, receiver_id: e.target.value })}
+                className={SELECT_CLASSES}
+              >
+                <option value="">Select recipient</option>
+                {admins.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.name} ({getRoleLabel(a.role)})
+                  </option>
+                ))}
+              </select>
+            )}
+          </Field>
 
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase">Type</label>
-              <select value={form.message_type} onChange={(e) => setForm({ ...form, message_type: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
-                {Object.entries(MESSAGE_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase">Priority</label>
-              <select value={form.is_urgent} onChange={(e) => setForm({ ...form, is_urgent: e.target.value })} className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary">
-                {Object.entries(URGENCY_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-              </select>
-            </div>
+            <Field label="Type" htmlFor="message-type">
+              {() => (
+                <select
+                  id="message-type"
+                  value={form.message_type}
+                  onChange={(e) => setForm({ ...form, message_type: e.target.value })}
+                  className={SELECT_CLASSES}
+                >
+                  {Object.entries(MESSAGE_TYPES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label="Priority" htmlFor="message-urgency">
+              {() => (
+                <select
+                  id="message-urgency"
+                  value={form.is_urgent}
+                  onChange={(e) => setForm({ ...form, is_urgent: e.target.value })}
+                  className={SELECT_CLASSES}
+                >
+                  {Object.entries(URGENCY_TYPES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase">Subject</label>
-            <input type="text" value={form.subject} onChange={(e) => setForm({ ...form, subject: e.target.value })} maxLength={255} className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary" placeholder="Message subject" />
-            <p className="text-xs text-ink-subtle mt-1">{form.subject.length}/255</p>
-          </div>
+          <Field label="Subject" htmlFor="message-subject" hint={`${form.subject.length}/255`} required>
+            {({ describedBy }) => (
+              <input
+                id="message-subject"
+                type="text"
+                value={form.subject}
+                onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                maxLength={255}
+                aria-describedby={describedBy}
+                className={SELECT_CLASSES}
+                placeholder="Message subject"
+              />
+            )}
+          </Field>
 
-          <div>
-            <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase">Message</label>
-            <textarea value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} maxLength={5000} className="w-full border border-border rounded-lg px-3 py-2 text-sm outline-none focus:border-primary resize-none h-24" placeholder="Write your message..."></textarea>
-            <p className="text-xs text-ink-subtle mt-1">{form.body.length}/5000</p>
-          </div>
-
-          <div className="flex gap-2 pt-4 border-t border-border">
-            <button type="button" onClick={onClose} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-alt">Cancel</button>
-            <LoadingButton type="submit" loading={saving} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Send</LoadingButton>
-          </div>
+          <Field label="Message" htmlFor="message-body" hint={`${form.body.length}/5000`} required>
+            {({ describedBy }) => (
+              <textarea
+                id="message-body"
+                value={form.body}
+                onChange={(e) => setForm({ ...form, body: e.target.value })}
+                maxLength={5000}
+                rows={5}
+                aria-describedby={describedBy}
+                className={`${SELECT_CLASSES} h-auto resize-y py-2.5 leading-relaxed`}
+                placeholder="Write your message…"
+              />
+            )}
+          </Field>
         </form>
-      </div>
-    </div>
+      )}
+    </Modal>
   );
 }
 
@@ -165,61 +235,56 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
       });
   }, [messageId, addToast]);
 
-  if (loading) {
-    return null;
-  }
-
-  if (!message) {
+  if (loading || !message) {
     return null;
   }
 
   const isReceiver = message.receiver?.id === currentUserId;
 
   return (
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 overflow-y-auto" onClick={onClose}>
-      <div className="bg-surface rounded-lg shadow-lg w-full max-w-2xl my-8" onClick={e => e.stopPropagation()}>
-        <div className="flex justify-between items-start p-6 border-b border-border">
-          <div className="flex-1">
-            <h2 className="text-lg font-bold text-ink">{message.subject}</h2>
-            <div className="flex gap-2 mt-3">
-              <span className={`px-2 py-1 rounded text-xs font-medium ${MESSAGE_TYPES[message.message_type]?.color}`}>{MESSAGE_TYPES[message.message_type]?.label}</span>
-              {message.is_urgent !== 'normal' && <span className={`px-2 py-1 rounded text-xs font-medium ${URGENCY_TYPES[message.is_urgent]?.color}`}>{URGENCY_TYPES[message.is_urgent]?.label}</span>}
-            </div>
+    <Modal
+      open
+      onClose={onClose}
+      title={message.subject}
+      icon="messages"
+      size="lg"
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Close
+          </Button>
+          {isReceiver && (
+            <Button
+              onClick={() => {
+                onReply?.(message.sender?.id);
+                onClose();
+              }}
+            >
+              Reply
+            </Button>
+          )}
+        </>
+      }
+    >
+      <div className="space-y-4">
+        <MessageChips message={message} />
+        <dl className="grid grid-cols-1 gap-3 rounded-2xl border border-border bg-surface-alt p-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-caption text-ink-subtle">From</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{message.sender?.name}</dd>
           </div>
-          <button onClick={onClose} className="text-ink-subtle hover:text-ink-muted">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path>
-            </svg>
-          </button>
-        </div>
-
-        <div className="p-6 border-b border-border bg-surface-alt">
-          <div className="grid grid-cols-3 gap-4 text-sm">
-            <div>
-              <p className="text-xs text-ink-subtle uppercase">From</p>
-              <p className="font-medium text-ink">{message.sender?.name}</p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-subtle uppercase">To</p>
-              <p className="font-medium text-ink">{message.receiver?.name}</p>
-            </div>
-            <div>
-              <p className="text-xs text-ink-subtle uppercase">Date</p>
-              <p className="font-medium text-ink">{formatDateTime(message.created_at)}</p>
-            </div>
+          <div>
+            <dt className="text-caption text-ink-subtle">To</dt>
+            <dd className="mt-0.5 font-semibold text-ink">{message.receiver?.name}</dd>
           </div>
-        </div>
-
-        <div className="p-6 max-h-64 overflow-y-auto">
-          <p className="text-sm text-ink-muted whitespace-pre-wrap">{message.body}</p>
-        </div>
-
-        <div className="p-6 border-t border-border flex gap-2">
-          {isReceiver && <button onClick={() => { onReply?.(message.sender?.id); onClose(); }} className="flex-1 px-3 py-2 bg-primary text-on-primary rounded-lg text-sm font-medium hover:bg-primary-hover">Reply</button>}
-          <button onClick={onClose} className="flex-1 px-3 py-2 border border-border rounded-lg text-sm font-medium text-ink-muted hover:bg-surface-alt">Close</button>
-        </div>
+          <div>
+            <dt className="text-caption text-ink-subtle">Date</dt>
+            <dd className="tabular mt-0.5 font-semibold text-ink">{formatDateTime(message.created_at)}</dd>
+          </div>
+        </dl>
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-ink-muted">{message.body}</p>
       </div>
-    </div>
+    </Modal>
   );
 }
 
@@ -229,9 +294,10 @@ export default function AdminMessagesPage() {
   const { addToast } = useUiStore();
   const [tab, setTab] = useState('inbox');
   const [messages, setMessages] = useState([]);
+  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
-  const [showSendModal, setShowSendModal] = useState(false);
+  const [composeFor, setComposeFor] = useState(null);
   const [selectedMessage, setSelectedMessage] = useState(null);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -240,8 +306,9 @@ export default function AdminMessagesPage() {
     setLoading(true);
     try {
       const messagePage =
-        tab === 'inbox' ? await adminOversightApi.listInbox(page, 20) : await adminOversightApi.listSent(page, 20);
+        tab === 'inbox' ? await adminOversightApi.listInbox(page, PAGE_SIZE) : await adminOversightApi.listSent(page, PAGE_SIZE);
       setMessages(messagePage.items);
+      setTotal(messagePage.total ?? messagePage.items.length);
     } catch (err) {
       addToast(getErrorMessage(err), 'error');
     } finally {
@@ -254,8 +321,8 @@ export default function AdminMessagesPage() {
     try {
       const { unread_count: unread } = await adminOversightApi.getUnreadCount();
       setUnreadCount(unread);
-    } catch (err) {
-      // Silently fail — unread count is non-critical
+    } catch {
+      // Non-critical: the inbox still loads, only the count beside the tab is missing.
     }
   }, [currentUser]);
 
@@ -265,85 +332,125 @@ export default function AdminMessagesPage() {
 
   useEffect(() => {
     loadUnreadCount();
-    const interval = setInterval(loadUnreadCount, 30000);
+    const interval = setInterval(loadUnreadCount, UNREAD_REFRESH_MS);
     return () => clearInterval(interval);
   }, [loadUnreadCount]);
 
   const TABS = [
-    { id: 'inbox', label: unreadCount > 0 ? `Inbox (${unreadCount})` : 'Inbox' },
+    { id: 'inbox', label: 'Inbox', badge: unreadCount > 0 ? unreadCount : undefined },
     { id: 'sent', label: 'Sent' },
   ];
 
   return (
     <div className="space-y-5">
-      <div className="flex justify-between items-center">
-        <div>
-          <h1 className="text-xl font-bold text-ink">Messages</h1>
-          <p className="text-sm text-ink-subtle mt-0.5">Send and receive messages with other admins</p>
-        </div>
-        <button onClick={() => setShowSendModal(true)} className="px-4 py-2 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition-colors">
-          New Message
-        </button>
-      </div>
+      <PageHeader
+        title="Messages"
+        subtitle="Send and receive messages with other admins"
+        actions={
+          <Button onClick={() => setComposeFor('')} leadingIcon={<PenLine size={16} strokeWidth={2} aria-hidden="true" />}>
+            New message
+          </Button>
+        }
+      />
 
-      <div className="flex gap-1 bg-surface-alt p-1 rounded-xl w-fit">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => { setTab(t.id); setPage(1); }}
-            className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${
-              tab === t.id ? 'bg-surface text-ink shadow-sm' : 'text-ink-subtle hover:text-ink-muted'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <Tabs
+        tabs={TABS}
+        value={tab}
+        onChange={(next) => {
+          setTab(next);
+          setPage(1);
+        }}
+        label="Mailbox"
+      />
 
-      <div className="bg-surface rounded-card border border-divider overflow-hidden">
+      <Card flush>
         {loading ? (
-          <div className="divide-y divide-divider">
+          <div className="divide-y divide-divider" role="status" aria-label="Loading messages">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="space-y-2 p-4">
-                <Skeleton height={13} width={`${45 + ((i * 11) % 30)}%`} />
-                <Skeleton height={11} width="85%" />
+              <div key={i} className="flex items-center gap-3 p-4">
+                <Skeleton width={32} height={32} />
+                <div className="flex-1 space-y-2">
+                  <Skeleton height={13} width={`${45 + ((i * 11) % 30)}%`} />
+                  <Skeleton height={11} width="85%" />
+                </div>
               </div>
             ))}
           </div>
         ) : messages.length === 0 ? (
           <EmptyState
             size="sm"
-            icon="bell"
-            title="No messages"
-            description="Messages from other admins in your jurisdiction appear here."
+            icon={MessagesSquare}
+            title={tab === 'inbox' ? 'No messages' : 'Nothing sent yet'}
+            description={
+              tab === 'inbox'
+                ? 'Messages from other admins in your jurisdiction appear here.'
+                : 'Messages you send to other admins appear here.'
+            }
           />
         ) : (
-          <div className="divide-y divide-divider">
-            {messages.map(msg => (
-              <div key={msg.id} onClick={() => setSelectedMessage(msg.id)} className="p-4 hover:bg-surface-alt cursor-pointer transition-colors">
-                <div className="flex justify-between items-start mb-1">
-                  <div className="flex items-center gap-2">
-                    <p className={`text-sm text-ink ${!msg.is_read && tab === 'inbox' ? 'font-semibold' : 'font-medium'}`}>
-                      {tab === 'inbox' ? msg.sender?.name : msg.receiver?.name}
-                    </p>
-                    {tab === 'inbox' && !msg.is_read && <div className="w-2 h-2 bg-primary rounded-full flex-shrink-0"></div>}
-                  </div>
-                  <p className="text-xs text-ink-subtle flex-shrink-0">{formatDate(msg.created_at)}</p>
-                </div>
-                <p className="text-sm text-ink-muted mb-1">{msg.subject}</p>
-                <p className="text-xs text-ink-subtle line-clamp-1">{msg.preview}</p>
-                <div className="flex gap-2 mt-2">
-                  <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${MESSAGE_TYPES[msg.message_type]?.color}`}>{MESSAGE_TYPES[msg.message_type]?.label}</span>
-                  {msg.is_urgent !== 'normal' && <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${URGENCY_TYPES[msg.is_urgent]?.color}`}>{URGENCY_TYPES[msg.is_urgent]?.label}</span>}
-                </div>
-              </div>
-            ))}
-          </div>
+          <ul className="divide-y divide-divider">
+            {messages.map((msg) => {
+              const isUnread = tab === 'inbox' && !msg.is_read;
+              const otherName = tab === 'inbox' ? msg.sender?.name : msg.receiver?.name;
+              return (
+                <li key={msg.id}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMessage(msg.id)}
+                    className={`flex w-full items-start gap-3 px-5 py-4 text-left transition-colors hover:bg-surface-alt ${
+                      isUnread ? 'bg-primary-soft/50' : ''
+                    }`}
+                  >
+                    <Avatar name={otherName} size="sm" tone={isUnread ? 'brand' : 'muted'} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-3">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <span className={`truncate text-sm text-ink ${isUnread ? 'font-bold' : 'font-medium'}`}>
+                            {tab === 'sent' && <span className="text-ink-subtle">To </span>}
+                            {otherName}
+                          </span>
+                          {isUnread && (
+                            <span className="size-2 shrink-0 rounded-full bg-primary">
+                              <span className="sr-only">Unread</span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="tabular shrink-0 text-caption text-ink-subtle">{formatDate(msg.created_at)}</span>
+                      </span>
+                      <span className={`mt-0.5 block truncate text-sm ${isUnread ? 'font-semibold text-ink' : 'text-ink-muted'}`}>
+                        {msg.subject}
+                      </span>
+                      <span className="mt-0.5 line-clamp-1 block text-caption font-normal text-ink-subtle">{msg.preview}</span>
+                      <span className="mt-2 block">
+                        <MessageChips message={msg} />
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         )}
-      </div>
+        {!loading && (
+          <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} compact />
+        )}
+      </Card>
 
-      {showSendModal && <SendMessageModal onClose={() => setShowSendModal(false)} onSent={() => loadMessages()} />}
-      {selectedMessage && <MessageDetailModal messageId={selectedMessage} currentUserId={currentUser?.id} onClose={() => setSelectedMessage(null)} onReply={() => setShowSendModal(true)} />}
+      {composeFor !== null && (
+        <SendMessageModal
+          initialReceiverId={composeFor}
+          onClose={() => setComposeFor(null)}
+          onSent={() => loadMessages()}
+        />
+      )}
+      {selectedMessage && (
+        <MessageDetailModal
+          messageId={selectedMessage}
+          currentUserId={currentUser?.id}
+          onClose={() => setSelectedMessage(null)}
+          onReply={(senderId) => setComposeFor(senderId ?? '')}
+        />
+      )}
     </div>
   );
 }

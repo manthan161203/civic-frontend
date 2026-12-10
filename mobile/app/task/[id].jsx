@@ -4,41 +4,37 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
   ActivityIndicator,
-  TextInput,
-  Modal,
-  KeyboardAvoidingView,
-  Platform,
-  Linking,
   RefreshControl,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
 import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { workersApi } from '../../src/features/workers/workers.api';
+import { hasTaskCoordinates, openTaskDirections } from '../../src/features/workers/workerTask.utils';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { flattenComments, issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { BASE_URL } from '../../src/api/client';
-import { formatDateTime, getImageUrl } from '@civic/domain';
+import { formatDateTime, getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import { compressImage } from '../../src/utils/imageUtils';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState, { EmptyState } from '../../src/components/ErrorState';
+import Button from '../../src/components/ui/Button';
+import Card from '../../src/components/ui/Card';
+import Icon from '../../src/components/ui/Icon';
+import IssueTrack from '../../src/components/ui/IssueTrack';
+import Pill, { PriorityPill, StatusPill } from '../../src/components/ui/Pill';
+import Sheet from '../../src/components/ui/Sheet';
+import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
-import haptics from '../../src/lib/haptics';
-
-/**
- * Matches the backend enum exactly: urgent | high | medium | low.
- *
- * This map used to lead with `critical`, which the API cannot produce — so the
- * one colour that stood out was never reachable, and a genuinely `urgent` task
- * fell through to the default and rendered like any other.
- */
-const PRIORITY_COLOR = { urgent: '#dc2626', high: '#ef4444', medium: '#f59e0b', low: '#10b981' };
+import { haptics } from '../../src/lib/haptics';
+import { useTheme } from '../../src/theme';
 
 export default function TaskDetailScreen() {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams();
   const navigation = useNavigation();
   const router = useRouter();
@@ -227,266 +223,217 @@ export default function TaskDetailScreen() {
   if (!issue) {
     return (
       <EmptyState
-        icon="clipboard-outline"
+        icon="clipboard"
         title="This task is gone"
         message="It may have been reassigned or withdrawn. Pull down on your task list to refresh it."
       />
     );
   }
 
+  const { colors } = theme;
   const photoUri = getImageUrl(issue.before_photos?.[0], BASE_URL);
-  const priorityColor = PRIORITY_COLOR[issue.priority] || '#9ca3af';
   const isActive = ['assigned', 'in_progress'].includes(issue.status);
+  const canNavigate = hasTaskCoordinates(issue);
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const hasActionBar = canNavigate || isActive;
+
+  const metaRow = (icon, text) => (
+    <View style={styles.metaRow}>
+      <Icon name={icon} size={15} color={colors['ink-subtle']} />
+      <Text style={[theme.type.body, styles.flex, { color: colors['ink-muted'] }]}>{text}</Text>
+    </View>
+  );
 
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
-    >
-      {photoUri && <AppImage source={{ uri: photoUri }} style={styles.photo} />}
+    <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
+        {photoUri && (
+          <AppImage
+            source={{ uri: photoUri }}
+            style={[styles.photo, { borderRadius: theme.radius.lg }]}
+            accessibilityLabel={`Photo of the issue: ${issue.description || typeLabel}`}
+          />
+        )}
 
-      <View style={styles.section}>
-        <View style={styles.badgeRow}>
-          <View style={[styles.priorityChip, { backgroundColor: priorityColor + '22', borderColor: priorityColor }]}>
-            <Text style={[styles.priorityText, { color: priorityColor }]}>{issue.priority} priority</Text>
+        <Card style={styles.card}>
+          <View style={styles.pills}>
+            {issue.priority ? <PriorityPill priority={issue.priority} /> : null}
+            {issue.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={issue.status} />}
           </View>
-          <Text style={styles.issueType}>{issue.issue_type?.replace('_', ' ')}</Text>
-        </View>
-        <Text style={styles.description}>{issue.description}</Text>
+          <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors['ink-subtle'] }]}>{typeLabel}</Text>
+          <Text style={[theme.type.title, theme.fonts.extrabold, styles.title, { color: colors.ink }]}>
+            {issue.description || typeLabel}
+          </Text>
+          {metaRow('pin', issue.address || 'Location unknown')}
+          {metaRow('calendar', formatDateTime(issue.created_at, 'en-IN'))}
+          {issue.reporter_name ? metaRow('user', `Reported by ${issue.reporter_name}`) : null}
+          {issue.is_blocked && issue.blocked_reason ? metaRow('ban', `Blocked: ${issue.blocked_reason}`) : null}
+          <View style={styles.track}>
+            <IssueTrack status={issue.status} hasLabels />
+          </View>
+        </Card>
 
-        <View style={styles.row}>
-          <Ionicons name="location-outline" size={14} color="#9ca3af" />
-          <Text style={styles.meta}>{issue.address || 'Location unknown'}</Text>
-        </View>
-        <View style={styles.row}>
-          <Ionicons name="calendar-outline" size={14} color="#9ca3af" />
-          <Text style={styles.meta}>{formatDateTime(issue.created_at, 'en-IN')}</Text>
-        </View>
-        {issue.reporter_name && (
-          <View style={styles.row}>
-            <Ionicons name="person-outline" size={14} color="#9ca3af" />
-            <Text style={styles.meta}>Reported by {issue.reporter_name}</Text>
+        {issue.status === 'resolved' && (
+          <View
+            style={[styles.resolved, { backgroundColor: colors['success-soft'], borderRadius: theme.radius.lg }]}
+            accessibilityRole="summary"
+          >
+            <Icon name="check-circle" size={22} color={colors.success} />
+            <Text style={[theme.type.body, theme.fonts.semibold, { color: colors['success-strong'] }]}>
+              This task has been resolved
+            </Text>
           </View>
         )}
-      </View>
 
-      {/* Navigation button */}
-      {issue.latitude && issue.longitude && (
-        <TouchableOpacity
-          style={styles.navBtn}
-          onPress={() => {
-            const lat = issue.latitude;
-            const lon = issue.longitude;
-            const label = encodeURIComponent(issue.address || issue.issue_type || 'Issue Location');
-            const url = Platform.select({
-              ios: `maps:0,0?q=${label}@${lat},${lon}`,
-              android: `geo:${lat},${lon}?q=${lat},${lon}(${label})`,
-            });
-            Linking.canOpenURL(url).then((supported) => {
-              if (supported) {
-                Linking.openURL(url);
-              } else {
-                // Fallback to Google Maps web
-                Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`);
-              }
-            });
-          }}
-        >
-          <Ionicons name="navigate" size={18} color="#fff" />
-          <Text style={styles.navBtnText}>Navigate to Location</Text>
-        </TouchableOpacity>
-      )}
-
-      {/* Actions */}
-      {isActive && !actionLoading && (
-        <View style={styles.actions}>
-          {issue.status === 'assigned' && (
-            <TouchableOpacity style={styles.acceptBtn} onPress={accept}>
-              <Ionicons name="checkmark" size={18} color="#fff" />
-              <Text style={styles.btnText}>Accept Task</Text>
-            </TouchableOpacity>
-          )}
-          {issue.status === 'in_progress' && (
-            <TouchableOpacity style={styles.resolveBtn} onPress={resolve}>
-              <Ionicons name="camera" size={18} color="#fff" />
-              <Text style={styles.btnText}>Resolve with Photo</Text>
-            </TouchableOpacity>
-          )}
-          <View style={styles.secondaryRow}>
-            <TouchableOpacity style={styles.rejectBtn} onPress={reject}>
-              <Text style={styles.rejectText}>Reject</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.blockBtn} onPress={block}>
-              <Text style={styles.blockText}>Block</Text>
-            </TouchableOpacity>
+        {/* Task Notes — internal, visible to workers and admins only */}
+        <Card style={styles.card}>
+          <View style={styles.notesTitleRow}>
+            <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]}>Task notes</Text>
+            <Pill label="Internal" tone="warning" accessibilityLabel="Internal: only workers and admins see these" />
           </View>
-        </View>
-      )}
 
-      {actionLoading && <ActivityIndicator style={{ margin: 20 }} color="#059669" />}
-
-      {issue.status === 'resolved' && (
-        <View style={styles.resolvedBanner}>
-          <Ionicons name="checkmark-circle" size={24} color="#059669" />
-          <Text style={styles.resolvedText}>This task has been resolved</Text>
-        </View>
-      )}
-
-      {/* Task Notes — internal, visible to workers and admins only */}
-      <View style={styles.notesSection}>
-        <View style={styles.notesTitleRow}>
-          <Text style={styles.notesTitle}>Task Notes</Text>
-          <View style={styles.internalBadge}>
-            <Text style={styles.internalBadgeText}>Internal</Text>
-          </View>
-        </View>
-
-        {/* Notes List */}
-        {notes.length > 0 ? (
-          <View style={styles.commentsList}>
-            {notes.map((note) => (
-              <View key={note.id} style={styles.commentItem}>
-                <View style={styles.commentHeader}>
-                  <Text style={styles.commentAuthor}>{note.author?.name || 'Unknown'}</Text>
-                  <Text style={styles.commentTime}>{formatDateTime(note.created_at, 'en-IN')}</Text>
+          {notes.length > 0 ? (
+            notes.map((note, index) => (
+              <View
+                key={note.id}
+                style={[styles.note, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}
+              >
+                <View style={styles.noteHeader}>
+                  <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || 'Unknown'}</Text>
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+                    {formatDateTime(note.created_at, 'en-IN')}
+                  </Text>
                 </View>
-                <Text style={styles.commentBody}>{note.body}</Text>
+                <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{note.body}</Text>
               </View>
-            ))}
-          </View>
-        ) : (
-          <Text style={styles.noComments}>No notes yet</Text>
-        )}
+            ))
+          ) : (
+            <Text style={[theme.type.body, { color: colors['ink-subtle'] }]}>No notes yet</Text>
+          )}
 
-        {/* Add Note Input */}
-        <View style={styles.noteInputSection}>
-          <TextInput
-            style={styles.noteInput}
-            placeholder="Add a note..."
+          <TextField
+            label="Add a note"
+            placeholder="What did you find, what is left to do?"
             value={noteInput}
             onChangeText={setNoteInput}
             multiline
             editable={!notesLoading}
           />
-          <TouchableOpacity
-            style={[styles.addNoteBtn, (!noteInput.trim() || notesLoading) && { opacity: 0.4 }]}
+          <Button
+            variant="secondary"
+            icon="send"
             onPress={addNote}
-            disabled={!noteInput.trim() || notesLoading}
+            disabled={!noteInput.trim()}
+            isLoading={notesLoading}
+            loadingText="Adding..."
           >
-            <Text style={styles.addNoteBtnText}>{notesLoading ? 'Adding...' : 'Add Note'}</Text>
-          </TouchableOpacity>
+            Add note
+          </Button>
+        </Card>
+      </ScrollView>
+
+      {hasActionBar && (
+        <View
+          style={[
+            styles.actionBar,
+            {
+              paddingBottom: Math.max(insets.bottom, 12),
+              backgroundColor: colors.surface,
+              borderTopColor: colors.border,
+            },
+          ]}
+        >
+          {actionLoading ? (
+            <ActivityIndicator style={styles.spinner} color={colors.primary} />
+          ) : (
+            <>
+              <View style={styles.actionRow}>
+                {canNavigate && (
+                  <Button
+                    variant="secondary"
+                    icon="navigation"
+                    style={styles.flex}
+                    onPress={() => openTaskDirections(issue)}
+                    accessibilityLabel="Navigate to Location"
+                  >
+                    Navigate
+                  </Button>
+                )}
+                {issue.status === 'assigned' && (
+                  <Button icon="check" style={styles.grow} onPress={accept} accessibilityLabel="Accept Task">
+                    Accept task
+                  </Button>
+                )}
+                {issue.status === 'in_progress' && (
+                  <Button icon="camera" style={styles.grow} onPress={resolve} accessibilityLabel="Resolve with Photo">
+                    Resolve with photo
+                  </Button>
+                )}
+              </View>
+              {isActive && (
+                <View style={styles.actionRow}>
+                  <Button variant="danger-soft" size="sm" style={styles.flex} onPress={reject}>
+                    Reject
+                  </Button>
+                  <Button variant="secondary" size="sm" icon="ban" style={styles.flex} onPress={block}>
+                    Block
+                  </Button>
+                </View>
+              )}
+            </>
+          )}
         </View>
-      </View>
+      )}
 
-      <View style={{ height: 40 }} />
-
-      {/* Reason Modal for Reject / Block (cross-platform replacement for Alert.prompt) */}
-      <Modal visible={!!reasonModal} transparent animationType="fade" onRequestClose={() => setReasonModal(null)}>
-        <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={modalStyles.overlay}>
-          <View style={modalStyles.box}>
-            <Text style={modalStyles.title}>
-              {reasonModal === 'reject' ? 'Reject Task' : 'Block Task'}
-            </Text>
-            <Text style={modalStyles.subtitle}>
-              {reasonModal === 'reject' ? 'Reason for rejection:' : 'Describe why you cannot proceed:'}
-            </Text>
-            <TextInput
-              style={modalStyles.input}
-              value={reasonText}
-              onChangeText={setReasonText}
-              placeholder="Enter reason..."
-              multiline
-              autoFocus
-            />
-            <View style={modalStyles.btnRow}>
-              <TouchableOpacity style={modalStyles.cancelBtn} onPress={() => setReasonModal(null)}>
-                <Text style={modalStyles.cancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[modalStyles.submitBtn, !reasonText.trim() && { opacity: 0.4 }]}
-                onPress={submitReason}
-                disabled={!reasonText.trim()}
-              >
-                <Text style={modalStyles.submitText}>Submit</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
-      </Modal>
-    </ScrollView>
+      {/* Reason sheet for Reject / Block (cross-platform replacement for Alert.prompt) */}
+      <Sheet
+        isVisible={!!reasonModal}
+        onClose={() => setReasonModal(null)}
+        title={reasonModal === 'reject' ? 'Reject task' : 'Block task'}
+        footer={
+          <Button
+            variant={reasonModal === 'reject' ? 'danger' : 'primary'}
+            isFullWidth
+            onPress={submitReason}
+            disabled={!reasonText.trim()}
+          >
+            Submit
+          </Button>
+        }
+      >
+        <TextField
+          label={reasonModal === 'reject' ? 'Reason for rejection' : 'Why you cannot go on'}
+          value={reasonText}
+          onChangeText={setReasonText}
+          placeholder="Enter reason..."
+          multiline
+          autoFocus
+        />
+      </Sheet>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  grow: { flex: 1.4 },
+  content: { padding: 16, paddingBottom: 24, gap: 12 },
   photo: { width: '100%', height: 220 },
-  section: { backgroundColor: '#fff', padding: 16, marginTop: 0 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
-  priorityChip: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, borderWidth: 1 },
-  priorityText: { fontSize: 12, fontWeight: '700', textTransform: 'capitalize' },
-  issueType: { fontSize: 13, color: '#6b7280', textTransform: 'capitalize' },
-  description: { fontSize: 16, color: '#111827', lineHeight: 24, marginBottom: 12 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  meta: { fontSize: 13, color: '#9ca3af' },
-  navBtn: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-    margin: 16, backgroundColor: '#1a56db', borderRadius: 12, height: 48,
-  },
-  navBtnText: { color: '#fff', fontWeight: '700', fontSize: 15 },
-  actions: { marginHorizontal: 16, gap: 10 },
-  acceptBtn: {
-    flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8,
-    backgroundColor: '#059669', borderRadius: 12, height: 52,
-  },
-  resolveBtn: {
-    flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8,
-    backgroundColor: '#059669', borderRadius: 12, height: 52,
-  },
-  btnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
-  secondaryRow: { flexDirection: 'row', gap: 10 },
-  rejectBtn: { flex: 1, height: 44, borderWidth: 1.5, borderColor: '#ef4444', borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  rejectText: { color: '#ef4444', fontWeight: '700' },
-  blockBtn: { flex: 1, height: 44, borderWidth: 1.5, borderColor: '#f59e0b', borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  blockText: { color: '#f59e0b', fontWeight: '700' },
-  resolvedBanner: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
-    margin: 16, backgroundColor: '#d1fae5', borderRadius: 12, padding: 16,
-  },
-  resolvedText: { fontSize: 15, color: '#065f46', fontWeight: '600' },
-  notesSection: { backgroundColor: '#fff', padding: 16, marginTop: 8 },
-  notesTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 },
-  notesTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  internalBadge: { backgroundColor: '#FEF3C7', paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8 },
-  internalBadgeText: { fontSize: 10, fontWeight: '700', color: '#92400E' },
-  commentsList: { marginBottom: 12, borderTopWidth: 1, borderTopColor: '#f3f4f6', paddingTop: 8 },
-  commentItem: { marginBottom: 12, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  commentHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  commentAuthor: { fontSize: 13, fontWeight: '600', color: '#111827' },
-  commentTime: { fontSize: 12, color: '#9ca3af' },
-  commentBody: { fontSize: 13, color: '#374151', lineHeight: 18 },
-  noComments: { fontSize: 13, color: '#9ca3af', fontStyle: 'italic', marginBottom: 12 },
-  noteInputSection: { gap: 8 },
-  noteInput: {
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 8, padding: 10,
-    fontSize: 13, color: '#111827', minHeight: 60, textAlignVertical: 'top',
-  },
-  addNoteBtn: { backgroundColor: '#059669', borderRadius: 8, padding: 12, alignItems: 'center' },
-  addNoteBtnText: { color: '#fff', fontWeight: '600', fontSize: 13 },
-});
-
-const modalStyles = StyleSheet.create({
-  overlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', justifyContent: 'center', paddingHorizontal: 24 },
-  box: { backgroundColor: '#fff', borderRadius: 16, padding: 20 },
-  title: { fontSize: 17, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  subtitle: { fontSize: 14, color: '#6b7280', marginBottom: 12 },
-  input: {
-    borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 10,
-    padding: 12, fontSize: 14, color: '#111827', minHeight: 80,
-    textAlignVertical: 'top',
-  },
-  btnRow: { flexDirection: 'row', justifyContent: 'flex-end', gap: 10, marginTop: 14 },
-  cancelBtn: { paddingHorizontal: 16, paddingVertical: 10 },
-  cancelText: { color: '#6b7280', fontWeight: '600' },
-  submitBtn: { backgroundColor: '#ef4444', paddingHorizontal: 18, paddingVertical: 10, borderRadius: 8 },
-  submitText: { color: '#fff', fontWeight: '700' },
+  card: { gap: 8 },
+  pills: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  title: { letterSpacing: -0.4 },
+  metaRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
+  track: { marginTop: 8 },
+  resolved: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, padding: 16 },
+  notesTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
+  note: { paddingVertical: 10, gap: 4 },
+  noteHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  actionBar: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  actionRow: { flexDirection: 'row', gap: 10 },
+  spinner: { marginVertical: 14 },
 });

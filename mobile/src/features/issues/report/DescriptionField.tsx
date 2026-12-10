@@ -8,8 +8,9 @@
  */
 
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Line, Path, Rect } from 'react-native-svg';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import Button from '../../../components/ui/Button';
 
 import { notify } from '../../../lib/notify';
 import { haptics } from '../../../lib/haptics';
@@ -52,67 +53,13 @@ export default function DescriptionField({ description, onChange, error }: Descr
 
   return (
     <View style={reportStyles.section}>
-      <View style={styles.header}>
-        <Text style={reportStyles.question} nativeID="description-label">
-          What is wrong?
-        </Text>
-        <Pressable
-          onPress={toggle}
-          disabled={isTranscribing}
-          style={[styles.micButton, isRecording && styles.micButtonActive]}
-          accessibilityRole="button"
-          accessibilityLabel={isRecording ? 'Stop and transcribe the voice note' : 'Record a voice note'}
-          accessibilityState={{ busy: isTranscribing }}
-        >
-          {isTranscribing ? (
-            <ActivityIndicator size="small" color={theme.colors.primary} />
-          ) : (
-            <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={isRecording ? theme.colors['on-solid'] : theme.colors.primary} strokeWidth={2}>
-              {isRecording ? (
-                <Rect x="6" y="6" width="12" height="12" rx="2" />
-              ) : (
-                <>
-                  <Path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
-                  <Path d="M19 10v2a7 7 0 01-14 0v-2" />
-                  <Line x1="12" y1="19" x2="12" y2="23" />
-                </>
-              )}
-            </Svg>
-          )}
-          <Text style={[styles.micText, isRecording && styles.micTextActive]}>
-            {isTranscribing
-              ? 'Transcribing…'
-              : isRecording
-                ? `Stop · ${voiceNote.elapsedSeconds}s / ${MAX_VOICE_NOTE_SECONDS}s`
-                : 'Speak'}
-          </Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel="Language you will speak">
-        {SPOKEN_LANGUAGES.map(({ code, label }) => {
-          const isChosen = code === language;
-          return (
-            <Pressable
-              key={code}
-              onPress={() => {
-                haptics.selection();
-                setLanguage(code);
-              }}
-              disabled={isRecording || isTranscribing}
-              style={[styles.language, isChosen && styles.languageSelected]}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: isChosen }}
-            >
-              <Text style={[styles.languageText, isChosen && styles.languageTextSelected]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <Text style={reportStyles.question} nativeID="description-label">
+        What is wrong?
+      </Text>
 
       <TextInput
         style={[styles.textArea, error ? reportStyles.inputInvalid : null]}
-        placeholder="Say what you see and how long it has been like this, or tap Speak…"
+        placeholder="Say what you see and how long it has been like this, or record a voice note…"
         placeholderTextColor={theme.colors['ink-subtle']}
         accessibilityLabel="What is wrong"
         accessibilityLabelledBy="description-label"
@@ -128,30 +75,51 @@ export default function DescriptionField({ description, onChange, error }: Descr
           {error}
         </Text>
       ) : null}
+
+      <View style={styles.voiceRow}>
+        <Button
+          size="sm"
+          variant={isRecording ? 'danger' : 'dark'}
+          icon={isRecording ? 'square' : 'mic'}
+          onPress={toggle}
+          isLoading={isTranscribing}
+          loadingText="Transcribing…"
+          accessibilityLabel={isRecording ? 'Stop and transcribe the voice note' : 'Record a voice note'}
+        >
+          {isRecording ? `Stop · ${voiceNote.elapsedSeconds}s / ${MAX_VOICE_NOTE_SECONDS}s` : 'Voice note'}
+        </Button>
+        <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel="Language you will speak">
+          {SPOKEN_LANGUAGES.map(({ code, label }) => {
+            const isChosen = code === language;
+            return (
+              <Pressable
+                key={code}
+                onPress={() => {
+                  haptics.selection();
+                  setLanguage(code);
+                }}
+                disabled={isRecording || isTranscribing}
+                hitSlop={4}
+                style={[styles.language, isChosen && styles.languageSelected]}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: isChosen }}
+              >
+                <Text style={[styles.languageText, isChosen && styles.languageTextSelected]}>{label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
     </View>
   );
 }
 
-function createStyles({ colors, radius, space, type }: Theme) {
+function createStyles({ colors, radius, space, type, fonts }: Theme) {
   return StyleSheet.create({
-    header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: space[2] },
-    micButton: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: space[1],
-      minHeight: 48,
-      paddingHorizontal: space[3],
-      borderRadius: radius.full,
-      borderWidth: 1,
-      borderColor: colors['primary-soft'],
-      backgroundColor: colors['primary-soft'],
-    },
-    micButtonActive: { backgroundColor: colors.danger, borderColor: colors.danger },
-    micText: { ...type.caption, fontWeight: '700', color: colors.primary },
-    micTextActive: { color: colors['on-solid'] },
-    languages: { flexDirection: 'row', gap: space[1], marginBottom: space[2] },
+    voiceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[3] },
+    languages: { flexDirection: 'row', gap: space[1] },
     language: {
-      minHeight: 44,
+      minHeight: 40,
       justifyContent: 'center',
       paddingHorizontal: space[3],
       borderRadius: radius.full,
@@ -159,17 +127,19 @@ function createStyles({ colors, radius, space, type }: Theme) {
       borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    languageSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
-    languageText: { ...type.caption, fontWeight: '600', color: colors['ink-muted'] },
-    languageTextSelected: { color: colors['on-primary'] },
+    languageSelected: { backgroundColor: colors['primary-soft'], borderColor: colors.primary },
+    languageText: { ...type.caption, ...fonts.semibold, color: colors['ink-muted'] },
+    languageTextSelected: { color: colors.primary },
     textArea: {
       ...type.body,
       borderWidth: 1,
-      borderColor: colors['border-strong'],
+      borderColor: colors.border,
       borderRadius: radius.md,
       padding: space[3],
       color: colors.ink,
-      minHeight: 100,
+      backgroundColor: colors['surface-alt'],
+      minHeight: 110,
+      marginTop: space[2],
     },
   });
 }

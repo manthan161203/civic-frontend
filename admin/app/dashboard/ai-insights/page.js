@@ -2,21 +2,23 @@
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { Sparkles, TrendingDown, TrendingUp } from 'lucide-react';
 
 import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { insightsApi } from '@/features/insights/insights.api';
 import { qk } from '@/api/queryKeys';
-import { formatDateTime } from '@civic/domain';
+import { formatDateTime, getIssueTypeLabel } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 import { usePagedList } from '@/hooks/usePagedList';
 
 import PageHeader from '@/components/ui/PageHeader';
-import Card, { StatCard } from '@/components/ui/Card';
+import Card from '@/components/ui/Card';
+import StatCard from '@/components/ui/StatCard';
 import DataTable from '@/components/ui/DataTable';
-import Button from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
 import Tabs from '@/components/ui/Tabs';
-import Toolbar, { FilterSelect } from '@/components/ui/Toolbar';
+import SegmentedControl from '@/components/ui/SegmentedControl';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import { SkeletonCards } from '@/components/ui/Skeleton';
@@ -41,9 +43,9 @@ const TABS = [
 ];
 
 const PERIODS = [
-  { value: '7', label: 'Last 7 days' },
-  { value: '30', label: 'Last 30 days' },
-  { value: '90', label: 'Last 90 days' },
+  { value: '7', label: '7 days' },
+  { value: '30', label: '30 days' },
+  { value: '90', label: '90 days' },
 ];
 
 export default function AIInsightsPage() {
@@ -84,12 +86,12 @@ export default function AIInsightsPage() {
         width: '26rem',
         render: (issue) => (
           <>
-            <a
+            <Link
               href={`/dashboard/issues?issue_id=${issue.id}`}
-              className="block max-w-full truncate font-medium text-ink hover:text-primary hover:underline"
+              className="block max-w-full truncate font-semibold text-ink hover:text-primary hover:underline"
             >
               {issue.description || 'Untitled'}
-            </a>
+            </Link>
             <span className="block truncate text-xs text-ink-subtle">{issue.address || '—'}</span>
           </>
         ),
@@ -99,7 +101,7 @@ export default function AIInsightsPage() {
         header: 'AI type',
         hideBelow: 'md',
         render: (issue) => (
-          <span className="text-xs capitalize text-ink-muted">{issue.ai_issue_type || '—'}</span>
+          <span className="text-xs text-ink-muted">{issue.ai_issue_type ? getIssueTypeLabel(issue.ai_issue_type) : '—'}</span>
         ),
       },
       {
@@ -112,7 +114,7 @@ export default function AIInsightsPage() {
           ) : (
             <span
               className={`tabular text-xs ${
-                issue.ai_confidence < 0.5 ? 'font-semibold text-danger' : 'text-warning-strong'
+                issue.ai_confidence < 0.5 ? 'font-bold text-danger' : 'font-semibold text-warning'
               }`}
             >
               {Math.round(issue.ai_confidence * 100)}%
@@ -149,20 +151,12 @@ export default function AIInsightsPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
-        title="Insights"
-        subtitle="Classifier quality and reporting trends across your jurisdiction"
+        title="AI insights"
+        subtitle="Classifier quality and reporting trends across your area"
         actions={
-          <Toolbar>
-            <FilterSelect
-              value={days}
-              onChange={setDays}
-              options={PERIODS}
-              placeholder="Period"
-              label="Reporting period"
-            />
-          </Toolbar>
+          <SegmentedControl label="Reporting period" options={PERIODS} value={days} onChange={setDays} />
         }
       />
 
@@ -174,10 +168,11 @@ export default function AIInsightsPage() {
       >
         {insights && (
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label="Issues analysed"
                 value={ai.analysed.toLocaleString()}
+                icon="insights"
                 hint={coverage !== null ? `${coverage}% of ${ai.total_issues.toLocaleString()}` : undefined}
               />
               <StatCard
@@ -202,39 +197,48 @@ export default function AIInsightsPage() {
             {/* Best-effort. Absent when no provider is configured, or when the
                 provider is down — the numbers above stand on their own. */}
             {insights.narrative && (
-              <Card title="Summary" subtitle={
-                insights.narrative_generated_at
-                  ? `Written ${elapsed(insights.narrative_generated_at)} ago from the figures above`
-                  : undefined
-              }>
-                <p className="text-sm leading-relaxed text-ink">{insights.narrative}</p>
-              </Card>
+              <section className="flex gap-4 rounded-card border border-primary/20 bg-primary-soft p-5">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-gradient-brand text-on-brand">
+                  <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-ink">Summary</h2>
+                  {insights.narrative_generated_at && (
+                    <p className="text-caption text-ink-subtle">
+                      Written {elapsed(insights.narrative_generated_at)} ago from the figures above
+                    </p>
+                  )}
+                  <p className="mt-2 text-sm leading-relaxed text-ink">{insights.narrative}</p>
+                </div>
+              </section>
             )}
 
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid gap-4 lg:grid-cols-2">
               <Card title="Category movement" subtitle={`This ${days}-day period against the one before`}>
                 {insights.movement.length === 0 ? (
                   <EmptyState size="sm" title="No reports in either period" />
                 ) : (
                   <ul className="divide-y divide-divider">
                     {insights.movement.slice(0, 6).map((m) => (
-                      <li key={m.issue_type} className="flex items-center justify-between gap-3 py-2">
+                      <li key={m.issue_type} className="flex items-center justify-between gap-3 py-2.5">
                         <span className="flex items-center gap-2">
-                          <span className="text-sm capitalize text-ink">
-                            {m.issue_type.replace(/_/g, ' ')}
+                          <span className="text-sm font-semibold text-ink">
+                            {getIssueTypeLabel(m.issue_type)}
                           </span>
                           {m.notable && <Badge tone="warning">Notable</Badge>}
                         </span>
                         <span className="flex items-baseline gap-2">
-                          <span className="tabular text-sm text-ink">{m.current}</span>
+                          <span className="tabular text-sm font-bold text-ink">{m.current}</span>
                           <span
-                            className={`tabular text-xs ${
+                            className={`tabular inline-flex items-center gap-1 text-xs font-semibold ${
                               m.delta > 0 ? 'text-danger' : m.delta < 0 ? 'text-success' : 'text-ink-subtle'
                             }`}
                           >
                             {/* A brand-new category has no baseline, so it
                                 reports a delta and no percentage rather than
                                 "infinite growth". */}
+                            {m.delta > 0 && <TrendingUp size={13} strokeWidth={2} aria-hidden="true" />}
+                            {m.delta < 0 && <TrendingDown size={13} strokeWidth={2} aria-hidden="true" />}
                             {m.change_pct == null
                               ? `+${m.delta} new`
                               : `${m.change_pct > 0 ? '+' : ''}${m.change_pct}%`}
@@ -257,8 +261,8 @@ export default function AIInsightsPage() {
                 ) : (
                   <ul className="divide-y divide-divider">
                     {insights.anomalies.map((a) => (
-                      <li key={a.ward} className="flex items-center justify-between gap-3 py-2">
-                        <span className="truncate text-sm text-ink">{a.ward}</span>
+                      <li key={a.ward} className="flex items-center justify-between gap-3 py-2.5">
+                        <span className="truncate text-sm font-semibold text-ink">{a.ward}</span>
                         <span className="flex items-baseline gap-2">
                           <span className="tabular text-xs text-ink-muted">
                             {a.previous} → {a.current}
@@ -313,9 +317,9 @@ export default function AIInsightsPage() {
       </div>
 
       {insights?.generated_at && (
-        <p className="text-xs text-ink-subtle">
+        <p className="text-caption font-normal text-ink-subtle">
           Figures computed {formatDateTime(insights.generated_at, 'en-IN')} across the whole
-          dataset in your jurisdiction.
+          dataset in your area.
         </p>
       )}
     </div>

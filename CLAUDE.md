@@ -108,8 +108,8 @@ server first.
   - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
     `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
   - auth: `authApi`; profile (`/api/v1/me`): `profileApi`, and in mobile the profile sheets
-    (`EditProfileModal`, `HomeLocationModal`, `ChangePhoneModal`, `ComplaintsTab`, `SurveysTab`,
-    `MenuItem`). The phone number changes only through `ChangePhoneModal` (a code to the new
+    (`EditProfileModal`, `HomeLocationModal`, `ChangePhoneModal`, `ComplaintsTab`, `SurveysTab`).
+    The phone number changes only through `ChangePhoneModal` (a code to the new
     number); the backend refuses a new number in a profile edit;
   - issue feedback (mobile): `issueFeedbackApi` and `issueFeedback.queries.ts` in
     `src/features/issues/feedback/`: comments, upvotes, bookmarks, flags, disputes and surveys. Upvote and bookmark
@@ -136,9 +136,12 @@ server first.
 - **Styling:** every token comes from `@civic/ui-tokens`. Admin reads them as Tailwind v4 classes
   from `admin/app/tokens.css`, which `make tokens` generates (never edit it; `make check` fails when
   it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
-  `useTheme()` from `mobile/src/theme/`; the old constants in `mobile/src/theme/legacy.ts` go away
-  screen by screen as each is redesigned. Shared mobile primitives live in `mobile/src/components/ui/`
-  (`Pill`, `StatusPill`, `PriorityPill`); a redesigned screen uses no hex literals.
+  `useTheme()` from `mobile/src/theme/` (text styles in `theme.type` set an Inter family per weight,
+  never `fontWeight`; fonts load in `src/theme/fonts.ts`). Shared mobile primitives live in
+  `mobile/src/components/ui/` (Button, IconButton, Card, ListRow, Chip, Pill, Avatar, Sheet,
+  ScreenHeader, SegmentedControl, StatCard, IssueCard, IssueTrack, ProgressRing, BrandGradient,
+  TabBar, Icon and the form fields); no screen uses hex literals. Icons in both apps are Lucide
+  (`lucide-react`, `lucide-react-native`) through each app's `Icon` wrapper.
   Mobile motion is Reanimated only, through `src/lib/motion.ts` (write shared values with
   `.set()`); photos render through `src/components/AppImage.tsx` (expo-image), never RN `Image`.
   Server data goes through TanStack Query (`src/lib/queryClient.ts`, hooks in
@@ -151,8 +154,8 @@ server first.
   mobile `webMap/GoogleWebMap.tsx` / `webMap/MapLibreWebMap.tsx`) behind one set of props. Map
   popups are drawn with theme tokens on both. MapLibre loads its worker from `/maplibre/`, copied
   there by `scripts/copy-maplibre-worker.mjs`. Geocoding only through `/api/v1/locations/geocode`.
-  Admin has light, dark and system themes (`src/lib/theme.ts`, the switch in the sidebar): text on a
-  solid fill is `text-on-primary` or `text-on-solid`, never `text-white`; chart colours come from
+  Admin opens in light and has a dark option (`src/lib/theme.ts`, the switch in the header): text on a
+  solid fill is `text-on-primary` or `text-on-solid`, and on the brand gradient `text-on-brand`, never `text-white`; chart colours come from
   `src/lib/chartColors.ts`. The theme boot script is inline in `app/layout.js`, so the P5 CSP must
   allow it by hash.
   Motion comes from `motion/react` as `m.*` components inside `MotionProvider` (LazyMotion, strict,
@@ -285,8 +288,10 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
   `<ViewTransition>` is stable and Next 16.3+ needs no flag for it; Next's bundled docs moved to
   `node_modules/next/dist/docs/app/` (no numbered folders).
 
+- 2026-12-10: Civic Seva 2.0 design across homepage, admin and mobile (light by default, Inter,
+  Lucide icons in both apps); `mobile/src/theme/legacy.ts` is gone.
 - 2026-12-04: Expo SDK 56 (React Native 0.85, React 19.2.3 in both apps); icons from
-  `@react-native-vector-icons/ionicons`; mobile lint warns (not errors) on four React Compiler
+  `@react-native-vector-icons/ionicons` (replaced by Lucide on 2026-12-10); mobile lint warns (not errors) on four React Compiler
   rules until the screens they flag are rewritten.
 
 - 2026-12-04: roadmap v2 approved by the user (Node 24, redesign, Gemini-only AI, file-naming table

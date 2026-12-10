@@ -1,61 +1,66 @@
 /**
- * What was reported: the photos, the type and priority, the description and place, the
- * AI results, and when it was reported.
+ * What was reported, at the top of the sheet: the status and priority chips with the
+ * reference, the description as the title, the place, the type and when it was reported,
+ * and the AI results. The photos are the screen's hero (app/issue/[id].tsx).
  */
 
 import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { formatDate, getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
-import { BASE_URL } from '../../../api/client';
 import { AIClassificationWidget, AIResolutionWidget } from '../../../components/AIInsightWidgets';
-import Pill, { PriorityPill } from '../../../components/ui/Pill';
+import Icon from '../../../components/ui/Icon';
+import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
-import IssuePhotos from './IssuePhotos';
+
+/** The same short reference the report confirmation gives (ReportConfirmation.tsx). */
+const REFERENCE_LENGTH = 8;
+
+export function buildIssueReference(issueId: string): string {
+  return issueId.slice(0, REFERENCE_LENGTH).toUpperCase();
+}
 
 export default function IssueHeader({ issue }: { issue: IssueResponse }) {
   const theme = useTheme();
+  const { colors } = theme;
   const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
-  const photoUrls = (issue.before_photos ?? [])
-    .map((path) => getImageUrl(path, BASE_URL))
-    .filter((url): url is string => Boolean(url));
+  const reference = buildIssueReference(issue.id);
+  const place = [issue.address, issue.ward].filter(Boolean).join(' · ');
 
   return (
-    <>
-      <IssuePhotos urls={photoUrls} description={`${typeLabel} photo`} />
-      <View style={[styles.section, { backgroundColor: theme.colors.surface, padding: theme.space[4] }]}>
-        <View style={[styles.pills, { gap: theme.space[2] }]}>
-          <Pill label={typeLabel} tone="primary" accessibilityLabel={`Type: ${typeLabel}`} />
-          <PriorityPill priority={issue.priority} />
-        </View>
-        <Text style={[theme.type.title, styles.description, { color: theme.colors.ink }]}>
-          {issue.description}
+    <View style={styles.wrap}>
+      <View style={styles.chips}>
+        <StatusPill status={issue.status} />
+        {issue.priority ? <PriorityPill priority={issue.priority} /> : null}
+        <Pill label={typeLabel} tone="primary" accessibilityLabel={`Type: ${typeLabel}`} />
+        <Text
+          style={[theme.type.caption, styles.reference, { color: colors['ink-subtle'] }]}
+          accessibilityLabel={`Reference ${reference.split('').join(' ')}`}
+        >
+          #{reference}
         </Text>
-        {(issue.address || issue.ward) && (
-          <View style={[styles.row, { gap: theme.space[1] }]}>
-            <Ionicons name="location-outline" size={16} color={theme.colors['ink-muted']} />
-            <Text style={[theme.type.body, styles.flex, { color: theme.colors['ink-muted'] }]}>
-              {[issue.address, issue.ward].filter(Boolean).join(' · ')}
-            </Text>
-          </View>
-        )}
-        <Text style={[theme.type.caption, styles.date, { color: theme.colors['ink-subtle'] }]}>
-          Reported {formatDate(issue.created_at, 'en-IN')}
-        </Text>
-        {/* Both widgets render nothing when the issue has no AI results. */}
-        <AIClassificationWidget issue={issue} />
-        <AIResolutionWidget issue={issue} />
       </View>
-    </>
+      <Text style={[theme.type.title, theme.fonts.extrabold, styles.title, { color: colors.ink }]} accessibilityRole="header">
+        {issue.description || typeLabel}
+      </Text>
+      {place ? (
+        <View style={styles.place}>
+          <Icon name="pin" size={16} color={colors['ink-subtle']} />
+          <Text style={[theme.type.body, styles.flex, { color: colors['ink-subtle'] }]}>{place}</Text>
+        </View>
+      ) : null}
+      {/* Both widgets render nothing when the issue has no AI results. */}
+      <AIClassificationWidget issue={issue} />
+      <AIResolutionWidget issue={issue} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {},
-  pills: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 },
-  description: { marginBottom: 10 },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
+  wrap: { gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
+  reference: { marginLeft: 'auto', letterSpacing: 0.5 },
+  title: { letterSpacing: -0.5, marginTop: 4 },
+  place: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   flex: { flex: 1 },
-  date: { marginTop: 8 },
 });

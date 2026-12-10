@@ -6,12 +6,16 @@ export interface LatLng {
   lng: number;
 }
 
+export type MapControlsPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+
 export interface CivicMapProps {
   defaultCenter: LatLng;
   defaultZoom: number;
   onClick?: (position: LatLng) => void;
   /** Hide the zoom buttons, for small inline maps. */
   showControls?: boolean;
+  /** Where the zoom buttons sit; pages with a panel over one corner move them. */
+  controlsPosition?: MapControlsPosition;
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;

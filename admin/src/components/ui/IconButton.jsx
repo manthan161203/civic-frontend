@@ -1,6 +1,6 @@
 'use client';
 
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 import Tooltip from './Tooltip';
 
 /**
@@ -15,10 +15,10 @@ import Tooltip from './Tooltip';
  * reappearing.
  *
  * @typedef {object} IconButtonProps
- * @property {string} icon a name from SvgIcon
+ * @property {string|import('lucide-react').LucideIcon} icon a name from Icon, or a lucide component
  * @property {string} label required — becomes aria-label and the tooltip
- * @property {'sm'|'md'} [size='md']
- * @property {'default'|'danger'} [tone='default']
+ * @property {'sm'|'md'|'lg'} [size='md']
+ * @property {'default'|'danger'|'soft'} [tone='default'] soft sits on a tinted square, like a dialog's close
  * @property {(e: React.MouseEvent) => void} [onClick]
  * @property {boolean} [disabled]
  * @property {string} [className]
@@ -43,12 +43,13 @@ export default function IconButton({
     );
   }
 
-  const box = size === 'sm' ? 'h-7 w-7' : 'h-8 w-8';
-  const glyph = size === 'sm' ? 14 : 16;
-  const toneClass =
-    tone === 'danger'
-      ? 'text-ink-muted hover:bg-danger-soft hover:text-danger'
-      : 'text-ink-muted hover:bg-surface-alt hover:text-ink';
+  const box = { sm: 'size-8', md: 'size-9', lg: 'size-10' }[size] ?? 'size-9';
+  const glyph = size === 'sm' ? 16 : 18;
+  const toneClass = {
+    danger: 'text-ink-muted hover:bg-danger-soft hover:text-danger',
+    soft: 'bg-surface-alt text-ink-muted hover:bg-primary-soft hover:text-primary',
+    default: 'text-ink-muted hover:bg-surface-alt hover:text-ink',
+  }[tone] ?? 'text-ink-muted hover:bg-surface-alt hover:text-ink';
 
   const button = (
     <button
@@ -57,11 +58,11 @@ export default function IconButton({
       onClick={onClick}
       disabled={disabled}
       className={`inline-flex shrink-0 items-center justify-center rounded-control
-        transition-colors disabled:cursor-not-allowed disabled:opacity-40
+        transition-colors duration-[var(--duration-short-2)] disabled:cursor-not-allowed disabled:opacity-40
         ${box} ${toneClass} ${className}`}
       {...rest}
     >
-      <SvgIcon name={icon} size={glyph} />
+      {typeof icon === 'string' ? <Icon name={icon} size={glyph} /> : <Icon icon={icon} size={glyph} />}
     </button>
   );
 

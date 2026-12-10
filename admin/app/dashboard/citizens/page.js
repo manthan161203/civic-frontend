@@ -22,6 +22,7 @@ import Modal from '@/components/ui/Modal';
 import EmptyState from '@/components/ui/EmptyState';
 import Toolbar, { SearchInput } from '@/components/ui/Toolbar';
 import { StatusBadge } from '@/components/ui/Badge';
+import Avatar from '@/components/ui/Avatar';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import { SkeletonText } from '@/components/ui/Skeleton';
@@ -85,16 +86,20 @@ export default function CitizensPage() {
         key: 'name',
         header: 'Citizen',
         render: (c) => (
-          <>
-            <button
-              type="button"
-              onClick={() => setDetailId(c.id)}
-              className="block max-w-full truncate text-left font-medium text-ink hover:text-primary hover:underline"
-            >
-              {c.name || 'Unnamed'}
-            </button>
-            <span className="tabular block truncate text-xs text-ink-subtle">{c.phone || '—'}</span>
-          </>
+          <span className="flex items-center gap-3">
+            <Avatar name={c.name} size="sm" tone={c.is_active ? 'brand' : 'muted'} />
+            <span className="min-w-0">
+              {/* A text link, not a pill: the name opens the citizen's details. */}
+              <button
+                type="button"
+                onClick={() => setDetailId(c.id)}
+                className="block max-w-full truncate rounded-tag text-left font-semibold text-ink hover:text-primary hover:underline"
+              >
+                {c.name || 'Unnamed'}
+              </button>
+              <span className="tabular block truncate text-caption text-ink-subtle">{c.phone || '—'}</span>
+            </span>
+          </span>
         ),
       },
       {
@@ -227,6 +232,7 @@ export default function CitizensPage() {
         onClose={() => setDetailId(null)}
         title={detail?.name || 'Citizen'}
         description={detail?.phone}
+        icon="citizens"
         size="md"
       >
         <AsyncBoundary
@@ -236,7 +242,7 @@ export default function CitizensPage() {
           skeleton={<SkeletonText lines={5} />}
         >
           {detail && (
-            <dl>
+            <dl className="grid gap-2.5 sm:grid-cols-2">
               {[
                 ['Ward', detail.ward || '—'],
                 ['Email', detail.email || '—'],
@@ -244,12 +250,9 @@ export default function CitizensPage() {
                 ['Language', detail.language || '—'],
                 ['Joined', formatDate(detail.created_at, 'en-IN')],
               ].map(([label, value]) => (
-                <div
-                  key={label}
-                  className="flex items-baseline justify-between gap-4 border-b border-divider py-2 last:border-0"
-                >
-                  <dt className="text-xs text-ink-muted">{label}</dt>
-                  <dd className="truncate text-right text-sm text-ink">{value}</dd>
+                <div key={label} className="rounded-control border border-divider px-3.5 py-2.5">
+                  <dt className="text-caption text-ink-subtle">{label}</dt>
+                  <dd className="mt-0.5 truncate text-sm font-bold text-ink">{value}</dd>
                 </div>
               ))}
             </dl>

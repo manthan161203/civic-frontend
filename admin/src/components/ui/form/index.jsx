@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import Field, { CONTROL_CLASSES, borderClass } from '../Field';
 import Spinner from '../Spinner';
+import Icon from '../Icon';
 
 /**
  * RHF-bound controls.
@@ -44,7 +45,7 @@ export function TextField({ name, label, hint, prefix, transform, rules, ...inpu
       {({ describedBy, invalid }) => (
         <div className="relative">
           {prefix && (
-            <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-sm text-ink-subtle">
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-muted">
               {prefix}
             </span>
           )}
@@ -66,7 +67,7 @@ export function TextField({ name, label, hint, prefix, transform, rules, ...inpu
               registered.onChange(e);
             }}
             value={transform ? (getValues(name) ?? '') : undefined}
-            className={`${CONTROL_CLASSES} ${borderClass(invalid)} ${prefix ? 'pl-11' : ''}`}
+            className={`${CONTROL_CLASSES} ${borderClass(invalid)} ${prefix ? 'pl-12' : ''}`}
             {...inputProps}
           />
         </div>
@@ -125,7 +126,7 @@ export function SelectField({
             aria-invalid={invalid}
             aria-describedby={describedBy}
             {...register(name, rules)}
-            className={`${CONTROL_CLASSES} ${borderClass(invalid)} appearance-none pr-8`}
+            className={`${CONTROL_CLASSES} ${borderClass(invalid)} appearance-none pr-10`}
           >
             <option value="">{loading ? 'Loading…' : placeholder}</option>
             {options.map((option) => (
@@ -134,11 +135,9 @@ export function SelectField({
               </option>
             ))}
           </select>
-          {loading && (
-            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-ink-subtle">
-              <Spinner size="sm" label={null} />
-            </span>
-          )}
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-ink-subtle">
+            {loading ? <Spinner size="sm" label={null} /> : <Icon name="chevronDown" size={16} />}
+          </span>
         </div>
       )}
     </Field>
@@ -159,8 +158,7 @@ export function TextAreaField({ name, label, rows = 4, hint, rules, ...rest }) {
           aria-invalid={invalid}
           aria-describedby={describedBy}
           {...register(name, rules)}
-          className={`w-full rounded-control border bg-surface px-2.5 py-2 text-sm text-ink
-            outline-none placeholder:text-ink-subtle ${borderClass(invalid)}`}
+          className={`${CONTROL_CLASSES} h-auto py-2.5 leading-relaxed ${borderClass(invalid)}`}
           {...rest}
         />
       )}
@@ -185,17 +183,17 @@ export function ChoiceField({ name, label, options, hint, rules }) {
   return (
     <Field label={label} htmlFor={`${name}-${options[0]?.value}`} hint={hint} error={error}>
       {() => (
-        <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-1.5">
+        <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-2">
           {options.map((option) => {
             const selected = current === option.value;
             return (
               <label
                 key={option.value}
-                className={`cursor-pointer rounded-control border px-2.5 py-1.5 text-xs font-medium
-                  transition-colors ${
+                className={`cursor-pointer rounded-full border px-3.5 py-2 text-label
+                  transition-colors duration-[var(--duration-short-2)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary ${
                     selected
-                      ? 'border-primary bg-primary-soft text-primary-strong'
-                      : 'border-border text-ink-muted hover:bg-surface-alt'
+                      ? 'border-primary bg-primary-soft text-primary'
+                      : 'border-border bg-surface text-ink-muted hover:border-border-strong/60 hover:text-ink'
                   }`}
               >
                 <input

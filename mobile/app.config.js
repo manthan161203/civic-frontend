@@ -30,7 +30,7 @@ const APP_ENV = process.env.APP_ENV || process.env.EXPO_PUBLIC_APP_ENV || 'devel
  */
 const ENVIRONMENTS = {
   development: {
-    name: 'Civic (Dev)',
+    name: 'Civic Seva (Dev)',
     slug: 'civic',
     scheme: 'civic-dev',
     iosBundleId: 'com.civic.app.dev',
@@ -41,7 +41,7 @@ const ENVIRONMENTS = {
     usesCleartextTraffic: true,
   },
   staging: {
-    name: 'Civic (Staging)',
+    name: 'Civic Seva (Staging)',
     slug: 'civic',
     scheme: 'civic-staging',
     iosBundleId: 'com.civic.app.staging',
@@ -50,7 +50,7 @@ const ENVIRONMENTS = {
     usesCleartextTraffic: false,
   },
   production: {
-    name: 'Civic',
+    name: 'Civic Seva',
     slug: 'civic',
     scheme: 'civic',
     iosBundleId: 'com.civic.app',
@@ -121,7 +121,7 @@ module.exports = () => ({
     splash: {
       image: './assets/splash-icon.png',
       resizeMode: 'contain',
-      backgroundColor: '#1a56db',
+      backgroundColor: '#1d4ed8',
     },
     ios: {
       supportsTablet: false,
@@ -147,7 +147,7 @@ module.exports = () => ({
     android: {
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#1a56db',
+        backgroundColor: '#1d4ed8',
       },
       package: env.androidPackage,
       usesCleartextTraffic: env.usesCleartextTraffic,
@@ -179,7 +179,7 @@ module.exports = () => ({
       ],
       ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Civic to use your location.' }],
       ['expo-audio', { microphonePermission: 'Allow Civic to record a voice note describing an issue.' }],
-      ['expo-notifications', { icon: './assets/icon.png', color: '#1a56db' }],
+      ['expo-notifications', { icon: './assets/notification-icon.png', color: '#1d4ed8' }],
       // A real FCM token on iOS and Android (src/features/notifications/pushToken.native.ts).
       '@react-native-firebase/app',
       '@react-native-firebase/messaging',

@@ -18,9 +18,10 @@ export default function TemporaryPasswordNotice({ invitation, onClose }) {
       title="The invitation email was not sent"
       description={`Give ${user?.name || 'the worker'} this temporary password yourself. It is not shown again; they are asked to change it at first sign-in.`}
       size="sm"
+      icon="alertCircle"
       footer={<Button onClick={onClose}>Done</Button>}
     >
-      <p className="rounded-lg bg-surface-alt px-3 py-2 font-mono text-base text-ink select-all">
+      <p className="select-all rounded-control border border-dashed border-border-strong/50 bg-surface-alt px-4 py-3 text-center font-mono text-lg font-semibold tracking-wide text-ink">
         {invitation?.temp_password}
       </p>
     </Modal>
