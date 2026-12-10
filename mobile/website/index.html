@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Civic Seva: report local problems, see them fixed</title>
+<meta name="description" content="Report a pothole, garbage or a broken light with a photo and a pin. Civic Seva sends it to your ward and the nearest worker, and tells you when it's fixed.">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="canonical" href="https://__SITE_DOMAIN__/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Civic Seva: report local problems, see them fixed">
+<meta property="og:description" content="A photo and a pin. Your ward and the nearest worker do the rest.">
+<meta property="og:url" content="https://__SITE_DOMAIN__/">
+<link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="Civic Seva home"><img src="/assets/logo.svg" alt="" width="38" height="38">Civic Seva</a>
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <a class="nav-link" href="#features">Features</a>
+      <a class="nav-link" href="#how">How it works</a>
+      <a class="nav-link" href="#civic-sense">Civic sense</a>
+      <a class="nav-link" href="#faq">FAQ</a>
+      <a class="nav-link" href="/contact">Contact</a>
+      <div class="login">
+        <button class="btn btn-dark btn-sm" type="button" aria-haspopup="true" aria-expanded="false">Log in</button>
+        <div class="login-menu" role="menu">
+          <a role="menuitem" href="https://app.__SITE_DOMAIN__/">
+            <span class="login-icon li-blue" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
+            <span><strong>Citizens &amp; workers</strong><small>Report, track, see your tasks</small></span>
+          </a>
+          <a role="menuitem" href="https://admin.__SITE_DOMAIN__/">
+            <span class="login-icon li-saffron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+            <span><strong>Officials</strong><small>Ward, taluka, district, state</small></span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero-inner">
+      <div>
+        <span class="pill"><b>New</b> Civic sense, made simple</span>
+        <h1 id="hero-title">Your street, <span class="grad">fixed.</span></h1>
+        <p class="lead">Snap a photo, drop a pin. Your ward and the nearest worker take it from there, and you see every step.</p>
+        <a class="ask" href="https://app.__SITE_DOMAIN__/" aria-label="Report an issue in the app">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span class="ask-text">What needs fixing, and where?</span>
+          <span class="btn btn-primary btn-sm">Report it</span>
+        </a>
+        <div class="hero-sub">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Free for citizens</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Works in any browser</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>English · हिंदी · ગુજરાતી</span>
+        </div>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="phone">
+          <div class="screen">
+            <div class="app-bar"><small>Good morning</small><strong>Issues near you</strong></div>
+            <div class="map"><div class="road"></div><i class="mpin p1"></i><i class="mpin p2"></i><i class="mpin p3"></i><i class="mpin p4"></i></div>
+            <div class="issue">
+              <div class="issue-top">
+                <div class="thumb"></div>
+                <div>
+                  <h4>Pothole on MG Road</h4>
+                  <p>Ward 7 · reported 2 days ago</p>
+                  <span class="chip chip-amber">● In progress</span>
+                </div>
+              </div>
+              <div class="track"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+              <div class="track-labels"><span>Reported</span><span>Assigned</span><span>Working</span><span>Fixed</span></div>
+            </div>
+            <div class="app-tabs"><span class="on"></span><span></span><span></span><span></span></div>
+            <div class="fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+          </div>
+        </div>
+        <div class="float f1"><span class="ficon chip-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span><strong>Worker assigned</strong><small>Nearest on shift</small></span></div>
+        <div class="float f2"><span class="ficon chip-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span><span><strong>Resolved</strong><small>After photo added</small></span></div>
+        <div class="float f3"><span class="ficon chip-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span><span><strong>You're notified</strong><small>At every step</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="container strip-inner">
+      <div class="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>Photo + exact pin</div>
+      <div class="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/></svg>Ward to state oversight</div>
+      <div class="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Deadlines that escalate</div>
+      <div class="strip-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Your number stays private</div>
+    </div>
+  </div>
+
+  <section id="features" aria-labelledby="features-title">
+    <div class="container">
+      <div class="head">
+        <span class="kicker">Features</span>
+        <h2 id="features-title">Less waiting. More fixing.</h2>
+        <p>Everything between "I saw it" and "it's done", in one place.</p>
+      </div>
+      <div class="bento">
+        <article class="tile t-wide">
+          <h3>See what's happening around you</h3>
+          <p>Every open issue on one map, colour-coded by status.</p>
+          <div class="visual vis-map" aria-hidden="true"><i class="mpin p1"></i><i class="mpin p2"></i><i class="mpin p3"></i><i class="mpin p4"></i></div>
+        </article>
+        <article class="tile t-small">
+          <h3>Speak your language</h3>
+          <p>Write or record a voice note.</p>
+          <div class="visual langs" aria-hidden="true"><span>English</span><span>हिंदी</span><span>ગુજરાતી</span></div>
+        </article>
+        <article class="tile t-small">
+          <h3>Never miss an update</h3>
+          <p>A notification at every step.</p>
+          <div class="visual notes" aria-hidden="true">
+            <div class="note"><span class="chip chip-blue">●</span><b>Assigned</b></div>
+            <div class="note"><span class="chip chip-amber">●</span><b>Work started</b></div>
+            <div class="note"><span class="chip chip-green">●</span><b>Resolved</b></div>
+          </div>
+        </article>
+        <article class="tile t-small">
+          <h3>On-time targets</h3>
+          <p>Overdue issues escalate on their own.</p>
+          <div class="visual timer" aria-hidden="true"><div class="ring"></div></div>
+        </article>
+        <article class="tile t-small">
+          <h3>Private by design</h3>
+          <p>Your phone number is never public.</p>
+          <div class="visual" aria-hidden="true"><div class="shield"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div></div>
+        </article>
+        <article class="tile t-mid">
+          <h3>Dashboards for officials</h3>
+          <p>Ward health, overdue lists and exports, scoped to each official's area.</p>
+          <div class="visual bars" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i><i class="b7"></i></div>
+        </article>
+        <article class="tile t-mid">
+          <h3>No duplicate reports</h3>
+          <p>The same problem reported twice is linked automatically, so effort goes into fixing.</p>
+          <div class="visual notes" aria-hidden="true">
+            <div class="note"><b>Garbage pile, Ward 3</b><span class="chip chip-blue">3 reports, 1 issue</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="soft" aria-labelledby="how-title">
+    <div class="container">
+      <div class="head">
+        <span class="kicker">How it works</span>
+        <h2 id="how-title">Three steps. One minute.</h2>
+      </div>
+      <div class="steps">
+        <div class="step"><div class="num">1</div><h3>Snap &amp; pin</h3><p>Take a photo and mark the spot.</p></div>
+        <div class="step"><div class="num">2</div><h3>We route it</h3><p>Your ward and the nearest worker get it.</p></div>
+        <div class="step"><div class="num">3</div><h3>See it fixed</h3><p>Get the after photo. Confirm, or reopen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="civic-sense" aria-labelledby="sense-title">
+    <div class="container">
+      <div class="head">
+        <span class="kicker">Civic sense</span>
+        <h2 id="sense-title">Small habits. Cleaner cities.</h2>
+        <p>A city works when we all look after it.</p>
+      </div>
+      <div class="habits">
+        <div class="habit"><span class="hi hg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M9 6V4h6v2"/></svg></span><div><h3>Bin it, don't drop it</h3><p>Separate wet and dry waste.</p></div></div>
+        <div class="habit"><span class="hi hb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7C9 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3-7-6-11.3z"/></svg></span><div><h3>Save every drop</h3><p>Close taps. Report leaks.</p></div></div>
+        <div class="habit"><span class="hi hs" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V8l7-5 7 5v13"/></svg></span><div><h3>Respect public property</h3><p>No posters, no damage.</p></div></div>
+        <div class="habit"><span class="hi hs" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg></span><div><h3>Notice, don't ignore</h3><p>Report it. It takes a minute.</p></div></div>
+        <div class="habit"><span class="hi hb" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="20" rx="2.5"/><circle cx="12" cy="7" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="17" r="1.5"/></svg></span><div><h3>Keep roads safe</h3><p>Park right. Keep footpaths clear.</p></div></div>
+        <div class="habit"><span class="hi hg" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg></span><div><h3>Be a good neighbour</h3><p>Thank the workers who fix your area.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="soft" aria-labelledby="roles-title">
+    <div class="container">
+      <div class="head">
+        <span class="kicker">Who it's for</span>
+        <h2 id="roles-title">One platform, three roles</h2>
+      </div>
+      <div class="roles">
+        <article class="role featured">
+          <span class="chip chip-amber badge">Citizens</span>
+          <h3>Report and follow</h3>
+          <p>Photo, pin, done. Upvote what matters near you.</p>
+          <a class="btn btn-white" href="https://app.__SITE_DOMAIN__/">Open the app</a>
+        </article>
+        <article class="role">
+          <span class="chip chip-blue badge">Field workers</span>
+          <h3>Tasks near you</h3>
+          <p>Set your shifts, close tasks with an after photo.</p>
+          <a class="btn btn-ghost" href="https://app.__SITE_DOMAIN__/">Worker sign-in</a>
+        </article>
+        <article class="role">
+          <span class="chip chip-green badge">Officials</span>
+          <h3>Oversight, every level</h3>
+          <p>Assign, track deadlines, see your area's health.</p>
+          <a class="btn btn-ghost" href="https://admin.__SITE_DOMAIN__/">Admin console</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="head">
+        <span class="kicker">FAQ</span>
+        <h2 id="faq-title">Good questions</h2>
+      </div>
+      <div class="faq">
+        <details><summary>Is it free?</summary><p>Yes, for every citizen.</p></details>
+        <details><summary>Do I need to install anything?</summary><p>No. The web app works in any browser, including iPhone. The Android app is coming to Google Play.</p></details>
+        <details><summary>How do I sign in?</summary><p>With a code sent to your email, a password, or your Google account.</p></details>
+        <details><summary>Who sees my phone number?</summary><p>Only the officials handling your report. Never the public.</p></details>
+        <details><summary>It's marked fixed, but it isn't. Now what?</summary><p>Dispute it from the issue page, and it goes back for review.</p></details>
+        <details><summary>How do I delete my account?</summary><p>Profile → Delete Account in the app, or <a href="https://app.__SITE_DOMAIN__/delete-account">these steps</a>.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section aria-label="Get started">
+    <div class="container">
+      <div class="cta">
+        <div>
+          <h2>Seen something that needs fixing?</h2>
+          <p>Report it in under a minute.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-white" href="https://app.__SITE_DOMAIN__/">Report an issue</a>
+          <a class="btn btn-glass" href="/contact">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="38" height="38">Civic Seva</a>
+        <p>Civic sense, in action. Citizens, workers and officials on one map.</p>
+      </div>
+      <div><h3>Product</h3><ul><li><a href="#features">Features</a></li><li><a href="#how">How it works</a></li><li><a href="#civic-sense">Civic sense</a></li></ul></div>
+      <div><h3>Log in</h3><ul><li><a href="https://app.__SITE_DOMAIN__/">Citizen &amp; worker app</a></li><li><a href="https://admin.__SITE_DOMAIN__/">Admin console</a></li></ul></div>
+      <div><h3>Help</h3><ul><li><a href="/contact">Contact us</a></li><li><a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></li><li><a href="https://app.__SITE_DOMAIN__/delete-account">Delete account</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> Civic Seva</span><a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a></div>
+  </div>
+</footer>
+</body>
+</html>

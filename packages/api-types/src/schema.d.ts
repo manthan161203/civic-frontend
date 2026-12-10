@@ -1574,6 +1574,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a message from the website's contact form to the support team */
+        post: operations["send_contact_message_api_v1_public_contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sync": {
         parameters: {
             query?: never;
@@ -5571,6 +5588,37 @@ export interface components {
          * @enum {string}
          */
         ComplaintStatus: "pending" | "investigating" | "resolved" | "dismissed";
+        /**
+         * ContactMessageRequest
+         * @description A message to the support team from the website, without an account.
+         */
+        ContactMessageRequest: {
+            /** Name */
+            name: string;
+            /**
+             * Email
+             * @description Where we reply
+             */
+            email: string;
+            /** Phone */
+            phone?: string | null;
+            /** @default general */
+            topic: components["schemas"]["ContactTopic"];
+            /** Message */
+            message: string;
+            /**
+             * Website
+             * @description Leave empty. The form hides this field from people; bots fill it in.
+             * @default
+             */
+            website: string;
+        };
+        /**
+         * ContactTopic
+         * @description What a website visitor writes to the support team about.
+         * @enum {string}
+         */
+        ContactTopic: "general" | "reporting_help" | "account" | "partnership" | "other";
         /** CountByKey */
         CountByKey: {
             /** Key */
@@ -14192,6 +14240,51 @@ export interface operations {
             };
             /** @description An unknown status, or a radius outside 0-50 km */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    send_contact_message_api_v1_public_contact_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description A missing or invalid name, email, phone or message */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description More than 5 messages an hour from one address */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The email could not be sent */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -6930,6 +6930,71 @@
         "title": "ComplaintStatus",
         "type": "string"
       },
+      "ContactMessageRequest": {
+        "description": "A message to the support team from the website, without an account.",
+        "properties": {
+          "email": {
+            "description": "Where we reply",
+            "maxLength": 254,
+            "title": "Email",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 2000,
+            "minLength": 10,
+            "title": "Message",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 20,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/ContactTopic",
+            "default": "general"
+          },
+          "website": {
+            "default": "",
+            "description": "Leave empty. The form hides this field from people; bots fill it in.",
+            "maxLength": 200,
+            "title": "Website",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "message"
+        ],
+        "title": "ContactMessageRequest",
+        "type": "object"
+      },
+      "ContactTopic": {
+        "description": "What a website visitor writes to the support team about.",
+        "enum": [
+          "general",
+          "reporting_help",
+          "account",
+          "partnership",
+          "other"
+        ],
+        "title": "ContactTopic",
+        "type": "string"
+      },
       "CountByKey": {
         "properties": {
           "count": {
@@ -24864,6 +24929,46 @@
         "summary": "API version",
         "tags": [
           "Meta"
+        ]
+      }
+    },
+    "/api/v1/public/contact": {
+      "post": {
+        "operationId": "send_contact_message_api_v1_public_contact_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMessageRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "A missing or invalid name, email, phone or message"
+          },
+          "429": {
+            "description": "More than 5 messages an hour from one address"
+          },
+          "503": {
+            "description": "The email could not be sent"
+          }
+        },
+        "summary": "Send a message from the website's contact form to the support team",
+        "tags": [
+          "Public"
         ]
       }
     },
