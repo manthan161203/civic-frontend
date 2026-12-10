@@ -68,6 +68,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #NN | `feat/child-safety-page` | Website `/child-safety` page (standards against child sexual abuse and exploitation, how to report, what happens, contact), which Google Play requires for the Social category; linked from every page's footer |
 | #89 | `feat/play-store-ready` | Ready for Google Play: package `tech.civicseva.app` (and `.staging`, `.dev`), storage and media permissions blocked, no background audio service, permission prompts say Civic Seva; website `/privacy` and `/delete-account` pages with footer links, and the app domain's old copies redirect there |
 | #87 | `feat/design-system-2` | Civic Seva 2.0 across homepage, admin and mobile: new tokens (Inter, saffron, brand gradient, rounder corners), Lucide icons, light by default; admin shell, primitives and every page restyled, Admin guide rebuilt as Help; mobile primitives, floating tab bar, every screen restyled, `legacy.ts` removed, new icon, splash and Android notification icon; homepage v2 with self-hosted Inter and live stats; "Civic Seva" everywhere; Ionicons dependency removed |
 | #85 | `chore/production-branch` | Branches: `main` renamed to `production` (what is live) and `development` made the default; both protected (pull requests only, CI must pass, no force-push or deletion, admins included); CI runs on both; releases are a pull request `development` → `production`, then a `vX.Y.Z` tag |
