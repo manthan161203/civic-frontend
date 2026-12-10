@@ -8,6 +8,7 @@ name: Release
 # Repository variables (Settings → Secrets and variables → Variables; none of them is secret,
 # they end up in the browser bundle):
 #   API_URL                   https://api.<domain>
+#   SITE_DOMAIN               <domain>, the public website's bare domain (links to app. and admin.)
 #   SUPPORT_EMAIL             support@<domain>, shown on /privacy and /delete-account
 #   GOOGLE_MAPS_WEB_API_KEY   the "Civic Web Maps Key"
 #   GOOGLE_MAPS_MAP_ID        the web map id
@@ -87,6 +88,7 @@ jobs:
             EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
             EXPO_PUBLIC_SENTRY_DSN=${{ vars.WEB_SENTRY_DSN }}
             SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
+            SITE_DOMAIN=${{ vars.SITE_DOMAIN }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
 

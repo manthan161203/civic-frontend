@@ -23,6 +23,8 @@ ARG EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
 ARG EXPO_PUBLIC_SENTRY_DSN=
 # The address the privacy and account-deletion pages give for questions and deletion requests.
 ARG SUPPORT_EMAIL
+# The public website's bare domain (civicseva.tech): its links go to app.<domain> and admin.<domain>.
+ARG SITE_DOMAIN
 ENV APP_ENV=production \
     EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL \
     EXPO_PUBLIC_AADHAAR_ENABLED=false \
@@ -36,7 +38,8 @@ ENV APP_ENV=production \
 # A production build pointing at a local API, or Play pages with no contact, is a packaging
 # mistake; fail here instead of shipping it.
 RUN case "$EXPO_PUBLIC_API_URL" in https://*) ;; *) echo "EXPO_PUBLIC_API_URL must be an https URL" >&2; exit 1 ;; esac \
-    && case "$SUPPORT_EMAIL" in *@*.*) ;; *) echo "SUPPORT_EMAIL must be set" >&2; exit 1 ;; esac
+    && case "$SUPPORT_EMAIL" in *@*.*) ;; *) echo "SUPPORT_EMAIL must be set" >&2; exit 1 ;; esac \
+    && case "$SITE_DOMAIN" in *.*) ;; *) echo "SITE_DOMAIN must be set" >&2; exit 1 ;; esac
 
 # The lockfile and every workspace manifest first, so the install layer is reused until a
 # dependency changes. The whole workspace is installed because npm resolves it as one tree.
@@ -53,8 +56,18 @@ RUN sed -i "s/support@YOUR-DOMAIN/${SUPPORT_EMAIL}/g" mobile/public/privacy.html
     && npm run build:web --workspace mobile \
     && ! grep -rq "YOUR-DOMAIN" mobile/dist/privacy.html mobile/dist/delete-account.html
 
+# The public website: plain files with three placeholders, filled in here. A placeholder left in a
+# page would ship a broken link, so the build fails instead.
+RUN find mobile/website -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i \
+      -e "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" \
+      -e "s|__API_URL__|${EXPO_PUBLIC_API_URL}|g" \
+      -e "s|__SUPPORT_EMAIL__|${SUPPORT_EMAIL}|g" {} + \
+    && ! grep -rqE "__(SITE_DOMAIN|API_URL|SUPPORT_EMAIL)__" mobile/website
+
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine
 COPY mobile/web.nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /src/mobile/dist /usr/share/nginx/html
-EXPOSE 8080
+COPY --from=builder /src/mobile/website /usr/share/nginx/site
+# 8080: the mobile web app. 8081: the public website.
+EXPOSE 8080 8081

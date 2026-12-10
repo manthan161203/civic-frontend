@@ -1802,6 +1802,11 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/ward_subscription_routes"
   },
+  "POST /api/v1/public/contact": {
+    "roles": null,
+    "surfaces": [],
+    "router": "v1/public_routes"
+  },
   "GET /api/v1/public/issues/map": {
     "roles": null,
     "surfaces": [],

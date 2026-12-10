@@ -97,3 +97,7 @@ src/components/         shared UI
 
 `make lint`, `make typecheck` and `make build-mobile-web` from the root. Mobile has no unit test
 runner yet; the shared packages are tested from the admin suite.
+
+## Public website
+
+`website/` holds the public site (home page, `/contact`, 404, `assets/`): plain HTML, CSS and a small script, with no external fonts or scripts so Caddy's content security policy stays at `'self'`. `Dockerfile.web` fills in `__SITE_DOMAIN__`, `__API_URL__` and `__SUPPORT_EMAIL__` and serves it on port 8081 next to the web app on 8080 (`web.nginx.conf`). Preview it with `python3 -m http.server -d mobile/website`.
