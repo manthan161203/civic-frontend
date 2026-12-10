@@ -1,6 +1,6 @@
 name: Release
 
-# A release is a tag on main: v1.2.0. Both production images are built and pushed to GHCR
+# A release is a tag on production: v1.2.0. Both production images are built and pushed to GHCR
 # (civic-admin and civic-web), then the deploy job waits for approval in the `production`
 # environment and asks the server to release them. civic-backend's deploy/ssh-release.sh only
 # accepts "frontend vX.Y.Z". Run it by hand with an existing tag to redeploy or roll back.

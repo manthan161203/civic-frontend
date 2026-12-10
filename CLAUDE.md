@@ -57,7 +57,10 @@ server first.
 2. **Commits and PRs carry no attribution:** no `Co-Authored-By:`, no "Generated with Claude Code".
    Subjects use Conventional Commits (`feat`, `fix`, `refactor`, `docs`, `test`, `build`, `ci`,
    `chore`, `perf`), optionally scoped (`fix(mobile): ...`), the body is bullet points, and commits
-   are small. Work happens on feature branches off `development`.
+   are small. Work happens on feature branches off `development`, merged back by pull request.
+   `production` is what is live: it changes only through a release pull request from `development`,
+   then a `vX.Y.Z` tag that builds the images (civic-backend deploy/DEPLOY.md). Both branches are
+   protected; never push to either directly.
 3. **Ask before:** adding or removing a dependency, changing `packages/*`, changing app config
    (`app.config.js`, `eas.json`, `next.config.mjs`, `metro.config.js`), or adding a top-level folder.
 4. Change only what the task needs. No unrelated refactors or reformatting.
