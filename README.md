@@ -67,7 +67,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| — | `chore/production-branch` | Branches: `main` renamed to `production` (what is live) and `development` made the default; both protected (pull requests only, CI must pass, no force-push or deletion, admins included); CI runs on both; releases are a pull request `development` → `production`, then a `vX.Y.Z` tag |
+| #85 | `chore/production-branch` | Branches: `main` renamed to `production` (what is live) and `development` made the default; both protected (pull requests only, CI must pass, no force-push or deletion, admins included); CI runs on both; releases are a pull request `development` → `production`, then a `vX.Y.Z` tag |
 | #83 | `build/release-images` | Tag-based releases: the Release workflow builds `civic-admin` and `civic-web` (new `mobile/Dockerfile.web`, nginx serving the Expo web build with the Play pages, the support email filled in at build time) from GitHub variables, pushes them to GHCR and deploys after approval through civic-backend's `deploy/release.sh` |
 | #82 | `build/production-deploy` | Production builds: `admin/Dockerfile` (Next standalone, run by civic-backend's `deploy/`), `npm run build:web --workspace mobile` for the mobile web app, the privacy and account-deletion pages Google Play links to (`mobile/public/`), Play internal-track submit, `EXPO_PUBLIC_AADHAAR_ENABLED=false` hides Aadhaar sign-in in production, and the delete-account dialog now says reports stay without the person's name |
 | #81 | `chore/api-types-ward-from-pin` | API types regenerated after backend #84 (a report with no ward is filed in the ward nearest its pin; the `ward` field description changed) |
