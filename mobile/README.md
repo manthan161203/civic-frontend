@@ -35,6 +35,21 @@ EAS profiles are in `eas.json`: `development` (dev client), `staging` and `produ
 `npx eas-cli build -p android --profile staging`. Before a release, walk through
 [DEVICE-CHECKLIST.md](DEVICE-CHECKLIST.md) on a real device.
 
+Package names (Android) and bundle IDs (iOS) come from `app.config.js`: `tech.civicseva.app` for
+production, `tech.civicseva.app.staging` and `tech.civicseva.app.dev`. The production package is
+the Google Play listing's permanent ID; never change it after the first upload.
+
+The Android permissions are kept to what Google Play accepts without extra declarations: location,
+camera and microphone. Photos come from the system photo picker, so `READ_MEDIA_*` and storage
+permissions are blocked (`android.blockedPermissions`), and voice notes play only in the
+foreground (`expo-audio` with `enableBackgroundPlayback: false`, so no media foreground service).
+A new permission needs a reason in the Play Console before it ships.
+
+The production build needs these EAS variables (`npx eas-cli env:list production`):
+`EXPO_PUBLIC_API_URL` (`https://api.civicseva.tech`), `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`,
+`EXPO_PUBLIC_GOOGLE_MAPS_API_KEY`, `EXPO_PUBLIC_SENTRY_DSN` and the file variable
+`GOOGLE_SERVICES_JSON`.
+
 ### Push notifications
 
 The backend sends with Firebase Cloud Messaging (Firebase project `civic-517005`), so the app
