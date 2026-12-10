@@ -1,7 +1,7 @@
+import { Filter, MapPin } from 'lucide-react';
 import { findScopeName } from '@civic/domain';
 
-import { TONE_CLASSES } from './ui/Badge';
-import { resolveTone } from './ui/statusTones';
+import { StatusBadge } from './ui/Badge';
 
 /**
  * The banner naming which jurisdiction the screen below is filtered to.
@@ -27,10 +27,6 @@ import { resolveTone } from './ui/statusTones';
 export default function AdminScopeHeader({ user, locationTree }) {
   if (!user) return null;
 
-  // One registry, shared with every role badge elsewhere in the console.
-  const { tone, label: roleLabel } = resolveTone('adminRole', user.role, 'Admin');
-  const toneClasses = TONE_CLASSES[tone] ?? TONE_CLASSES.neutral;
-
   const UNKNOWN_UNIT = {
     district_admin: 'Unknown District',
     taluka_admin: 'Unknown Taluka',
@@ -42,28 +38,25 @@ export default function AdminScopeHeader({ user, locationTree }) {
     return findScopeName(locationTree, user) ?? UNKNOWN_UNIT[user.role] ?? 'No Location';
   };
 
+  // A quiet strip rather than a tinted banner: the role chip carries the one shared role
+  // tone (the `adminRole` registry), and the place name is the part worth reading.
   return (
-    <div className={`${toneClasses.soft} rounded-card border border-border p-4 flex items-center justify-between`}>
-      <div className="flex items-center gap-4">
-        <div className={`${toneClasses.solid} p-3 rounded-control flex-shrink-0`}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-5 h-5">
-            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
-            <circle cx="12" cy="7" r="4" />
-          </svg>
-        </div>
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wide">{roleLabel}</div>
-          <div className="text-sm font-medium text-ink mt-0.5">{getLocationName()}</div>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-border bg-surface px-4 py-3 shadow-elevation-1">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-primary-soft text-primary">
+          <MapPin size={18} strokeWidth={1.75} aria-hidden="true" />
+        </span>
+        <div className="min-w-0">
+          <StatusBadge kind="adminRole" value={user.role} fallback="Admin" />
+          <p className="mt-0.5 truncate text-sm font-bold text-ink">{getLocationName()}</p>
         </div>
       </div>
 
       {user.role !== 'admin' && (
-        <div className="flex items-center gap-2 text-xs text-ink-muted bg-surface bg-opacity-50 px-3 py-1.5 rounded-lg">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="w-3.5 h-3.5">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z" />
-          </svg>
-          Data filtered to your scope
-        </div>
+        <span className="flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-caption text-ink-muted">
+          <Filter size={13} strokeWidth={2} aria-hidden="true" />
+          Showing your area only
+        </span>
       )}
     </div>
   );

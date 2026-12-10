@@ -2,9 +2,10 @@ import { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { AppState, ActivityIndicator, Alert, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { AppState, ActivityIndicator, Alert, View, Text, Pressable, StyleSheet } from 'react-native';
 import { useAuthStore, registerPushToken } from '../src/store/authStore';
 import { onSessionEnded } from '../src/api/client';
 import { startNetworkMonitoring, stopNetworkMonitoring } from '../src/api/networkStatus';
@@ -19,7 +20,7 @@ import Toast from '../src/components/Toast';
 import { queryClient, wireQueryLifecycle } from '../src/lib/queryClient';
 import { logger } from '../src/utils/logger';
 import { initSentry, wrapRootComponent } from '../src/lib/sentry';
-import { Colors } from '../src/theme';
+import { INTER_FONT_ASSETS, useTheme } from '../src/theme';
 
 // Error reporting first, so a failure anywhere below is reported (src/lib/sentry.ts).
 initSentry();
@@ -55,31 +56,44 @@ if (!__DEV__ && CONFIG_PROBLEMS.some((p) => p.level === 'error')) {
  * @param {{ error: Error, retry: () => Promise<void> }} props
  */
 export function ErrorBoundary({ error, retry }) {
+  const theme = useTheme();
   useEffect(() => {
     logger.error('ErrorBoundary', 'A screen failed to render', error);
   }, [error]);
 
   return (
-    <View style={errorStyles.container} accessibilityRole="alert">
-      <Text style={errorStyles.title}>Something went wrong on this screen</Text>
-      <Text style={errorStyles.body}>It has been logged. Try again, or go back and reopen it.</Text>
-      <TouchableOpacity style={errorStyles.button} onPress={retry}>
-        <Text style={errorStyles.buttonText}>Try again</Text>
-      </TouchableOpacity>
+    <View style={[errorStyles.container, { backgroundColor: theme.colors.canvas }]} accessibilityRole="alert">
+      <Text style={[theme.type.heading, errorStyles.centred, { color: theme.colors.ink }]}>
+        Something went wrong on this screen
+      </Text>
+      <Text style={[theme.type.body, errorStyles.body, { color: theme.colors['ink-muted'] }]}>
+        It has been logged. Try again, or go back and reopen it.
+      </Text>
+      <Pressable
+        style={[errorStyles.button, { backgroundColor: theme.colors.primary, borderRadius: theme.radius.full }]}
+        onPress={retry}
+        accessibilityRole="button"
+      >
+        <Text style={[theme.type.label, { color: theme.colors['on-primary'] }]}>Try again</Text>
+      </Pressable>
     </View>
   );
 }
 
 const errorStyles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: Colors.white },
-  title: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary, textAlign: 'center' },
-  body: { marginTop: 8, fontSize: 14, color: Colors.textMuted, textAlign: 'center' },
-  button: { marginTop: 16, paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8, backgroundColor: Colors.citizen },
-  buttonText: { color: Colors.white, fontWeight: '600' },
+  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  centred: { textAlign: 'center' },
+  body: { marginTop: 8, textAlign: 'center' },
+  button: { marginTop: 16, paddingHorizontal: 24, minHeight: 48, justifyContent: 'center' },
 });
 
 function RootLayout() {
-  const { isLoading, isAuthenticated, mustChangePassword, initSession } = useAuthStore();
+  const { isLoading: isSessionLoading, isAuthenticated, mustChangePassword, initSession } = useAuthStore();
+  // Inter loads behind the splash screen. A font that fails to load is not fatal: text falls
+  // back to the system face, so the app still starts.
+  const [areFontsLoaded, fontError] = useFonts(INTER_FONT_ASSETS);
+  const isLoading = isSessionLoading || (!areFontsLoaded && !fontError);
+  const theme = useTheme();
   const router = useRouter();
   const segments = useSegments();
   const notifListenerRef = useRef(null);
@@ -258,8 +272,8 @@ function RootLayout() {
   if (isLoading) {
     return (
       <SafeAreaProvider>
-        <GestureHandlerRootView style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#f0f9ff' }}>
-          <ActivityIndicator size="large" color="#1a56db" />
+        <GestureHandlerRootView style={[styles.loading, { backgroundColor: theme.colors.primary }]}>
+          <ActivityIndicator size="large" color={theme.colors['on-primary']} />
         </GestureHandlerRootView>
       </SafeAreaProvider>
     );
@@ -282,14 +296,14 @@ function RootLayout() {
     <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style="auto" />
+      <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(citizen)" />
         <Stack.Screen name="(worker)" />
         <Stack.Screen name="admin-blocked" />
-        <Stack.Screen name="issue/[id]" options={{ headerShown: true, title: 'Issue Details', headerBackTitle: 'Back' }} />
-        <Stack.Screen name="task/[id]" options={{ headerShown: true, title: 'Task Details', headerBackTitle: 'Back' }} />
+        <Stack.Screen name="issue/[id]" options={detailHeaderOptions(theme, 'Issue Details')} />
+        <Stack.Screen name="task/[id]" options={detailHeaderOptions(theme, 'Task Details')} />
       </Stack>
       <Toast />
     </GestureHandlerRootView>
@@ -297,5 +311,23 @@ function RootLayout() {
     </SafeAreaProvider>
   );
 }
+
+/** The white header the issue and task detail screens open with. */
+function detailHeaderOptions(theme, title) {
+  return {
+    headerShown: true,
+    title,
+    headerBackTitle: 'Back',
+    headerStyle: { backgroundColor: theme.colors.surface },
+    headerTintColor: theme.colors.ink,
+    headerTitleStyle: { ...theme.fonts.bold, fontSize: theme.type.heading.fontSize },
+    headerShadowVisible: false,
+    contentStyle: { backgroundColor: theme.colors.canvas },
+  };
+}
+
+const styles = StyleSheet.create({
+  loading: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+});
 
 export default wrapRootComponent(RootLayout);

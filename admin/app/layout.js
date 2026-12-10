@@ -35,8 +35,8 @@ const mono = IBM_Plex_Mono({
 });
 
 export const metadata = {
-  title: "Civic Admin",
-  description: "Civic Issue Management Admin Panel",
+  title: "Civic Seva Admin",
+  description: "Civic Seva admin console",
 };
 
 export default function RootLayout({ children }) {
@@ -44,7 +44,7 @@ export default function RootLayout({ children }) {
     // suppressHydrationWarning: the boot script sets data-theme before React hydrates.
     <html lang="en" className={`h-full ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        {/* Applies the stored or system theme before the first paint, so dark mode never flashes white. */}
+        {/* Applies the stored theme (light unless the reader chose dark) before the first paint, so dark mode never flashes white. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body className="h-full bg-canvas text-ink antialiased">

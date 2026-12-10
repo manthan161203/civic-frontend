@@ -2,10 +2,12 @@ import Constants from 'expo-constants';
 import { useColorScheme, type TextStyle, type ViewStyle } from 'react-native';
 
 import {
+  brandGradient,
   colorsByScheme,
   elevation,
   mobileTypeScale,
   radius,
+  saffronGradient,
   space,
   type ColorPalette,
   type ColorScheme,
@@ -13,15 +15,33 @@ import {
   type TypeRole,
 } from '@civic/ui-tokens';
 
+import { INTER_FAMILY_BY_WEIGHT, fonts } from './fonts';
+
 export interface Theme {
   readonly scheme: ColorScheme;
   readonly colors: ColorPalette;
   readonly space: typeof space;
   readonly radius: typeof radius;
-  /** Text styles by role: display, title, heading, body, label, caption. */
+  /**
+   * Text styles by role: display, title, heading, body, label, caption. Each sets the Inter
+   * family for its weight and no `fontWeight` (src/theme/fonts.ts); to change a weight, spread
+   * one of `fonts` after it, never `fontWeight`.
+   */
   readonly type: Readonly<Record<TypeRole, TextStyle>>;
+  /** Font families by weight name (regular, medium, semibold, bold, extrabold). */
+  readonly fonts: typeof fonts;
+  /** The brand gradient's colour stops for this scheme, for a 135-degree LinearGradient. */
+  readonly brandGradient: readonly [string, string, ...string[]];
+  /** The saffron "civic action" gradient's colour stops for this scheme. */
+  readonly saffronGradient: readonly [string, string, ...string[]];
   /** Shadows by level; in dark mode a lighter surface stands in, so these are empty. */
   readonly elevation: Readonly<Record<ElevationLevel, ViewStyle>>;
+}
+
+// LinearGradient wants at least two stops; the token arrays always have them.
+function toGradientStops(stops: readonly string[]): readonly [string, string, ...string[]] {
+  const [first, second, ...rest] = stops;
+  return [first, second, ...rest];
 }
 
 const ELEVATION_LEVELS: readonly ElevationLevel[] = [0, 1, 2, 3];
@@ -31,7 +51,7 @@ function buildTheme(scheme: ColorScheme): Theme {
   const type = Object.fromEntries(
     TYPE_ROLES.map((role) => {
       const { fontSize, lineHeight, fontWeight } = mobileTypeScale[role];
-      return [role, { fontSize, lineHeight, fontWeight }];
+      return [role, { fontSize, lineHeight, fontFamily: INTER_FAMILY_BY_WEIGHT[fontWeight] }];
     }),
   ) as Record<TypeRole, TextStyle>;
   const shadows = Object.fromEntries(
@@ -41,7 +61,17 @@ function buildTheme(scheme: ColorScheme): Theme {
       return [level, hasShadow ? { boxShadow: shadow.boxShadow } : {}];
     }),
   ) as Record<ElevationLevel, ViewStyle>;
-  return { scheme, colors: colorsByScheme[scheme], space, radius, type, elevation: shadows };
+  return {
+    scheme,
+    colors: colorsByScheme[scheme],
+    space,
+    radius,
+    type,
+    fonts,
+    brandGradient: toGradientStops(brandGradient[scheme]),
+    saffronGradient: toGradientStops(saffronGradient[scheme]),
+    elevation: shadows,
+  };
 }
 
 // Built once, so a component that reads the theme gets the same object on every render.

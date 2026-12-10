@@ -1,47 +1,39 @@
 /**
- * Light, dark or system theme for the admin console.
+ * Light or dark theme for the admin console.
  *
- * The choice is stored per browser and applied as `data-theme` on <html>; admin/app/tokens.css
- * swaps every colour under `[data-theme="dark"]`. THEME_BOOT_SCRIPT runs in <head> before the
- * first paint, so a dark-mode reader never sees a white flash.
+ * The console opens light; a reader who picks dark keeps it, per browser. The choice is applied
+ * as `data-theme` on <html>, and admin/app/tokens.css swaps every colour under
+ * `[data-theme="dark"]`. THEME_BOOT_SCRIPT runs in <head> before the first paint, so a reader who
+ * chose dark never sees a white flash.
  */
 
-export type ThemePreference = 'system' | 'light' | 'dark';
-export type ResolvedTheme = 'light' | 'dark';
+export type ThemePreference = 'light' | 'dark';
+/** What the page shows; with no system mode it is always the stored preference. */
+export type ResolvedTheme = ThemePreference;
 
-export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark'];
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['light', 'dark'];
+export const DEFAULT_THEME: ThemePreference = 'light';
 export const THEME_STORAGE_KEY = 'civic.theme';
-export const DARK_SCHEME_QUERY = '(prefers-color-scheme: dark)';
 
-export const THEME_BOOT_SCRIPT = `(function(){try{var p=localStorage.getItem('${THEME_STORAGE_KEY}');var d=p==='dark'||(p!=='light'&&window.matchMedia('${DARK_SCHEME_QUERY}').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var p=localStorage.getItem('${THEME_STORAGE_KEY}');document.documentElement.dataset.theme=p==='dark'?'dark':'light';}catch(e){document.documentElement.dataset.theme='light';}})();`;
 
 export function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === 'string' && (THEME_PREFERENCES as readonly string[]).includes(value);
 }
 
+/** The stored choice; anything else (nothing stored, or the old "system" value) is light. */
 export function readThemePreference(): ThemePreference {
   try {
     const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    return isThemePreference(stored) ? stored : 'system';
+    return isThemePreference(stored) ? stored : DEFAULT_THEME;
   } catch {
-    return 'system';
+    return DEFAULT_THEME;
   }
-}
-
-export function resolveTheme(preference: ThemePreference, prefersDark: boolean): ResolvedTheme {
-  if (preference === 'system') {
-    return prefersDark ? 'dark' : 'light';
-  }
-  return preference;
-}
-
-export function systemPrefersDark(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia(DARK_SCHEME_QUERY).matches;
 }
 
 /** Sets `data-theme` on <html> for ``preference``. */
 export function applyThemePreference(preference: ThemePreference): void {
-  document.documentElement.dataset.theme = resolveTheme(preference, systemPrefersDark());
+  document.documentElement.dataset.theme = preference;
 }
 
 /** Remembers ``preference`` (when storage allows) and applies it. */

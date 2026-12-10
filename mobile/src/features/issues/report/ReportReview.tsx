@@ -6,6 +6,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import AppImage from '../../../components/AppImage';
+import Card from '../../../components/ui/Card';
 import { useTheme } from '../../../theme';
 import type { ReportPhoto } from './PhotoPicker';
 
@@ -30,30 +31,24 @@ export default function ReportReview({ rows, photos, photoStepIndex, onChange }:
   const changeLink = (stepIndex: number, label: string) => (
     <Pressable
       onPress={() => onChange(stepIndex)}
-      hitSlop={12}
       style={styles.change}
       accessibilityRole="link"
       accessibilityLabel={`Change ${label.toLowerCase()}`}
     >
-      <Text style={[theme.type.label, { color: theme.colors.primary }]}>Change</Text>
+      <Text style={[theme.type.label, theme.fonts.bold, { color: theme.colors.primary }]}>Change</Text>
     </Pressable>
   );
 
   return (
-    <View
-      style={[
-        styles.card,
-        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
-      ]}
-    >
-      <Text style={[theme.type.heading, styles.title, { color: theme.colors.ink }]} accessibilityRole="header">
+    <Card>
+      <Text style={[theme.type.heading, theme.fonts.bold, styles.title, { color: theme.colors.ink }]} accessibilityRole="header">
         Check your report before sending
       </Text>
       {rows.map((row) => (
         <View key={row.label} style={rowStyle}>
           <View style={styles.text}>
             <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>{row.label}</Text>
-            <Text style={[theme.type.body, { color: theme.colors.ink }]}>{row.value}</Text>
+            <Text style={[theme.type.body, theme.fonts.medium, { color: theme.colors.ink }]}>{row.value}</Text>
           </View>
           {changeLink(row.stepIndex, row.label)}
         </View>
@@ -69,7 +64,7 @@ export default function ReportReview({ rows, photos, photoStepIndex, onChange }:
                 <AppImage
                   key={photo.uri}
                   source={{ uri: photo.uri }}
-                  style={[styles.thumb, { borderRadius: theme.radius.sm }]}
+                  style={[styles.thumb, { borderRadius: theme.radius.xs + 4 }]}
                   accessibilityLabel={`Photo ${index + 1}`}
                 />
               ))}
@@ -78,23 +73,22 @@ export default function ReportReview({ rows, photos, photoStepIndex, onChange }:
         </View>
         {changeLink(photoStepIndex, 'Photos')}
       </View>
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderWidth: StyleSheet.hairlineWidth, padding: 16 },
   title: { marginBottom: 4 },
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: 12,
-    paddingVertical: 12,
+    paddingVertical: 6,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   lastRow: { borderBottomWidth: 0 },
   text: { flex: 1, gap: 2 },
-  change: { minHeight: 24, justifyContent: 'center' },
+  change: { minHeight: 48, minWidth: 48, alignItems: 'flex-end', justifyContent: 'center' },
   thumbs: { flexDirection: 'row', gap: 8, marginTop: 4 },
   thumb: { width: 56, height: 56 },
 });

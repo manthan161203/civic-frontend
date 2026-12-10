@@ -1,27 +1,31 @@
-# Design system: Civic Clear
+# Design system: Civic Seva 2.0
 
-The brief every redesigned screen in `admin/` and `mobile/` follows. Written 2026-12-04 (roadmap v2,
-workstream D). Tokens live in `packages/ui-tokens`; this file says what they mean and how to use
-them. When a screen and this file disagree, fix one of them in the same PR.
+The brief every screen in `admin/`, `mobile/` and the public homepage (`mobile/website/`) follows.
+First written 2026-12-04 as "Civic Clear"; replaced by Civic Seva 2.0 on 2026-12-10. Tokens live in
+`packages/ui-tokens`; this file says what they mean and how to use them. When a screen and this
+file disagree, fix one of them in the same PR.
 
 ## 1. Direction
 
-Three directions were mocked on the same two screens (the citizen home feed and the admin issue
-list), in light and dark:
+Civic Seva 2.0 makes the homepage, the mobile app (citizen and worker) and the admin console one
+brand. The owner approved clickable mockups of every surface on 2026-12-10, with three decisions:
 
-| | A. Civic Clear | B. Console | C. Warm Public |
-|---|---|---|---|
-| Feel | UX4G-aligned, calm, plain | Linear/Vercel density | Friendly, expressive |
-| Type | Noto Sans | Inter | Noto Sans, heavier |
-| Colour | white, ink, the CivicLogo blue | neutral greys, one accent | teal and saffron on cream |
-| Shape | 12px cards, full pills | 8px, square pills | 20px cards, round buttons |
-| Motion | M3 standard springs | fast, no bounce | M3 expressive springs |
+- **Light is the default.** The admin console keeps a Light/Dark switch; mobile is light only for
+  now, with the token layer ready for dark.
+- **One brand for every role.** Workers see the same design as citizens, with a green "Worker"
+  badge instead of a separate green theme.
+- **Full, product-led screens.** Show the real product (mini UIs, live activity, progress rings)
+  rather than empty space, but never a made-up number: blocks without real data are hidden.
 
-**Chosen: A, Civic Clear** (the owner delegated the choice, 2026-12-04).
-- It keeps the brand blue of the CivicLogo, `#1d4ed8`.
-- It reads plainest for first-time citizens.
-- One font family, Noto Sans, renders English, Hindi and Gujarati text that citizens type.
-- The admin console takes B's density through its own row tokens instead of a second look.
+The feel: bright, modern and warm. Mostly white surfaces on a soft cool canvas; the blue-to-sky
+brand gradient used sparingly (hero, the primary action, key highlights); saffron as the "civic
+action" accent (the Report button, rewards, things that need attention).
+
+Signature elements shared by all three surfaces:
+- the logo tile (white pin on the brand gradient, rounded square);
+- gradient headline words on the homepage;
+- the issue card: photo, status chip, and a 4-step track (Reported, Assigned, In progress, Resolved);
+- the floating tab bar on mobile with a central saffron Report button (Tasks for workers).
 
 ## 2. Principles
 
@@ -47,28 +51,35 @@ All values come from `packages/ui-tokens`. Admin reads them as CSS variables thr
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `canvas` | `#f8fafc` | `#070b14` | app background behind surfaces |
-| `surface` | `#ffffff` | `#0b1020` | cards, sheets, table rows |
-| `surface-raised` | `#ffffff` | `#111830` | menus, popovers, dialogs |
-| `surface-alt` | `#f8fafc` | `#0f1528` | table headers, toolbars, zebra rows |
-| `surface-tint` | `#eff4ff` | `#16224a` | highlighted panels (ward health) |
-| `border` | `#e5e7eb` | `#222a3d` | dividers and card edges |
-| `border-strong` | `#7c8597` | `#5b6780` | input and control edges (3.7:1 and 3.3:1 against surface) |
-| `divider` | `#f1f5f9` | `#161d2e` | hairlines inside a card or table |
-| `ink` | `#111827` | `#e8ecf5` | body text |
-| `ink-muted` | `#4b5563` | `#a3acbf` | secondary text (4.5:1 on surface) |
-| `ink-subtle` | `#6b7280` | `#8a93a8` | metadata and placeholders (still 4.5:1 on surface) |
+| `canvas` | `#f6f8fc` | `#0b1220` | app background behind surfaces |
+| `surface` | `#ffffff` | `#111a2e` | cards, sheets, table rows |
+| `surface-raised` | `#ffffff` | `#16213a` | menus, popovers, dialogs |
+| `surface-alt` | `#f6f8fc` | `#0f1729` | table headers, toolbars, zebra rows |
+| `surface-tint` | `#eef3ff` | `#16224a` | highlighted panels (ward health) |
+| `border` | `#e6eaf2` | `#22304a` | dividers and card edges |
+| `border-strong` | `#7c8597` | `#6b7894` | input and control edges (3:1 or more against surface) |
+| `divider` | `#eef1f7` | `#18223a` | hairlines inside a card or table |
+| `ink` | `#0b1220` | `#e8ecf5` | body text |
+| `ink-muted` | `#3b4559` | `#a3acbf` | secondary text (4.5:1 on surface) |
+| `ink-subtle` | `#5f6880` | `#8f98ad` | metadata and placeholders (still 4.5:1 on surface) |
 | `primary` / `-hover` | `#1d4ed8` / `#1e40af` | `#7aa2ff` / `#9bb8ff` | the one primary action, links, focus ring; hover and pressed |
-| `primary-soft` / `-strong` | `#eff4ff` / `#1e3a8a` | `#16224a` / `#bfd1ff` | selected rows and nav items; text on them |
+| `primary-soft` / `-strong` | `#eef3ff` / `#1e3a8a` | `#16224a` / `#bfd1ff` | selected rows and nav items; text on them |
 | `on-primary` | `#ffffff` | `#0b1020` | text on primary |
 | `on-solid` | `#ffffff` | `#0b1020` | text on a solid status fill (`bg-danger`, `bg-success`, ...); the dark fills are light, so the text turns dark |
 | `danger` / `-soft` / `-strong` | `#b91c1c` / `#fde8e8` / `#991b1b` | `#fca5a5` / `#3b1416` / `#fecaca` | open, overdue, destructive |
 | `warning` / `-soft` / `-strong` | `#92400e` / `#fef3c7` / `#78350f` | `#fcd34d` / `#3a2a0b` / `#fde68a` | in progress, at risk |
-| `success` / `-soft` / `-strong` | `#065f46` / `#d1fae5` / `#064e3b` | `#6ee7b7` / `#0c3326` / `#a7f3d0` | resolved |
-| `info` / `-soft` / `-strong` | `#155e75` / `#cffafe` / `#164e63` | `#67e8f9` / `#0b2e36` / `#a5f3fc` | assigned, informational |
+| `success` / `-soft` / `-strong` | `#065f46` / `#dcfce7` / `#064e3b` | `#6ee7b7` / `#0c3326` / `#a7f3d0` | resolved |
+| `info` / `-soft` / `-strong` | `#155e75` / `#e0f2fe` / `#164e63` | `#67e8f9` / `#0b2e36` / `#a5f3fc` | assigned, informational |
 | `accent` / `-soft` / `-strong` | `#5b21b6` / `#ede9fe` / `#4c1d95` | `#c4b5fd` / `#24163f` / `#ddd6fe` | escalated |
+| `saffron` / `-soft` / `-strong` / `on-saffron` | `#f59e0b` / `#fff4dc` / `#92400e` / `#1f1300` | `#fbbf24` / `#3a2a0b` / `#fde68a` / `#1f1300` | the civic-action accent: Report button, rewards, attention; text on a saffron fill is `on-saffron` (dark), never white |
 | `neutral` / `-soft` / `-strong` | `#475569` / `#f1f5f9` / `#334155` | `#94a3b8` / `#1a2233` / `#cbd5e1` | closed, rejected, inactive |
-| `chrome` / `-hover` / `-border` / `-ink` | `#0f172a` / `#1e293b` / `#1e293b` / `#94a3b8` | `#050811` / `#111830` / `#1a2233` / `#a3acbf` | the admin sidebar |
+| `chrome` / `-hover` / `-border` / `-ink` | `#ffffff` / `#f1f5ff` / `#e6eaf2` / `#3b4559` | `#0d1526` / `#16213a` / `#1e2a44` / `#a3acbf` | the admin sidebar (light in light mode) |
+
+Gradients (`brandGradient`, `saffronGradient` in ui-tokens; `--gradient-brand` and
+`--gradient-saffron` in admin CSS), 135 degrees: brand `#1d4ed8` → `#2563eb` → `#0ea5e9` (dark
+`#1e3a8a` → `#1d4ed8` → `#0369a1`, deep enough for the light ink on it); saffron `#fbbf24` → `#f59e0b`. The gradient is for the primary
+button, the logo tile, hero headers and one highlight per screen. White text on the sky end is
+below 3:1, so text on the gradient sits on the blue half or carries a subtle shadow.
 
 Status text always uses the strong shade on its soft background (UX4G: the 800 shades for text).
 Colour never carries meaning alone: every status pill has a label, and every chart series has a
@@ -87,18 +98,22 @@ escalated → accent, rejected → neutral.
 
 ### Type
 
-Family: **Noto Sans** (Latin and Devanagari), **Noto Sans Gujarati** for Gujarati text, with the
-system font as fallback. Admin loads them through `next/font`; mobile through `expo-font` at build
-time.
+Family: **Inter**, with **Noto Sans Devanagari** and **Noto Sans Gujarati** as fallbacks for the
+Hindi and Gujarati text citizens type (Inter has no Indic glyphs), then the system font. Admin
+loads Inter through `next/font`; mobile through `@expo-google-fonts/inter` behind the splash
+screen; the homepage self-hosts it under `mobile/website/assets/fonts/` (the site allows only
+`'self'`). Numbers in tables and KPIs use tabular figures.
 
 | Token | Size / line height | Weight | Use |
 |---|---|---|---|
-| `display` | 32 / 40 | 700 | admin page titles, the one big number |
-| `title` | 22 / 28 (mobile 20 / 26) | 700 | screen titles |
-| `heading` | 18 / 24 | 600 | section headings, sheet titles |
+| `display` | 40 / 48 (mobile 32 / 40) | 800 | hero headlines, the one big number |
+| `title` | 24 / 32 (mobile 22 / 28) | 700 | screen and page titles |
+| `heading` | 18 / 26 | 600 | section headings, sheet titles |
 | `body` | 16 / 24 | 400 | everything readable |
-| `label` | 14 / 20 | 500 | form labels, buttons, table cells |
-| `caption` | 12 / 16 | 400 | metadata; never smaller than 12 |
+| `label` | 14 / 20 | 600 | form labels, buttons, table headers |
+| `caption` | 12 / 16 | 500 | metadata; never smaller than 12 |
+
+Display text uses a tight letter spacing (about -1.5% of the size).
 
 Text in Devanagari or Gujarati uses line height 1.8 (UX4G), set by the `lang` attribute on the
 element that holds user text.
@@ -107,11 +122,12 @@ element that holds user text.
 
 - Space, on a 4px scale: 0, 2, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64. Screen gutters are 16 on
   mobile and 24 to 32 in admin.
-- Radius: `xs` 4 (tags), `sm` 6 (inputs, buttons in admin), `md` 8, `lg` 12 (cards, mobile
-  buttons), `xl` 16 (sheets), `full` (pills, avatars). Admin names them by role (`rounded-tag`, `rounded-control`,
+- Radius: `xs` 6 (tags), `sm` 12 (inputs and controls), `md` 16, `lg` 20 (cards), `xl` 24
+  (sheets and dialogs), `full` (buttons, chips, pills, avatars). Admin names them by role (`rounded-tag`, `rounded-control`,
   `rounded-card`, `rounded-sheet`) so Tailwind's own `rounded-lg` and friends keep their sizes.
-- Elevation: `0` flat with a border; `1` cards, `0 1px 2px rgb(17 24 39 / 6%)`; `2` menus and
-  popovers, `0 8px 24px rgb(17 24 39 / 12%)`; `3` dialogs and sheets, `0 16px 48px rgb(17 24 39 / 18%)`.
+- Elevation: `0` flat with a border; `1` cards, `0 2px 8px rgb(15 23 42 / 6%)`; `2` menus,
+  popovers and raised cards, `0 12px 28px rgb(15 23 42 / 10%)`; `3` dialogs and sheets,
+  `0 24px 60px rgb(15 23 42 / 16%)`. The primary button adds a soft blue glow.
   In dark mode, elevation is a lighter surface (`surface-raised`), not a shadow.
 - Touch targets: 48 dp on mobile; 40 px on admin (the WCAG 2.2 minimum is 24).
 - Admin density: table rows 6 px vertical padding (compact) or 10 px (comfortable, the default).
@@ -158,7 +174,7 @@ with mass 1, so 700 / 0.9 gives damping 47.6. `packages/ui-tokens` exports both 
 |---|---|---|
 | Route change | React `<ViewTransition>`: content cross-fades and rises 8 px, 300 ms, emphasized-decelerate; shared elements (issue photo, title) morph between list and detail | native stack push (`react-native-screens`); modals slide up |
 | Dialog | scale 0.96 → 1 with fade, 200 ms in, 150 ms out (accelerate) | centred dialog, same values |
-| Sheet | side sheet for issue detail, spatial-default spring | bottom sheet (`@gorhom/bottom-sheet`), spatial-default spring; backdrop fades 300 ms |
+| Sheet | side sheet for issue detail, spatial-default spring | bottom sheet (`ui/Sheet`: React Native `Modal` with a Reanimated slide-up), spatial-default spring; backdrop fades 300 ms |
 | Toast | bottom right, rises 8 px, 200 ms; 4 s; swipe away | top, slides 12 px, 200 ms; 4 s; swipe away |
 | List enter | fade and rise 8 px, stagger 30 ms, first 6 items only | same, through Reanimated `FadeInDown` |
 | List remove | fade, then layout collapse | `FadeOut` + `LinearTransition` |
@@ -197,6 +213,10 @@ under `admin/src/components/ui/`. Mobile builds on React Native with Reanimated 
 | Banner | offline, maintenance and info messages; `role="region"` with a label |
 | Stepper | the report flow; "Step 2 of 4" as text, `aria-current` on the step |
 | Avatar | initials fallback |
+| StatCard | KPI value (tabular figures), label, trend and a small sparkline; hidden when there is no data |
+| IssueCard | photo, status chip, ward and age, the 4-step track Reported → Assigned → In progress → Resolved |
+| Icon | Lucide (`lucide-react`, `lucide-react-native`), 2 px stroke, one set everywhere |
+| TabBar | mobile only: floating white bar, central saffron Report button (Tasks for workers) |
 | Map | MapLibre with OpenFreeMap tiles on the web; `react-native-maps` on devices |
 | Chart | recharts in admin with direct labels; a table view for each chart |
 | CommandPalette | admin only, `cmdk`, on ⌘K / Ctrl K: pages, issue search, recent items |
@@ -303,7 +323,9 @@ page title.
 
 - Libraries (npm, 2026-12-04):
   - Admin: `motion` (import from `motion/react`), `@base-ui/react`, `sonner`, `cmdk`, `maplibre-gl` + `react-map-gl`.
-  - Mobile: `@shopify/flash-list` v2, `@gorhom/bottom-sheet` v5, `expo-image`, `react-native-reanimated` 4.
+  - Admin icons: `lucide-react` (added 2026-12-10, replaces the hand-made `SvgIcon` and `NavIcon`).
+  - Mobile: `@shopify/flash-list` v2, `expo-image`, `expo-linear-gradient`, `react-native-reanimated` 4,
+    `lucide-react-native` (replaces Ionicons) and `@expo-google-fonts/inter` (both added 2026-12-10).
 - Route transitions use React's `<ViewTransition>` (stable in React 19.3; Next 16.3 removed the
   `experimental.viewTransition` flag and supports it in the App Router without configuration).
   Its CSS honours `prefers-reduced-motion`, and browser Back/Forward does not animate (React skips

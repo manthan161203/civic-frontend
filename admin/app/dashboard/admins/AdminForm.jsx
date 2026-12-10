@@ -163,9 +163,9 @@ export default function AdminForm({ admin, onDone, onCancel }) {
           rules={{ required: 'Pick a role' }}
         />
 
-        <fieldset className="space-y-3 rounded-control border border-border bg-surface-alt p-3">
-          <legend className="px-1 text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
-            Jurisdiction
+        <fieldset className="space-y-3 rounded-card border border-border p-4">
+          <legend className="px-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">
+            Area they look after
           </legend>
 
           {needs.district && (
@@ -207,15 +207,14 @@ export default function AdminForm({ admin, onDone, onCancel }) {
           )}
         </fieldset>
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2.5 border-t border-divider pt-4">
           {onCancel && (
-            <Button variant="secondary" size="sm" onClick={onCancel}>
+            <Button variant="secondary" onClick={onCancel}>
               Cancel
             </Button>
           )}
           <Button
             type="submit"
-            size="sm"
             isLoading={form.formState.isSubmitting}
             loadingText={isEdit ? 'Saving…' : 'Creating…'}
           >

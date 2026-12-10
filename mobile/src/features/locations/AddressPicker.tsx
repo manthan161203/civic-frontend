@@ -7,12 +7,15 @@
  */
 
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
+import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Location from 'expo-location';
 
 import MapView, { Marker, PROVIDER_GOOGLE } from '../../components/PlatformMap';
+import Button from '../../components/ui/Button';
+import Icon from '../../components/ui/Icon';
+import IconButton from '../../components/ui/IconButton';
 import { haptics } from '../../lib/haptics';
+import { useTheme, withAlpha } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { findAddressAt } from './geocoding.utils';
 import { locationsApi } from './locations.api';
@@ -22,6 +25,7 @@ const DEFAULT_CENTER = { latitude: 22.2587, longitude: 71.1924 };
 const CLOSE_ZOOM_DELTA = 0.005;
 const STATE_ZOOM_DELTA = 0.5;
 const PAN_DURATION_MS = 500;
+const HINT_SCRIM_ALPHA = 0.6;
 
 export interface PickedPoint {
   latitude: number;
@@ -44,6 +48,8 @@ export default function AddressPicker({
   onAddressChange,
   onSearchFailed,
 }: AddressPickerProps) {
+  const theme = useTheme();
+  const { colors } = theme;
   const mapRef = useRef<ComponentRef<typeof MapView> | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
@@ -107,40 +113,44 @@ export default function AddressPicker({
   };
 
   return (
-    <View>
+    <View style={styles.wrap}>
       <View style={styles.addressRow}>
         <TextInput
-          style={[styles.input, styles.addressInput]}
+          style={[
+            theme.type.body,
+            theme.fonts.medium,
+            styles.input,
+            { color: colors.ink, backgroundColor: colors['surface-alt'], borderColor: colors.border, borderRadius: theme.radius.md },
+          ]}
           placeholder="Search address…"
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={colors['ink-subtle']}
           value={address}
           onChangeText={onAddressChange}
           onSubmitEditing={searchAddress}
           returnKeyType="search"
           accessibilityLabel="Address"
         />
-        <TouchableOpacity
-          style={[styles.searchButton, isSearching && styles.busy]}
-          onPress={searchAddress}
-          disabled={isSearching}
-          accessibilityRole="button"
-          accessibilityLabel="Search address"
-        >
-          {isSearching ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="search" size={18} color="#fff" />}
-        </TouchableOpacity>
+        {isSearching ? (
+          <View style={[styles.searching, { borderRadius: theme.radius.md, backgroundColor: colors['primary-soft'] }]}>
+            <ActivityIndicator size="small" color={colors.primary} />
+          </View>
+        ) : (
+          <IconButton icon="search" accessibilityLabel="Search address" onPress={searchAddress} size={54} />
+        )}
       </View>
 
-      <TouchableOpacity
-        style={[styles.gpsButton, isLocating && styles.busy]}
+      <Button
+        variant="secondary"
+        icon="locate"
         onPress={useCurrentLocation}
-        disabled={isLocating}
-        accessibilityRole="button"
+        isLoading={isLocating}
+        loadingText="Getting location…"
+        isFullWidth
       >
-        {isLocating ? <ActivityIndicator size="small" color="#fff" /> : <Ionicons name="locate" size={18} color="#fff" />}
-        <Text style={styles.gpsButtonText}>{isLocating ? 'Getting location…' : 'Use My Current Location'}</Text>
-      </TouchableOpacity>
+        Use my current location
+      </Button>
 
-      <View style={styles.mapContainer}>
+      <View style={[styles.mapContainer, { borderRadius: theme.radius.lg, backgroundColor: colors['neutral-soft'] }]}>
         <MapView
           ref={mapRef}
           style={styles.map}
@@ -159,16 +169,16 @@ export default function AddressPicker({
             <Marker
               coordinate={point}
               draggable
-              pinColor="#1a56db"
+              pinColor={colors.primary}
               onDragEnd={(event: { nativeEvent: { coordinate: PickedPoint } }) =>
                 placePin(event.nativeEvent.coordinate.latitude, event.nativeEvent.coordinate.longitude)
               }
             />
           )}
         </MapView>
-        <View style={styles.hint}>
-          <Ionicons name="location-sharp" size={13} color="#fff" />
-          <Text style={styles.hintText}>
+        <View style={[styles.hint, { backgroundColor: withAlpha(colors.ink, HINT_SCRIM_ALPHA) }]}>
+          <Icon name="pin" size={13} color={colors['on-primary']} />
+          <Text style={[theme.type.caption, { color: colors['on-primary'] }]}>
             {point
               ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}  ·  Drag pin or tap to adjust`
               : 'Tap map to pin your location'}
@@ -180,38 +190,11 @@ export default function AddressPicker({
 }
 
 const styles = StyleSheet.create({
+  wrap: { gap: 10 },
   addressRow: { flexDirection: 'row', gap: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: '#111827',
-  },
-  addressInput: { flex: 1 },
-  searchButton: {
-    width: 44,
-    height: 44,
-    backgroundColor: '#1a56db',
-    borderRadius: 8,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  busy: { opacity: 0.6 },
-  gpsButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    backgroundColor: '#059669',
-    paddingVertical: 12,
-    borderRadius: 8,
-    marginTop: 8,
-  },
-  gpsButtonText: { fontSize: 14, color: '#fff', fontWeight: '600' },
-  mapContainer: { borderRadius: 12, overflow: 'hidden', marginTop: 8, height: 220, backgroundColor: '#e5e7eb' },
+  input: { flex: 1, minHeight: 54, borderWidth: 1, paddingHorizontal: 16 },
+  searching: { width: 54, height: 54, alignItems: 'center', justifyContent: 'center' },
+  mapContainer: { overflow: 'hidden', height: 220 },
   map: { flex: 1 },
   hint: {
     position: 'absolute',
@@ -222,9 +205,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    backgroundColor: 'rgba(0,0,0,0.55)',
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
-  hintText: { fontSize: 12, color: '#fff' },
 });

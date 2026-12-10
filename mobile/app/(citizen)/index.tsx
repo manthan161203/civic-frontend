@@ -1,48 +1,93 @@
 /**
- * The citizen home feed: their own issues and the ones they follow, the ward
- * health banner, search, and the report and SOS buttons.
+ * The citizen home (Civic Seva 2.0): a brand header with the citizen's name, search and alerts,
+ * their ward-health ring, quick actions, the newest announcement, the most upvoted issues
+ * around their home, and then their own issues and the ones they follow.
  *
- * Loading, paging, search and the rate/close actions live in `useHomeFeed`;
- * the SOS flow in `useSosReport`; the banner and filters in
- * `src/features/issues/home/`.
+ * Alerts, announcements and the assistant have no tab of their own, so this screen is their
+ * way in (the bell, the announcement card and the "News" and "Ask" actions).
+ *
+ * Loading, paging, search and the rate/close actions live in `useHomeFeed`; the SOS flow in
+ * `useSosReport`; the extra blocks in `home.queries.ts`; the cards in
+ * `src/features/issues/home/` and `src/components/ui/`.
  */
 
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native';
-import AppList from '../../src/components/AppList';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { IssueResponse } from '@civic/api-types';
+import { formatDate } from '@civic/domain';
 
+import AppList from '../../src/components/AppList';
 import CitizenProfileModal from '../../src/components/CitizenProfileModal';
 import ErrorState, { EmptyState } from '../../src/components/ErrorState';
 import { IssueListSkeleton } from '../../src/components/Skeleton';
+import { buildInitials } from '../../src/components/ui/Avatar';
+import Icon, { type IconName } from '../../src/components/ui/Icon';
+import IconButton from '../../src/components/ui/IconButton';
+import IconTile, { type TileTone } from '../../src/components/ui/IconTile';
+import IssueCard from '../../src/components/ui/IssueCard';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import SegmentedControl from '../../src/components/ui/SegmentedControl';
 import FeedFilters from '../../src/features/issues/home/FeedFilters';
-import IssueCard from '../../src/features/issues/home/IssueCard';
+import { useLatestAnnouncement, useTrendingNearby } from '../../src/features/issues/home/home.queries';
 import ResolvedIssueActions from '../../src/features/issues/home/ResolvedIssueActions';
 import { DEFAULT_FEED_FILTERS, useHomeFeed } from '../../src/features/issues/home/useHomeFeed';
 import { useSosReport } from '../../src/features/issues/home/useSosReport';
-import WardHealthBanner from '../../src/features/issues/home/WardHealthBanner';
+import WardHealthCard from '../../src/features/issues/home/WardHealthCard';
 import { profileApi } from '../../src/features/profile/profile.api';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
+import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
-import { useTheme } from '../../src/theme';
+import { useNotificationStore } from '../../src/store/notificationStore';
+import { useTheme, withAlpha } from '../../src/theme';
 
 type FeedTab = 'mine' | 'following';
 
+const MORNING_ENDS_HOUR = 12;
+const AFTERNOON_ENDS_HOUR = 17;
+const RING_CARD_OVERLAP = 52;
+const GLASS_ALPHA = 0.18;
+const CHIP_ALPHA = 0.14;
+const QUICK_TILE_SIZE = 54;
+const MAX_BADGE = 99;
+const GRADIENT_START = { x: 0, y: 0 };
+const GRADIENT_END = { x: 1, y: 1 };
+
+function greetingFor(date: Date): string {
+  const hour = date.getHours();
+  if (hour < MORNING_ENDS_HOUR) return 'Good morning';
+  if (hour < AFTERNOON_ENDS_HOUR) return 'Good afternoon';
+  return 'Good evening';
+}
+
+interface QuickAction {
+  key: string;
+  label: string;
+  accessibilityLabel: string;
+  icon: IconName;
+  tone: TileTone | 'report';
+  badgeCount?: number;
+  onPress: () => void;
+}
+
 export default function HomeScreen() {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const { user, updateUser } = useAuthStore();
+  const { unreadCount, announcementBadge } = useNotificationStore();
   const theme = useTheme();
+  const { colors } = theme;
   const { isOffline } = useNetworkStatus();
   const feed = useHomeFeed(user?.ward);
   const sos = useSosReport(user, feed.reload);
+  const latestAnnouncement = useLatestAnnouncement();
+  const trending = useTrendingNearby(user?.latitude, user?.longitude);
+  useStatusBarStyle('light');
 
   const [tab, setTab] = useState<FeedTab>('mine');
   const [searchText, setSearchText] = useState('');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isProfileModalVisible, setIsProfileModalVisible] = useState(false);
 
   // A citizen with no name or home ward is asked for them before anything else.
@@ -64,15 +109,242 @@ export default function HomeScreen() {
     feed.reload();
   };
 
+  const toggleSearch = () => {
+    haptics.selection();
+    if (isSearchOpen && (searchText || feed.isSearchResult)) clearSearch();
+    setIsSearchOpen((isOpen) => !isOpen);
+  };
+
   const openReport = () => {
     haptics.press();
     router.push('/(citizen)/report');
+  };
+
+  const refresh = () => {
+    void latestAnnouncement.refetch();
+    void trending.refetch();
+    return feed.refresh();
   };
 
   const isMine = tab === 'mine';
   // A filtered empty list is not "nothing reported": it says so and offers to clear.
   // Sort is left out: it never empties the list.
   const hasFilters = Boolean(feed.filters.status || feed.filters.priority);
+  const announcement = latestAnnouncement.data ?? null;
+  const trendingIssues = trending.data ?? [];
+
+  const quickActions: QuickAction[] = [
+    { key: 'report', label: 'Report', accessibilityLabel: 'Report an issue', icon: 'camera', tone: 'report', onPress: openReport },
+    {
+      key: 'map',
+      label: 'Nearby',
+      accessibilityLabel: 'Issues near you on the map',
+      icon: 'map',
+      tone: 'primary',
+      onPress: () => router.push('/(citizen)/map'),
+    },
+    {
+      key: 'announcements',
+      label: 'News',
+      accessibilityLabel: 'Announcements',
+      icon: 'megaphone',
+      tone: 'saffron',
+      badgeCount: announcementBadge,
+      onPress: () => router.push('/(citizen)/announcements'),
+    },
+    {
+      key: 'chat',
+      label: 'Ask',
+      accessibilityLabel: 'Ask the AI assistant',
+      icon: 'bot',
+      tone: 'accent',
+      onPress: () => router.push('/(citizen)/chat'),
+    },
+  ];
+
+  const renderBadge = (count: number) =>
+    count > 0 ? (
+      <View style={[styles.badge, { backgroundColor: colors.saffron, borderRadius: theme.radius.full }]}>
+        <Text style={[theme.fonts.extrabold, styles.badgeText, { color: colors['on-saffron'] }]}>
+          {count > MAX_BADGE ? `${MAX_BADGE}+` : count}
+        </Text>
+      </View>
+    ) : null;
+
+  const header = (
+    <View>
+      <ScreenHeader
+        variant="brand"
+        eyebrow={greetingFor(new Date())}
+        title={user?.name || 'Welcome'}
+        overlap={feed.wardHealth ? RING_CARD_OVERLAP : 0}
+        leading={
+          <View
+            style={[styles.initials, { backgroundColor: withAlpha(colors['on-primary'], GLASS_ALPHA), borderRadius: theme.radius.sm + 2 }]}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            <Text style={[theme.type.body, theme.fonts.extrabold, { color: colors['on-primary'] }]}>{buildInitials(user?.name)}</Text>
+          </View>
+        }
+        right={
+          <>
+            <IconButton
+              icon={isSearchOpen ? 'close' : 'search'}
+              variant="glass"
+              size={42}
+              accessibilityLabel={isSearchOpen ? 'Close search' : 'Search'}
+              onPress={toggleSearch}
+            />
+            <IconButton
+              icon="bell"
+              variant="glass"
+              size={42}
+              accessibilityLabel="Notifications"
+              badgeCount={unreadCount}
+              onPress={() => router.push('/(citizen)/notifications')}
+            />
+          </>
+        }
+      >
+        {user?.ward ? (
+          <View
+            style={[styles.wardChip, { backgroundColor: withAlpha(colors['on-primary'], CHIP_ALPHA), borderRadius: theme.radius.full }]}
+            accessible
+            accessibilityLabel={`Your ward: ${user.ward}`}
+          >
+            <Icon name="pin" size={14} color={colors['on-primary']} />
+            <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors['on-primary'] }]} numberOfLines={1}>
+              {user.ward}
+            </Text>
+          </View>
+        ) : null}
+        {isSearchOpen ? (
+          <View style={[styles.searchBox, { backgroundColor: colors.surface, borderRadius: theme.radius.full }]}>
+            <Icon name="search" size={18} color={colors['ink-muted']} />
+            <TextInput
+              style={[theme.type.body, styles.searchInput, { color: colors.ink }]}
+              placeholder="Search issues…"
+              placeholderTextColor={colors['ink-subtle']}
+              value={searchText}
+              onChangeText={setSearchText}
+              onSubmitEditing={() => feed.search(searchText)}
+              returnKeyType="search"
+              accessibilityLabel="Search issues"
+              autoFocus
+            />
+            {searchText.length > 0 && (
+              <Pressable onPress={clearSearch} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear search">
+                <Icon name="x-circle" size={20} color={colors['ink-muted']} />
+              </Pressable>
+            )}
+          </View>
+        ) : null}
+      </ScreenHeader>
+
+      {feed.wardHealth ? <WardHealthCard health={feed.wardHealth} style={styles.ringCard} /> : null}
+
+      <View style={styles.quickActions}>
+        {quickActions.map((action) => (
+          <Pressable
+            key={action.key}
+            onPress={action.onPress}
+            style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]}
+            accessibilityRole="button"
+            accessibilityLabel={action.badgeCount ? `${action.accessibilityLabel}, ${action.badgeCount} new` : action.accessibilityLabel}
+          >
+            <View>
+              {action.tone === 'report' ? (
+                <LinearGradient
+                  colors={theme.saffronGradient}
+                  start={GRADIENT_START}
+                  end={GRADIENT_END}
+                  style={[styles.reportTile, { borderRadius: theme.radius.md + 2 }]}
+                >
+                  <Icon name={action.icon} size={24} color={colors['on-saffron']} />
+                </LinearGradient>
+              ) : (
+                <IconTile icon={action.icon} tone={action.tone} size={QUICK_TILE_SIZE} />
+              )}
+              {renderBadge(action.badgeCount ?? 0)}
+            </View>
+            <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors.ink }]} numberOfLines={1}>
+              {action.label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+
+      {announcement ? (
+        <Pressable
+          onPress={() => router.push('/(citizen)/announcements')}
+          style={({ pressed }) => [styles.announcement, { backgroundColor: colors.ink, borderRadius: theme.radius.md + 2 }, pressed && styles.pressed]}
+          accessibilityRole="button"
+          accessibilityLabel={`Announcement: ${announcement.title}. ${announcement.body}`}
+          accessibilityHint="Opens all announcements"
+        >
+          <View style={[styles.announcementIcon, { backgroundColor: withAlpha(colors.saffron, 0.2), borderRadius: theme.radius.sm }]}>
+            <Icon name="megaphone" size={18} color={colors.saffron} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={[theme.type.label, theme.fonts.bold, { color: colors.surface }]} numberOfLines={1}>
+              {announcement.title}
+            </Text>
+            <Text style={[theme.type.caption, { color: withAlpha(colors.surface, 0.75) }]} numberOfLines={1}>
+              {formatDate(announcement.created_at)} · {announcement.body}
+            </Text>
+          </View>
+          {announcementBadge > 0 ? (
+            <View style={[styles.newPill, { backgroundColor: colors.saffron, borderRadius: theme.radius.full }]}>
+              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['on-saffron'] }]}>New</Text>
+            </View>
+          ) : (
+            <Icon name="chevron-right" size={18} color={withAlpha(colors.surface, 0.75)} />
+          )}
+        </Pressable>
+      ) : null}
+
+      {trendingIssues.length > 0 ? (
+        <>
+          <View style={styles.sectionHeader}>
+            <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
+              Trending near you
+            </Text>
+            <Pressable
+              onPress={() => router.push('/(citizen)/map')}
+              style={styles.link}
+              accessibilityRole="link"
+              accessibilityLabel="See nearby issues on the map"
+            >
+              <Text style={[theme.type.label, { color: colors.primary }]}>See map</Text>
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trending}>
+            {trendingIssues.map((issue) => (
+              <IssueCard key={issue.id} issue={issue} variant="tile" onPress={() => router.push(`/issue/${issue.id}`)} />
+            ))}
+          </ScrollView>
+        </>
+      ) : null}
+
+      <View style={styles.sectionHeader}>
+        <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
+          Your reports
+        </Text>
+      </View>
+      <SegmentedControl
+        segments={[
+          { key: 'mine', label: 'My issues' },
+          { key: 'following', label: `Following${feed.following.length ? ` (${feed.following.length})` : ''}` },
+        ]}
+        value={tab}
+        onChange={setTab}
+        style={styles.segments}
+        accessibilityLabel="Which issues to show"
+      />
+      {isMine && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
+    </View>
+  );
 
   const renderIssue = ({ item }: { item: IssueResponse }) => (
     <View>
@@ -83,150 +355,72 @@ export default function HomeScreen() {
     </View>
   );
 
-  const renderBody = () => {
+  const renderEmpty = () => {
     if (feed.isLoading) return <IssueListSkeleton count={4} />;
-    if (feed.error && isMine) return <ErrorState error={feed.error} onRetry={feed.retry} />;
-
+    if (feed.error && isMine) return <ErrorState error={feed.error} onRetry={feed.retry} compact />;
+    if (!isMine) {
+      return (
+        <EmptyState
+          icon="bookmark"
+          title="Not following anything"
+          message="When you report something that already exists, you can follow the original instead of filing a duplicate."
+          isCompact
+        />
+      );
+    }
+    if (hasFilters) {
+      return (
+        <EmptyState
+          icon="sliders"
+          title="No issues match these filters"
+          message="Try another status or priority."
+          action={{ label: 'Clear filters', onPress: () => feed.changeFilters(DEFAULT_FEED_FILTERS) }}
+          isCompact
+        />
+      );
+    }
     return (
-      <AppList
-        data={isMine ? feed.issues : feed.following}
-        keyExtractor={(issue) => issue.id}
-        renderItem={renderIssue}
-        refreshControl={
-          <RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} tintColor={theme.colors.primary} />
+      <EmptyState
+        icon={feed.isSearchResult ? 'search' : 'file-text'}
+        title={feed.isSearchResult ? 'No matches' : 'Nothing reported yet'}
+        message={
+          feed.isSearchResult
+            ? 'Try a different word, or clear the search.'
+            : 'Spotted a pothole, a broken light, uncollected waste? Report it and track what happens.'
         }
-        onEndReached={() => isMine && feed.loadMore()}
-        onEndReachedThreshold={0.4}
-        ListEmptyComponent={
-          isMine ? (
-            hasFilters ? (
-              <EmptyState
-                icon="options-outline"
-                title="No issues match these filters"
-                message="Try another status or priority."
-                action={{ label: 'Clear filters', onPress: () => feed.changeFilters(DEFAULT_FEED_FILTERS) }}
-              />
-            ) : (
-              <EmptyState
-                icon="document-text-outline"
-                title={feed.isSearchResult ? 'No matches' : 'Nothing reported yet'}
-                message={
-                  feed.isSearchResult
-                    ? 'Try a different word, or clear the search.'
-                    : 'Spotted a pothole, a broken light, uncollected waste? Report it and track what happens.'
-                }
-                action={{ label: 'Report an issue', onPress: openReport }}
-              />
-            )
-          ) : (
-            <EmptyState
-              icon="bookmark-outline"
-              title="Not following anything"
-              message="When you report something that already exists, you can follow the original instead of filing a duplicate."
-            />
-          )
-        }
-        ListFooterComponent={
-          feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={theme.colors.primary} /> : undefined
-        }
-        // Clears the buttons and the home indicator.
-        // FlashList takes only padding here, not flexGrow.
-        contentContainerStyle={{ paddingBottom: 96 + insets.bottom }}
-        keyboardShouldPersistTaps="handled"
+        action={{ label: 'Report an issue', onPress: openReport }}
+        isCompact
       />
     );
   };
 
-  const tabs: { key: FeedTab; label: string }[] = [
-    { key: 'mine', label: 'My issues' },
-    { key: 'following', label: `Following${feed.following.length ? ` (${feed.following.length})` : ''}` },
-  ];
+  const listData = feed.isLoading || (feed.error && isMine) ? [] : isMine ? feed.issues : feed.following;
 
   return (
-    // No top inset: the navigation header above this screen is already inset.
-    <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
-      <View style={[styles.searchRow, { backgroundColor: theme.colors.surface }]}>
-        <View
-          style={[
-            styles.searchBox,
-            { backgroundColor: theme.colors['surface-alt'], borderColor: theme.colors.border, borderRadius: theme.radius.full },
-          ]}
-        >
-          <Ionicons name="search" size={18} color={theme.colors['ink-muted']} />
-          <TextInput
-            style={[theme.type.body, styles.searchInput, { color: theme.colors.ink }]}
-            placeholder="Search issues…"
-            placeholderTextColor={theme.colors['ink-subtle']}
-            value={searchText}
-            onChangeText={setSearchText}
-            onSubmitEditing={() => feed.search(searchText)}
-            returnKeyType="search"
-            accessibilityLabel="Search issues"
-          />
-          {searchText.length > 0 && (
-            <Pressable onPress={clearSearch} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear search">
-              <Ionicons name="close-circle" size={20} color={theme.colors['ink-muted']} />
-            </Pressable>
-          )}
-        </View>
-      </View>
-
-      <WardHealthBanner health={feed.wardHealth} />
-
-      <View
-        style={[styles.tabs, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.divider }]}
-        accessibilityRole="tablist"
-      >
-        {tabs.map(({ key, label }) => {
-          const isSelected = tab === key;
-          return (
-            <Pressable
-              key={key}
-              style={[styles.tab, { borderBottomColor: isSelected ? theme.colors.primary : 'transparent' }]}
-              onPress={() => {
-                haptics.selection();
-                setTab(key);
-              }}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: isSelected }}
-            >
-              <Text style={[theme.type.label, { color: isSelected ? theme.colors.primary : theme.colors['ink-muted'] }]}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {isMine && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
-
-      {renderBody()}
+    <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+      <AppList
+        data={listData}
+        keyExtractor={(issue) => issue.id}
+        renderItem={renderIssue}
+        ListHeaderComponent={header}
+        ListEmptyComponent={renderEmpty()}
+        refreshControl={<RefreshControl refreshing={feed.isRefreshing} onRefresh={refresh} tintColor={colors.primary} />}
+        onEndReached={() => isMine && feed.loadMore()}
+        onEndReachedThreshold={0.4}
+        ListFooterComponent={
+          feed.isLoadingMore ? <ActivityIndicator style={styles.footerSpinner} color={colors.primary} /> : undefined
+        }
+        // Clears the SOS button. FlashList takes only padding here, not flexGrow.
+        contentContainerStyle={styles.listContent}
+        keyboardShouldPersistTaps="handled"
+      />
 
       <Pressable
-        style={[
-          styles.floating,
-          styles.reportButton,
-          { bottom: FLOATING_OFFSET + insets.bottom, backgroundColor: theme.colors.primary },
-          theme.elevation[3],
-        ]}
-        onPress={openReport}
-        accessibilityRole="button"
-        accessibilityLabel="Report an issue"
-      >
-        <Ionicons name="add" size={28} color={theme.colors['on-primary']} />
-      </Pressable>
-
-      <Pressable
-        style={[
-          styles.floating,
+        style={({ pressed }) => [
           styles.sosButton,
-          {
-            bottom: FLOATING_OFFSET + insets.bottom,
-            backgroundColor: theme.colors.danger,
-            borderColor: theme.colors['danger-soft'],
-          },
+          { backgroundColor: colors.danger, borderColor: colors['danger-soft'], borderRadius: theme.radius.full },
           theme.elevation[3],
-          isOffline && styles.dimmed,
+          (isOffline || pressed) && styles.dimmed,
         ]}
         onPress={sos.confirmAndSend}
         disabled={sos.isSending || isOffline}
@@ -236,9 +430,9 @@ export default function HomeScreen() {
         accessibilityHint={isOffline ? 'Unavailable while offline' : undefined}
       >
         {sos.isSending ? (
-          <ActivityIndicator color={theme.colors['on-solid']} size="small" />
+          <ActivityIndicator color={colors['on-solid']} size="small" />
         ) : (
-          <Text style={[styles.sosText, { color: theme.colors['on-solid'] }]}>SOS</Text>
+          <Text style={[theme.type.label, theme.fonts.extrabold, styles.sosText, { color: colors['on-solid'] }]}>SOS</Text>
         )}
       </Pressable>
 
@@ -252,27 +446,75 @@ export default function HomeScreen() {
   );
 }
 
-const FLOATING_OFFSET = 24;
-const FLOATING_SIZE = 56;
+const SOS_SIZE = 56;
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  searchRow: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12 },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14, borderWidth: 1 },
-  searchInput: { flex: 1 },
-  tabs: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth },
-  tab: { flex: 1, minHeight: 48, alignItems: 'center', justifyContent: 'center', borderBottomWidth: 2 },
-  footerSpinner: { paddingVertical: 16 },
-  floating: {
-    position: 'absolute',
-    width: FLOATING_SIZE,
-    height: FLOATING_SIZE,
-    borderRadius: FLOATING_SIZE / 2,
-    justifyContent: 'center',
+  flex: { flex: 1, minWidth: 0 },
+  pressed: { opacity: 0.8 },
+  initials: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  wardChip: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    alignSelf: 'flex-start',
+    marginTop: 16,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    maxWidth: '100%',
   },
-  reportButton: { right: 20 },
-  sosButton: { left: 20, borderWidth: 2 },
-  sosText: { fontSize: 14, fontWeight: '900', letterSpacing: 1 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14, marginTop: 14 },
+  searchInput: { flex: 1 },
+  ringCard: { marginTop: -RING_CARD_OVERLAP, marginHorizontal: 16 },
+  quickActions: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16 },
+  quickAction: { flex: 1, alignItems: 'center', gap: 6, minHeight: 48 },
+  reportTile: { width: QUICK_TILE_SIZE, height: QUICK_TILE_SIZE, alignItems: 'center', justifyContent: 'center' },
+  badge: {
+    position: 'absolute',
+    top: -4,
+    right: -6,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeText: { fontSize: 10, lineHeight: 12 },
+  announcement: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    marginHorizontal: 16,
+    marginTop: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 56,
+  },
+  announcementIcon: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  newPill: { paddingHorizontal: 10, paddingVertical: 3 },
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    paddingTop: 20,
+    paddingBottom: 10,
+  },
+  link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 4 },
+  trending: { gap: 12, paddingHorizontal: 16, paddingBottom: 4 },
+  segments: { marginHorizontal: 16 },
+  listContent: { paddingBottom: SOS_SIZE + 40 },
+  footerSpinner: { paddingVertical: 16 },
+  sosButton: {
+    position: 'absolute',
+    right: 16,
+    bottom: 16,
+    width: SOS_SIZE,
+    height: SOS_SIZE,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sosText: { letterSpacing: 1 },
   dimmed: { opacity: 0.5 },
 });

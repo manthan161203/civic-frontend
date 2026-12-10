@@ -47,7 +47,7 @@ it('hands the temporary password to the page when the invitation email failed', 
   const onInvitationNotSent = jest.fn();
   renderModal({ onInvitationNotSent });
 
-  await userEvent.type(screen.getByLabelText(/^Name/), 'Ravi');
+  await userEvent.type(screen.getByLabelText(/^Full name/), 'Ravi');
   await userEvent.type(screen.getByLabelText(/^Phone/), '9876543210');
   await userEvent.type(screen.getByLabelText(/^Email/), 'ravi@example.com');
   await userEvent.click(screen.getByRole('button', { name: /add worker|create|save|invite/i }));

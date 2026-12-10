@@ -48,6 +48,7 @@ export function MapLibreCivicMap({
   defaultZoom,
   onClick,
   showControls = true,
+  controlsPosition = 'top-right',
   className,
   style,
   children,
@@ -66,7 +67,7 @@ export function MapLibreCivicMap({
       style={{ width: '100%', height: '100%', ...style }}
       cursor={onClick ? 'crosshair' : undefined}
     >
-      {showControls && <NavigationControl position="top-right" showCompass={false} />}
+      {showControls && <NavigationControl position={controlsPosition} showCompass={false} />}
       <div className={className}>{children}</div>
     </MapGL>
   );

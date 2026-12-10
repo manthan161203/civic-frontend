@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { canVisit } from '@/api/permissions';
-import { NAV_GROUPS } from '@/components/layout/navigation.constants';
+import { NAV_DESCRIPTIONS, NAV_GROUPS } from '@/components/layout/navigation.constants';
 import {
   buildVisibleNavGroups,
   findActiveHref,
@@ -67,6 +67,13 @@ describe('navigation groups', () => {
     expect(visibleHrefs('district_admin')).toContain('/dashboard/locations');
     expect(visibleHrefs('district_admin')).not.toContain('/dashboard/admin-overrides');
     expect(visibleHrefs('admin')).toEqual(ALL_HREFS);
+  });
+
+  it('describe every page for the Help page, and nothing that is not a page', () => {
+    for (const href of ALL_HREFS) {
+      expect([href, typeof NAV_DESCRIPTIONS[href]]).toEqual([href, 'string']);
+    }
+    expect(Object.keys(NAV_DESCRIPTIONS).sort()).toEqual([...ALL_HREFS].sort());
   });
 
   it('show nothing to someone who is not an admin', () => {

@@ -1,245 +1,155 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
-const COLORS = {
-  gray50: '#F9FAFB',
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray600: '#4B5563',
-  gray700: '#374151',
-  gray900: '#111827',
-  blue50: '#EFF6FF',
-  blue100: '#DBEAFE',
-  blue600: '#2563EB',
-  red50: '#FEE2E2',
-  red100: '#FECACA',
-  red600: '#DC2626',
-  green50: '#DCFCE7',
-  green100: '#BBFAD0',
-  green600: '#16A34A',
-  yellow50: '#FEF3C7',
-  yellow100: '#FCD34D',
-  yellow600: '#CA8A04',
-};
+import { useTheme } from '../theme';
+import IconTile from './ui/IconTile';
+import Pill from './ui/Pill';
 
-const SEVERITY_COLORS = {
-  high: { bg: COLORS.red50, border: '#FECACA', text: '#991B1B' },
-  medium: { bg: COLORS.yellow50, border: '#FCD34D', text: '#92400E' },
-  low: { bg: COLORS.green50, border: '#BBFAD0', text: '#166534' },
-};
+/*
+ * What the AI made of an issue's photos: the predicted type and severity when it was reported,
+ * and whether the after-photo shows it fixed. Each widget renders nothing when the backend sent
+ * none of its fields. Tones name the meaning (danger, warning, success); the words say it too.
+ */
 
-const QUALITY_COLORS = {
-  good: { bg: COLORS.green50, border: '#BBFAD0', text: '#166534' },
-  partial: { bg: COLORS.yellow50, border: '#FCD34D', text: '#92400E' },
-  poor: { bg: COLORS.red50, border: '#FECACA', text: '#991B1B' },
-};
+const SEVERITY_TONES = { high: 'danger', medium: 'warning', low: 'success' };
+const QUALITY_TONES = { good: 'success', partial: 'warning', poor: 'danger' };
+const HIGH_CONFIDENCE_PERCENT = 80;
+const FAIR_CONFIDENCE_PERCENT = 60;
+
+function WidgetCard({ title, icon, tone, children }) {
+  const theme = useTheme();
+  return (
+    <View
+      style={[
+        styles.widget,
+        { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
+      ]}
+    >
+      <View style={styles.titleRow}>
+        <IconTile icon={icon} tone={tone} size={32} />
+        <Text style={[theme.type.label, theme.fonts.bold, { color: theme.colors.ink }]} accessibilityRole="header">
+          {title}
+        </Text>
+      </View>
+      {children}
+    </View>
+  );
+}
+
+function Row({ label, children }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.row}>
+      <Text style={[theme.type.label, theme.fonts.medium, { color: theme.colors['ink-muted'] }]}>{label}</Text>
+      {children}
+    </View>
+  );
+}
+
+function Note({ label, text }) {
+  const theme = useTheme();
+  return (
+    <View style={styles.note}>
+      <Text style={[theme.type.label, theme.fonts.medium, { color: theme.colors['ink-muted'] }]}>{label}</Text>
+      <View style={[styles.noteBox, { backgroundColor: theme.colors['surface-alt'], borderRadius: theme.radius.sm }]}>
+        <Text style={[theme.type.label, theme.fonts.regular, { color: theme.colors.ink }]}>{text}</Text>
+      </View>
+    </View>
+  );
+}
 
 export function AIClassificationWidget({ issue }) {
+  const theme = useTheme();
   if (!issue.ai_issue_type && !issue.ai_confidence && !issue.ai_suggested_description) {
     return null;
   }
 
   const confidencePercent = issue.ai_confidence ? Math.round(issue.ai_confidence * 100) : 0;
-  const confidenceColor =
-    confidencePercent > 80 ? COLORS.green600 : confidencePercent > 60 ? COLORS.yellow600 : COLORS.red600;
+  const confidenceTone =
+    confidencePercent > HIGH_CONFIDENCE_PERCENT ? 'success' : confidencePercent > FAIR_CONFIDENCE_PERCENT ? 'warning' : 'danger';
 
   return (
-    <View style={[styles.widget, { backgroundColor: COLORS.blue50, borderColor: COLORS.blue100 }]}>
-      <Text style={styles.widgetTitle}>AI Classification</Text>
-
+    <WidgetCard title="AI classification" icon="sparkles" tone="accent">
       {issue.ai_issue_type && (
-        <View style={styles.row}>
-          <Text style={styles.label}>Predicted Type:</Text>
-          <Text style={styles.value}>{issue.ai_issue_type}</Text>
-        </View>
+        <Row label="Predicted type">
+          <Text style={[theme.type.label, theme.fonts.semibold, { color: theme.colors.primary }]}>{issue.ai_issue_type}</Text>
+        </Row>
       )}
 
       {issue.ai_severity && (
-        <View style={styles.row}>
-          <Text style={styles.label}>Severity:</Text>
-          <View
-            style={[
-              styles.badge,
-              {
-                backgroundColor: SEVERITY_COLORS[issue.ai_severity]?.bg || COLORS.gray100,
-                borderColor: SEVERITY_COLORS[issue.ai_severity]?.border || COLORS.gray200,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.badgeText,
-                { color: SEVERITY_COLORS[issue.ai_severity]?.text || COLORS.gray700 },
-              ]}
-            >
-              {issue.ai_severity}
-            </Text>
-          </View>
-        </View>
+        <Row label="Severity">
+          <Pill label={issue.ai_severity} tone={SEVERITY_TONES[issue.ai_severity] ?? 'neutral'} />
+        </Row>
       )}
 
       {issue.ai_confidence !== undefined && (
-        <View style={styles.row}>
-          <Text style={styles.label}>Confidence:</Text>
-          <View style={styles.confidenceContainer}>
-            <View style={styles.confidenceBar}>
+        <Row label="Confidence">
+          <View style={styles.confidence} accessible accessibilityLabel={`Confidence ${confidencePercent} percent`}>
+            <View style={[styles.bar, { backgroundColor: theme.colors.border, borderRadius: theme.radius.full }]}>
               <View
                 style={[
-                  styles.confidenceFill,
-                  { width: `${confidencePercent}%`, backgroundColor: confidenceColor },
+                  styles.fill,
+                  { width: `${confidencePercent}%`, backgroundColor: theme.colors[confidenceTone], borderRadius: theme.radius.full },
                 ]}
               />
             </View>
-            <Text style={[styles.confidenceText, { color: confidenceColor }]}>
+            <Text style={[theme.type.label, theme.fonts.bold, styles.percent, { color: theme.colors[`${confidenceTone}-strong`] }]}>
               {confidencePercent}%
             </Text>
           </View>
-        </View>
+        </Row>
       )}
 
-      {issue.ai_suggested_description && (
-        <View style={styles.descriptionContainer}>
-          <Text style={styles.label}>AI Summary:</Text>
-          <View style={styles.descriptionBox}>
-            <Text style={styles.descriptionText}>{issue.ai_suggested_description}</Text>
-          </View>
-        </View>
-      )}
-    </View>
+      {issue.ai_suggested_description && <Note label="AI summary" text={issue.ai_suggested_description} />}
+    </WidgetCard>
   );
 }
 
 export function AIResolutionWidget({ issue }) {
+  const theme = useTheme();
   if (issue.ai_is_resolved === undefined && !issue.ai_resolution_quality && !issue.ai_resolution_notes) {
     return null;
   }
 
-  const qualityColor = QUALITY_COLORS[issue.ai_resolution_quality] || { bg: COLORS.gray100, border: COLORS.gray200, text: COLORS.gray700 };
-
   return (
-    <View style={[styles.widget, { backgroundColor: qualityColor.bg, borderColor: qualityColor.border }]}>
-      <Text style={styles.widgetTitle}>Resolution Verification</Text>
-
+    <WidgetCard
+      title="Resolution check"
+      icon="badge-check"
+      tone={QUALITY_TONES[issue.ai_resolution_quality] ?? 'info'}
+    >
       {issue.ai_is_resolved !== undefined && (
-        <View style={styles.row}>
-          <Text style={styles.label}>Status:</Text>
-          <Text style={[styles.value, { color: issue.ai_is_resolved ? COLORS.green600 : COLORS.red600 }]}>
+        <Row label="Status">
+          <Text
+            style={[
+              theme.type.label,
+              theme.fonts.semibold,
+              { color: issue.ai_is_resolved ? theme.colors.success : theme.colors.danger },
+            ]}
+          >
             {issue.ai_is_resolved ? 'Resolved' : 'Not Resolved'}
           </Text>
-        </View>
+        </Row>
       )}
 
       {issue.ai_resolution_quality && (
-        <View style={styles.row}>
-          <Text style={styles.label}>Quality:</Text>
-          <View
-            style={[
-              styles.badge,
-              {
-                backgroundColor: qualityColor.bg,
-                borderColor: qualityColor.border,
-              },
-            ]}
-          >
-            <Text style={[styles.badgeText, { color: qualityColor.text }]}>
-              {issue.ai_resolution_quality}
-            </Text>
-          </View>
-        </View>
+        <Row label="Quality">
+          <Pill label={issue.ai_resolution_quality} tone={QUALITY_TONES[issue.ai_resolution_quality] ?? 'neutral'} />
+        </Row>
       )}
 
-      {issue.ai_resolution_notes && (
-        <View style={styles.descriptionContainer}>
-          <Text style={styles.label}>AI Assessment:</Text>
-          <View style={styles.descriptionBox}>
-            <Text style={styles.descriptionText}>{issue.ai_resolution_notes}</Text>
-          </View>
-        </View>
-      )}
-    </View>
+      {issue.ai_resolution_notes && <Note label="AI assessment" text={issue.ai_resolution_notes} />}
+    </WidgetCard>
   );
 }
 
 const styles = StyleSheet.create({
-  widget: {
-    borderWidth: 1,
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    marginBottom: 12,
-  },
-  widgetTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: COLORS.gray900,
-    marginBottom: 10,
-    textTransform: 'uppercase',
-  },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.gray700,
-  },
-  value: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: COLORS.blue600,
-  },
-  badge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    borderWidth: 1,
-  },
-  badgeText: {
-    fontSize: 11,
-    fontWeight: '600',
-  },
-  confidenceContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    flex: 1,
-  },
-  confidenceBar: {
-    flex: 1,
-    height: 8,
-    backgroundColor: COLORS.gray200,
-    borderRadius: 4,
-    overflow: 'hidden',
-  },
-  confidenceFill: {
-    height: '100%',
-  },
-  confidenceText: {
-    fontSize: 12,
-    fontWeight: '700',
-    minWidth: 40,
-    textAlign: 'right',
-  },
-  descriptionContainer: {
-    marginTop: 8,
-  },
-  descriptionBox: {
-    backgroundColor: 'rgba(255,255,255,0.6)',
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginTop: 6,
-  },
-  descriptionText: {
-    fontSize: 12,
-    lineHeight: 16,
-    color: COLORS.gray700,
-  },
+  widget: { borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10, marginBottom: 12 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, minHeight: 28 },
+  confidence: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, maxWidth: 200 },
+  bar: { flex: 1, height: 8, overflow: 'hidden' },
+  fill: { height: '100%' },
+  percent: { minWidth: 40, textAlign: 'right' },
+  note: { gap: 6 },
+  noteBox: { paddingHorizontal: 12, paddingVertical: 10 },
 });

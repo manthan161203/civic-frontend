@@ -20,6 +20,13 @@ import Tabs from '@/components/ui/Tabs';
 import { StatusBadge } from '@/components/ui/Badge';
 import Field, { CONTROL_CLASSES, borderClass } from '@/components/ui/Field';
 import { humanise } from '@/components/ui/statusTones';
+import Avatar from '@/components/ui/Avatar';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+
+const OUTCOME_OPTIONS = [
+  { value: 'resolved', label: 'Upheld, action taken' },
+  { value: 'dismissed', label: 'Dismissed' },
+];
 
 /**
  * Complaints citizens have raised about a worker's conduct.
@@ -86,19 +93,22 @@ export default function ComplaintsPage() {
         key: 'worker_name',
         header: 'Worker',
         render: (c) => (
-          <>
-            <span className="block truncate font-medium text-ink">{c.worker_name || 'Unknown'}</span>
-            <span className="block truncate text-xs text-ink-subtle">
-              reported by {c.citizen_name || 'a citizen'}
+          <span className="flex items-center gap-2.5">
+            <Avatar name={c.worker_name || 'Unknown'} size="sm" tone={c.worker_name ? 'brand' : 'muted'} />
+            <span className="min-w-0">
+              <span className="block truncate font-semibold text-ink">{c.worker_name || 'Unknown'}</span>
+              <span className="block truncate text-xs text-ink-subtle">
+                reported by {c.citizen_name || 'a citizen'}
+              </span>
             </span>
-          </>
+          </span>
         ),
       },
       {
         key: 'reason',
         header: 'Reason',
         render: (c) => (
-          <span className="text-xs text-ink-muted">{humanise(c.reason) || '—'}</span>
+          <span className="text-sm text-ink-muted">{humanise(c.reason) || '—'}</span>
         ),
       },
       {
@@ -131,25 +141,24 @@ export default function ComplaintsPage() {
         width: '8rem',
         render: (c) =>
           c.status === 'pending' ? (
-            <Button size="sm" variant="outline" onClick={() => setResolving(c)}>
+            <Button size="sm" variant="secondary" onClick={() => setResolving(c)}>
               Review
             </Button>
-          ) : (
-            <span className="text-xs text-ink-subtle">Closed</span>
-          ),
+          ) : null,
       },
     ],
     [],
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
         title="Worker complaints"
         count={complaintsQuery.isPending ? undefined : rows.length}
         subtitle="Conduct reports raised by citizens"
-        actions={<Tabs tabs={TABS} value={status} onChange={setStatus} label="Complaint status" />}
       />
+
+      <Tabs tabs={TABS} value={status} onChange={setStatus} label="Complaint status" />
 
       <Card flush>
         <DataTable
@@ -157,7 +166,6 @@ export default function ComplaintsPage() {
           columns={columns}
           getRowId={(c) => c.id}
           caption="Worker complaints"
-          density="sm"
           loading={complaintsQuery.isPending}
           error={complaintsQuery.error}
           onRetry={complaintsQuery.refetch}
@@ -183,14 +191,14 @@ export default function ComplaintsPage() {
         onClose={closeResolve}
         title={`Review complaint against ${resolving?.worker_name ?? 'worker'}`}
         description={resolving?.description}
+        icon="complaints"
         dismissible={!resolve.isPending}
         footer={
           <>
-            <Button variant="secondary" size="sm" onClick={closeResolve}>
+            <Button variant="secondary" onClick={closeResolve}>
               Cancel
             </Button>
             <Button
-              size="sm"
               isLoading={resolve.isPending}
               loadingText="Recording…"
               onClick={submitResolve}
@@ -201,35 +209,10 @@ export default function ComplaintsPage() {
         }
       >
         <div className="space-y-4">
-          <Field label="Decision" htmlFor="outcome">
-            {() => (
-              <div className="flex gap-1.5">
-                {[
-                  { value: 'resolved', label: 'Upheld — action taken' },
-                  { value: 'dismissed', label: 'Dismissed' },
-                ].map((option) => (
-                  <label
-                    key={option.value}
-                    className={`cursor-pointer rounded-control border px-3 py-1.5 text-xs font-medium ${
-                      outcome === option.value
-                        ? 'border-primary bg-primary-soft text-primary-strong'
-                        : 'border-border text-ink-muted hover:bg-surface-alt'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="outcome"
-                      value={option.value}
-                      checked={outcome === option.value}
-                      onChange={() => setOutcome(option.value)}
-                      className="sr-only"
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            )}
-          </Field>
+          <div>
+            <p className="mb-1.5 text-label text-ink">Decision</p>
+            <SegmentedControl label="Decision" options={OUTCOME_OPTIONS} value={outcome} onChange={setOutcome} />
+          </div>
 
           <Field
             label="Notes"
@@ -249,8 +232,7 @@ export default function ComplaintsPage() {
                   setNotes(e.target.value);
                   if (noteError) setNoteError('');
                 }}
-                className={`w-full rounded-control border bg-surface px-2.5 py-2 text-sm
-                  text-ink outline-none ${borderClass(invalid)}`}
+                className={`${CONTROL_CLASSES} ${borderClass(invalid)} h-auto py-2.5 leading-relaxed`}
                 placeholder="What was found, and what was done about it."
               />
             )}

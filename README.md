@@ -52,9 +52,10 @@ through TestFlight or `eas go` on iOS.
   reporting and changing issues; comments, votes and the rest follow) in `src/features/<domain>/` in each app.
 - Feature code is moving into `src/features/<domain>/` in each app, as TypeScript. Values both apps
   need (role and issue-type labels, location helpers, `getImageUrl`) live once in `@civic/domain`.
-- The UI is being redesigned screen by screen to one design system, **Civic Clear**:
-  [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) holds its tokens, motion rules, components and the
-  loading, empty and error state of every screen. The token values live once in
+- The homepage, the mobile app and the admin console share one design system, **Civic Seva 2.0**
+  (light by default; the admin console keeps a dark option): [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md)
+  holds its tokens, motion rules, components and the loading, empty and error state of every screen.
+  Icons are Lucide and the font is Inter in all three. The token values live once in
   `@civic/ui-tokens`: admin reads them as Tailwind classes, mobile through `useTheme()`.
 
 The plan and its checklist (P1 tooling → P6 cutover) are in
@@ -67,6 +68,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #87 | `feat/design-system-2` | Civic Seva 2.0 across homepage, admin and mobile: new tokens (Inter, saffron, brand gradient, rounder corners), Lucide icons, light by default; admin shell, primitives and every page restyled, Admin guide rebuilt as Help; mobile primitives, floating tab bar, every screen restyled, `legacy.ts` removed, new icon, splash and Android notification icon; homepage v2 with self-hosted Inter and live stats; "Civic Seva" everywhere |
 | #85 | `chore/production-branch` | Branches: `main` renamed to `production` (what is live) and `development` made the default; both protected (pull requests only, CI must pass, no force-push or deletion, admins included); CI runs on both; releases are a pull request `development` → `production`, then a `vX.Y.Z` tag |
 | #84 | `feat/public-website` | The public website in `mobile/website/` (served by the `civic-web` image on port 8081 at the bare domain): a light, clean home page with a phone mockup of the app, a bento feature grid, civic-sense habits, roles and FAQ; a Contact us page whose form posts to `POST /api/v1/public/contact`; a 404 page; the new Civic Seva logo (pin with a check, city skyline, saffron sparkle). `SITE_DOMAIN` is a new build argument and repository variable |
 | #83 | `build/release-images` | Tag-based releases: the Release workflow builds `civic-admin` and `civic-web` (new `mobile/Dockerfile.web`, nginx serving the Expo web build with the Play pages, the support email filled in at build time) from GitHub variables, pushes them to GHCR and deploys after approval through civic-backend's `deploy/release.sh` |

@@ -4,7 +4,7 @@ import { toApiError } from '@civic/api-client';
 import { SkeletonText, SkeletonRegion } from './Skeleton';
 import EmptyState from './EmptyState';
 import Button from './Button';
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 
 /**
  * One place where `{loading, error, isEmpty}` becomes pixels.
@@ -91,13 +91,13 @@ export function ErrorPanel({ error, onRetry, compact = false }) {
     <div
       role="alert"
       className={`flex flex-col items-center justify-center rounded-card border text-center
-        ${tone.bg} ${tone.border} ${compact ? 'px-4 py-8' : 'px-6 py-12'}`}
+        ${tone.bg} ${tone.border} ${compact ? 'm-3 px-4 py-8' : 'px-6 py-12'}`}
     >
-      <span className={tone.text}>
-        <SvgIcon name={tone.icon} size={20} />
+      <span className={`flex size-11 items-center justify-center rounded-control bg-surface ${tone.text}`}>
+        <Icon name={tone.icon} size={22} />
       </span>
 
-      <p className={`mt-2 text-sm font-medium ${tone.text}`}>{heading}</p>
+      <p className={`mt-3 text-sm font-bold ${tone.text}`}>{heading}</p>
       <p className="mt-1 max-w-md text-sm text-ink-muted">{detail}</p>
 
       {/* Only offered when retrying could plausibly work. A retry button on a

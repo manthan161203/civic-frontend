@@ -2,6 +2,7 @@
 
 import { FormProvider } from 'react-hook-form';
 import { useQueryClient } from '@tanstack/react-query';
+import { Info } from 'lucide-react';
 
 import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
@@ -85,11 +86,12 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
     <Modal
       open={open}
       onClose={onClose}
-      title={editing ? `Edit ${worker.name}` : 'Add a worker'}
+      icon={editing ? 'edit' : 'workers'}
+      title={editing ? `Edit ${worker.name}` : 'Invite a worker'}
       description={
         editing
           ? undefined
-          : 'They receive an email with a temporary password and are asked to change it on first sign-in.'
+          : 'They get an email with a temporary password and choose their own at first sign-in.'
       }
       size="md"
       dismissible={!form.formState.isSubmitting}
@@ -102,51 +104,53 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
             type="submit"
             form="worker-form"
             isLoading={form.formState.isSubmitting}
-            loadingText={editing ? 'Saving…' : 'Creating…'}
+            loadingText={editing ? 'Saving…' : 'Sending…'}
           >
-            {editing ? 'Save changes' : 'Create and invite'}
+            {editing ? 'Save changes' : 'Send invite'}
           </Button>
         </>
       }
     >
       <FormProvider {...form}>
-        <form id="worker-form" onSubmit={form.submit} className="space-y-4" noValidate>
-          <FormError message={form.serverError} />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <TextField
-              name="name"
-              label="Name"
-              autoComplete="off"
-              rules={{ required: 'Enter the worker’s name' }}
-            />
-            <TextField
-              name="phone"
-              label="Phone"
-              type="tel"
-              inputMode="numeric"
-              prefix="+91"
-              autoComplete="off"
-              rules={{
-                required: 'Enter a phone number',
-                validate: (value) =>
-                  Boolean(toLocalPhoneDigits(value)) || 'That is not a 10-digit Indian mobile number',
-              }}
-            />
+        <form id="worker-form" onSubmit={form.submit} className="grid gap-4 sm:grid-cols-2" noValidate>
+          <div className="sm:col-span-2">
+            <FormError message={form.serverError} />
           </div>
 
+          <TextField
+            name="name"
+            label="Full name"
+            autoComplete="off"
+            rules={{ required: 'Enter the worker’s name' }}
+          />
+          <TextField
+            name="phone"
+            label="Phone"
+            type="tel"
+            inputMode="numeric"
+            prefix="+91"
+            autoComplete="off"
+            rules={{
+              required: 'Enter a phone number',
+              validate: (value) =>
+                Boolean(toLocalPhoneDigits(value)) || 'That is not a 10-digit Indian mobile number',
+            }}
+          />
+
           {!editing && (
-            <TextField
-              name="email"
-              label="Email"
-              type="email"
-              autoComplete="off"
-              hint="The invitation goes here. It cannot be changed later from this screen."
-              rules={{
-                required: 'An email is required to send the invitation',
-                validate: (value) => !value || isValidEmail(value) || 'Check this address',
-              }}
-            />
+            <div className="sm:col-span-2">
+              <TextField
+                name="email"
+                label="Email"
+                type="email"
+                autoComplete="off"
+                hint="The invitation goes here. It cannot be changed later from this screen."
+                rules={{
+                  required: 'An email is required to send the invitation',
+                  validate: (value) => !value || isValidEmail(value) || 'Check this address',
+                }}
+              />
+            </div>
           )}
 
           <SelectField
@@ -156,7 +160,6 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
             placeholder="No ward assigned"
             loading={wards.isPending}
             error={wards.error}
-            hint="Unassigned workers can still be given tasks manually, but auto-assignment skips them."
           />
 
           <SelectField
@@ -164,8 +167,13 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
             label="Department"
             options={DEPARTMENTS}
             placeholder="No department"
-            hint="Auto-assignment matches an issue’s department to the worker’s."
           />
+
+          <p className="flex items-start gap-2.5 rounded-control bg-saffron-soft px-3.5 py-2.5 text-sm text-saffron-strong sm:col-span-2">
+            <Info size={16} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" />
+            Auto-assignment matches an issue’s ward and department to the worker’s. A worker with no
+            ward still gets tasks you assign by hand, but never automatically.
+          </p>
         </form>
       </FormProvider>
     </Modal>

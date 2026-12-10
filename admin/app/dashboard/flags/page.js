@@ -1,13 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
-import { formatDate } from '@civic/domain';
+import { formatDate, humanise } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
 
 import PageHeader from '@/components/ui/PageHeader';
@@ -16,7 +17,7 @@ import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
 import EmptyState from '@/components/ui/EmptyState';
 import Tabs from '@/components/ui/Tabs';
-import { StatusBadge } from '@/components/ui/Badge';
+import Badge, { StatusBadge } from '@/components/ui/Badge';
 
 /**
  * Moderation queue for flagged content.
@@ -57,7 +58,7 @@ export default function FlagsPage() {
       {
         key: 'reason',
         header: 'Reason',
-        render: (flag) => <StatusBadge kind="flagStatus" value={flag.reason} fallback="Other" />,
+        render: (flag) => <Badge tone="warning">{flag.reason ? humanise(flag.reason) : 'Other'}</Badge>,
       },
       {
         key: 'details',
@@ -74,12 +75,12 @@ export default function FlagsPage() {
         header: 'Issue',
         hideBelow: 'md',
         render: (flag) => (
-          <a
+          <Link
             href={`/dashboard/issues?issue_id=${flag.issue_id}`}
-            className="font-mono text-xs text-primary hover:underline"
+            className="font-mono text-xs font-semibold text-primary hover:underline"
           >
             {String(flag.issue_id ?? '').slice(0, 8) || '—'}
-          </a>
+          </Link>
         ),
       },
       {
@@ -103,10 +104,10 @@ export default function FlagsPage() {
         width: '13rem',
         render: (flag) =>
           status === 'pending' ? (
-            <div className="flex items-center justify-end gap-1">
+            <div className="flex items-center justify-end gap-1.5">
               <Button
                 size="sm"
-                variant="outline"
+                variant="secondary"
                 isLoading={resolve.isPending && resolve.variables?.id === flag.id}
                 onClick={() => resolve.mutate({ id: flag.id, nextStatus: 'reviewed' })}
               >
@@ -115,13 +116,14 @@ export default function FlagsPage() {
               <Button
                 size="sm"
                 variant="ghost"
+                tone="danger"
                 onClick={() => resolve.mutate({ id: flag.id, nextStatus: 'dismissed' })}
               >
                 Dismiss
               </Button>
             </div>
           ) : (
-            <span className="text-xs text-ink-subtle">Closed</span>
+            <StatusBadge kind="flagStatus" value={status} />
           ),
       },
     ],
@@ -129,13 +131,14 @@ export default function FlagsPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <PageHeader
-        title="Moderation"
+        title="Flags"
         count={flagsQuery.isPending ? undefined : rows.length}
         subtitle="Content reported by citizens for review"
-        actions={<Tabs tabs={TABS} value={status} onChange={setStatus} label="Flag status" />}
       />
+
+      <Tabs tabs={TABS} value={status} onChange={setStatus} label="Flag status" />
 
       <Card flush>
         <DataTable
@@ -143,7 +146,6 @@ export default function FlagsPage() {
           columns={columns}
           getRowId={(flag) => flag.id}
           caption="Flagged content"
-          density="sm"
           loading={flagsQuery.isPending}
           error={flagsQuery.error}
           onRetry={flagsQuery.refetch}

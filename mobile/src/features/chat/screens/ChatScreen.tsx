@@ -4,7 +4,6 @@
  * about that issue.
  */
 
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -27,6 +26,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import Icon from '../../../components/ui/Icon';
+import IconTile from '../../../components/ui/IconTile';
+import ScreenHeader from '../../../components/ui/ScreenHeader';
 import { haptics } from '../../../lib/haptics';
 import { enterFade } from '../../../lib/motion';
 import { useAuthStore } from '../../../store/authStore';
@@ -44,7 +46,6 @@ import { useChat, type ChatMessage } from '../useChat';
 
 const TYPING_DOT_COUNT = 3;
 const TYPING_PULSE_MS = 600;
-const KEYBOARD_OFFSET = 90;
 
 export default function ChatScreen() {
   const { issue_id: issueIdParam } = useLocalSearchParams<{ issue_id?: string }>();
@@ -72,12 +73,21 @@ export default function ChatScreen() {
   // Newest at the bottom: the list is inverted, so the data runs newest first.
   const newestFirst = useMemo(() => [...messages].reverse(), [messages]);
 
+  // Back to the issue it was opened from, or Home.
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.navigate('/(citizen)/');
+  };
+
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={KEYBOARD_OFFSET}
-    >
+    // The header is inside, so the view starts at the top of the screen and needs no offset.
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScreenHeader
+        variant="surface"
+        title="Civic Seva assistant"
+        subtitle="Answers from your own reports and ward"
+        onBack={goBack}
+      />
       {issue && (
         <Pressable
           style={styles.context}
@@ -85,11 +95,11 @@ export default function ChatScreen() {
           accessibilityRole="link"
           accessibilityLabel={`About: ${getIssueTypeLabel(issue.issue_type)}, ${getIssueStatusLabel(issue.status)}. Open the issue.`}
         >
-          <Ionicons name="document-text-outline" size={16} color={theme.colors.primary} />
+          <IconTile icon="file-text" tone="primary" size={32} />
           <Text style={styles.contextText} numberOfLines={1}>
             {getIssueTypeLabel(issue.issue_type)} · {getIssueStatusLabel(issue.status)}
           </Text>
-          <Ionicons name="chevron-forward" size={14} color={theme.colors['ink-subtle']} />
+          <Icon name="chevron-right" size={16} color={theme.colors['ink-subtle']} />
         </Pressable>
       )}
 
@@ -157,7 +167,7 @@ export default function ChatScreen() {
           accessibilityLabel="Send"
           accessibilityState={{ disabled: !draft.trim() || isSending, busy: isSending }}
         >
-          <Ionicons name="arrow-up" size={20} color={theme.colors['on-primary']} />
+          <Icon name="arrow-up" size={20} color={theme.colors['on-primary']} strokeWidth={2.4} />
         </Pressable>
       </View>
     </KeyboardAvoidingView>
@@ -257,7 +267,7 @@ function TypingDot({ delayMs, styles }: { delayMs: number; styles: Styles }) {
   return <Animated.View style={[styles.dot, pulse]} />;
 }
 
-function createStyles({ colors, space, radius, type }: Theme) {
+function createStyles({ colors, space, radius, type, fonts }: Theme) {
   return StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.canvas },
     context: {
@@ -265,17 +275,18 @@ function createStyles({ colors, space, radius, type }: Theme) {
       alignItems: 'center',
       gap: space[2],
       paddingHorizontal: space[4],
-      paddingVertical: space[3],
+      paddingVertical: space[2],
+      minHeight: 48,
       backgroundColor: colors['surface-tint'],
-      borderBottomWidth: 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.border,
     },
     contextText: { ...type.label, flex: 1, color: colors['primary-strong'] },
     list: { paddingHorizontal: space[4], paddingVertical: space[3], gap: space[2] },
     bubble: {
       maxWidth: '86%',
-      paddingHorizontal: space[3],
-      paddingVertical: space[2],
+      paddingHorizontal: space[4],
+      paddingVertical: space[3],
       borderRadius: radius.lg,
       marginVertical: space[1],
     },
@@ -284,7 +295,7 @@ function createStyles({ colors, space, radius, type }: Theme) {
     assistantBubble: {
       alignSelf: 'flex-start',
       backgroundColor: colors.surface,
-      borderWidth: 1,
+      borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
       borderBottomLeftRadius: radius.xs,
     },
@@ -297,7 +308,7 @@ function createStyles({ colors, space, radius, type }: Theme) {
     bulletRow: { flexDirection: 'row', gap: space[2], marginVertical: space[0.5] },
     bulletMark: { ...type.body, color: colors.primary },
     bulletText: { flex: 1 },
-    bold: { fontWeight: '700' },
+    bold: fonts.bold,
     typing: { flexDirection: 'row', gap: space[1], paddingVertical: space[3] },
     dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors['ink-subtle'] },
     // A horizontal ScrollView otherwise grows to fill the column on web, stretching the chips.
@@ -309,17 +320,17 @@ function createStyles({ colors, space, radius, type }: Theme) {
       paddingHorizontal: space[3],
       borderRadius: radius.full,
       borderWidth: 1,
-      borderColor: colors['border-strong'],
+      borderColor: colors.border,
       backgroundColor: colors.surface,
     },
-    chipText: { ...type.label, color: colors.ink },
+    chipText: { ...type.label, color: colors.primary },
     composer: {
       flexDirection: 'row',
       alignItems: 'flex-end',
       gap: space[2],
       paddingHorizontal: space[4],
       paddingVertical: space[2],
-      borderTopWidth: 1,
+      borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.border,
       backgroundColor: colors.surface,
     },
@@ -328,13 +339,13 @@ function createStyles({ colors, space, radius, type }: Theme) {
       ...type.body,
       minHeight: 48,
       maxHeight: 140,
-      paddingHorizontal: space[3],
+      paddingHorizontal: space[4],
       paddingVertical: space[3],
-      borderRadius: radius.lg,
+      borderRadius: radius.xl,
       borderWidth: 1,
-      borderColor: colors['border-strong'],
+      borderColor: colors.border,
       color: colors.ink,
-      backgroundColor: colors.surface,
+      backgroundColor: colors['surface-alt'],
     },
     count: { ...type.caption, color: colors['ink-subtle'], alignSelf: 'flex-end', marginTop: space[1] },
     send: {

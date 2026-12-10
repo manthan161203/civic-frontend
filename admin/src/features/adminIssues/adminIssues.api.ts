@@ -15,6 +15,7 @@ import type {
   PageResponse_IssueAdminResponse_,
   SquadCreateRequest,
   SquadResponse,
+  WorkerSuggestionsResponse,
 } from '@civic/api-types';
 
 import { del, get, http, post } from '@/api/http';
@@ -48,6 +49,10 @@ export const adminIssuesApi = {
   /** Blocked issues, blocked longest first. */
   listBlocked: (params: { page?: number; size?: number } = {}, options: RequestOptions = {}) =>
     get<PageResponse_IssueAdminResponse_>('/api/v1/admin/issues/blocked', { params, ...options }),
+
+  /** Workers who could take the issue, best first (closest, with the fewest open tasks). */
+  listWorkerSuggestions: (issueId: string, options: RequestOptions = {}) =>
+    get<WorkerSuggestionsResponse>(`/api/v1/admin/issues/${issueId}/worker-suggestions`, options),
 
   /** Assigns, or reassigns when someone already has it. */
   assign: (issueId: string, workerId: string) =>

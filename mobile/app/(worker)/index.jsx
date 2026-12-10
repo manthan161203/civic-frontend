@@ -1,32 +1,45 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity,
-  Switch, RefreshControl, ActivityIndicator,
+  View, Text, StyleSheet, ScrollView, Switch, RefreshControl,
 } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import Svg, { Circle as SvgCircle } from 'react-native-svg';
 import { useRouter, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
+import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import { workersApi } from '../../src/features/workers/workers.api';
+import {
+  formatTaskAge,
+  hasTaskCoordinates,
+  openTaskDirections,
+} from '../../src/features/workers/workerTask.utils';
 import { useAuthStore } from '../../src/store/authStore';
+import { useNotificationStore } from '../../src/store/notificationStore';
 import ErrorState from '../../src/components/ErrorState';
+import { ListSkeleton } from '../../src/components/Skeleton';
+import Avatar from '../../src/components/ui/Avatar';
+import Button from '../../src/components/ui/Button';
+import Card from '../../src/components/ui/Card';
+import EmptyState from '../../src/components/ui/EmptyState';
+import IconButton from '../../src/components/ui/IconButton';
+import ListRow from '../../src/components/ui/ListRow';
+import Pill, { PriorityPill, StatusPill, getPriorityTone } from '../../src/components/ui/Pill';
+import ProgressRing from '../../src/components/ui/ProgressRing';
+import StatCard from '../../src/components/ui/StatCard';
+import AppImage from '../../src/components/AppImage';
+import { BASE_URL } from '../../src/api/client';
 import { logger } from '../../src/utils/logger';
-import { Colors } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 import { notify, notifyError } from '../../src/lib/notify';
 
-function StatCard({ label, value, icon, color }) {
-  return (
-    <View style={[styles.statCard, { borderLeftColor: color }]}>
-      <Ionicons name={icon} size={22} color={color} />
-      <Text style={styles.statVal}>{value ?? '—'}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
+const UP_NEXT_COUNT = 3;
+
 
 export default function WorkerDashboard() {
   const router = useRouter();
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
   const { user, updateUser } = useAuthStore();
+  const { unreadCount } = useNotificationStore();
   const [stats, setStats] = useState(null);
   const [tasks, setTasks] = useState([]);
   const [isOnline, setIsOnline] = useState(false);
@@ -103,116 +116,244 @@ export default function WorkerDashboard() {
     setToggling(false);
   };
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} color="#059669" size="large" />;
-  if (loadError) return <ErrorState error={loadError} onRetry={load} accent={Colors.worker} />;
+  const { colors } = theme;
+  // The profile carries the ward's name; the taluka and district come only as ids.
+  const area = user?.ward ?? null;
 
-  return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
+  const header = (
+    <View
+      style={[
+        styles.header,
+        { paddingTop: insets.top + 12, backgroundColor: colors.surface, borderBottomColor: colors.divider },
+      ]}
     >
-      {/* Online Toggle */}
-      <View style={styles.onlineCard}>
-        <View>
-          <Text style={styles.onlineLabel}>Duty Status</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-            <Svg width={10} height={10} viewBox="0 0 10 10">
-              <SvgCircle cx="5" cy="5" r="5" fill={isOnline ? '#059669' : '#9ca3af'} />
-            </Svg>
-            <Text style={{ fontSize: 14, fontWeight: '600', color: isOnline ? '#059669' : '#6b7280' }}>
-              {isOnline ? 'Online — accepting tasks' : 'Offline'}
+      <View style={styles.headerRow}>
+        <Avatar name={user?.name} size={46} />
+        <View style={styles.headerText}>
+          <View style={styles.nameRow}>
+            <Text
+              style={[theme.type.heading, theme.fonts.extrabold, styles.name, { color: colors.ink }]}
+              numberOfLines={1}
+              accessibilityRole="header"
+            >
+              {user?.name || 'Your day'}
             </Text>
+            <Pill label="Worker" tone="success" />
           </View>
+          {area ? (
+            <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={1}>
+              {area}
+            </Text>
+          ) : null}
         </View>
+        <IconButton
+          icon="bell"
+          accessibilityLabel="Notifications"
+          badgeCount={unreadCount}
+          variant="soft"
+          onPress={() => router.push('/(worker)/notifications')}
+        />
+      </View>
+
+      {/* Duty status: the switch is how a worker says "I am available". */}
+      <View
+        style={[
+          styles.dutyRow,
+          {
+            backgroundColor: isOnline ? colors['success-soft'] : colors['neutral-soft'],
+            borderRadius: theme.radius.full,
+          },
+        ]}
+      >
+        <View style={[styles.dutyDot, { backgroundColor: isOnline ? colors.success : colors['ink-subtle'] }]} />
+        <Text
+          style={[theme.type.label, theme.fonts.bold, styles.flex, { color: isOnline ? colors['success-strong'] : colors['ink-muted'] }]}
+        >
+          {isOnline ? 'On duty · accepting tasks' : 'Off duty'}
+        </Text>
         <Switch
           value={isOnline}
           onValueChange={toggleOnline}
           disabled={toggling}
-          trackColor={{ false: '#d1d5db', true: '#6ee7b7' }}
-          thumbColor={isOnline ? '#059669' : '#9ca3af'}
+          accessibilityLabel="On duty"
+          trackColor={{ false: colors['border-strong'], true: colors.success }}
+          thumbColor={colors.surface}
+          ios_backgroundColor={colors['border-strong']}
         />
       </View>
+    </View>
+  );
 
-      {/* Stats */}
-      <View style={styles.statsGrid}>
-        <StatCard label="Total Assigned" value={stats?.tasks_assigned_today} icon="briefcase" color="#1a56db" />
-        <StatCard label="Total Resolved" value={stats?.tasks_completed_today} icon="checkmark-circle" color="#059669" />
-        <StatCard label="Pending" value={stats?.tasks_pending} icon="time" color="#f59e0b" />
-        <StatCard label="Avg Rating" value={stats?.avg_rating ? stats.avg_rating.toFixed(1) : '—'} icon="star" color="#f59e0b" />
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        {header}
+        <ListSkeleton />
       </View>
+    );
+  }
+  if (loadError) {
+    return (
+      <View style={styles.container}>
+        {header}
+        <ErrorState error={loadError} onRetry={load} />
+      </View>
+    );
+  }
 
-      {/* Active Tasks */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Active Tasks</Text>
-          <TouchableOpacity onPress={() => router.push('/(worker)/tasks')}>
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
-        </View>
-        {tasks.length === 0 ? (
-          <View style={styles.empty}>
-            <Ionicons name="checkmark-done-circle-outline" size={40} color="#d1d5db" />
-            <Text style={styles.emptyText}>No active tasks</Text>
-          </View>
-        ) : (
-          tasks.slice(0, 3).map((task, idx) => (
-            <TouchableOpacity
-              key={task.id ?? String(idx)}
-              style={styles.taskCard}
-              onPress={() => router.push(`/task/${task.id}`)}
+  const doneToday = stats?.tasks_completed_today ?? 0;
+  const pending = stats?.tasks_pending ?? 0;
+  const dayTotal = doneToday + pending;
+  const nextTask = tasks[0] ?? null;
+  const upNext = tasks.slice(1, 1 + UP_NEXT_COUNT);
+  const nextPhoto = nextTask ? getImageUrl(nextTask.before_photos?.[0], BASE_URL) : null;
+
+  return (
+    <View style={styles.container}>
+      {header}
+      <ScrollView
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+      >
+        {stats ? (
+          <Card style={styles.progressCard}>
+            <View
+              style={styles.progressRow}
+              accessible
+              accessibilityLabel={`Today's progress: ${doneToday} done, ${pending} left.`}
             >
-              <View style={styles.taskLeft}>
-                <View style={[styles.priorityBar, {
-                  backgroundColor: task.priority === 'urgent' ? '#dc2626'
-                    : task.priority === 'high' ? '#ef4444'
-                    : task.priority === 'medium' ? '#f59e0b' : '#10b981',
-                }]} />
-                <View style={styles.taskInfo}>
-                  <Text style={styles.taskTitle} numberOfLines={2}>{task.description}</Text>
-                  <Text style={styles.taskMeta}>
-                    {task.issue_type?.replace('_', ' ')} · {task.address || 'Location unknown'}
-                  </Text>
-                </View>
+              <ProgressRing
+                progress={dayTotal > 0 ? doneToday / dayTotal : 0}
+                size={60}
+                strokeWidth={7}
+                color={colors.primary}
+              >
+                <Text style={[theme.type.label, theme.fonts.extrabold, { color: colors.ink }]}>
+                  {`${doneToday}/${dayTotal}`}
+                </Text>
+              </ProgressRing>
+              <View style={styles.flex}>
+                <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]}>{"Today's progress"}</Text>
+                <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+                  {pending > 0 ? `${pending} left to do` : 'Nothing left to do'}
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={16} color="#d1d5db" />
-            </TouchableOpacity>
-          ))
+            </View>
+            <View style={styles.stats}>
+              <StatCard value={stats.tasks_assigned_today} label="Assigned today" tone="primary" />
+              <StatCard value={stats.tasks_completed_today} label="Resolved today" tone="success" />
+              <StatCard
+                value={stats.avg_rating ? stats.avg_rating.toFixed(1) : null}
+                label="Avg rating"
+                tone="saffron"
+              />
+            </View>
+          </Card>
+        ) : null}
+
+        <View style={styles.sectionHeader}>
+          <Text style={[theme.type.caption, theme.fonts.bold, styles.eyebrow, { color: colors['ink-subtle'] }]}>
+            NEXT TASK
+          </Text>
+          <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/tasks')} accessibilityLabel="See all tasks">
+            See all
+          </Button>
+        </View>
+
+        {nextTask ? (
+          <Card padding={0} elevation="raised">
+            {nextPhoto ? (
+              <AppImage source={{ uri: nextPhoto }} style={styles.nextPhoto} accessibilityIgnoresInvertColors />
+            ) : null}
+            <View style={styles.nextBody}>
+              <View style={styles.pills}>
+                {nextTask.priority ? <PriorityPill priority={nextTask.priority} /> : null}
+                {nextTask.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={nextTask.status} />}
+              </View>
+              <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} numberOfLines={2}>
+                {nextTask.description || getIssueTypeLabel(nextTask.issue_type)}
+              </Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={2}>
+                {[nextTask.address || 'Location unknown', formatTaskAge(nextTask.created_at)].filter(Boolean).join(' · ')}
+              </Text>
+              <View style={styles.nextActions}>
+                {hasTaskCoordinates(nextTask) ? (
+                  <Button
+                    variant="secondary"
+                    icon="navigation"
+                    style={styles.flex}
+                    onPress={() => openTaskDirections(nextTask)}
+                    accessibilityLabel="Navigate to the task"
+                  >
+                    Navigate
+                  </Button>
+                ) : null}
+                <Button style={styles.grow} onPress={() => router.push(`/task/${nextTask.id}`)} trailingIcon="arrow-right">
+                  Open task
+                </Button>
+              </View>
+            </View>
+          </Card>
+        ) : (
+          <Card>
+            <EmptyState
+              icon="check-circle"
+              title="No tasks today"
+              message={isOnline ? 'New assignments will show up here.' : 'Go on duty to start receiving tasks.'}
+              isCompact
+            />
+          </Card>
         )}
-      </View>
-    </ScrollView>
+
+        {upNext.length > 0 ? (
+          <>
+            <Text
+              style={[theme.type.caption, theme.fonts.bold, styles.eyebrow, styles.upNextTitle, { color: colors['ink-subtle'] }]}
+            >
+              UP NEXT
+            </Text>
+            <Card padding={0}>
+              {upNext.map((task, index) => (
+                <ListRow
+                  key={task.id ?? String(index)}
+                  hasDivider={index > 0}
+                  leading={
+                    <View style={[styles.dot, { backgroundColor: colors[getPriorityTone(task.priority)] }]} />
+                  }
+                  title={task.description || getIssueTypeLabel(task.issue_type)}
+                  subtitle={[getIssueTypeLabel(task.issue_type), task.address || 'Location unknown'].join(' · ')}
+                  onPress={() => router.push(`/task/${task.id}`)}
+                />
+              ))}
+            </Card>
+          </>
+        ) : null}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  onlineCard: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    backgroundColor: '#fff', padding: 16, borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  onlineLabel: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  onlineDesc: { fontSize: 13, color: '#6b7280', marginTop: 2 },
-  statsGrid: { flexDirection: 'row', flexWrap: 'wrap', padding: 12, gap: 12 },
-  statCard: {
-    flex: 1, minWidth: '45%', backgroundColor: '#fff', borderRadius: 12,
-    padding: 14, borderLeftWidth: 4, alignItems: 'flex-start', gap: 4,
-    shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3,
-    elevation: 2,
-  },
-  statVal: { fontSize: 22, fontWeight: '800', color: '#111827' },
-  statLabel: { fontSize: 12, color: '#6b7280' },
-  section: { backgroundColor: '#fff', marginTop: 12, padding: 16 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827' },
-  seeAll: { fontSize: 13, color: '#059669', fontWeight: '600' },
-  empty: { alignItems: 'center', paddingVertical: 24, gap: 8 },
-  emptyText: { fontSize: 14, color: '#9ca3af' },
-  taskCard: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#f9fafb',
-  },
-  taskLeft: { flexDirection: 'row', flex: 1, gap: 10, alignItems: 'center' },
-  priorityBar: { width: 4, height: 44, borderRadius: 2 },
-  taskInfo: { flex: 1 },
-  taskTitle: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  taskMeta: { fontSize: 12, color: '#9ca3af', marginTop: 2, textTransform: 'capitalize' },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  grow: { flex: 1.3 },
+  header: { paddingHorizontal: 20, paddingBottom: 16, gap: 14, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headerText: { flex: 1, gap: 2, minWidth: 0 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { flexShrink: 1, letterSpacing: -0.3 },
+  dutyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingLeft: 16, paddingRight: 8 },
+  dutyDot: { width: 10, height: 10, borderRadius: 5 },
+  content: { padding: 16, paddingBottom: 24 },
+  progressCard: { gap: 14 },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  stats: { flexDirection: 'row', gap: 8 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 20, marginBottom: 6 },
+  eyebrow: { letterSpacing: 0.5 },
+  upNextTitle: { marginTop: 20, marginBottom: 8 },
+  nextPhoto: { width: '100%', height: 120 },
+  nextBody: { padding: 14, gap: 6 },
+  pills: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
+  nextActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5 },
 });

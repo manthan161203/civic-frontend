@@ -1,5 +1,5 @@
 /**
- * Report a problem, one question per step (Civic Clear principle 1): a photo, the place,
+ * Report a problem, one question per step (design principle 1): a photo, the place,
  * the details, then a check of the answers before sending, and a confirmation with a
  * reference number and what happens next.
  *
@@ -7,24 +7,21 @@
  * the field. Where the problem is comes from `useReportLocation`, and sending it (online,
  * offline, or after a duplicate check) from `useReportSubmission`. Steps swap without an
  * entering animation: on web Reanimated left re-rendering content absolutely positioned.
+ *
+ * The flow is full screen (the tab bar hides here), so it has its own close button, which goes
+ * back to home and keeps what was entered.
  */
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type ScrollViewInstance,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
 import type { CustomIssueTypeResponse, IssueCreate, IssuePriority, IssueResponse } from '@civic/api-types';
 
+import Button from '../../src/components/ui/Button';
+import Icon from '../../src/components/ui/Icon';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import { issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import DescriptionField from '../../src/features/issues/report/DescriptionField';
@@ -44,7 +41,7 @@ import { useReportLocation } from '../../src/features/issues/report/useReportLoc
 import { useReportSubmission } from '../../src/features/issues/report/useReportSubmission';
 import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
-import { useTheme } from '../../src/theme';
+import { useTheme, withAlpha } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
 
 const STEPS = ['Photo', 'Place', 'Details', 'Check'] as const;
@@ -210,14 +207,28 @@ export default function ReportScreen() {
   ];
   const isLastStep = stepIndex === CHECK_STEP;
 
+  const forwardLabel = isLastStep
+    ? 'Send report'
+    : stepIndex === PHOTO_STEP && photos.length === 0
+      ? 'Skip photo'
+      : 'Next';
+
   return (
-    // The keyboard would cover the description and address fields without this.
+    // The keyboard would cover the description and address fields without this. The header is
+    // inside the view, so nothing above it needs an offset.
     <KeyboardAvoidingView
       style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? insets.top + 44 : 0}
     >
-      <ReportStepper steps={STEPS} currentIndex={stepIndex} />
+      <ScreenHeader
+        variant="surface"
+        title="Report an issue"
+        onBack={() => router.push('/(citizen)/')}
+        backIcon="close"
+        backLabel="Close the report and go home"
+      >
+        <ReportStepper steps={STEPS} currentIndex={stepIndex} />
+      </ScreenHeader>
       <ScrollView
         ref={scrollRef}
         style={styles.fill}
@@ -255,9 +266,12 @@ export default function ReportScreen() {
           <ReportReview rows={reviewRows} photos={photos} photoStepIndex={PHOTO_STEP} onChange={goToStep} />
         )}
         {isLastStep && isOffline && (
-          <Text style={[theme.type.body, styles.offline, { color: theme.colors.warning }]}>
-            You are offline. The report is kept on your phone and sent when you reconnect.
-          </Text>
+          <View style={[styles.offline, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
+            <Icon name="cloud-off" size={18} color={theme.colors['warning-strong']} />
+            <Text style={[theme.type.body, styles.fill, { color: theme.colors['warning-strong'] }]}>
+              You are offline. The report is kept on your phone and sent when you reconnect.
+            </Text>
+          </View>
         )}
       </ScrollView>
 
@@ -266,48 +280,32 @@ export default function ReportScreen() {
           styles.footer,
           {
             paddingBottom: 12 + insets.bottom,
-            backgroundColor: theme.colors.surface,
-            borderTopColor: theme.colors.divider,
+            backgroundColor: withAlpha(theme.colors.surface, FOOTER_ALPHA),
+            borderTopColor: theme.colors.border,
           },
         ]}
       >
         {stepIndex > PHOTO_STEP && (
-          <Pressable
+          <Button
+            variant="secondary"
+            size="lg"
             onPress={() => goToStep(stepIndex - 1)}
-            style={({ pressed }) => [
-              styles.button,
-              styles.back,
-              { borderColor: theme.colors['border-strong'], borderRadius: theme.radius.lg },
-              pressed && styles.pressed,
-            ]}
-            accessibilityRole="button"
+            style={styles.back}
             accessibilityLabel={`Back to ${STEPS[stepIndex - 1].toLowerCase()}`}
           >
-            <Text style={[theme.type.label, { color: theme.colors.ink }]}>Back</Text>
-          </Pressable>
+            Back
+          </Button>
         )}
-        <Pressable
+        <Button
+          size="lg"
           onPress={isLastStep ? send : next}
-          disabled={submission.isSubmitting}
-          style={({ pressed }) => [
-            styles.button,
-            styles.forward,
-            { backgroundColor: theme.colors.primary, borderRadius: theme.radius.lg },
-            (pressed || submission.isSubmitting) && styles.pressed,
-          ]}
-          accessibilityRole="button"
-          accessibilityState={{ busy: submission.isSubmitting, disabled: submission.isSubmitting }}
+          isLoading={submission.isSubmitting}
+          loadingText="Sending…"
+          trailingIcon={isLastStep ? 'send' : 'arrow-right'}
+          style={styles.forward}
         >
-          <Text style={[theme.type.label, styles.bold, { color: theme.colors['on-primary'] }]}>
-            {isLastStep
-              ? submission.isSubmitting
-                ? 'Sending…'
-                : 'Send report'
-              : stepIndex === PHOTO_STEP && photos.length === 0
-                ? 'Skip photo'
-                : 'Next'}
-          </Text>
-        </Pressable>
+          {forwardLabel}
+        </Button>
       </View>
 
       <DuplicateSheet
@@ -321,14 +319,13 @@ export default function ReportScreen() {
   );
 }
 
+const FOOTER_ALPHA = 0.96;
+
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { padding: 16 },
-  offline: { marginTop: 12 },
+  offline: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 12, marginTop: 12 },
   footer: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
-  button: { minHeight: 52, alignItems: 'center', justifyContent: 'center' },
-  back: { flex: 1, borderWidth: 1 },
+  back: { flex: 1 },
   forward: { flex: 2 },
-  bold: { fontWeight: '700' },
-  pressed: { opacity: 0.75 },
 });

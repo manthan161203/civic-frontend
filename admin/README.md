@@ -28,16 +28,21 @@ the console hides what would be refused.
 
 ```
 app/                    one folder per page (app/dashboard/<page>/page.js); a new page also
-                        goes into a group in src/components/layout/navigation.constants.ts
+                        goes into a group in src/components/layout/navigation.constants.ts,
+                        with a one-line description there for the Help page (/dashboard/info)
 src/api/http.js         the shared @civic/api-client with this app's URL and token storage
 src/api/index.js        re-exports: errors, permissions, session helpers (calls live in src/features)
 src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
 src/api/queryKeys.js    TanStack Query keys
 src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
-src/components/         shared UI (ui/ holds the primitives)
-src/components/layout/  sidebar, header, theme switch and command palette; navigation.constants.ts
-                        holds the page groups both the sidebar and the palette show
-src/lib/                logger, theme, chart colours, the motion provider, toasts
+src/components/         shared UI (ui/ holds the primitives: Button, Card, StatCard, Badge,
+                        Tabs, SegmentedControl, Modal and Sheet, DataTable, form fields, Avatar,
+                        and Icon, the lucide-react wrapper every icon goes through)
+src/components/layout/  the light sidebar (grouped, folds to icons), the glass header (search,
+                        Light/Dark switch, messages, account menu) and the command palette;
+                        navigation.constants.ts holds the page groups all of them show
+src/lib/                logger, theme (light by default, dark on request), chart colours, the
+                        motion provider, toasts
 src/store/              zustand stores (auth, ui)
 __tests__/              Jest tests, including the shared packages' tests
 ```

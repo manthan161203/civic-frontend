@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
@@ -8,7 +8,7 @@ import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
-import { formatDate } from '@civic/domain';
+import { formatDate, humanise } from '@civic/domain';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 import { useWardOptions } from '@/hooks/useWardOptions';
@@ -19,6 +19,12 @@ import Card from '@/components/ui/Card';
 import DataTable from '@/components/ui/DataTable';
 import Button from '@/components/ui/Button';
 import Tabs from '@/components/ui/Tabs';
+import Avatar from '@/components/ui/Avatar';
+import Icon from '@/components/ui/Icon';
+import Pagination from '@/components/ui/Pagination';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+import Skeleton from '@/components/ui/Skeleton';
+import { ErrorPanel } from '@/components/ui/AsyncBoundary';
 import EmptyState from '@/components/ui/EmptyState';
 import Toolbar, { SearchInput, FilterSelect } from '@/components/ui/Toolbar';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
@@ -72,16 +78,128 @@ const TABS = [
   { id: 'leaderboard', label: 'Leaderboard' },
 ];
 
-/** Initials avatar. Cheap, and it makes a dense table scannable by shape. */
-function WorkerAvatar({ name }) {
+const PRESENCE_FILTERS = [
+  { value: 'any', label: 'Anyone' },
+  { value: 'online', label: 'Online now' },
+];
+
+const LAYOUTS = [
+  { value: 'cards', label: 'Cards' },
+  { value: 'table', label: 'Table' },
+];
+
+/**
+ * Presence for the avatar dot and the card: online and free, online but busy, or offline.
+ * Availability only means something while the worker is online.
+ */
+function presenceOf(worker) {
+  if (!worker.is_online) return 'offline';
+  return worker.is_available === false ? 'busy' : 'online';
+}
+
+const PRESENCE_LABELS = { online: 'Online', busy: 'Busy', offline: 'Offline' };
+
+/** One figure in a card's three-up row. */
+function MiniStat({ label, value, tone = 'text-ink' }) {
   return (
-    <span
-      aria-hidden="true"
-      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full
-                 bg-primary-soft text-xs font-semibold text-primary-strong"
-    >
-      {name?.trim()?.[0]?.toUpperCase() || '?'}
-    </span>
+    <div className="min-w-0 rounded-control bg-surface-alt px-2 py-2 text-center">
+      <p className={`truncate text-sm font-bold ${tone}`}>{value}</p>
+      <p className="text-[11px] text-ink-subtle">{label}</p>
+    </div>
+  );
+}
+
+/**
+ * A worker as a card: who, where, and three facts the list endpoint actually returns
+ * (presence, account state, when they joined). Performance figures live in the report, which
+ * the name opens, and on the Leaderboard tab; the list does not carry them.
+ */
+function WorkerCard({ worker, wardName, onOpenReport, onEdit, onToggleActive, isToggling }) {
+  const presence = presenceOf(worker);
+  return (
+    <li className="flex flex-col rounded-card border border-border bg-surface p-5 shadow-elevation-1 transition-shadow duration-[var(--duration-short-4)] hover:shadow-elevation-2">
+      <div className="flex items-center gap-3">
+        <Avatar
+          name={worker.name}
+          size="lg"
+          tone={worker.is_active ? 'brand' : 'muted'}
+          status={worker.is_active ? presence : undefined}
+        />
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => onOpenReport(worker)}
+            className="block max-w-full truncate rounded-tag text-left text-base font-bold text-ink hover:text-primary hover:underline"
+          >
+            {worker.name || 'Unnamed'}
+          </button>
+          <p className="truncate text-sm text-ink-subtle">
+            {[wardName ?? 'No ward', worker.department && humanise(worker.department)]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+      </div>
+
+      {(!worker.is_active || worker.must_change_password) && (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {!worker.is_active && <Badge tone="neutral">Deactivated</Badge>}
+          {worker.must_change_password && worker.is_active && <Badge tone="warning">Not signed in</Badge>}
+        </div>
+      )}
+
+      <div className="mt-4 grid grid-cols-3 gap-2">
+        <MiniStat
+          label="Now"
+          value={PRESENCE_LABELS[presence]}
+          tone={presence === 'online' ? 'text-success' : presence === 'busy' ? 'text-warning' : 'text-ink-muted'}
+        />
+        <MiniStat label="Account" value={worker.is_active ? 'Active' : 'Off'} />
+        <MiniStat label="Joined" value={formatDate(worker.created_at, 'en-IN', { day: undefined, month: 'short', year: 'numeric' })} />
+      </div>
+
+      <div className="mt-4 flex items-center justify-end gap-1.5 border-t border-divider pt-3">
+        <Button size="sm" variant="ghost" onClick={() => onOpenReport(worker)}>
+          Report
+        </Button>
+        <Button size="sm" variant="ghost" onClick={() => onEdit(worker)}>
+          Edit
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          tone={worker.is_active ? 'danger' : undefined}
+          isLoading={isToggling}
+          onClick={() => onToggleActive(worker)}
+        >
+          {worker.is_active ? 'Deactivate' : 'Reactivate'}
+        </Button>
+      </div>
+    </li>
+  );
+}
+
+/** The card grid's loading shape: the same size as the cards that replace it. */
+function WorkerCardsSkeleton({ count }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      {Array.from({ length: count }, (_, index) => (
+        <li key={index} className="rounded-card border border-border bg-surface p-5">
+          <div className="flex items-center gap-3">
+            <Skeleton width={48} height={48} />
+            <div className="flex-1 space-y-2">
+              <Skeleton width="60%" height={14} />
+              <Skeleton width="40%" height={12} />
+            </div>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {[0, 1, 2].map((cell) => (
+              <Skeleton key={cell} height={44} />
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -102,6 +220,7 @@ function WorkerList({ mode }) {
   const [searchInput, setSearchInput] = useState('');
   const [status, setStatus] = useState('active');
   const [onlineOnly, setOnlineOnly] = useState(false);
+  const [layout, setLayout] = useState('cards');
   const [formWorker, setFormWorker] = useState(null); // a worker, or 'new'
   const [reportWorker, setReportWorker] = useState(null);
   const [unsentInvitation, setUnsentInvitation] = useState(null);
@@ -142,6 +261,23 @@ function WorkerList({ mode }) {
     onError: (e) => addToast(getErrorMessage(e, 'Could not update this worker'), 'error'),
   });
 
+  const askToggleActive = useCallback(
+    async (w) => {
+      const ok = await confirm({
+        title: w.is_active
+          ? `Deactivate ${w.name || 'this worker'}?`
+          : `Reactivate ${w.name || 'this worker'}?`,
+        description: w.is_active
+          ? 'They stop receiving new assignments immediately. Tasks already assigned to them stay assigned — reassign those separately.'
+          : 'They can sign in and receive assignments again.',
+        tone: w.is_active ? 'danger' : 'primary',
+        confirmLabel: w.is_active ? 'Deactivate' : 'Reactivate',
+      });
+      if (ok) setActive.mutate({ id: w.id, isActive: w.is_active });
+    },
+    [confirm, setActive],
+  );
+
   /*
    * Re-send a worker's invitation.
    *
@@ -169,17 +305,23 @@ function WorkerList({ mode }) {
         key: 'name',
         header: 'Worker',
         render: (w) => (
-          <span className="flex items-center gap-2.5">
-            <WorkerAvatar name={w.name} />
+          <span className="flex items-center gap-3">
+            <Avatar
+              name={w.name}
+              size="sm"
+              tone={w.is_active ? 'brand' : 'muted'}
+              status={w.is_active ? presenceOf(w) : undefined}
+            />
             <span className="min-w-0">
+              {/* A text link, not a pill: the name opens the worker's report. */}
               <button
                 type="button"
                 onClick={() => setReportWorker(w)}
-                className="block max-w-full truncate text-left font-medium text-ink hover:text-primary hover:underline"
+                className="block max-w-full truncate rounded-tag text-left font-semibold text-ink hover:text-primary hover:underline"
               >
                 {w.name || 'Unnamed'}
               </button>
-              <span className="tabular block truncate text-xs text-ink-subtle">{w.phone}</span>
+              <span className="tabular block truncate text-caption text-ink-subtle">{w.phone}</span>
             </span>
           </span>
         ),
@@ -305,19 +447,7 @@ function WorkerList({ mode }) {
               variant="ghost"
               tone={w.is_active ? 'danger' : undefined}
               isLoading={setActive.isPending && setActive.variables?.id === w.id}
-              onClick={async () => {
-                const ok = await confirm({
-                  title: w.is_active
-                    ? `Deactivate ${w.name || 'this worker'}?`
-                    : `Reactivate ${w.name || 'this worker'}?`,
-                  description: w.is_active
-                    ? 'They stop receiving new assignments immediately. Tasks already assigned to them stay assigned — reassign those separately.'
-                    : 'They can sign in and receive assignments again.',
-                  tone: w.is_active ? 'danger' : 'primary',
-                  confirmLabel: w.is_active ? 'Deactivate' : 'Reactivate',
-                });
-                if (ok) setActive.mutate({ id: w.id, isActive: w.is_active });
-              }}
+              onClick={() => askToggleActive(w)}
             >
               {w.is_active ? 'Deactivate' : 'Reactivate'}
             </Button>
@@ -327,9 +457,57 @@ function WorkerList({ mode }) {
     );
 
     return base;
-  }, [confirm, invited, resend, setActive, wardNames]);
+  }, [askToggleActive, confirm, invited, resend, setActive, wardNames]);
 
   const isFiltered = Boolean(search || onlineOnly || (!invited && status !== 'active'));
+  const showCards = !invited && layout === 'cards';
+
+  const emptyState = (
+    invited ? (
+      <EmptyState
+        size="sm"
+        icon="checkCircle"
+        title="Everyone has signed in"
+        description="Workers appear here between being invited and their first sign-in."
+      />
+    ) : (
+      <EmptyState
+        size="sm"
+        icon="users"
+        title={
+          isFiltered
+            ? 'No workers match these filters'
+            : status === 'inactive'
+              ? 'No deactivated workers'
+              : 'No workers yet'
+        }
+        description={
+          isFiltered
+            ? 'Try a different search, or clear the filters.'
+            : 'Add a worker and they will get an email invitation to sign in.'
+        }
+        action={
+          isFiltered ? (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setSearchInput('');
+                setStatus('active');
+                setOnlineOnly(false);
+              }}
+            >
+              Clear filters
+            </Button>
+          ) : (
+            <Button size="sm" onClick={() => setFormWorker('new')}>
+              Add the first worker
+            </Button>
+          )
+        }
+      />
+    )
+  );
 
   return (
     <div className="space-y-4">
@@ -351,15 +529,12 @@ function WorkerList({ mode }) {
               placeholder="Any status"
               label="Account status"
             />
-            <label className="flex cursor-pointer select-none items-center gap-2 text-sm text-ink-muted">
-              <input
-                type="checkbox"
-                checked={onlineOnly}
-                onChange={(e) => setOnlineOnly(e.target.checked)}
-                className="h-3.5 w-3.5 accent-[var(--color-primary)]"
-              />
-              Online only
-            </label>
+            <SegmentedControl
+              label="Presence"
+              options={PRESENCE_FILTERS}
+              value={onlineOnly ? 'online' : 'any'}
+              onChange={(value) => setOnlineOnly(value === 'online')}
+            />
           </>
         )}
 
@@ -379,71 +554,59 @@ function WorkerList({ mode }) {
           </Button>
         )}
 
-        <Button size="sm" onClick={() => setFormWorker('new')}>
-          Add worker
+        {!invited && (
+          <SegmentedControl label="Layout" options={LAYOUTS} value={layout} onChange={setLayout} />
+        )}
+
+        <Button onClick={() => setFormWorker('new')} leadingIcon={<Icon name="plus" size={16} strokeWidth={2} />}>
+          Invite worker
         </Button>
       </Toolbar>
 
-      <Card flush>
-        <DataTable
-          rows={rows}
-          columns={columns}
-          getRowId={(w) => w.id}
-          caption={invited ? 'Workers awaiting first sign-in' : 'Workers'}
-          density="sm"
-          loading={workersQuery.isPending}
-          error={workersQuery.error}
-          onRetry={workersQuery.refetch}
-          skeletonRows={Math.min(paged.pageSize, 8)}
-          pagination={paged.paginationProps(total)}
-          empty={
-            invited ? (
-              <EmptyState
-                size="sm"
-                icon="checkCircle"
-                title="Everyone has signed in"
-                description="Workers appear here between being invited and their first sign-in."
-              />
-            ) : (
-              <EmptyState
-                size="sm"
-                icon="users"
-                title={
-                  isFiltered
-                    ? 'No workers match these filters'
-                    : status === 'inactive'
-                      ? 'No deactivated workers'
-                      : 'No workers yet'
-                }
-                description={
-                  isFiltered
-                    ? 'Try a different search, or clear the filters.'
-                    : 'Add a worker and they will get an email invitation to sign in.'
-                }
-                action={
-                  isFiltered ? (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        setSearchInput('');
-                        setStatus('active');
-                        setOnlineOnly(false);
-                      }}
-                    >
-                      Clear filters
-                    </Button>
-                  ) : (
-                    <Button size="sm" onClick={() => setFormWorker('new')}>
-                      Add the first worker
-                    </Button>
-                  )
-                }
-              />
-            )
-          }
-        />
-      </Card>
+      {showCards ? (
+        workersQuery.error ? (
+          <ErrorPanel error={workersQuery.error} onRetry={workersQuery.refetch} />
+        ) : workersQuery.isPending ? (
+          <WorkerCardsSkeleton count={6} />
+        ) : rows.length === 0 ? (
+          <Card>{emptyState}</Card>
+        ) : (
+          <div className="space-y-3">
+            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {rows.map((w) => (
+                <WorkerCard
+                  key={w.id}
+                  worker={w}
+                  wardName={w.ward_id ? (wardNames[w.ward_id] ?? 'Unknown ward') : null}
+                  onOpenReport={setReportWorker}
+                  onEdit={setFormWorker}
+                  onToggleActive={askToggleActive}
+                  isToggling={setActive.isPending && setActive.variables?.id === w.id}
+                />
+              ))}
+            </ul>
+            <Card flush>
+              <Pagination {...paged.paginationProps(total)} />
+            </Card>
+          </div>
+        )
+      ) : (
+        <Card flush>
+          <DataTable
+            rows={rows}
+            columns={columns}
+            getRowId={(w) => w.id}
+            caption={invited ? 'Workers awaiting first sign-in' : 'Workers'}
+            density="sm"
+            loading={workersQuery.isPending}
+            error={workersQuery.error}
+            onRetry={workersQuery.refetch}
+            skeletonRows={Math.min(paged.pageSize, 8)}
+            pagination={paged.paginationProps(total)}
+            empty={emptyState}
+          />
+        </Card>
+      )}
 
       {/* Keyed on the worker so switching straight from one Edit to another
           rebuilds the form rather than keeping the first worker's values. */}

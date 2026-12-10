@@ -6,7 +6,6 @@
 
 import { useImperativeHandle, useState, type Ref } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import {
   AdvancedMarker,
   AdvancedMarkerAnchorPoint,
@@ -20,6 +19,7 @@ import {
   useMap,
 } from '@vis.gl/react-google-maps';
 
+import Icon from '@/components/ui/Icon';
 import { GOOGLE_MAPS_MAP_ID, GOOGLE_MAPS_WEB_API_KEY } from '@/config/env';
 import { useTheme } from '@/theme';
 import { logger } from '@/utils/logger';
@@ -28,7 +28,6 @@ import { findCallout } from './Callout';
 import type { MapViewHandle, MapViewProps, MarkerProps, PolylineProps } from './webMap.types';
 import {
   DEFAULT_CENTER,
-  DEFAULT_POLYLINE_COLOR,
   DEFAULT_POLYLINE_WIDTH,
   regionToZoom,
   toPressEvent,
@@ -39,6 +38,7 @@ const CALLOUT_Z_INDEX = 1000;
 const CALLOUT_MAX_WIDTH = 260;
 const USER_LOCATION_ZOOM = 15;
 const CONTROL_ICON_SIZE = 20;
+const CONTROL_SIZE = 48;
 const CLOSE_ICON_SIZE = 16;
 
 /** Gives the screen's ref the map's camera, once Google has created the map. */
@@ -63,7 +63,7 @@ function CameraHandle({ handleRef }: { handleRef?: Ref<MapViewHandle> }) {
  * A "show my location" button and a dot at the result, as MapLibre's GeolocateControl gives.
  * The browser asks for permission only when the button is pressed, never when the map opens.
  */
-function UserLocationControl() {
+function UserLocationControl({ topOffset }: { topOffset: number }) {
   const map = useMap();
   const theme = useTheme();
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
@@ -95,13 +95,19 @@ function UserLocationControl() {
           onPress={showUserLocation}
           style={{
             margin: theme.space[2],
-            padding: theme.space[2],
-            borderRadius: theme.radius.md,
+            marginTop: theme.space[2] + topOffset,
+            width: CONTROL_SIZE,
+            height: CONTROL_SIZE,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: theme.radius.sm,
+            borderWidth: 1,
+            borderColor: theme.colors.border,
             backgroundColor: theme.colors['surface-raised'],
-            ...theme.elevation[1],
+            ...theme.elevation[2],
           }}
         >
-          <Ionicons name="locate" size={CONTROL_ICON_SIZE} color={theme.colors.ink} />
+          <Icon name="locate" size={CONTROL_ICON_SIZE} color={theme.colors.ink} />
         </Pressable>
       </MapControl>
       {userPosition && (
@@ -130,11 +136,14 @@ export function GoogleMapView({
   ref,
   style,
   initialRegion,
+  mapPadding,
   onPress,
   showsUserLocation,
   children,
 }: MapViewProps) {
   const theme = useTheme();
+  // With a card over the bottom of the map, the zoom buttons move up to the middle.
+  const hasBottomCard = (mapPadding?.bottom ?? 0) > 0;
   return (
     <View style={[{ flex: 1 }, style]}>
       <APIProvider apiKey={GOOGLE_MAPS_WEB_API_KEY}>
@@ -150,6 +159,7 @@ export function GoogleMapView({
           defaultZoom={regionToZoom(initialRegion?.latitudeDelta)}
           disableDefaultUI
           zoomControl
+          zoomControlOptions={hasBottomCard ? { position: ControlPosition.RIGHT_CENTER } : undefined}
           clickableIcons={false}
           // One finger pans the map, as on the phone, instead of asking for two.
           gestureHandling="greedy"
@@ -164,7 +174,7 @@ export function GoogleMapView({
           style={{ width: '100%', height: '100%' }}
         >
           <CameraHandle handleRef={ref} />
-          {showsUserLocation && <UserLocationControl />}
+          {showsUserLocation && <UserLocationControl topOffset={mapPadding?.top ?? 0} />}
           {children}
         </GoogleMap>
       </APIProvider>
@@ -209,7 +219,11 @@ export function GoogleMarker({
             : undefined
         }
       >
-        <Pin background={pinColor} borderColor={pinColor} glyphColor={theme.colors.surface} />
+        <Pin
+          background={pinColor ?? theme.colors.primary}
+          borderColor={pinColor ?? theme.colors.primary}
+          glyphColor={theme.colors.surface}
+        />
       </AdvancedMarker>
       {isCalloutOpen && (
         <AdvancedMarker
@@ -238,9 +252,10 @@ export function GoogleMarker({
               accessibilityRole="button"
               accessibilityLabel="Close"
               onPress={() => setIsCalloutOpen(false)}
+              hitSlop={theme.space[2]}
               style={{ position: 'absolute', top: theme.space[1], right: theme.space[1], padding: theme.space[1] }}
             >
-              <Ionicons name="close" size={CLOSE_ICON_SIZE} color={theme.colors['ink-muted']} />
+              <Icon name="close" size={CLOSE_ICON_SIZE} color={theme.colors['ink-muted']} />
             </Pressable>
             <Pressable
               disabled={!pressCallout}
@@ -251,7 +266,7 @@ export function GoogleMarker({
                 callout.props.children
               ) : (
                 <>
-                  {title && <Text style={[theme.type.label, { color: theme.colors.ink }]}>{title}</Text>}
+                  {title && <Text style={[theme.type.label, theme.fonts.bold, { color: theme.colors.ink }]}>{title}</Text>}
                   {description && (
                     <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>
                       {description}
@@ -269,13 +284,15 @@ export function GoogleMarker({
 
 export function GooglePolyline({
   coordinates,
-  strokeColor = DEFAULT_POLYLINE_COLOR,
+  strokeColor,
   strokeWidth = DEFAULT_POLYLINE_WIDTH,
 }: PolylineProps) {
+  const theme = useTheme();
+  const lineColor = strokeColor ?? theme.colors.primary;
   return (
     <GooglePolylineElement
       path={coordinates.map((point) => ({ lat: point.latitude, lng: point.longitude }))}
-      strokeColor={strokeColor}
+      strokeColor={lineColor}
       strokeWeight={strokeWidth}
     />
   );

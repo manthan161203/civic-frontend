@@ -25,10 +25,20 @@ export interface MapViewHandle {
   animateToRegion(region: Region, durationMs?: number): void;
 }
 
+/** Space a screen draws over the map's edges, as react-native-maps takes it. */
+export interface MapPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface MapViewProps {
   ref?: Ref<MapViewHandle>;
   style?: StyleProp<ViewStyle>;
   initialRegion?: Region;
+  /** Keeps the map's own controls and attribution clear of cards drawn over it. */
+  mapPadding?: MapPadding;
   onPress?: (event: MapPressEvent) => void;
   showsUserLocation?: boolean;
   /** Accepted for parity with react-native-maps; the web map is chosen by configuration. */

@@ -1,15 +1,60 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { Hexagon, MapPin, Plus, Radius } from 'lucide-react';
 import { adminCommsApi } from '@/features/adminComms/adminComms.api';
-import { getErrorMessage } from '../../../src/lib/apiError';
-import { useUiStore } from '../../../src/store/uiStore';
+import { getErrorMessage } from '@/lib/apiError';
+import { useUiStore } from '@/store/uiStore';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
+import { CivicMap, MapMarker } from '@/components/map/CivicMap';
+import Button from '@/components/ui/Button';
+import IconButton from '@/components/ui/IconButton';
+import Card from '@/components/ui/Card';
+import Modal from '@/components/ui/Modal';
+import PageHeader from '@/components/ui/PageHeader';
+import EmptyState from '@/components/ui/EmptyState';
+import Pagination from '@/components/ui/Pagination';
+import Skeleton from '@/components/ui/Skeleton';
+import Field, { CONTROL_CLASSES, FormError, borderClass } from '@/components/ui/Field';
 
-const ZONE_COLORS = {
-  active: 'bg-success-soft border-success/30',
-  inactive: 'bg-surface-alt border-border',
-  alert: 'bg-danger-soft border-danger/30',
-};
+const GUJARAT_CENTER = { lat: 22.2587, lng: 71.1924 };
+const EMPTY_FORM = { name: '', latitude: '', longitude: '', radius_km: '0.5' };
+
+/** Click the map to set the zone's centre; the pin can be dragged. The fields stay editable too. */
+function ZoneCentrePicker({ latitude, longitude, onPick }) {
+  const lat = parseFloat(latitude);
+  const lng = parseFloat(longitude);
+  const hasCentre = !Number.isNaN(lat) && !Number.isNaN(lng);
+  const pick = useCallback((position) => onPick(position), [onPick]);
+  return (
+    <div className="h-52 w-full overflow-hidden rounded-control border border-border">
+      <CivicMap defaultCenter={hasCentre ? { lat, lng } : GUJARAT_CENTER} defaultZoom={hasCentre ? 13 : 7} onClick={pick}>
+        {hasCentre && <MapMarker position={{ lat, lng }} draggable onDragEnd={pick} />}
+      </CivicMap>
+    </div>
+  );
+}
+
+/** A labelled number input on the shared control chrome. */
+function NumberInput({ id, label, value, onChange, step, placeholder, hint }) {
+  return (
+    <Field label={label} htmlFor={id} hint={hint} required>
+      {({ describedBy, invalid }) => (
+        <input
+          id={id}
+          type="number"
+          step={step}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          required
+          aria-describedby={describedBy}
+          aria-invalid={invalid}
+          className={`${CONTROL_CLASSES} tabular ${borderClass(invalid)}`}
+        />
+      )}
+    </Field>
+  );
+}
 
 export default function GeofenceAdminPage() {
   const confirm = useConfirm();
@@ -18,13 +63,9 @@ export default function GeofenceAdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    latitude: '',
-    longitude: '',
-    radius_km: '0.5',
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [submitting, setSubmitting] = useState(false);
+  const nameInputRef = useRef(null);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
 
@@ -100,7 +141,7 @@ export default function GeofenceAdminPage() {
       } else {
         setPage(1);
       }
-      setFormData({ name: '', latitude: '', longitude: '', radius_km: '0.5' });
+      setFormData(EMPTY_FORM);
       setShowForm(false);
       addToast('Geofence created successfully!', 'success');
     } catch (err) {
@@ -133,196 +174,176 @@ export default function GeofenceAdminPage() {
     }
   };
 
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const pickCentre = useCallback(
+    (position) =>
+      setFormData((current) => ({
+        ...current,
+        latitude: position.lat.toFixed(6),
+        longitude: position.lng.toFixed(6),
+      })),
+    [],
+  );
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <div className="flex items-center gap-3">
-            <svg className="w-8 h-8 text-primary" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-            </svg>
-            <h1 className="text-2xl font-bold text-ink">Geofence Management</h1>
+    <div className="space-y-5">
+      <PageHeader
+        title="Geofences"
+        count={loading ? undefined : total}
+        subtitle="Circular zones on the map. Alerts sent to a zone reach the people inside it."
+        actions={
+          <Button leadingIcon={<Plus size={16} strokeWidth={2} aria-hidden="true" />} onClick={() => setShowForm(true)}>
+            Add zone
+          </Button>
+        }
+      />
+
+      <Modal
+        open={showForm}
+        onClose={() => setShowForm(false)}
+        icon="geofences"
+        title="New geofence"
+        description="Pick the centre on the map or type it, then set how far the zone reaches."
+        dismissible={!submitting}
+        initialFocus={nameInputRef}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setShowForm(false)} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button type="submit" form="geofence-form" isLoading={submitting} loadingText="Creating…">
+              Create zone
+            </Button>
+          </>
+        }
+      >
+        <form id="geofence-form" onSubmit={handleSubmit} className="space-y-4">
+          <Field label="Zone name" htmlFor="geofence-name" required>
+            {({ describedBy, invalid }) => (
+              <input
+                id="geofence-name"
+                ref={nameInputRef}
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                placeholder="e.g. City centre"
+                required
+                aria-describedby={describedBy}
+                aria-invalid={invalid}
+                className={`${CONTROL_CLASSES} ${borderClass(invalid)}`}
+              />
+            )}
+          </Field>
+
+          <ZoneCentrePicker latitude={formData.latitude} longitude={formData.longitude} onPick={pickCentre} />
+
+          <div className="grid grid-cols-2 gap-4">
+            <NumberInput
+              id="geofence-latitude"
+              label="Latitude"
+              step="0.0001"
+              value={formData.latitude}
+              onChange={(latitude) => setFormData({ ...formData, latitude })}
+              placeholder="19.0176"
+            />
+            <NumberInput
+              id="geofence-longitude"
+              label="Longitude"
+              step="0.0001"
+              value={formData.longitude}
+              onChange={(longitude) => setFormData({ ...formData, longitude })}
+              placeholder="72.8479"
+            />
           </div>
-          <p className="text-sm text-ink-subtle mt-1">Create and manage worker location zones</p>
-        </div>
-        <button
-          onClick={() => setShowForm(true)}
-          className="px-4 py-2 rounded-lg bg-primary text-on-primary font-semibold hover:bg-primary-hover transition"
-        >
-          + Add Zone
-        </button>
-      </div>
 
-      {/* Form Modal */}
-      {showForm && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-surface rounded-xl shadow-lg p-6 max-w-lg w-full">
-            <h3 className="text-lg font-bold text-ink mb-4">Create Geofence Zone</h3>
-            
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-ink-muted mb-2">Zone Name</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="e.g., City Center"
-                  className="w-full border border-border-strong rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                  required
-                />
-              </div>
+          <NumberInput
+            id="geofence-radius"
+            label="Radius (km)"
+            step="0.1"
+            value={formData.radius_km}
+            onChange={(radius_km) => setFormData({ ...formData, radius_km })}
+            placeholder="0.5"
+            hint="How far from the centre the zone reaches."
+          />
 
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-semibold text-ink-muted mb-2">Latitude</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={formData.latitude}
-                    onChange={(e) => setFormData({ ...formData, latitude: e.target.value })}
-                    placeholder="19.0176"
-                    className="w-full border border-border-strong rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-semibold text-ink-muted mb-2">Longitude</label>
-                  <input
-                    type="number"
-                    step="0.0001"
-                    value={formData.longitude}
-                    onChange={(e) => setFormData({ ...formData, longitude: e.target.value })}
-                    placeholder="72.8479"
-                    className="w-full border border-border-strong rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                    required
-                  />
-                </div>
-              </div>
+          <FormError message={showForm ? error : ''} />
+        </form>
+      </Modal>
 
-              <div>
-                <label className="block text-sm font-semibold text-ink-muted mb-2">Radius (km)</label>
-                <input
-                  type="number"
-                  step="0.1"
-                  value={formData.radius_km}
-                  onChange={(e) => setFormData({ ...formData, radius_km: e.target.value })}
-                  placeholder="0.5"
-                  className="w-full border border-border-strong rounded-lg px-3 py-2 text-sm outline-none focus:border-primary"
-                  required
-                />
-              </div>
-
-              {error && <p className="text-sm text-danger bg-danger-soft px-3 py-2 rounded-lg">{error}</p>}
-
-              <div className="flex gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setShowForm(false)}
-                  className="flex-1 px-4 py-2.5 border border-border-strong rounded-lg text-sm font-semibold text-ink-muted hover:bg-surface-alt transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex-1 px-4 py-2.5 bg-primary text-on-primary rounded-lg text-sm font-semibold hover:bg-primary-hover transition disabled:opacity-50"
-                >
-                  {submitting ? 'Creating...' : 'Create Zone'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* Zones List */}
+      {/* Zones */}
       {loading ? (
-        <div className="space-y-3">
-          {[...Array(3)].map((_, i) => (
-            <div key={i} className="bg-surface rounded-lg shadow-sm p-4 animate-pulse">
-              <div className="h-16 bg-border rounded" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="rounded-card border border-border bg-surface p-5 shadow-elevation-1">
+              <Skeleton width="50%" height={16} />
+              <Skeleton width="80%" height={12} className="mt-3" />
+              <Skeleton width="35%" height={12} className="mt-2" />
             </div>
           ))}
         </div>
-      ) : zones.length === 0 ? (
-        <div className="bg-surface rounded-lg shadow-sm border border-divider p-12 text-center">
-          <p className="text-ink-subtle font-medium">No geofence zones created yet</p>
-        </div>
+      ) : zones.length === 0 && !error ? (
+        <EmptyState
+          bordered
+          icon={Hexagon}
+          title="No geofences yet"
+          description="Add a zone to send alerts to everyone inside a circle on the map."
+          action={
+            <Button leadingIcon={<Plus size={16} strokeWidth={2} aria-hidden="true" />} onClick={() => setShowForm(true)}>
+              Add zone
+            </Button>
+          }
+        />
       ) : (
         <>
-          <div className="space-y-3">
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {zones.map((zone) => (
-              <div key={zone.id} className={`border rounded-lg p-4 ${ZONE_COLORS.active}`}>
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="flex-1">
-                    <h3 className="font-bold text-ink">{zone.name}</h3>
-                    <div className="mt-1">
-                      <div className="flex items-center gap-1 text-xs text-ink-muted">
-                        <svg className="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                        </svg>
-                        {zone.latitude.toFixed(4)}, {zone.longitude.toFixed(4)} • {zone.radius_km}km radius
-                      </div>
-                    </div>
-                  </div>
-                  {/* "N workers" / "N alerts today" used to render here from
-                      hardcoded zeroes — there is no endpoint behind either
-                      figure. Showing the creator is at least true. */}
-                  <div className="text-right">
+              <li key={zone.id} className="flex flex-col rounded-card border border-border bg-surface p-5 shadow-elevation-1">
+                <div className="flex items-start gap-3">
+                  {/* A small radius mark: centre dot inside its ring, in the theme colours. */}
+                  <span aria-hidden="true" className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-primary/50 bg-primary-soft">
+                    <span className="size-2.5 rounded-full bg-primary" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="truncate font-bold text-ink">{zone.name}</h3>
+                    {/* "N workers" / "N alerts today" used to render here from
+                        hardcoded zeroes — there is no endpoint behind either
+                        figure. Showing the creator is at least true. */}
                     {zone.created_by_name && (
-                      <p className="text-xs text-ink-subtle">by {zone.created_by_name}</p>
+                      <p className="truncate text-caption text-ink-subtle">by {zone.created_by_name}</p>
                     )}
                   </div>
-                </div>
-
-                <div className="flex gap-2 pt-2 border-t border-border-strong">
                   {/* "View Workers" and "Alerts" were inert — no handler, no
                       endpoint. Removed rather than left as decoration. */}
-                  <button
-                    onClick={() => handleDelete(zone.id)}
-                    className="flex-1 px-3 py-1.5 bg-danger-soft border border-danger/30 rounded text-xs font-semibold text-danger hover:bg-danger-soft"
-                  >
-                    Delete
-                  </button>
+                  <IconButton icon="trash" tone="danger" size="sm" label={`Delete ${zone.name}`} onClick={() => handleDelete(zone.id)} />
                 </div>
-              </div>
+                <dl className="mt-4 grid grid-cols-2 gap-2 text-sm">
+                  <div className="rounded-control bg-surface-alt px-3 py-2">
+                    <dt className="flex items-center gap-1 text-caption text-ink-subtle">
+                      <MapPin size={12} strokeWidth={2} aria-hidden="true" /> Centre
+                    </dt>
+                    <dd className="tabular mt-0.5 font-semibold text-ink">
+                      {zone.latitude.toFixed(4)}, {zone.longitude.toFixed(4)}
+                    </dd>
+                  </div>
+                  <div className="rounded-control bg-surface-alt px-3 py-2">
+                    <dt className="flex items-center gap-1 text-caption text-ink-subtle">
+                      <Radius size={12} strokeWidth={2} aria-hidden="true" /> Radius
+                    </dt>
+                    <dd className="tabular mt-0.5 font-semibold text-ink">{zone.radius_km} km</dd>
+                  </div>
+                </dl>
+              </li>
             ))}
-          </div>
+          </ul>
 
           {total > PAGE_SIZE && (
-            <div className="flex items-center justify-between bg-surface rounded-lg shadow-sm border border-divider p-4">
-              <p className="text-sm text-ink-muted">
-                Page {page} of {totalPages} · {total} zone{total === 1 ? '' : 's'}
-              </p>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  className="px-3 py-1.5 border border-border-strong rounded-lg text-sm font-semibold text-ink-muted disabled:opacity-50 hover:bg-surface-alt"
-                >
-                  Previous
-                </button>
-                <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page >= totalPages}
-                  className="px-3 py-1.5 border border-border-strong rounded-lg text-sm font-semibold text-ink-muted disabled:opacity-50 hover:bg-surface-alt"
-                >
-                  Next
-                </button>
-              </div>
-            </div>
+            <Card flush>
+              <Pagination page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
+            </Card>
           )}
         </>
       )}
 
-      {error && (
-        <div className="bg-danger-soft border border-danger/30 rounded-lg p-4">
-          <p className="text-sm text-danger">{error}</p>
-        </div>
-      )}
+      {error && !showForm && <FormError message={error} />}
     </div>
   );
 }

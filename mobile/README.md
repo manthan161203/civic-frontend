@@ -83,15 +83,25 @@ and `SENTRY_ORG` as EAS secrets and the build uploads them (without them it uplo
 
 ```
 app/(auth)/             sign-in (phone code, password, Google, Aadhaar)
-app/(citizen)/          citizen tabs: home, report, map, announcements, profile, ...
-app/(worker)/           worker tabs: tasks, shifts, history, rewards, profile, ...
+app/(citizen)/          citizen tabs: Home, Map, Report (the saffron centre button), Rewards, Profile;
+                        alerts, announcements and the assistant open from Home
+app/(worker)/           worker tabs: Today, Map, Tasks (centre), Stats, Profile; alerts open
+                        from Today, rewards from Stats, history and shifts from Stats and Profile
 app/issue/, app/task/   issue and task detail screens
 src/api/client.js       the shared @civic/api-client with SecureStore tokens and offline hooks
 src/features/<domain>/  every API call, on /api/v1, in TypeScript (issues, workers, rewards, ...)
 src/api/offlineQueue.js writes made offline, sent when the connection returns
 src/store/              zustand stores (auth, notifications, ...)
-src/components/         shared UI
+src/components/ui/      the Civic Seva 2.0 primitives: Button, Card, ListRow, Chip, Pill, Sheet,
+                        ScreenHeader, IssueCard, TabBar, Icon (Lucide), ...
+src/components/         other shared UI (ErrorState, Skeleton, Toast, OfflineBanner, AppImage)
+src/theme/              useTheme() over @civic/ui-tokens, and Inter (fonts.ts), loaded behind the splash
 ```
+
+Every screen follows `docs/DESIGN-SYSTEM.md` (Civic Seva 2.0): colours, radii and gradients from
+`useTheme()`, text from `theme.type` plus `theme.fonts` (an Inter family per weight, never
+`fontWeight`), icons from `src/components/ui/Icon.tsx`. App icon, adaptive icon and splash in
+`assets/` are rendered from the logo in `website/assets/logo.svg`.
 
 ## Checks
 
@@ -100,4 +110,4 @@ runner yet; the shared packages are tested from the admin suite.
 
 ## Public website
 
-`website/` holds the public site (home page, `/contact`, 404, `assets/`): plain HTML, CSS and a small script, with no external fonts or scripts so Caddy's content security policy stays at `'self'`. `Dockerfile.web` fills in `__SITE_DOMAIN__`, `__API_URL__` and `__SUPPORT_EMAIL__` and serves it on port 8081 next to the web app on 8080 (`web.nginx.conf`). Preview it with `python3 -m http.server -d mobile/website`.
+`website/` holds the public site (home page, `/contact`, 404, `assets/`): plain HTML, CSS and a small script in the Civic Seva 2.0 design. Inter is self-hosted under `website/assets/fonts/` (Latin subsets, WOFF, with its licence), and nothing loads from another site, so Caddy's content security policy stays at `'self'`. The "Live from the platform" block reads `/api/v1/public/leaderboard` and stays hidden when that fails. `Dockerfile.web` fills in `__SITE_DOMAIN__`, `__API_URL__` and `__SUPPORT_EMAIL__` and serves it on port 8081 next to the web app on 8080 (`web.nginx.conf`). Preview it with `python3 -m http.server -d mobile/website`.

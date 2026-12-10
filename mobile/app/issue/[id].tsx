@@ -2,21 +2,42 @@
  * One issue: what was reported, where it stands, and what the reader can do
  * about it. Loading and every action live in `useIssueDetail`; the parts of
  * the screen and the action sheets live in `src/features/issues/detail/`.
+ *
+ * The photos are the hero; the content rises over them as a sheet; save,
+ * comment and upvote stay in a bar at the bottom; back, report and share float
+ * at the top. The stack's own header is hidden here, so this screen draws its
+ * own back button.
  */
 
-import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, Share, StyleSheet, View } from 'react-native';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
-import { getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
+import { useEffect, useRef, useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  Share,
+  StyleSheet,
+  View,
+  type ScrollViewInstance,
+  type TextInputInstance,
+} from 'react-native';
+import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 
+import { BASE_URL } from '../../src/api/client';
 import ErrorState from '../../src/components/ErrorState';
+import IconButton from '../../src/components/ui/IconButton';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import ActionBar from '../../src/features/issues/detail/ActionBar';
 import CommentsSection from '../../src/features/issues/detail/CommentsSection';
 import ComplaintModal from '../../src/features/issues/detail/ComplaintModal';
 import DisputeModal from '../../src/features/issues/detail/DisputeModal';
 import FlagModal from '../../src/features/issues/detail/FlagModal';
-import IssueDetailSkeleton from '../../src/features/issues/detail/IssueDetailSkeleton';
+import IssueDetailSkeleton, { HERO_HEIGHT, SHEET_OVERLAP } from '../../src/features/issues/detail/IssueDetailSkeleton';
+import IssueFacts from '../../src/features/issues/detail/IssueFacts';
 import IssueHeader from '../../src/features/issues/detail/IssueHeader';
+import IssuePhotos from '../../src/features/issues/detail/IssuePhotos';
 import IssueStatusCard from '../../src/features/issues/detail/IssueStatusCard';
 import ResolutionSection from '../../src/features/issues/detail/ResolutionSection';
 import RatingSection from '../../src/features/issues/detail/RatingSection';
@@ -24,6 +45,7 @@ import ResolvedActions from '../../src/features/issues/detail/ResolvedActions';
 import SurveyModal from '../../src/features/issues/detail/SurveyModal';
 import SurveySummary from '../../src/features/issues/detail/SurveySummary';
 import { useIssueDetail, type FlagTarget } from '../../src/features/issues/detail/useIssueDetail';
+import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
 
@@ -35,20 +57,37 @@ const ISSUE_FLAG: FlagTarget = { kind: 'issue' };
 const SHEETS_FROM_LINKS: readonly OpenSheet[] = ['flag', 'dispute', 'survey', 'complaint'];
 
 const FINISHED_STATUSES = ['resolved', 'closed'];
+/** Room for the floating back button when there is no photo to sit on. */
+const TOP_BAR_SPACE = 64;
+const SCROLL_MARGIN = 12;
+const HIDDEN_HEADER = { headerShown: false } as const;
 
 export default function IssueDetailScreen() {
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const navigation = useNavigation();
+  const router = useRouter();
+  const insets = useSafeAreaInsets();
   const { user } = useAuthStore();
   const theme = useTheme();
   const detail = useIssueDetail(id);
   const { issue } = detail;
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const [flagTarget, setFlagTarget] = useState<FlagTarget | null>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const commentInputRef = useRef<TextInputInstance>(null);
+  const sheetY = useRef(0);
+  const commentsY = useRef(0);
+
+  const photoUrls = (issue?.before_photos ?? [])
+    .map((path) => getImageUrl(path, BASE_URL))
+    .filter((url): url is string => Boolean(url));
+  const hasHero = photoUrls.length > 0;
+  useStatusBarStyle(hasHero ? 'light' : 'dark');
 
   useEffect(() => {
     if (!issue) return;
-    // A custom type is filed as `other`; its own label says more than "Other".
+    // A custom type is filed as `other`; its own label says more than "Other". The header is
+    // hidden, but the title still names the browser tab on the web.
     navigation.setOptions({
       title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type) || 'Issue Details',
     });
@@ -62,43 +101,148 @@ export default function IssueDetailScreen() {
     else setOpenSheet(linkedSheet);
   }, [action, hasIssue]);
 
+  // The stack header used to provide Back; a screen opened from a notification has nothing
+  // to go back to, so it goes home instead.
+  const goBack = () => {
+    if (router.canGoBack()) router.back();
+    else router.replace('/');
+  };
+
+  const backButton = (
+    <IconButton icon="arrow-left" accessibilityLabel="Back" onPress={goBack} variant="frosted" size={44} />
+  );
+
   if (detail.isLoading) {
-    return <IssueDetailSkeleton />;
+    return (
+      <>
+        <Stack.Screen options={HIDDEN_HEADER} />
+        <IssueDetailSkeleton topBar={backButton} />
+      </>
+    );
   }
 
   if (!issue) {
-    return <ErrorState error={detail.loadError} onRetry={detail.retry} />;
+    return (
+      <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
+        <Stack.Screen options={HIDDEN_HEADER} />
+        <ScreenHeader title="Issue" onBack={goBack} />
+        <ErrorState error={detail.loadError} onRetry={detail.retry} />
+      </View>
+    );
   }
 
   const closeSheet = () => setOpenSheet(null);
   const share = async () => {
     try {
       await Share.share({
-        message: `Civic Issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
-        title: `Civic Issue - ${getIssueTypeLabel(issue.issue_type)}`,
+        message: `Civic Seva issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
+        title: `Civic Seva issue - ${getIssueTypeLabel(issue.issue_type)}`,
       });
     } catch {
       // Dismissing the share sheet is not an error worth telling anyone about.
     }
   };
 
+  const goToComments = () => {
+    scrollRef.current?.scrollTo({ y: Math.max(0, sheetY.current + commentsY.current - SCROLL_MARGIN), animated: true });
+    commentInputRef.current?.focus();
+  };
+
   const isReporter = user?.id === issue.reporter_id;
   const isFinished = FINISHED_STATUSES.includes(issue.status);
   const workerId = issue.assigned_worker_id;
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
 
   return (
-    <KeyboardAvoidingView
-      style={styles.fill}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={90}
-    >
-      <ScrollView
-        style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
-        refreshControl={
-          <RefreshControl refreshing={detail.isRefreshing} onRefresh={detail.refresh} tintColor={theme.colors.primary} />
-        }
-      >
-        <IssueHeader issue={issue} />
+    <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
+      <Stack.Screen options={HIDDEN_HEADER} />
+      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          ref={scrollRef}
+          style={styles.fill}
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          refreshControl={
+            <RefreshControl
+              refreshing={detail.isRefreshing}
+              onRefresh={detail.refresh}
+              tintColor={theme.colors.primary}
+              progressViewOffset={insets.top}
+            />
+          }
+        >
+          {hasHero ? (
+            <View style={{ height: HERO_HEIGHT, backgroundColor: theme.colors.ink }}>
+              <IssuePhotos
+                urls={photoUrls}
+                description={`${typeLabel} photo`}
+                height={HERO_HEIGHT}
+                counterOffset={SHEET_OVERLAP + 12}
+              />
+            </View>
+          ) : (
+            <View style={{ height: insets.top + TOP_BAR_SPACE }} />
+          )}
+
+          <View
+            style={[
+              styles.sheet,
+              { backgroundColor: theme.colors.canvas },
+              hasHero && {
+                marginTop: -SHEET_OVERLAP,
+                borderTopLeftRadius: SHEET_OVERLAP,
+                borderTopRightRadius: SHEET_OVERLAP,
+              },
+            ]}
+            onLayout={(event) => {
+              sheetY.current = event.nativeEvent.layout.y;
+            }}
+          >
+            <IssueHeader issue={issue} />
+            <IssueFacts issue={issue} />
+
+            <IssueStatusCard issue={issue} timeline={detail.timeline} />
+
+            <ResolutionSection issue={issue} />
+
+            {isFinished && (
+              <ResolvedActions
+                isReporter={isReporter}
+                canDispute={issue.status === 'resolved'}
+                canAnswerSurvey={!detail.survey}
+                canReportWorker={!!workerId && (isReporter || user?.role === 'citizen')}
+                isReopening={detail.isReopening}
+                onDispute={() => setOpenSheet('dispute')}
+                onSurvey={() => setOpenSheet('survey')}
+                onReportWorker={() => setOpenSheet('complaint')}
+                onReopen={detail.reopen}
+              />
+            )}
+
+            {detail.survey && <SurveySummary survey={detail.survey} />}
+
+            {isReporter && isFinished && (
+              <RatingSection rating={issue.citizen_rating} isSubmitting={detail.isRating} onRate={detail.rate} />
+            )}
+
+            <View
+              onLayout={(event) => {
+                commentsY.current = event.nativeEvent.layout.y;
+              }}
+            >
+              <CommentsSection
+                threads={detail.threads}
+                isLoading={detail.isCommentsLoading}
+                loadError={detail.commentsLoadError}
+                user={user}
+                onPost={detail.postComment}
+                onReport={(commentId) => setFlagTarget({ kind: 'comment', commentId })}
+                onDelete={detail.deleteComment}
+                inputRef={commentInputRef}
+              />
+            </View>
+          </View>
+        </ScrollView>
 
         <ActionBar
           upvoteCount={issue.upvote_count || 0}
@@ -106,46 +250,25 @@ export default function IssueDetailScreen() {
           isBookmarked={detail.isBookmarked}
           onUpvote={detail.toggleUpvote}
           onBookmark={detail.toggleBookmark}
-          onFlag={() => setFlagTarget(ISSUE_FLAG)}
-          onShare={share}
+          onComment={goToComments}
+          bottomInset={insets.bottom}
+          isFinished={isFinished}
         />
+      </KeyboardAvoidingView>
 
-        <IssueStatusCard issue={issue} timeline={detail.timeline} />
-
-        <ResolutionSection issue={issue} />
-
-        {isFinished && (
-          <ResolvedActions
-            isReporter={isReporter}
-            canDispute={issue.status === 'resolved'}
-            canAnswerSurvey={!detail.survey}
-            canReportWorker={!!workerId && (isReporter || user?.role === 'citizen')}
-            isReopening={detail.isReopening}
-            onDispute={() => setOpenSheet('dispute')}
-            onSurvey={() => setOpenSheet('survey')}
-            onReportWorker={() => setOpenSheet('complaint')}
-            onReopen={detail.reopen}
+      <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
+        {backButton}
+        <View style={styles.topActions}>
+          <IconButton
+            icon="flag"
+            accessibilityLabel="Report this issue"
+            onPress={() => setFlagTarget(ISSUE_FLAG)}
+            variant="frosted"
+            size={44}
           />
-        )}
-
-        {detail.survey && <SurveySummary survey={detail.survey} />}
-
-        {isReporter && isFinished && (
-          <RatingSection rating={issue.citizen_rating} isSubmitting={detail.isRating} onRate={detail.rate} />
-        )}
-
-        <CommentsSection
-          threads={detail.threads}
-          isLoading={detail.isCommentsLoading}
-          loadError={detail.commentsLoadError}
-          user={user}
-          onPost={detail.postComment}
-          onReport={(commentId) => setFlagTarget({ kind: 'comment', commentId })}
-          onDelete={detail.deleteComment}
-        />
-
-        <View style={styles.bottomSpace} />
-      </ScrollView>
+          <IconButton icon="share" accessibilityLabel="Share this issue" onPress={share} variant="frosted" size={44} />
+        </View>
+      </View>
 
       <FlagModal target={flagTarget} onClose={() => setFlagTarget(null)} onSubmit={detail.flag} />
       <DisputeModal isVisible={openSheet === 'dispute'} onClose={closeSheet} onSubmit={detail.dispute} />
@@ -158,11 +281,14 @@ export default function IssueDetailScreen() {
           onSubmit={detail.fileComplaint}
         />
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  bottomSpace: { height: 32 },
+  content: { paddingBottom: 24 },
+  sheet: { paddingHorizontal: 16, paddingTop: 20 },
+  topBar: { position: 'absolute', left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' },
+  topActions: { flexDirection: 'row', gap: 8 },
 });

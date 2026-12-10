@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 
 /**
  * The filter row above a table.
@@ -16,7 +16,7 @@ import SvgIcon from './SvgIcon';
  */
 export default function Toolbar({ children, className = '' }) {
   return (
-    <div className={`flex flex-wrap items-center gap-2 ${className}`}>{children}</div>
+    <div className={`flex flex-wrap items-center gap-2.5 ${className}`}>{children}</div>
   );
 }
 
@@ -26,23 +26,28 @@ Toolbar.Spacer = function ToolbarSpacer() {
 };
 
 /**
- * The bulk-action strip, shown only when rows are selected.
+ * The bulk-action strip, shown only when rows are selected: a dark bar, so it reads as a
+ * mode the table is in rather than another filter. Put `size="sm" variant="secondary"`
+ * Buttons inside it.
  *
  * @param {{ count: number, children: React.ReactNode, onClear?: () => void }} props
  */
 Toolbar.Selection = function ToolbarSelection({ count, children, onClear }) {
   if (!count) return null;
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-control border border-primary/30 bg-primary-soft px-2.5 py-1.5">
-      <span className="tabular text-xs font-medium text-primary-strong">
-        {count} selected
-      </span>
+    <div
+      role="region"
+      aria-label="Selected rows"
+      className="flex w-full flex-wrap items-center gap-3 rounded-2xl bg-ink px-4 py-2.5 text-canvas shadow-elevation-2"
+    >
+      <span className="tabular text-label">{count} selected</span>
+      <span aria-hidden="true" className="h-4 w-px bg-canvas/30" />
       {children}
       {onClear && (
         <button
           type="button"
           onClick={onClear}
-          className="text-xs text-primary-strong underline underline-offset-2 hover:no-underline"
+          className="ml-auto rounded-full px-2 py-1 text-label text-canvas/80 hover:text-canvas"
         >
           Clear
         </button>
@@ -78,8 +83,8 @@ export function SearchInput({
 
   return (
     <div className={`relative ${width}`}>
-      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-ink-subtle">
-        <SvgIcon name="search" size={14} />
+      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle">
+        <Icon name="search" size={16} />
       </span>
 
       <input
@@ -91,9 +96,10 @@ export function SearchInput({
           setLocal(e.target.value);
           onChange(e.target.value);
         }}
-        className="h-9 w-full rounded-control border border-border bg-surface pl-8 pr-2.5
-                   text-sm text-ink outline-none placeholder:text-ink-subtle
-                   focus:border-primary"
+        className="h-10 w-full rounded-control border border-border bg-surface pl-10 pr-3
+                   text-sm text-ink outline-none shadow-elevation-1 transition-[border-color,box-shadow]
+                   placeholder:text-ink-subtle focus:border-primary focus:ring-4 focus:ring-primary-soft
+                   focus-visible:outline-none"
       />
     </div>
   );
@@ -122,8 +128,11 @@ export function FilterSelect({
       aria-label={label ?? placeholder}
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`h-9 rounded-control border border-border bg-surface px-2.5 text-sm text-ink
-                  outline-none focus:border-primary ${className}`}
+      className={`h-10 rounded-control border bg-surface px-3 text-sm font-semibold outline-none shadow-elevation-1
+                  transition-[border-color,box-shadow] focus:border-primary focus:ring-4 focus:ring-primary-soft
+                  focus-visible:outline-none ${
+                    value ? 'border-primary/40 bg-primary-soft text-primary' : 'border-border text-ink'
+                  } ${className}`}
     >
       <option value="">{placeholder}</option>
       {options.map((option) => {

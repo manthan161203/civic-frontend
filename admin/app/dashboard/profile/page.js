@@ -1,20 +1,31 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useAuthStore } from '../../../src/store/authStore';
-import { useUiStore } from '../../../src/store/uiStore';
+import { useState } from 'react';
+import { CircleCheck, KeyRound } from 'lucide-react';
+import Link from 'next/link';
+import { useAuthStore } from '@/store/authStore';
+import { useUiStore } from '@/store/uiStore';
 import { profileApi } from '@/features/profile/profile.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
-import { getErrorMessage } from '../../../src/lib/apiError';
-import { findScopeName, formatDate, getRoleLabel, toE164IndianPhone } from '@civic/domain';
-import LoadingButton from '../../../src/components/ui/LoadingButton';
+import { getErrorMessage } from '@/lib/apiError';
+import { findScopeName, formatDate, toE164IndianPhone } from '@civic/domain';
 
+import PageHeader from '@/components/ui/PageHeader';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import Avatar from '@/components/ui/Avatar';
+import { StatusBadge } from '@/components/ui/Badge';
+import Field, { CONTROL_CLASSES, borderClass, FormError } from '@/components/ui/Field';
 
-const ROLE_COLORS = {
-  admin: 'bg-accent-soft text-accent',
-  district_admin: 'bg-primary-soft text-primary-strong',
-  taluka_admin: 'bg-success-soft text-success',
-  ward_admin: 'bg-warning-soft text-warning',
-};
+/** A success line under a form, the counterpart of FormError. */
+function FormSuccess({ message }) {
+  if (!message) return null;
+  return (
+    <p role="status" className="flex items-start gap-2 rounded-control bg-success-soft px-3.5 py-2.5 text-sm text-success-strong">
+      <CircleCheck size={16} strokeWidth={2} aria-hidden="true" className="mt-px shrink-0" />
+      {message}
+    </p>
+  );
+}
 
 // ── Profile Info Section ───────────────────────────────────────────────────────
 function ProfileInfo() {
@@ -61,66 +72,59 @@ function ProfileInfo() {
   };
 
   return (
-    <div className="bg-surface rounded-card border border-divider p-6">
-      <h2 className="text-base font-bold text-ink mb-5">Profile Information</h2>
-
+    <Card title="Profile">
       {/* Avatar + role */}
-      <div className="flex items-center gap-4 mb-6 pb-6 border-b border-divider">
-        <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center flex-shrink-0">
-          <span className="text-on-primary text-2xl font-black">
-            {user?.name?.charAt(0)?.toUpperCase() || 'A'}
-          </span>
-        </div>
-        <div>
-          <div className="text-lg font-bold text-ink">{user?.name || '—'}</div>
-          <div className="text-sm text-ink-subtle">{user?.phone}</div>
-          <span className={`inline-flex mt-1 px-2 py-0.5 rounded-full text-xs font-semibold ${ROLE_COLORS[user?.role] || 'bg-surface-alt text-ink-muted'}`}>
-            {getRoleLabel(user?.role)}
-          </span>
+      <div className="mb-5 flex items-center gap-4 border-b border-divider pb-5">
+        <Avatar name={user?.name || 'Admin'} tone="saffron" size="lg" />
+        <div className="min-w-0">
+          <p className="truncate text-heading font-bold text-ink">{user?.name || '—'}</p>
+          <p className="tabular text-sm text-ink-subtle">{user?.phone}</p>
+          <div className="mt-1.5">
+            <StatusBadge kind="adminRole" value={user?.role} size="md" />
+          </div>
         </div>
       </div>
 
       {/* Read-only fields */}
-      <div className="space-y-3 mb-6">
+      <dl className="mb-6 grid gap-3 sm:grid-cols-3">
         {[
           ['Phone', user?.phone || '—'],
-          ['Scope', scope ?? '—'],
+          ['Area', scope ?? '—'],
           ['Joined', user?.created_at ? formatDate(user.created_at, 'en-IN') : '—'],
         ].map(([label, value]) => (
-          <div key={label} className="flex items-center gap-4 py-2 border-b border-divider">
-            <span className="text-sm text-ink-subtle w-24 flex-shrink-0">{label}</span>
-            <span className="text-sm font-medium text-ink">{value}</span>
+          <div key={label} className="rounded-control border border-divider px-3.5 py-2.5">
+            <dt className="text-caption text-ink-subtle">{label}</dt>
+            <dd className="mt-0.5 truncate text-sm font-bold text-ink">{value}</dd>
           </div>
         ))}
-      </div>
+      </dl>
 
       {/* Editable name */}
       <form onSubmit={handleSave} className="space-y-4">
-        <div>
-          <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase tracking-wide">
-            Display Name
-          </label>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Your full name"
-            className="w-full border border-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary"
-          />
+        <Field label="Display name" htmlFor="profile-name">
+          {({ describedBy, invalid }) => (
+            <input
+              id="profile-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your full name"
+              aria-describedby={describedBy}
+              aria-invalid={Boolean(error) || invalid}
+              className={`${CONTROL_CLASSES} ${borderClass(Boolean(error))}`}
+            />
+          )}
+        </Field>
+
+        <FormError message={error} />
+        <FormSuccess message={success} />
+
+        <div className="flex justify-end">
+          <Button type="submit" isLoading={saving} loadingText="Saving…">
+            Save changes
+          </Button>
         </div>
-
-        {error && <p className="text-sm text-danger bg-danger-soft px-3 py-2 rounded-lg">{error}</p>}
-        {success && <p className="text-sm text-success bg-success-soft px-3 py-2 rounded-lg">{success}</p>}
-
-        <LoadingButton
-          type="submit"
-          isLoading={saving}
-          variant="primary"
-          loadingText="Saving..."
-        >
-          Save Changes
-        </LoadingButton>
       </form>
-    </div>
+    </Card>
   );
 }
 
@@ -186,77 +190,99 @@ function ChangePhone() {
   };
 
   return (
-    <div className="bg-surface rounded-card border border-divider p-6">
-      <h2 className="text-base font-bold text-ink mb-1">Change Phone Number</h2>
-      <p className="text-xs text-ink-subtle mb-5">
-        Current number: <span className="font-semibold text-ink-muted">{user?.phone}</span>
-      </p>
-
+    <Card
+      title="Phone number"
+      subtitle={
+        <>
+          Current number: <span className="tabular font-semibold text-ink-muted">{user?.phone}</span>
+        </>
+      }
+    >
       {step === 'input' ? (
-        <form onSubmit={sendOtp} className="space-y-4 max-w-sm">
-          <div>
-            <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase tracking-wide">New Phone Number</label>
-            <div className="flex border border-border rounded-lg overflow-hidden focus-within:border-primary">
-              <span className="px-3 flex items-center text-xs text-ink-subtle bg-surface-alt border-r border-border font-semibold">+91</span>
-              <input
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                placeholder="10-digit number"
-                className="flex-1 px-3 py-2.5 text-sm outline-none"
-              />
-            </div>
-          </div>
-          {error && <p className="text-sm text-danger bg-danger-soft px-3 py-2 rounded-lg">{error}</p>}
-          {success && <p className="text-sm text-success bg-success-soft px-3 py-2 rounded-lg">{success}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
-          >
-            {loading ? 'Sending OTP…' : 'Send OTP'}
-          </button>
+        <form onSubmit={sendOtp} className="max-w-sm space-y-4">
+          <Field label="New phone number" htmlFor="profile-new-phone" hint="We send a code to the new number.">
+            {({ describedBy }) => (
+              <div className="relative">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-muted">
+                  +91
+                </span>
+                <input
+                  id="profile-new-phone"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="10-digit number"
+                  inputMode="numeric"
+                  type="tel"
+                  aria-describedby={describedBy}
+                  aria-invalid={Boolean(error)}
+                  className={`tabular ${CONTROL_CLASSES} ${borderClass(Boolean(error))} pl-12`}
+                />
+              </div>
+            )}
+          </Field>
+          <FormError message={error} />
+          <FormSuccess message={success} />
+          <Button type="submit" isLoading={loading} loadingText="Sending code…">
+            Send code
+          </Button>
         </form>
       ) : (
-        <form onSubmit={verifyOtp} className="space-y-4 max-w-sm">
-          <p className="text-sm text-ink-muted">OTP sent to <strong>{phone}</strong></p>
-          <div>
-            <label className="block text-xs font-semibold text-ink-muted mb-1 uppercase tracking-wide">Enter OTP</label>
-            <input
-              value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-              placeholder="6-digit OTP"
-              maxLength={6}
-              className="w-full border border-border rounded-lg px-3 py-2.5 text-sm outline-none focus:border-primary tracking-widest font-bold text-center text-lg"
-              autoFocus
-            />
-          </div>
-          {error && <p className="text-sm text-danger bg-danger-soft px-3 py-2 rounded-lg">{error}</p>}
-          <div className="flex gap-3">
-            <button
-              type="button"
+        <form onSubmit={verifyOtp} className="max-w-sm space-y-4">
+          <p className="text-sm text-ink-muted">
+            Code sent to <strong className="tabular text-ink">{phone}</strong>
+          </p>
+          <Field label="Code" htmlFor="profile-otp">
+            {({ describedBy }) => (
+              <input
+                id="profile-otp"
+                value={otp}
+                onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                placeholder="6-digit code"
+                maxLength={6}
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                aria-describedby={describedBy}
+                aria-invalid={Boolean(error)}
+                className={`tabular ${CONTROL_CLASSES} ${borderClass(Boolean(error))} text-center text-lg font-bold tracking-[0.4em]`}
+                autoFocus
+              />
+            )}
+          </Field>
+          <FormError message={error} />
+          <div className="flex gap-2.5">
+            <Button
+              variant="secondary"
               onClick={() => { setStep('input'); setOtp(''); setError(''); }}
-              className="px-4 py-2.5 border border-border rounded-xl text-sm text-ink-muted hover:bg-surface-alt font-semibold"
             >
               Back
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2.5 bg-primary text-on-primary text-sm font-bold rounded-xl hover:bg-primary-hover disabled:opacity-60 transition-colors"
-            >
-              {loading ? 'Verifying…' : 'Verify & Save'}
-            </button>
+            </Button>
+            <Button type="submit" isLoading={loading} loadingText="Verifying…">
+              Verify and save
+            </Button>
           </div>
         </form>
       )}
-    </div>
+    </Card>
   );
 }
 
 // ── Page ───────────────────────────────────────────────────────────────────────
 export default function ProfilePage() {
   return (
-    <div className="space-y-6 max-w-xl">
+    <div className="max-w-2xl space-y-6">
+      <PageHeader
+        title="My profile"
+        subtitle="Your name, phone number and the area you look after."
+        actions={
+          <Link
+            href="/change-password"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-ink shadow-elevation-1 transition-colors hover:border-border-strong hover:bg-surface-alt"
+          >
+            <KeyRound size={16} strokeWidth={1.75} aria-hidden="true" />
+            Change password
+          </Link>
+        }
+      />
       <ProfileInfo />
       <ChangePhone />
     </div>

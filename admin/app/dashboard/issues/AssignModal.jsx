@@ -14,6 +14,8 @@ import { SearchInput } from '@/components/ui/Toolbar';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import EmptyState from '@/components/ui/EmptyState';
 import Skeleton from '@/components/ui/Skeleton';
+import Avatar from '@/components/ui/Avatar';
+import { Check } from 'lucide-react';
 
 /**
  * Pick a worker for an issue.
@@ -97,15 +99,15 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
       title={issue.assigned_worker_id ? 'Reassign worker' : 'Assign worker'}
       description={issue.description}
       size="md"
+      icon="workers"
       // Closing mid-request would leave the user unsure whether it applied.
       dismissible={!assign.isPending}
       footer={
         <>
-          <Button variant="secondary" size="sm" onClick={close}>
+          <Button variant="secondary" onClick={close}>
             Cancel
           </Button>
           <Button
-            size="sm"
             disabled={!selected}
             isLoading={assign.isPending}
             loadingText="Assigning…"
@@ -133,8 +135,8 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
           skeleton={
             <div className="space-y-2">
               {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="flex items-center gap-3 px-3 py-2">
-                  <Skeleton width={28} height={28} rounded="full" />
+                <div key={i} className="flex items-center gap-3 rounded-control border border-divider p-2.5">
+                  <Skeleton width={32} height={32} />
                   <div className="flex-1">
                     <Skeleton width="45%" height={11} />
                     <Skeleton width="30%" height={9} className="mt-1.5" />
@@ -156,7 +158,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
             />
           }
         >
-          <ul className="max-h-64 divide-y divide-divider overflow-y-auto rounded-control border border-border">
+          <ul className="max-h-72 space-y-2 overflow-y-auto p-0.5">
             {filtered.map((worker) => {
               const isSelected = selected === worker.id;
               return (
@@ -165,24 +167,22 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
                     type="button"
                     onClick={() => setSelected(worker.id)}
                     aria-pressed={isSelected}
-                    className={`flex w-full items-center gap-3 px-3 py-2 text-left transition-colors ${
-                      isSelected ? 'bg-primary-soft' : 'hover:bg-surface-alt'
+                    className={`flex w-full items-center gap-3 rounded-control border-2 p-2.5 text-left transition-colors duration-[var(--duration-short-2)] ${
+                      isSelected
+                        ? 'border-primary bg-primary-soft'
+                        : 'border-divider bg-surface hover:border-border-strong/40'
                     }`}
                   >
-                    <span
-                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full
-                        text-xs font-semibold ${
-                          worker.is_online
-                            ? 'bg-success-soft text-success-strong'
-                            : 'bg-neutral-soft text-ink-muted'
-                        }`}
-                    >
-                      {worker.name?.charAt(0)?.toUpperCase() ?? '?'}
-                    </span>
+                    <Avatar
+                      name={worker.name}
+                      size="sm"
+                      tone={worker.is_online ? 'brand' : 'muted'}
+                      status={worker.is_online ? 'online' : 'offline'}
+                    />
 
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm text-ink">{worker.name}</span>
-                      <span className="block truncate text-xs text-ink-subtle">
+                      <span className="block truncate text-sm font-bold text-ink">{worker.name}</span>
+                      <span className="block truncate text-caption font-normal text-ink-subtle">
                         {worker.ward_id ? wardNames[worker.ward_id] ?? 'Unknown ward' : 'No ward'}
                         {/* Spelled out rather than left as a coloured dot: a dot
                             requires a legend the dialog does not have. */}
@@ -192,9 +192,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
                     </span>
 
                     {isSelected && (
-                      <span className="shrink-0 text-primary" aria-hidden="true">
-                        ✓
-                      </span>
+                      <Check size={18} strokeWidth={2.5} aria-hidden="true" className="shrink-0 text-primary" />
                     )}
                   </button>
                 </li>

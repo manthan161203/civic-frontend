@@ -79,21 +79,21 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
-      className="flex flex-wrap items-center justify-between gap-3 border-t border-divider px-3 py-2"
+      className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
     >
-      <p className="tabular text-xs text-ink-muted">
-        {first.toLocaleString()}–{last.toLocaleString()} of {total.toLocaleString()}
+      <p className="tabular text-label font-normal text-ink-subtle">
+        Showing {first.toLocaleString()}–{last.toLocaleString()} of {total.toLocaleString()}
       </p>
 
       <div className="flex items-center gap-3">
         {onPageSizeChange && (
-          <label className="flex items-center gap-1.5 text-xs text-ink-muted">
+          <label className="flex items-center gap-1.5 text-label font-normal text-ink-subtle">
             Rows
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="tabular rounded-control border border-border bg-surface px-1.5 py-1
-                         text-xs text-ink outline-none focus:border-primary"
+              className="tabular h-8 rounded-control border border-border bg-surface px-2
+                         text-label text-ink outline-none focus:border-primary"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -104,7 +104,7 @@ export default function Pagination({
           </label>
         )}
 
-        <div className="flex items-center gap-0.5">
+        <div className="flex items-center gap-1">
           <IconButton
             icon="chevronLeft"
             label="Previous page"
@@ -114,13 +114,13 @@ export default function Pagination({
           />
 
           {compact ? (
-            <span className="tabular px-2 text-xs text-ink-muted">
+            <span className="tabular px-2 text-label text-ink-subtle">
               {page} / {pageCount}
             </span>
           ) : (
             pageWindow(page, pageCount).map((entry, i) =>
               entry === 'gap' ? (
-                <span key={`gap-${i}`} className="px-1 text-xs text-ink-subtle">
+                <span key={`gap-${i}`} className="px-1 text-label text-ink-subtle">
                   …
                 </span>
               ) : (
@@ -129,10 +129,10 @@ export default function Pagination({
                   type="button"
                   aria-current={entry === page ? 'page' : undefined}
                   onClick={() => onPageChange(entry)}
-                  className={`tabular h-7 min-w-7 rounded-control px-1.5 text-xs transition-colors ${
+                  className={`tabular h-8 min-w-8 rounded-[10px] px-2 text-label transition-colors duration-[var(--duration-short-2)] ${
                     entry === page
-                      ? 'bg-primary text-on-primary font-semibold'
-                      : 'text-ink-muted hover:bg-surface-alt hover:text-ink'
+                      ? 'bg-ink text-canvas'
+                      : 'border border-border text-ink-muted hover:border-border-strong hover:text-ink'
                   }`}
                 >
                   {entry}

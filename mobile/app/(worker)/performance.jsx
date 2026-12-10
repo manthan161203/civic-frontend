@@ -1,26 +1,32 @@
 import { useState, useCallback } from 'react';
-import {
-  View, Text, ScrollView, StyleSheet,
-  ActivityIndicator, RefreshControl, TouchableOpacity,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import Svg, { Circle as SvgCircle } from 'react-native-svg';
+import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import WorkerLeaderboardRow from '../../src/features/workers/components/WorkerLeaderboardRow';
+import PointsActivityRow from '../../src/features/workers/components/PointsActivityRow';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import Card from '../../src/components/ui/Card';
+import Pill from '../../src/components/ui/Pill';
+import ProgressRing from '../../src/components/ui/ProgressRing';
+import StatCard from '../../src/components/ui/StatCard';
+import ListRow from '../../src/components/ui/ListRow';
+import Button from '../../src/components/ui/Button';
+import IconTile from '../../src/components/ui/IconTile';
+import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
-import { Colors } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
 // ── Level system ──────────────────────────────────────────────────────────────
 const LEVEL_THRESHOLDS = [0, 100, 250, 500, 1000];
-const LEVEL_COLORS = {
-  Newcomer: { primary: '#6b7280', bg: '#f3f4f6', text: '#374151' },
-  Rookie:   { primary: '#1d4ed8', bg: '#dbeafe', text: '#1d4ed8' },
-  Skilled:  { primary: '#059669', bg: '#d1fae5', text: '#065f46' },
-  Advanced: { primary: '#7c3aed', bg: '#ede9fe', text: '#5b21b6' },
-  Expert:   { primary: '#d97706', bg: '#fef3c7', text: '#92400e' },
+const LEVEL_TONES = {
+  Newcomer: 'neutral',
+  Rookie: 'primary',
+  Skilled: 'success',
+  Advanced: 'accent',
+  Expert: 'saffron',
 };
 
 function getLevelStart(level) {
@@ -35,126 +41,9 @@ function getLevelProgress(total_points, level, next_level_points) {
   return Math.min((total_points - start) / range, 1);
 }
 
-// ── Circular progress ring ────────────────────────────────────────────────────
-const RING_R = 52;
-const RING_C = 2 * Math.PI * RING_R;
-
-function ProgressRing({ progress, color, level, levelName }) {
-  const stroke = RING_C * (1 - progress);
-  return (
-    <View style={styles.ringWrap}>
-      <Svg width={128} height={128} viewBox="0 0 128 128">
-        {/* Track */}
-        <SvgCircle cx={64} cy={64} r={RING_R} fill="none" stroke="#e5e7eb" strokeWidth={10} />
-        {/* Fill */}
-        <SvgCircle
-          cx={64} cy={64} r={RING_R}
-          fill="none"
-          stroke={color}
-          strokeWidth={10}
-          strokeDasharray={`${RING_C}`}
-          strokeDashoffset={stroke}
-          strokeLinecap="round"
-          rotation="-90"
-          origin="64, 64"
-        />
-      </Svg>
-      <View style={styles.ringCenter}>
-        <Text style={[styles.ringLevel, { color }]}>Lv.{level}</Text>
-        <Text style={[styles.ringName, { color }]}>{levelName}</Text>
-      </View>
-    </View>
-  );
-}
-
-// ── Badge pill ─────────────────────────────────────────────────────────────────
-function BadgePill({ badge }) {
-  return (
-    <View style={styles.badgePill}>
-      <View style={[styles.badgeIcon]}>
-        <Ionicons name="ribbon" size={20} color="#059669" />
-      </View>
-      <Text style={styles.badgeName} numberOfLines={2}>{badge.name}</Text>
-    </View>
-  );
-}
-
-// ── Transaction row ───────────────────────────────────────────────────────────
-const EVENT_META = {
-  task_resolved:   { icon: 'checkmark-circle', color: '#059669', label: 'Task resolved' },
-  task_rated:      { icon: 'star',             color: '#f59e0b', label: 'Received rating' },
-  badge_earned:    { icon: 'ribbon',            color: '#7c3aed', label: 'Badge earned' },
-  login_streak:    { icon: 'flame',             color: '#ef4444', label: 'Login streak' },
-  task_accepted:   { icon: 'hand-right',        color: '#1d4ed8', label: 'Task accepted' },
-};
-
-function formatEarnedAt(dateStr) {
-  if (!dateStr) return '';
-  const d = new Date(dateStr);
-  const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Yesterday';
-  if (diff < 7) return `${diff}d ago`;
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-}
-
-function TxRow({ tx }) {
-  const meta = EVENT_META[tx.event_type] || { icon: 'ellipse', color: '#9ca3af', label: tx.event_type?.replace(/_/g, ' ') };
-  const isPos = tx.points >= 0;
-  const looksRaw = !tx.note || /^[+\-]?\d+ for /.test(tx.note) || tx.note.includes('_');
-  const displayLabel = looksRaw ? meta.label : tx.note;
-  return (
-    <View style={styles.txRow}>
-      <View style={[styles.txIcon, { backgroundColor: meta.color + '18' }]}>
-        <Ionicons name={meta.icon} size={18} color={meta.color} />
-      </View>
-      <View style={styles.txInfo}>
-        <Text style={styles.txLabel}>{displayLabel}</Text>
-        <Text style={styles.txDate}>{formatEarnedAt(tx.earned_at)}</Text>
-      </View>
-      <Text style={[styles.txPts, { color: isPos ? '#059669' : '#ef4444' }]}>
-        {isPos ? '+' : ''}{tx.points} pts
-      </Text>
-    </View>
-  );
-}
-
-// ── Leaderboard row ───────────────────────────────────────────────────────────
-const MEDAL_COLOR = { 1: '#fbbf24', 2: '#94a3b8', 3: '#cd7f32' };
-
-function LbRow({ item, index, isMe }) {
-  const rank = index + 1;
-  const mc = MEDAL_COLOR[rank];
-  return (
-    <View style={[styles.lbRow, isMe && styles.lbRowMe]}>
-      <View style={[styles.lbRank, mc && { backgroundColor: mc + '22' }]}>
-        {mc
-          ? <Ionicons name="trophy" size={14} color={mc} />
-          : <Text style={styles.lbRankText}>#{rank}</Text>
-        }
-      </View>
-      <View style={[styles.lbAvatar, isMe && styles.lbAvatarMe]}>
-        <Text style={[styles.lbAvatarText, isMe && styles.lbAvatarTextMe]}>
-          {(item.name || '?').charAt(0).toUpperCase()}
-        </Text>
-      </View>
-      <View style={styles.lbInfo}>
-        <Text style={[styles.lbName, isMe && styles.lbNameMe]} numberOfLines={1}>
-          {item.name || 'Worker'}{isMe ? ' (You)' : ''}
-        </Text>
-        <Text style={styles.lbSub}>
-          {item.tasks_completed ?? 0} tasks
-          {item.avg_rating ? ` · Rating: ${item.avg_rating.toFixed(1)}` : ''}
-        </Text>
-      </View>
-      <Text style={[styles.lbPts, isMe && styles.lbPtsMe]}>{item.total_points ?? 0} pts</Text>
-    </View>
-  );
-}
-
-// ── Screen ────────────────────────────────────────────────────────────────────
 export default function PerformanceScreen() {
   const router = useRouter();
+  const theme = useTheme();
   const { user } = useAuthStore();
   const [rewards, setRewards] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
@@ -190,13 +79,32 @@ export default function PerformanceScreen() {
     setRefreshing(false);
   };
 
+  const header = <ScreenHeader title="Stats" subtitle="Your points, level and standing" />;
+
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
   // like a navigation event.
-  if (loading) return <StatsSkeleton />;
-  if (loadError) return <ErrorState error={loadError} onRetry={load} accent={Colors.worker} />;
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        {header}
+        <StatsSkeleton />
+      </View>
+    );
+  }
+  if (loadError) {
+    return (
+      <View style={styles.container}>
+        {header}
+        <ErrorState error={loadError} onRetry={load} />
+      </View>
+    );
+  }
 
-  const lc = LEVEL_COLORS[rewards?.level_name] || LEVEL_COLORS.Newcomer;
+  const { colors } = theme;
+  const levelName = rewards?.level_name ?? 'Newcomer';
+  const tone = LEVEL_TONES[levelName] ?? 'neutral';
+  const ringColor = tone === 'saffron' ? colors.saffron : tone === 'neutral' ? colors['ink-subtle'] : colors[tone];
   const progress = rewards
     ? getLevelProgress(rewards.total_points, rewards.level, rewards.next_level_points)
     : 0;
@@ -209,232 +117,150 @@ export default function PerformanceScreen() {
     : leaderboard.slice(0, 5);
 
   return (
-    <ScrollView
-      style={styles.container}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
-      contentContainerStyle={{ paddingBottom: 32 }}
-    >
-      {/* ── Level hero ─────────────────────────────────── */}
-      <View style={styles.hero}>
-        <ProgressRing
-          progress={progress}
-          color={lc.primary}
-          level={rewards?.level ?? 1}
-          levelName={rewards?.level_name ?? 'Newcomer'}
-        />
-        <View style={styles.heroRight}>
-          <View style={[styles.levelBadge, { backgroundColor: lc.bg }]}>
-            <Text style={[styles.levelBadgeText, { color: lc.text }]}>
-              {rewards?.level_name ?? 'Newcomer'}
+    <View style={styles.container}>
+      {header}
+      <ScrollView
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        contentContainerStyle={styles.content}
+      >
+        {/* ── Level ─────────────────────────────────────── */}
+        <Card>
+          <View style={styles.hero}>
+            <ProgressRing progress={progress} size={104} strokeWidth={10} color={ringColor}>
+              <Text style={[theme.type.label, theme.fonts.extrabold, { color: colors.ink }]}>
+                {`Lv.${rewards?.level ?? 1}`}
+              </Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{levelName}</Text>
+            </ProgressRing>
+            <View style={styles.heroRight}>
+              <Pill label={levelName} tone={tone} />
+              <Text style={[theme.type.display, styles.tabular, { color: colors.ink }]}>{rewards?.total_points ?? 0}</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>total points</Text>
+              {rewards?.next_level_points ? (
+                <View
+                  style={[styles.xpBar, { backgroundColor: colors['neutral-soft'], borderRadius: theme.radius.full }]}
+                  accessible
+                  accessibilityLabel={`${Math.round(progress * 100)} percent of the way to the next level`}
+                >
+                  <View
+                    style={[
+                      styles.xpFill,
+                      { width: `${Math.round(progress * 100)}%`, backgroundColor: ringColor, borderRadius: theme.radius.full },
+                    ]}
+                  />
+                </View>
+              ) : null}
+              <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
+                {rewards?.next_level_points
+                  ? `${rewards.next_level_points - rewards.total_points} pts to next level`
+                  : 'Max level reached'}
+              </Text>
+            </View>
+          </View>
+        </Card>
+
+        {/* ── Stats row ──────────────────────────────────── */}
+        <View style={styles.statsRow}>
+          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label="Rank" tone="saffron" icon="trophy" />
+          <StatCard value={rewards?.badges?.length ?? 0} label="Badges" tone="primary" icon="award" />
+          <StatCard value={rewards?.total_points ?? 0} label="Points" tone="success" icon="star" />
+        </View>
+
+        {/* ── Rewards and shifts ─────────────────────────── */}
+        <Card padding={0} style={styles.section}>
+          <ListRow
+            icon="gift"
+            iconTone="saffron"
+            title="Rewards"
+            subtitle="Points by week or month, badges and rankings"
+            onPress={() => router.push('/(worker)/rewards')}
+          />
+          <ListRow
+            hasDivider
+            icon="calendar"
+            iconTone="primary"
+            title="My shift schedule"
+            subtitle="Manage your weekly availability"
+            onPress={() => router.push('/(worker)/shifts')}
+          />
+        </Card>
+
+        {/* ── Badges ─────────────────────────────────────── */}
+        {rewards?.badges?.length > 0 && (
+          <View style={styles.section}>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>
+              Earned badges
             </Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badges}>
+              {rewards.badges.map((badge) => (
+                <Card key={badge.key} padding={10} style={styles.badge}>
+                  <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${badge.name}`}>
+                    <IconTile icon="award" tone="saffron" size={44} />
+                    <Text style={[theme.type.caption, theme.fonts.semibold, styles.centred, { color: colors.ink }]} numberOfLines={2}>
+                      {badge.name}
+                    </Text>
+                  </View>
+                </Card>
+              ))}
+            </ScrollView>
           </View>
-          <Text style={styles.heroPoints}>{rewards?.total_points ?? 0}</Text>
-          <Text style={styles.heroPointsLabel}>total points</Text>
-          {rewards?.next_level_points ? (
-            <View style={styles.xpBar}>
-              <View style={[styles.xpFill, { width: `${Math.round(progress * 100)}%`, backgroundColor: lc.primary }]} />
-            </View>
-          ) : null}
-          <Text style={styles.xpHint}>
-            {rewards?.next_level_points
-              ? `${rewards.next_level_points - rewards.total_points} pts to next level`
-              : 'Max level reached!'}
-          </Text>
-        </View>
-      </View>
-
-      {/* ── Stats row ──────────────────────────────────── */}
-      <View style={styles.statsRow}>
-        {[
-          { label: 'Rank',    value: rewards?.rank ? `#${rewards.rank}` : '—', icon: 'trophy',       color: '#f59e0b' },
-          { label: 'Badges',  value: rewards?.badges?.length ?? 0,             icon: 'ribbon',       color: '#7c3aed' },
-          { label: 'Points',  value: rewards?.total_points ?? 0,               icon: 'star',         color: '#1d4ed8' },
-        ].map(({ label, value, icon, color }, i, arr) => (
-          <View key={label} style={{ flexDirection: 'row', flex: 1 }}>
-            <View style={styles.statItem}>
-              <Ionicons name={icon} size={18} color={color} style={{ marginBottom: 4 }} />
-              <Text style={[styles.statVal, { color }]}>{value}</Text>
-              <Text style={styles.statLabel}>{label}</Text>
-            </View>
-            {i < arr.length - 1 && <View style={styles.statDivider} />}
-          </View>
-        ))}
-      </View>
-
-      {/* ── Badges ─────────────────────────────────────── */}
-      {rewards?.badges?.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Earned Badges</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingRight: 4 }}>
-            {rewards.badges.map((b) => (
-              <BadgePill key={b.key} badge={b} />
-            ))}
-          </ScrollView>
-        </View>
-      )}
-
-      {/* ── Leaderboard ─────────────────────────────────── */}
-      <View style={styles.section}>
-        <View style={styles.sectionRow}>
-          <Text style={styles.sectionTitle}>Worker Leaderboard</Text>
-          <TouchableOpacity onPress={() => router.push('/(worker)/leaderboard')}>
-            <Text style={styles.seeAll}>See all</Text>
-          </TouchableOpacity>
-        </View>
-        {displayRows.length === 0 ? (
-          <Text style={styles.emptyText}>No leaderboard data yet</Text>
-        ) : (
-          <>
-            {displayRows.map((item, index) => {
-              const actualIndex = leaderboard.findIndex((w) => w.user_id === item.user_id);
-              return (
-                <LbRow
-                  key={String(item.user_id)}
-                  item={item}
-                  index={actualIndex}
-                  isMe={item.user_id === user?.id}
-                />
-              );
-            })}
-            {myIndex > 2 && (
-              <View style={styles.lbGap}>
-                <Text style={styles.lbGapText}>···</Text>
-              </View>
-            )}
-          </>
         )}
-      </View>
 
-      {/* ── Recent Activity ─────────────────────────────── */}
-      {rewards?.recent_transactions?.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          {rewards.recent_transactions.slice(0, 8).map((tx) => (
-            <TxRow key={tx.id} tx={tx} />
-          ))}
-        </View>
-      )}
+        {/* ── Leaderboard ─────────────────────────────────── */}
+        <Card padding={0} style={styles.section}>
+          <View style={styles.cardHeader}>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>Worker leaderboard</Text>
+            <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/leaderboard')} accessibilityLabel="See the full leaderboard">
+              See all
+            </Button>
+          </View>
+          {displayRows.length === 0 ? (
+            <EmptyState icon="trophy" title="No points yet" message="Resolve a task to start." isCompact />
+          ) : (
+            displayRows.map((item, index) => (
+              <WorkerLeaderboardRow
+                key={String(item.user_id)}
+                entry={item}
+                rank={leaderboard.findIndex((w) => w.user_id === item.user_id) + 1}
+                isMe={item.user_id === user?.id}
+                hasDivider={index > 0}
+              />
+            ))
+          )}
+        </Card>
 
-      {/* ── Shifts shortcut ─────────────────────────────── */}
-      <TouchableOpacity style={styles.shiftsCard} onPress={() => router.push('/(worker)/shifts')}>
-        <View style={styles.shiftsLeft}>
-          <View style={styles.shiftsIconWrap}>
-            <Ionicons name="calendar" size={22} color="#059669" />
-          </View>
-          <View>
-            <Text style={styles.shiftsTitle}>My Shift Schedule</Text>
-            <Text style={styles.shiftsSub}>Manage your weekly availability</Text>
-          </View>
-        </View>
-        <Ionicons name="chevron-forward" size={18} color="#d1d5db" />
-      </TouchableOpacity>
-    </ScrollView>
+        {/* ── Recent Activity ─────────────────────────────── */}
+        {rewards?.recent_transactions?.length > 0 && (
+          <Card padding={0} style={styles.section}>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.cardHeaderText, { color: colors.ink }]}>
+              Recent activity
+            </Text>
+            {rewards.recent_transactions.slice(0, 8).map((tx, index) => (
+              <PointsActivityRow key={tx.id} transaction={tx} hasDivider={index > 0} />
+            ))}
+          </Card>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-
-  // Hero
-  hero: {
-    flexDirection: 'row', alignItems: 'center',
-    backgroundColor: '#fff', padding: 20, gap: 16,
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  ringWrap: { position: 'relative', width: 128, height: 128, justifyContent: 'center', alignItems: 'center' },
-  ringCenter: { position: 'absolute', alignItems: 'center' },
-  ringLevel: { fontSize: 13, fontWeight: '800' },
-  ringName:  { fontSize: 11, fontWeight: '600', marginTop: 2 },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  content: { paddingHorizontal: 16, paddingBottom: 32 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   heroRight: { flex: 1, gap: 4 },
-  levelBadge: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
-  levelBadgeText: { fontSize: 12, fontWeight: '700' },
-  heroPoints: { fontSize: 32, fontWeight: '900', color: '#111827', marginTop: 4 },
-  heroPointsLabel: { fontSize: 12, color: '#9ca3af', marginTop: -2 },
-  xpBar: {
-    height: 6, backgroundColor: '#f3f4f6', borderRadius: 3,
-    overflow: 'hidden', marginTop: 8,
-  },
-  xpFill: { height: 6, borderRadius: 3 },
-  xpHint: { fontSize: 11, color: '#9ca3af', marginTop: 4 },
-
-  // Stats
-  statsRow: {
-    flexDirection: 'row', backgroundColor: '#fff',
-    marginTop: 12, paddingVertical: 14,
-    borderTopWidth: 1, borderTopColor: '#f3f4f6',
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  statItem:   { flex: 1, alignItems: 'center' },
-  statVal:    { fontSize: 18, fontWeight: '800' },
-  statLabel:  { fontSize: 11, color: '#9ca3af', marginTop: 2 },
-  statDivider:{ width: 1, backgroundColor: '#f3f4f6', marginVertical: 4 },
-
-  // Sections
-  section: { backgroundColor: '#fff', marginTop: 12, padding: 16 },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
-  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 12 },
-  seeAll: { fontSize: 13, color: '#059669', fontWeight: '600' },
-  emptyText: { fontSize: 14, color: '#9ca3af', textAlign: 'center', paddingVertical: 16 },
-
-  // Badge pill
-  badgePill: {
-    width: 80, alignItems: 'center', gap: 6,
-    backgroundColor: '#f0fdf4', borderRadius: 12, padding: 10,
-  },
-  badgeIcon: {
-    width: 42, height: 42, borderRadius: 21,
-    backgroundColor: '#d1fae5', justifyContent: 'center', alignItems: 'center',
-  },
-  badgeName: { fontSize: 10, fontWeight: '600', color: '#374151', textAlign: 'center' },
-
-  // Leaderboard
-  lbRow: {
-    flexDirection: 'row', alignItems: 'center',
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f9fafb',
-  },
-  lbRowMe: { backgroundColor: '#f0fdf4', marginHorizontal: -16, paddingHorizontal: 16, borderRadius: 10 },
-  lbRank: {
-    width: 32, height: 32, borderRadius: 16,
-    backgroundColor: '#f3f4f6', justifyContent: 'center', alignItems: 'center',
-  },
-  lbRankText: { fontSize: 11, fontWeight: '700', color: '#6b7280' },
-  lbAvatar: {
-    width: 38, height: 38, borderRadius: 19,
-    backgroundColor: '#d1fae5', justifyContent: 'center', alignItems: 'center',
-    marginHorizontal: 10,
-  },
-  lbAvatarMe: { backgroundColor: '#059669' },
-  lbAvatarText: { fontSize: 15, fontWeight: '700', color: '#059669' },
-  lbAvatarTextMe: { color: '#fff' },
-  lbInfo: { flex: 1 },
-  lbName: { fontSize: 14, fontWeight: '600', color: '#111827' },
-  lbNameMe: { color: '#059669' },
-  lbSub: { fontSize: 12, color: '#9ca3af', marginTop: 1 },
-  lbPts: { fontSize: 14, fontWeight: '800', color: '#374151' },
-  lbPtsMe: { color: '#059669' },
-  lbGap: { alignItems: 'center', paddingVertical: 4 },
-  lbGapText: { color: '#d1d5db', fontWeight: '700' },
-
-  // Transactions
-  txRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 12,
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#f9fafb',
-  },
-  txIcon: { width: 38, height: 38, borderRadius: 19, justifyContent: 'center', alignItems: 'center' },
-  txInfo: { flex: 1 },
-  txLabel: { fontSize: 14, fontWeight: '500', color: '#111827' },
-  txDate:  { fontSize: 12, color: '#9ca3af', marginTop: 1 },
-  txPts:   { fontSize: 14, fontWeight: '800' },
-
-  // Shifts shortcut
-  shiftsCard: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    backgroundColor: '#fff', marginTop: 12, padding: 16,
-    borderTopWidth: 1, borderTopColor: '#f3f4f6',
-    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
-  },
-  shiftsLeft:    { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  shiftsIconWrap:{ width: 42, height: 42, borderRadius: 21, backgroundColor: '#d1fae5', justifyContent: 'center', alignItems: 'center' },
-  shiftsTitle:   { fontSize: 15, fontWeight: '600', color: '#111827' },
-  shiftsSub:     { fontSize: 12, color: '#9ca3af', marginTop: 2 },
+  tabular: { fontVariant: ['tabular-nums'] },
+  xpBar: { height: 8, overflow: 'hidden', marginTop: 6 },
+  xpFill: { height: 8 },
+  statsRow: { flexDirection: 'row', gap: 10, marginTop: 12 },
+  section: { marginTop: 16 },
+  sectionTitle: { marginBottom: 10 },
+  badges: { gap: 10, paddingRight: 4 },
+  badge: { width: 96 },
+  badgeInner: { alignItems: 'center', gap: 6 },
+  centred: { textAlign: 'center' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', paddingLeft: 14, paddingRight: 6, paddingTop: 8, paddingBottom: 4 },
+  cardHeaderText: { paddingHorizontal: 14, paddingTop: 12, paddingBottom: 4 },
 });

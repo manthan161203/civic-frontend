@@ -3,18 +3,13 @@ import {
   View,
   Text,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
   StyleSheet,
   Switch,
-  Modal,
-  TextInput,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
-import Ionicons from '@react-native-vector-icons/ionicons';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
 import { useRouter, useFocusEffect } from 'expo-router';
@@ -24,10 +19,20 @@ import { profileApi } from '../../src/features/profile/profile.api';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
+import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { getErrorMessage } from '@civic/api-client';
 import { getImageUrl } from '@civic/domain';
 import { BASE_URL } from '../../src/api/client';
-
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
+import Card from '../../src/components/ui/Card';
+import Avatar from '../../src/components/ui/Avatar';
+import Icon from '../../src/components/ui/Icon';
+import Pill from '../../src/components/ui/Pill';
+import ListRow from '../../src/components/ui/ListRow';
+import Button from '../../src/components/ui/Button';
+import Sheet from '../../src/components/ui/Sheet';
+import TextField from '../../src/components/ui/TextField';
+import { useTheme } from '../../src/theme';
 
 const DAYS = [
   { key: 'monday', label: 'Mon', num: 0 },
@@ -39,7 +44,13 @@ const DAYS = [
   { key: 'sunday', label: 'Sun', num: 6 },
 ];
 
+const HEADER_OVERLAP = 72;
+// How far the card rises into the header; the avatar rises 42 more, and must clear the title.
+const CARD_RISE = 32;
+
 export default function WorkerProfile() {
+  const theme = useTheme();
+  useStatusBarStyle('light');
   const { user, logout, updateUser } = useAuthStore();
   const { addToast } = useUiStore();
   const router = useRouter();
@@ -162,281 +173,254 @@ export default function WorkerProfile() {
     setSaving(false);
   };
 
+  const { colors } = theme;
+  const photoUrl = selectedPhotoUri || (profilePhoto ? getImageUrl(profilePhoto, BASE_URL) : null);
+  const contactLine = [user?.email, user?.ward].filter(Boolean).join(' · ');
+
+  const openEdit = () => {
+    setEditName(user?.name || '');
+    setEditEmail(user?.email || '');
+    setSelectedPhotoUri(null);
+    setEditModal(true);
+  };
+
+  const toggleAvailable = async (val) => {
+    const prev = isAvailable;
+    setIsAvailable(val);
+    try {
+      await workersApi.setAvailable(val);
+    } catch {
+      setIsAvailable(prev);
+      notify.error('Could not update your availability. Try again.');
+    }
+  };
+
+  const availabilitySwitch = (
+    <Switch
+      value={isAvailable}
+      onValueChange={toggleAvailable}
+      accessibilityLabel="Accepting new tasks"
+      trackColor={{ false: colors['border-strong'], true: colors.success }}
+      thumbColor={colors.surface}
+      ios_backgroundColor={colors['border-strong']}
+    />
+  );
+
+  const photoButton = (size) => (
+    <Pressable
+      onPress={pickProfilePhoto}
+      accessibilityRole="button"
+      accessibilityLabel="Change profile photo"
+      style={styles.avatarWrap}
+    >
+      <Avatar name={user?.name} photoUrl={photoUrl} size={size} hasRing />
+      <View style={[styles.cameraBadge, { backgroundColor: colors.primary, borderColor: colors.surface }]}>
+        <Icon name="camera" size={14} color={colors['on-primary']} />
+      </View>
+    </Pressable>
+  );
+
   return (
     <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView keyboardShouldPersistTaps="handled" style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.avatarWrap} onPress={pickProfilePhoto}>
-          {(selectedPhotoUri || profilePhoto) ? (
-            <AppImage source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.avatarImage} />
-          ) : (
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>{user?.name?.charAt(0)?.toUpperCase() || 'W'}</Text>
-            </View>
-          )}
-          <View style={styles.cameraBadge}>
-            <Ionicons name="camera" size={14} color="#fff" />
-          </View>
-        </TouchableOpacity>
-        {selectedPhotoUri && (
-          <TouchableOpacity style={styles.uploadBtn} onPress={uploadPhoto} disabled={uploadingPhoto}>
-            {uploadingPhoto ? (
-              <ActivityIndicator size="small" color="#059669" />
-            ) : (
-              <>
-                <Ionicons name="cloud-upload-outline" size={16} color="#059669" />
-                <Text style={styles.uploadBtnText}>Upload Photo</Text>
-              </>
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+        <ScreenHeader variant="brand" title="Profile" overlap={HEADER_OVERLAP} />
+
+        {/* Not a Card: Card clips its content, and the avatar rises out of the top edge. */}
+        <View
+          style={[
+            styles.identity,
+            theme.elevation[2],
+            { backgroundColor: colors.surface, borderRadius: theme.radius.xl },
+          ]}
+        >
+          <View style={styles.identityInner}>
+            <View style={styles.avatarLift}>{photoButton(84)}</View>
+            {selectedPhotoUri && (
+              <Button size="sm" variant="secondary" icon="cloud-upload" onPress={uploadPhoto} isLoading={uploadingPhoto} loadingText="Uploading…">
+                Upload photo
+              </Button>
             )}
-          </TouchableOpacity>
-        )}
-        <Text style={styles.name}>{user?.name || 'Worker'}</Text>
-        <Text style={styles.phone}>{user?.phone}</Text>
-        {user?.email ? <Text style={styles.email}>{user.email}</Text> : null}
-        <View style={styles.roleBadge}>
-          <Text style={styles.roleText}>Worker</Text>
-        </View>
-        {user?.ward ? (
-          <View style={styles.wardBadge}>
-            <Ionicons name="location-outline" size={12} color="#059669" />
-            <Text style={styles.wardText}>{user.ward}</Text>
-          </View>
-        ) : null}
-      </View>
-
-      {/* Stats */}
-      {stats && (
-        <View style={styles.statsRow}>
-          <View style={styles.statItem}>
-            <Text style={styles.statVal}>{stats.tasks_completed_today || 0}</Text>
-            <Text style={styles.statLabel}>Completed</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <Text style={styles.statVal}>{rewards?.total_points || 0}</Text>
-            <Text style={styles.statLabel}>Points</Text>
-          </View>
-          <View style={styles.statDivider} />
-          <View style={styles.statItem}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
-              <Text style={styles.statVal}>{stats.avg_rating ? stats.avg_rating.toFixed(1) : '—'}</Text>
-              {!!stats.avg_rating && <Ionicons name="star" size={13} color="#f59e0b" />}
+            <Text style={[theme.type.title, theme.fonts.extrabold, styles.centred, { color: colors.ink }]}>
+              {user?.name || 'Worker'}
+            </Text>
+            {user?.phone ? (
+              <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{user.phone}</Text>
+            ) : null}
+            {contactLine ? (
+              <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]}>{contactLine}</Text>
+            ) : null}
+            <View style={styles.pills}>
+              <Pill label="Worker" tone="success" />
             </View>
-            <Text style={styles.statLabel}>Rating</Text>
+
+            {stats && (
+              <View style={[styles.statsRow, { borderTopColor: colors.divider }]}>
+                <View style={styles.statItem} accessible accessibilityLabel={`${stats.tasks_completed_today || 0} completed today`}>
+                  <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]}>
+                    {stats.tasks_completed_today || 0}
+                  </Text>
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Completed</Text>
+                </View>
+                <View style={[styles.statItem, styles.statMiddle, { borderColor: colors.divider }]} accessible accessibilityLabel={`${rewards?.total_points || 0} points`}>
+                  <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]}>
+                    {rewards?.total_points || 0}
+                  </Text>
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Points</Text>
+                </View>
+                <View
+                  style={styles.statItem}
+                  accessible
+                  accessibilityLabel={stats.avg_rating ? `Rating ${stats.avg_rating.toFixed(1)}` : 'No rating yet'}
+                >
+                  <View style={styles.ratingRow}>
+                    <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]}>
+                      {stats.avg_rating ? stats.avg_rating.toFixed(1) : '—'}
+                    </Text>
+                    {!!stats.avg_rating && <Icon name="star" size={14} color={colors.saffron} fill={colors.saffron} />}
+                  </View>
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Rating</Text>
+                </View>
+              </View>
+            )}
           </View>
         </View>
-      )}
 
-      {/* Availability */}
-      <View style={styles.card}>
-        <Text style={styles.cardTitle}>Accepting New Tasks</Text>
-        <Switch
-          value={isAvailable}
-          onValueChange={async (val) => {
-            const prev = isAvailable;
-            setIsAvailable(val);
-            try {
-              await workersApi.setAvailable(val);
-            } catch {
-              setIsAvailable(prev);
-              notify.error('Could not update your availability. Try again.');
-            }
-          }}
-          trackColor={{ false: '#d1d5db', true: '#6ee7b7' }}
-          thumbColor={isAvailable ? '#059669' : '#9ca3af'}
+        {/* Availability */}
+        <Card padding={0} style={styles.section}>
+          <ListRow
+            icon="briefcase"
+            iconTone={isAvailable ? 'success' : 'neutral'}
+            title="Accepting new tasks"
+            subtitle={isAvailable ? 'Dispatch can assign you work' : 'On a break: no new work is assigned'}
+            trailing={availabilitySwitch}
+          />
+        </Card>
+
+        {/* Shifts */}
+        <Card style={styles.section}>
+          <View style={styles.cardHeader}>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>Weekly shifts</Text>
+            <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/shifts')} accessibilityLabel="Edit weekly shifts">
+              Edit
+            </Button>
+          </View>
+          {DAYS.map((day) => {
+            const shift = shifts.find((s) => s.day_of_week === day.num);
+            return (
+              <View
+                key={day.key}
+                style={styles.shiftRow}
+                accessible
+                accessibilityLabel={`${day.label}: ${shift ? `${shift.start_time} to ${shift.end_time}` : 'off'}`}
+              >
+                <Text style={[theme.type.label, theme.fonts.bold, styles.dayText, { color: colors['ink-muted'] }]}>{day.label}</Text>
+                {shift ? (
+                  <Pill label={`${shift.start_time} – ${shift.end_time}`} tone="primary" />
+                ) : (
+                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Off</Text>
+                )}
+              </View>
+            );
+          })}
+        </Card>
+
+        <Card padding={0} style={styles.section}>
+          <ListRow icon="pencil" iconTone="primary" title="Edit profile" onPress={openEdit} />
+          <ListRow
+            hasDivider
+            icon="trophy"
+            iconTone="saffron"
+            title="Leaderboard"
+            onPress={() => router.push('/(worker)/leaderboard')}
+          />
+          <ListRow
+            hasDivider
+            icon="history"
+            iconTone="info"
+            title="Task history"
+            onPress={() => router.push('/(worker)/history')}
+          />
+          <ListRow
+            hasDivider
+            icon="calendar"
+            iconTone="success"
+            title="Manage shifts"
+            onPress={() => router.push('/(worker)/shifts')}
+          />
+        </Card>
+
+        <Button variant="secondary" icon="log-out" isFullWidth style={styles.section} onPress={handleLogout}>
+          Sign out
+        </Button>
+
+        <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>Civic Seva Worker v1.0.0</Text>
+      </ScrollView>
+
+      {/* Edit profile */}
+      <Sheet
+        isVisible={editModal}
+        onClose={() => setEditModal(false)}
+        title="Edit profile"
+        footer={
+          <Button isFullWidth onPress={handleSaveProfile} isLoading={saving} loadingText="Saving…">
+            Save changes
+          </Button>
+        }
+      >
+        <View style={styles.photoSection}>
+          <Avatar name={user?.name} photoUrl={photoUrl} size={96} />
+          <View style={styles.photoBtns}>
+            <Button size="sm" variant="secondary" icon="image" onPress={pickProfilePhoto}>
+              Choose photo
+            </Button>
+            {selectedPhotoUri && (
+              <Button size="sm" icon="cloud-upload" onPress={uploadPhoto} isLoading={uploadingPhoto} loadingText="Uploading…">
+                Upload
+              </Button>
+            )}
+          </View>
+        </View>
+
+        <TextField label="Full name" value={editName} onChangeText={setEditName} placeholder="Your name" />
+        <TextField
+          label="Email (optional)"
+          value={editEmail}
+          onChangeText={setEditEmail}
+          placeholder="your@email.com"
+          keyboardType="email-address"
+          autoCapitalize="none"
         />
-      </View>
-
-      {/* Shifts */}
-      <View style={[styles.card, { flexDirection: 'column', alignItems: 'flex-start', gap: 8 }]}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-          <Text style={styles.cardTitle}>Weekly Shifts</Text>
-          <TouchableOpacity onPress={() => router.push('/(worker)/shifts')}>
-            <Text style={{ fontSize: 13, color: '#059669', fontWeight: '600' }}>Edit</Text>
-          </TouchableOpacity>
-        </View>
-        {DAYS.map((day) => {
-          const shift = shifts.find((s) => s.day_of_week === day.num);
-          return (
-            <View key={day.key} style={styles.shiftRow}>
-              <Text style={styles.dayText}>{day.label}</Text>
-              {shift ? (
-                <View style={styles.shiftPill}>
-                  <Text style={styles.shiftPillText}>{shift.start_time} – {shift.end_time}</Text>
-                </View>
-              ) : (
-                <Text style={styles.shiftOff}>Off</Text>
-              )}
-            </View>
-          );
-        })}
-      </View>
-
-      <View style={styles.menu}>
-        <MenuItem icon="person-outline" label="Edit Profile" onPress={() => {
-          setEditName(user?.name || '');
-          setEditEmail(user?.email || '');
-          setSelectedPhotoUri(null);
-          setEditModal(true);
-        }} />
-        <MenuItem icon="trophy-outline" label="Leaderboard" onPress={() => router.push('/(worker)/leaderboard')} />
-        <MenuItem icon="time-outline" label="Task History" onPress={() => router.push('/(worker)/history')} />
-        <MenuItem icon="calendar-outline" label="Manage Shifts" onPress={() => router.push('/(worker)/shifts')} />
-      </View>
-
-      <View style={[styles.menu, { marginTop: 12 }]}>
-        <MenuItem icon="log-out-outline" label="Logout" onPress={handleLogout} danger />
-      </View>
-
-      <Text style={styles.version}>Civic Worker v1.0.0</Text>
-
-      {/* Edit Profile Modal */}
-      <Modal visible={editModal} transparent animationType="slide" onRequestClose={() => setEditModal(false)}>
-        <View style={styles.modalOverlay}>
-          <View style={styles.modal}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>Edit Profile</Text>
-              <TouchableOpacity onPress={() => setEditModal(false)}>
-                <Ionicons name="close" size={26} color="#111827" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView style={styles.modalBody}>
-              {/* Photo Section */}
-              <View style={styles.photoSection}>
-                <View style={styles.photoPreview}>
-                  {(selectedPhotoUri || profilePhoto) ? (
-                    <AppImage source={{ uri: selectedPhotoUri || getImageUrl(profilePhoto, BASE_URL) }} style={styles.photoImg} />
-                  ) : (
-                    <View style={styles.photoPlaceholder}>
-                      <Ionicons name="person" size={40} color="#d1d5db" />
-                    </View>
-                  )}
-                </View>
-                <View style={styles.photoBtns}>
-                  <TouchableOpacity style={styles.pickBtn} onPress={pickProfilePhoto}>
-                    <Ionicons name="image" size={16} color="#fff" />
-                    <Text style={styles.pickBtnText}>Choose Photo</Text>
-                  </TouchableOpacity>
-                  {selectedPhotoUri && (
-                    <TouchableOpacity
-                      style={[styles.uploadModalBtn, uploadingPhoto && { opacity: 0.6 }]}
-                      onPress={uploadPhoto}
-                      disabled={uploadingPhoto}
-                    >
-                      {uploadingPhoto ? (
-                        <ActivityIndicator size="small" color="#fff" />
-                      ) : (
-                        <>
-                          <Ionicons name="cloud-upload-outline" size={16} color="#fff" />
-                          <Text style={styles.uploadModalBtnText}>Upload</Text>
-                        </>
-                      )}
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Full Name *</Text>
-                <TextInput style={styles.fieldInput} value={editName} onChangeText={setEditName} placeholder="Your name" />
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Email</Text>
-                <TextInput style={styles.fieldInput} value={editEmail} onChangeText={setEditEmail} placeholder="your@email.com" keyboardType="email-address" autoCapitalize="none" />
-              </View>
-
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Phone</Text>
-                <TextInput style={[styles.fieldInput, { backgroundColor: '#f3f4f6', color: '#9ca3af' }]} value={user?.phone || ''} editable={false} />
-              </View>
-            </ScrollView>
-
-            <TouchableOpacity
-              style={[styles.saveBtn, saving && { opacity: 0.6 }]}
-              onPress={handleSaveProfile}
-              disabled={saving}
-            >
-              {saving ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text style={styles.saveBtnText}>Save Changes</Text>
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-    </ScrollView>
-      </KeyboardAvoidingView>
-  );
-}
-
-function MenuItem({ icon, label, onPress, danger }) {
-  return (
-    <TouchableOpacity style={styles.menuItem} onPress={onPress}>
-      <Ionicons name={icon} size={20} color={danger ? '#ef4444' : '#374151'} />
-      <Text style={[styles.menuLabel, danger && { color: '#ef4444' }]}>{label}</Text>
-      <Ionicons name="chevron-forward" size={16} color="#d1d5db" />
-    </TouchableOpacity>
+        <TextField label="Phone" hint="Your phone number cannot be changed here." value={user?.phone || ''} editable={false} />
+      </Sheet>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f9fafb' },
-  header: { alignItems: 'center', backgroundColor: '#059669', paddingTop: 32, paddingBottom: 28, gap: 4 },
-  avatarWrap: { width: 80, height: 80, marginBottom: 6 },
-  avatar: { width: 80, height: 80, borderRadius: 40, backgroundColor: 'rgba(255,255,255,0.2)', justifyContent: 'center', alignItems: 'center' },
-  avatarImage: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, borderColor: 'rgba(255,255,255,0.4)' },
-  avatarText: { fontSize: 32, fontWeight: '800', color: '#fff' },
-  cameraBadge: { position: 'absolute', bottom: 0, right: 0, backgroundColor: '#059669', borderRadius: 12, width: 24, height: 24, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderColor: '#fff' },
-  uploadBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#fff', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, marginBottom: 4 },
-  uploadBtnText: { fontSize: 12, fontWeight: '600', color: '#059669' },
-  name: { fontSize: 20, fontWeight: '700', color: '#fff' },
-  phone: { fontSize: 14, color: 'rgba(255,255,255,0.8)' },
-  email: { fontSize: 13, color: 'rgba(255,255,255,0.7)' },
-  roleBadge: { backgroundColor: 'rgba(255,255,255,0.2)', paddingHorizontal: 12, paddingVertical: 3, borderRadius: 12, marginTop: 4 },
-  roleText: { fontSize: 12, color: '#fff', fontWeight: '600' },
-  wardBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.15)', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, marginTop: 4 },
-  wardText: { fontSize: 12, color: '#d1fae5', fontWeight: '500' },
-  statsRow: { flexDirection: 'row', backgroundColor: '#fff', marginHorizontal: 16, marginTop: 16, borderRadius: 12, paddingVertical: 16 },
+  flex: { flex: 1 },
+  content: { paddingBottom: 32 },
+  identity: { marginHorizontal: 16, marginTop: -CARD_RISE, padding: 16, paddingTop: 0 },
+  identityInner: { alignItems: 'center', gap: 4 },
+  avatarLift: { marginTop: -42, marginBottom: 6 },
+  avatarWrap: { width: 84, height: 84 },
+  cameraBadge: {
+    position: 'absolute', bottom: -2, right: -2, width: 28, height: 28, borderRadius: 14,
+    justifyContent: 'center', alignItems: 'center', borderWidth: 2,
+  },
+  centred: { textAlign: 'center' },
+  pills: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  statsRow: { flexDirection: 'row', alignSelf: 'stretch', marginTop: 14, paddingTop: 12, borderTopWidth: StyleSheet.hairlineWidth },
   statItem: { flex: 1, alignItems: 'center' },
-  statVal: { fontSize: 22, fontWeight: '800', color: '#059669' },
-  statLabel: { fontSize: 12, color: '#6b7280', marginTop: 2 },
-  statDivider: { width: 1, backgroundColor: '#f3f4f6' },
-  card: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#fff', marginHorizontal: 16, marginTop: 12, borderRadius: 12, padding: 16 },
-  cardTitle: { fontSize: 15, fontWeight: '700', color: '#111827', marginBottom: 4 },
-  shiftRow: { flexDirection: 'row', gap: 12, alignItems: 'center', width: '100%', paddingVertical: 2 },
-  dayText: { width: 34, fontSize: 13, fontWeight: '700', color: '#374151' },
-  shiftPill: { backgroundColor: '#ecfdf5', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 8 },
-  shiftPillText: { fontSize: 13, color: '#059669', fontWeight: '600' },
-  shiftOff: { fontSize: 13, color: '#d1d5db' },
-  menu: { backgroundColor: '#fff', borderRadius: 12, marginHorizontal: 16, marginTop: 16, overflow: 'hidden' },
-  menuItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: '#f9fafb' },
-  menuLabel: { flex: 1, fontSize: 15, color: '#111827' },
-  version: { textAlign: 'center', color: '#9ca3af', fontSize: 12, marginTop: 24, marginBottom: 32 },
-  // Modal
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'flex-end' },
-  modal: { backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, maxHeight: '85%' },
-  modalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 20, borderBottomWidth: 1, borderBottomColor: '#f3f4f6' },
-  modalTitle: { fontSize: 18, fontWeight: '700', color: '#111827' },
-  modalBody: { padding: 20 },
-  photoSection: { alignItems: 'center', marginBottom: 20 },
-  photoPreview: { width: 100, height: 100, borderRadius: 50, overflow: 'hidden', marginBottom: 12, backgroundColor: '#f3f4f6' },
-  photoImg: { width: 100, height: 100 },
-  photoPlaceholder: { width: 100, height: 100, justifyContent: 'center', alignItems: 'center' },
+  statMiddle: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
+  ratingRow: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  section: { marginHorizontal: 16, marginTop: 12 },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', marginBottom: 6 },
+  shiftRow: { flexDirection: 'row', gap: 12, alignItems: 'center', minHeight: 30 },
+  dayText: { width: 36 },
+  version: { textAlign: 'center', marginTop: 24 },
+  photoSection: { alignItems: 'center', gap: 12, marginBottom: 4 },
   photoBtns: { flexDirection: 'row', gap: 8 },
-  pickBtn: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#059669', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  pickBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
-  uploadModalBtn: { flexDirection: 'row', gap: 6, alignItems: 'center', backgroundColor: '#3b82f6', paddingHorizontal: 14, paddingVertical: 8, borderRadius: 8 },
-  uploadModalBtnText: { color: '#fff', fontSize: 13, fontWeight: '600' },
-  fieldGroup: { marginBottom: 16 },
-  fieldLabel: { fontSize: 13, fontWeight: '600', color: '#374151', marginBottom: 6 },
-  fieldInput: { borderWidth: 1, borderColor: '#e5e7eb', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 12, fontSize: 15, color: '#111827' },
-  saveBtn: { backgroundColor: '#059669', marginHorizontal: 20, marginVertical: 16, paddingVertical: 14, borderRadius: 12, alignItems: 'center' },
-  saveBtnText: { color: '#fff', fontSize: 16, fontWeight: '700' },
 });

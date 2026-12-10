@@ -1,20 +1,27 @@
+/**
+ * Ward subscriptions, opened from Profile: districts open into talukas and talukas into wards,
+ * each ward with a switch. A subscribed ward sends its new issues and updates as alerts.
+ */
+
 import { useState, useEffect, useCallback } from 'react';
-import {
-  View, Text, FlatList, TouchableOpacity, StyleSheet,
-  ActivityIndicator, RefreshControl, Switch,
-} from 'react-native';
-import Ionicons from '@react-native-vector-icons/ionicons';
-import { useNavigation, useFocusEffect } from 'expo-router';
+import { View, Text, FlatList, Pressable, StyleSheet, RefreshControl, Switch } from 'react-native';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { announcementsApi } from '../../src/features/announcements/announcements.api';
 import { locationsApi } from '../../src/features/locations/locations.api';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
+import EmptyState from '../../src/components/ui/EmptyState';
+import Icon from '../../src/components/ui/Icon';
+import IconTile from '../../src/components/ui/IconTile';
+import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import { logger } from '../../src/utils/logger';
-import { Colors } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 import { notifyError } from '../../src/lib/notify';
 
 export default function SubscriptionsScreen() {
-  const navigation = useNavigation();
+  const router = useRouter();
+  const theme = useTheme();
+  const { colors } = theme;
   const [tree, setTree] = useState([]);
   const [subscriptions, setSubscriptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -22,16 +29,6 @@ export default function SubscriptionsScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [toggling, setToggling] = useState({});
   const [expanded, setExpanded] = useState({});
-
-  useEffect(() => {
-    navigation.setOptions({
-      title: 'Ward Subscriptions',
-      headerShown: true,
-      headerBackTitle: 'Back',
-      headerStyle: { backgroundColor: '#1a56db' },
-      headerTintColor: '#fff',
-    });
-  }, []);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -82,129 +79,134 @@ export default function SubscriptionsScreen() {
   const toggleExpand = (key) =>
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
 
+  const header = <ScreenHeader title="Ward Subscriptions" onBack={() => router.navigate('/(citizen)/profile')} />;
+
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
   // like a navigation event.
-  if (loading) return <ListSkeleton />;
-  if (loadError) return <ErrorState error={loadError} onRetry={load} accent={Colors.citizen} />;
+  if (loading || loadError) {
+    return (
+      <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+        {header}
+        {loading ? <ListSkeleton /> : <ErrorState error={loadError} onRetry={load} />}
+      </View>
+    );
+  }
 
   return (
-    <FlatList
-      data={tree}
-      keyExtractor={(item) => String(item.id)}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#1a56db" />}
-      ListHeaderComponent={
-        <View style={styles.header}>
-          <Ionicons name="notifications" size={22} color="#1a56db" />
-          <Text style={styles.headerText}>
-            Subscribe to wards to get notified about new issues and updates.
-          </Text>
-        </View>
-      }
-      renderItem={({ item: district }) => (
-        <View style={styles.districtBlock}>
-          {/* District Header */}
-          <TouchableOpacity
-            style={styles.districtRow}
-            onPress={() => toggleExpand(`d-${district.id}`)}
-          >
-            <Ionicons
-              name={expanded[`d-${district.id}`] ? 'chevron-down' : 'chevron-forward'}
-              size={16}
-              color="#6b7280"
-            />
-            <Text style={styles.districtName}>{district.name}</Text>
-            <Text style={styles.districtMeta}>{district.talukas?.length ?? 0} talukas</Text>
-          </TouchableOpacity>
+    <View style={[styles.container, { backgroundColor: colors.canvas }]}>
+      {header}
+      <FlatList
+        data={tree}
+        keyExtractor={(item) => String(item.id)}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        ListHeaderComponent={
+          <View style={[styles.intro, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.md }]}>
+            <IconTile icon="bell" tone="primary" size={36} />
+            <Text style={[theme.type.label, theme.fonts.medium, styles.flex, { color: colors['primary-strong'] }]}>
+              Subscribe to wards to get notified about new issues and updates.
+            </Text>
+          </View>
+        }
+        renderItem={({ item: district }) => {
+          const isDistrictOpen = Boolean(expanded[`d-${district.id}`]);
+          return (
+            <View
+              style={[
+                styles.districtBlock,
+                { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: theme.radius.lg },
+              ]}
+            >
+              {/* District Header */}
+              <Pressable
+                style={({ pressed }) => [styles.districtRow, pressed && { backgroundColor: colors['surface-alt'] }]}
+                onPress={() => toggleExpand(`d-${district.id}`)}
+                accessibilityRole="button"
+                accessibilityState={{ expanded: isDistrictOpen }}
+                accessibilityLabel={`${district.name}, ${district.talukas?.length ?? 0} talukas`}
+              >
+                <Icon name={isDistrictOpen ? 'chevron-down' : 'chevron-right'} size={18} color={colors['ink-muted']} />
+                <Text style={[theme.type.body, theme.fonts.bold, styles.flex, { color: colors.ink }]}>{district.name}</Text>
+                <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{district.talukas?.length ?? 0} talukas</Text>
+              </Pressable>
 
-          {expanded[`d-${district.id}`] &&
-            (district.talukas || []).map((taluka) => (
-              <View key={taluka.id}>
-                {/* Taluka Header */}
-                <TouchableOpacity
-                  style={styles.talukaRow}
-                  onPress={() => toggleExpand(`t-${taluka.id}`)}
-                >
-                  <Ionicons
-                    name={expanded[`t-${taluka.id}`] ? 'chevron-down' : 'chevron-forward'}
-                    size={14}
-                    color="#9ca3af"
-                  />
-                  <Text style={styles.talukaName}>{taluka.name}</Text>
-                  <Text style={styles.talukaMeta}>{taluka.wards?.length ?? 0} wards</Text>
-                </TouchableOpacity>
+              {isDistrictOpen &&
+                (district.talukas || []).map((taluka) => {
+                  const isTalukaOpen = Boolean(expanded[`t-${taluka.id}`]);
+                  return (
+                    <View key={taluka.id}>
+                      {/* Taluka Header */}
+                      <Pressable
+                        style={({ pressed }) => [
+                          styles.talukaRow,
+                          { borderTopColor: colors.divider },
+                          pressed && { backgroundColor: colors['surface-alt'] },
+                        ]}
+                        onPress={() => toggleExpand(`t-${taluka.id}`)}
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: isTalukaOpen }}
+                        accessibilityLabel={`${taluka.name}, ${taluka.wards?.length ?? 0} wards`}
+                      >
+                        <Icon name={isTalukaOpen ? 'chevron-down' : 'chevron-right'} size={16} color={colors['ink-subtle']} />
+                        <Text style={[theme.type.label, theme.fonts.semibold, styles.flex, { color: colors.ink }]}>
+                          {taluka.name}
+                        </Text>
+                        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{taluka.wards?.length ?? 0} wards</Text>
+                      </Pressable>
 
-                {expanded[`t-${taluka.id}`] &&
-                  (taluka.wards || []).map((ward) => {
-                    const isSubscribed = subscriptions.includes(ward.id);
-                    const isToggling = toggling[ward.id];
-                    return (
-                      <View key={ward.id} style={styles.wardRow}>
-                        <View style={styles.wardInfo}>
-                          <Text style={styles.wardName}>{ward.name}</Text>
-                          {ward.ward_number && (
-                            <Text style={styles.wardNum}>Ward #{ward.ward_number}</Text>
-                          )}
-                        </View>
-                        <Switch
-                          value={isSubscribed}
-                          onValueChange={() => !isToggling && toggleSub(ward.id, isSubscribed)}
-                          disabled={isToggling}
-                          trackColor={{ false: '#d1d5db', true: '#bfdbfe' }}
-                          thumbColor={isSubscribed ? '#1a56db' : '#9ca3af'}
-                        />
-                      </View>
-                    );
-                  })}
-              </View>
-            ))}
-        </View>
-      )}
-      ListEmptyComponent={
-        <View style={styles.empty}>
-          <Ionicons name="location-outline" size={48} color="#d1d5db" />
-          <Text style={styles.emptyText}>No locations available</Text>
-        </View>
-      }
-      contentContainerStyle={{ paddingBottom: 32 }}
-    />
+                      {isTalukaOpen &&
+                        (taluka.wards || []).map((ward) => {
+                          const isSubscribed = subscriptions.includes(ward.id);
+                          const isToggling = toggling[ward.id];
+                          return (
+                            <View key={ward.id} style={[styles.wardRow, { borderTopColor: colors.divider }]}>
+                              <View style={styles.flex}>
+                                <Text style={[theme.type.label, theme.fonts.medium, { color: colors.ink }]}>{ward.name}</Text>
+                                {ward.ward_number && (
+                                  <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Ward #{ward.ward_number}</Text>
+                                )}
+                              </View>
+                              <Switch
+                                value={isSubscribed}
+                                onValueChange={() => !isToggling && toggleSub(ward.id, isSubscribed)}
+                                disabled={isToggling}
+                                trackColor={{ false: colors.border, true: colors.primary }}
+                                thumbColor={colors.surface}
+                                accessibilityLabel={`Alerts for ${ward.name}`}
+                              />
+                            </View>
+                          );
+                        })}
+                    </View>
+                  );
+                })}
+            </View>
+          );
+        }}
+        ListEmptyComponent={
+          <EmptyState icon="pin" title="No locations available" message="Wards appear here once your area is set up." />
+        }
+        contentContainerStyle={styles.listContent}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: 10,
-    backgroundColor: '#eff6ff', margin: 16, padding: 14,
-    borderRadius: 10, borderWidth: 1, borderColor: '#bfdbfe',
-  },
-  headerText: { flex: 1, fontSize: 13, color: '#1e40af', lineHeight: 18 },
-  districtBlock: {
-    backgroundColor: '#fff', marginHorizontal: 16, marginBottom: 8,
-    borderRadius: 10, overflow: 'hidden',
-    borderWidth: 1, borderColor: '#f3f4f6',
-  },
-  districtRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 14, paddingVertical: 12,
-    backgroundColor: '#f9fafb',
-  },
-  districtName: { flex: 1, fontSize: 15, fontWeight: '700', color: '#111827' },
-  districtMeta: { fontSize: 12, color: '#9ca3af' },
+  container: { flex: 1 },
+  flex: { flex: 1 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 24 },
+  intro: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, marginBottom: 12 },
+  districtBlock: { marginBottom: 10, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  districtRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14, minHeight: 56 },
   talukaRow: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
-    paddingHorizontal: 22, paddingVertical: 10,
-    backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#f9fafb',
+    paddingLeft: 24, paddingRight: 14, minHeight: 52,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  talukaName: { flex: 1, fontSize: 14, fontWeight: '600', color: '#374151' },
-  talukaMeta: { fontSize: 11, color: '#9ca3af' },
   wardRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    paddingLeft: 36, paddingRight: 14, paddingVertical: 10,
-    borderTopWidth: 1, borderTopColor: '#f9fafb',
+    paddingLeft: 40, paddingRight: 14, paddingVertical: 8, minHeight: 56,
+    borderTopWidth: StyleSheet.hairlineWidth,
   },
-  wardInfo: { flex: 1 },
-  wardName: { fontSize: 13, fontWeight: '500', color: '#374151' },
-  wardNum: { fontSize: 11, color: '#9ca3af', marginTop: 1 },
-  empty: { alignItems: 'center', marginTop: 80, gap: 12 },
-  emptyText: { fontSize: 16, color: '#9ca3af' },
 });

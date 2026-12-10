@@ -1,6 +1,6 @@
 'use client';
 
-import SvgIcon from './SvgIcon';
+import Icon from './Icon';
 
 /**
  * The "nothing here" panel, with a way forward.
@@ -18,9 +18,10 @@ import SvgIcon from './SvgIcon';
  * @typedef {object} EmptyStateProps
  * @property {string} title
  * @property {string} [description] what to do next, not a restatement of the title
- * @property {string} [icon] a name from SvgIcon
+ * @property {string|import('lucide-react').LucideIcon} [icon] a name from Icon, or a lucide component
  * @property {React.ReactNode} [action] usually a Button
  * @property {'sm'|'md'} [size='md'] `sm` fits inside a table body
+ * @property {boolean} [bordered=false] a dashed outline, for an empty panel standing on its own
  * @property {string} [className]
  */
 
@@ -31,6 +32,7 @@ export default function EmptyState({
   icon = 'infoCircle',
   action,
   size = 'md',
+  bordered = false,
   className = '',
 }) {
   const compact = size === 'sm';
@@ -38,19 +40,27 @@ export default function EmptyState({
   return (
     <div
       className={`flex flex-col items-center justify-center text-center ${
-        compact ? 'px-4 py-10' : 'px-6 py-16'
-      } ${className}`}
+        compact ? 'px-4 py-10' : 'px-6 py-14'
+      } ${bordered ? 'rounded-card border border-dashed border-border-strong/40 bg-surface' : ''} ${className}`}
     >
-      <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-surface-alt text-ink-subtle">
-        <SvgIcon name={icon} size={compact ? 16 : 20} />
+      <span
+        className={`mb-3 flex items-center justify-center bg-surface-alt text-ink-subtle ${
+          compact ? 'size-11 rounded-control' : 'size-14 rounded-[18px]'
+        }`}
+      >
+        {typeof icon === 'string' ? (
+          <Icon name={icon} size={compact ? 20 : 24} />
+        ) : (
+          <Icon icon={icon} size={compact ? 20 : 24} />
+        )}
       </span>
 
-      <p className={`font-medium text-ink ${compact ? 'text-sm' : 'text-base'}`}>
+      <p className={`font-bold text-ink ${compact ? 'text-sm' : 'text-base'}`}>
         {title}
       </p>
 
       {description && (
-        <p className="mt-1 max-w-sm text-sm text-ink-muted">{description}</p>
+        <p className="mt-1.5 max-w-sm text-sm text-ink-subtle">{description}</p>
       )}
 
       {action && <div className="mt-4">{action}</div>}

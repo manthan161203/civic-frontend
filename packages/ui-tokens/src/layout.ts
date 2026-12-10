@@ -1,5 +1,5 @@
 /**
- * Space, radius, elevation and size for the Civic Clear design (docs/DESIGN-SYSTEM.md, section 3).
+ * Space, radius, elevation and size for the Civic Seva 2.0 design (docs/DESIGN-SYSTEM.md, section 3).
  */
 
 /** The 4-point spacing scale. Screens use these steps and nothing in between. */
@@ -23,15 +23,15 @@ export const SCREEN_GUTTER_ADMIN = 24;
 
 export const radius = {
   /** Tags. */
-  xs: 4,
-  /** Inputs, and buttons in admin. */
-  sm: 6,
-  md: 8,
-  /** Cards, and buttons on mobile. */
-  lg: 12,
-  /** Sheets. */
-  xl: 16,
-  /** Pills and avatars. */
+  xs: 6,
+  /** Inputs and other controls. */
+  sm: 12,
+  md: 16,
+  /** Cards. */
+  lg: 20,
+  /** Sheets and dialogs. */
+  xl: 24,
+  /** Pills, buttons, chips and avatars. */
   full: 9999,
 } as const;
 
@@ -47,7 +47,7 @@ export interface Elevation {
   readonly androidElevation: number;
 }
 
-const SHADOW_INK_RGB = '17 24 39';
+const SHADOW_INK_RGB = '15 23 42';
 
 function buildElevation(offsetY: number, blurRadius: number, opacity: number, androidElevation: number): Elevation {
   const boxShadow =
@@ -59,11 +59,11 @@ export const elevation: Readonly<Record<ElevationLevel, Elevation>> = {
   /** Flat, with a border. */
   0: buildElevation(0, 0, 0, 0),
   /** Cards. */
-  1: buildElevation(1, 2, 0.06, 1),
-  /** Menus and popovers. */
-  2: buildElevation(8, 24, 0.12, 6),
+  1: buildElevation(2, 8, 0.06, 2),
+  /** Menus, popovers and raised cards. */
+  2: buildElevation(12, 28, 0.1, 6),
   /** Dialogs and sheets. */
-  3: buildElevation(16, 48, 0.18, 12),
+  3: buildElevation(24, 60, 0.16, 12),
 };
 
 /** The smallest tap or click target, per app. WCAG 2.2 asks for 24 at least. */

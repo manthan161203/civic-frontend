@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react';
-import {
-  StyleSheet, View, Text, TextInput, TouchableOpacity, ScrollView, BackHandler, KeyboardAvoidingView, Platform,
-} from 'react-native';
+import { StyleSheet, View, Text, BackHandler, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
-import LoadingButton from '../../src/components/LoadingButton';
-import SvgIcon from '../../src/components/SvgIcon';
+import Button from '../../src/components/ui/Button';
+import Icon from '../../src/components/ui/Icon';
+import TextField from '../../src/components/ui/TextField';
+import AuthLayout from '../../src/features/auth/AuthLayout';
+import { useTheme } from '../../src/theme';
 import { useUiStore } from '../../src/store/uiStore';
 import { useAuthStore } from '../../src/store/authStore';
 import { authApi } from '../../src/features/auth/auth.api';
@@ -13,9 +13,6 @@ import { notify } from '../../src/lib/notify';
 import { getErrorMessage } from '@civic/api-client';
 
 export default function ChangePasswordScreen() {
-  const [showCurrent, setShowCurrent] = useState(false);
-  const [showNew, setShowNew] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
   const [form, setForm] = useState({
     currentPassword: '',
     newPassword: '',
@@ -26,6 +23,7 @@ export default function ChangePasswordScreen() {
   const router = useRouter();
   const { addToast } = useUiStore();
   const { mustChangePassword, setMustChangePassword, user } = useAuthStore();
+  const theme = useTheme();
 
   // Prevent back navigation if this is forced change
   // Only Android has a hardware back button; react-native-web reports BackHandler as unsupported.
@@ -88,202 +86,68 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <LinearGradient colors={['#f0f9ff', '#e0f2fe']} style={styles.container}>
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View style={styles.header}>
-          <SvgIcon name="checkCircle" size={48} color="#2563eb" />
-          <Text style={styles.title}>
-            {mustChangePassword ? 'Set Your Password' : 'Change Password'}
+    <AuthLayout
+      title={mustChangePassword ? 'Set Your Password' : 'Change Password'}
+      subtitle={mustChangePassword ? 'Welcome! Please set a secure password to activate your account.' : undefined}
+      // A forced change has no way back: the account is not usable until it is done.
+      onBack={!mustChangePassword && router.canGoBack() ? () => router.back() : undefined}
+    >
+      {mustChangePassword && (
+        <View
+          style={[styles.notice, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}
+          accessibilityRole="alert"
+        >
+          <Icon name="alert-triangle" size={20} color={theme.colors['warning-strong']} />
+          <Text style={[theme.type.label, styles.noticeText, { color: theme.colors['warning-strong'] }]}>
+            You must set a password before you can access your account.
           </Text>
-          {mustChangePassword && (
-            <Text style={styles.subtitle}>
-              Welcome! Please set a secure password to activate your account.
-            </Text>
-          )}
         </View>
+      )}
 
-        {/* Warning Banner (if forced) */}
-        {mustChangePassword && (
-          <View style={styles.warningBanner}>
-            <SvgIcon name="alertCircle" size={20} color="#d97706" />
-            <Text style={styles.warningText}>
-              You must set a password before you can access your account.
-            </Text>
-          </View>
-        )}
+      {!mustChangePassword && (
+        <TextField
+          label="Current password"
+          placeholder="Enter current password"
+          isSecret
+          autoComplete="current-password"
+          textContentType="password"
+          value={form.currentPassword}
+          onChangeText={(text) => setForm((f) => ({ ...f, currentPassword: text }))}
+          error={errors.currentPassword}
+        />
+      )}
+      <TextField
+        label="New password"
+        hint="At least 8 characters."
+        placeholder="Min. 8 characters"
+        isSecret
+        autoComplete="new-password"
+        textContentType="newPassword"
+        value={form.newPassword}
+        onChangeText={(text) => setForm((f) => ({ ...f, newPassword: text }))}
+        error={errors.newPassword}
+      />
+      <TextField
+        label="Confirm password"
+        placeholder="Re-enter password"
+        isSecret
+        autoComplete="new-password"
+        textContentType="newPassword"
+        value={form.confirmPassword}
+        onChangeText={(text) => setForm((f) => ({ ...f, confirmPassword: text }))}
+        onSubmitEditing={handleChangePassword}
+        returnKeyType="go"
+        error={errors.confirmPassword}
+      />
 
-        {/* Form Card */}
-        <View style={styles.card}>
-          {/* Current Password (skip for forced change) */}
-          {!mustChangePassword && (
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>Current Password</Text>
-              <View style={[styles.inputWrapper, errors.currentPassword && styles.inputError]}>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Enter current password"
-                  value={form.currentPassword}
-                  onChangeText={(text) => setForm((f) => ({ ...f, currentPassword: text }))}
-                  secureTextEntry={!showCurrent}
-                  placeholderTextColor="#9ca3af"
-                />
-                <TouchableOpacity onPress={() => setShowCurrent(!showCurrent)}>
-                  <SvgIcon name={showCurrent ? 'eye' : 'eyeOff'} size={20} color="#6b7280" />
-                </TouchableOpacity>
-              </View>
-              {errors.currentPassword && <Text style={styles.errorText}>{errors.currentPassword}</Text>}
-            </View>
-          )}
-
-          {/* New Password */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>New Password</Text>
-            <View style={[styles.inputWrapper, errors.newPassword && styles.inputError]}>
-              <TextInput
-                style={styles.input}
-                placeholder="Min. 8 characters"
-                value={form.newPassword}
-                onChangeText={(text) => setForm((f) => ({ ...f, newPassword: text }))}
-                secureTextEntry={!showNew}
-                placeholderTextColor="#9ca3af"
-              />
-              <TouchableOpacity onPress={() => setShowNew(!showNew)}>
-                <SvgIcon name={showNew ? 'eye' : 'eyeOff'} size={20} color="#6b7280" />
-              </TouchableOpacity>
-            </View>
-            {errors.newPassword && <Text style={styles.errorText}>{errors.newPassword}</Text>}
-          </View>
-
-          {/* Confirm Password */}
-          <View style={styles.fieldGroup}>
-            <Text style={styles.label}>Confirm Password</Text>
-            <View style={[styles.inputWrapper, errors.confirmPassword && styles.inputError]}>
-              <TextInput
-                style={styles.input}
-                placeholder="Re-enter password"
-                value={form.confirmPassword}
-                onChangeText={(text) => setForm((f) => ({ ...f, confirmPassword: text }))}
-                secureTextEntry={!showConfirm}
-                placeholderTextColor="#9ca3af"
-              />
-              <TouchableOpacity onPress={() => setShowConfirm(!showConfirm)}>
-                <SvgIcon name={showConfirm ? 'eye' : 'eyeOff'} size={20} color="#6b7280" />
-              </TouchableOpacity>
-            </View>
-            {errors.confirmPassword && <Text style={styles.errorText}>{errors.confirmPassword}</Text>}
-          </View>
-
-          {/* Submit Button */}
-          <LoadingButton
-            onPress={handleChangePassword}
-            isLoading={loading}
-            style={styles.submitButton}
-            variant="primary"
-            size="lg"
-          >
-            {mustChangePassword ? 'Activate Account' : 'Change Password'}
-          </LoadingButton>
-        </View>
-      </ScrollView>
-      </KeyboardAvoidingView>
-    </LinearGradient>
+      <Button onPress={handleChangePassword} isLoading={loading} size="lg" loadingText="Saving…">
+        {mustChangePassword ? 'Activate Account' : 'Change Password'}
+      </Button>
+    </AuthLayout>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 24,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 24,
-    marginTop: 12,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#1f2937',
-    marginTop: 12,
-  },
-  subtitle: {
-    fontSize: 14,
-    color: '#6b7280',
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  warningBanner: {
-    flexDirection: 'row',
-    backgroundColor: '#fef3c7',
-    borderLeftWidth: 4,
-    borderLeftColor: '#f59e0b',
-    padding: 12,
-    borderRadius: 6,
-    marginBottom: 20,
-    alignItems: 'center',
-  },
-  warningText: {
-    color: '#b45309',
-    marginLeft: 12,
-    fontSize: 13,
-    fontWeight: '500',
-    flex: 1,
-  },
-  card: {
-    backgroundColor: 'white',
-    borderRadius: 12,
-    padding: 20,
-    marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  fieldGroup: {
-    marginBottom: 16,
-  },
-  label: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#374151',
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    backgroundColor: '#f9fafb',
-  },
-  input: {
-    flex: 1,
-    paddingVertical: 12,
-    fontSize: 14,
-    color: '#1f2937',
-  },
-  inputError: {
-    borderColor: '#fca5a5',
-    backgroundColor: '#fee2e2',
-  },
-  errorText: {
-    color: '#dc2626',
-    fontSize: 12,
-    marginTop: 4,
-  },
-  submitButton: {
-    marginTop: 24,
-  },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12 },
+  noticeText: { flex: 1 },
 });

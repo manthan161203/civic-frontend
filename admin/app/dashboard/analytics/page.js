@@ -18,16 +18,48 @@ import { logger } from '../../../src/lib/logger';
 import { useAuthStore } from '../../../src/store/authStore';
 import AdminScopeHeader from '../../../src/components/AdminScopeHeader';
 import {
-  LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid,
+  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid,
   Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend,
 } from 'recharts';
+import { FileDown } from 'lucide-react';
+import { formatDate, getIssuePriorityLabel, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { useUiStore } from '@/store/uiStore';
-import Spinner from '@/components/ui/Spinner';
-import { CHART_GRID_COLOR, priorityColor, seriesColor, statusColor } from '@/lib/chartColors';
+import Button from '@/components/ui/Button';
+import Card from '@/components/ui/Card';
+import EmptyState from '@/components/ui/EmptyState';
+import PageHeader from '@/components/ui/PageHeader';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+import StatCard from '@/components/ui/StatCard';
+import { ErrorPanel } from '@/components/ui/AsyncBoundary';
+import { SkeletonCards, SkeletonRegion } from '@/components/ui/Skeleton';
+import Skeleton from '@/components/ui/Skeleton';
+import {
+  CHART_AXIS_PROPS,
+  CHART_BAR_RADIUS,
+  CHART_BAR_RADIUS_HORIZONTAL,
+  CHART_GRID_PROPS,
+  CHART_LEGEND_PROPS,
+  CHART_TOOLTIP_PROPS,
+  areaGradientId,
+  issueTypeColor,
+  priorityColor,
+  seriesColor,
+  statusColor,
+} from '@/lib/chartColors';
 
 const COMPONENT_NAME = 'AnalyticsPage';
+const RANGE_OPTIONS = [7, 14, 30, 90].map((dayCount) => ({ value: String(dayCount), label: `${dayCount} days` }));
+const DAILY_GRADIENT_ID = areaGradientId('analytics-daily');
+
+function ChartEmpty({ height }) {
+  return (
+    <div className="flex items-center justify-center" style={{ height }}>
+      <EmptyState size="sm" icon="analytics" title="No reports in this period" />
+    </div>
+  );
+}
 
 export default function AnalyticsPage() {
   const { user } = useAuthStore();
@@ -64,7 +96,7 @@ export default function AnalyticsPage() {
 
       // Title
       doc.setFontSize(20);
-      doc.text('Civic Issues Analytics Report', pageWidth / 2, yPosition, { align: 'center' });
+      doc.text('Civic Seva Issues Analytics Report', pageWidth / 2, yPosition, { align: 'center' });
       yPosition += 10;
 
       // Metadata
@@ -192,156 +224,223 @@ export default function AnalyticsPage() {
   };
 
   // Convert data for charts
-  const daily = data?.daily_counts ? Object.entries(data.daily_counts).map(([date, count]) => ({ date, count })) : [];
-  const byType = data?.by_type ? Object.entries(data.by_type).map(([name, value]) => ({ name: name.replace(/_/g, ' '), value })) : [];
-  const byStatus = data?.by_status ? Object.entries(data.by_status).map(([name, value]) => ({ name, value })) : [];
-  const byPriority = data?.by_priority ? Object.entries(data.by_priority).map(([name, value]) => ({ name, value })) : [];
+  const daily = data?.daily_counts
+    ? Object.entries(data.daily_counts).map(([date, count]) => ({
+        date,
+        label: formatDate(date, 'en-IN', { day: '2-digit', month: 'short' }),
+        count,
+      }))
+    : [];
+  const byType = data?.by_type
+    ? Object.entries(data.by_type).map(([key, value]) => ({ key, name: getIssueTypeLabel(key), value }))
+    : [];
+  const byStatus = data?.by_status
+    ? Object.entries(data.by_status).map(([key, value]) => ({ key, name: getIssueStatusLabel(key), value }))
+    : [];
+  const byPriority = data?.by_priority
+    ? Object.entries(data.by_priority).map(([key, value]) => ({ key, name: getIssuePriorityLabel(key), value }))
+    : [];
+  const statusCounts = data?.by_status || {};
+  const openCount = statusCounts.open || 0;
+  const inProgressCount = (statusCounts.in_progress || 0) + (statusCounts.assigned || 0);
+  const resolvedCount = (statusCounts.resolved || 0) + (statusCounts.closed || 0);
+  const topWards = data?.top_wards?.slice(0, 8) ?? [];
+
+  const header = (
+    <PageHeader
+      title="Analytics"
+      subtitle="What is reported, where, and how far it has got."
+      actions={
+        <>
+          <SegmentedControl
+            label="Period"
+            options={RANGE_OPTIONS}
+            value={String(days)}
+            onChange={(value) => setDays(Number(value))}
+          />
+          <Button
+            variant="secondary"
+            onClick={handleExportPDF}
+            disabled={!data}
+            isLoading={exporting}
+            loadingText="Exporting…"
+            leadingIcon={<FileDown size={16} strokeWidth={2} aria-hidden="true" />}
+          >
+            Export PDF
+          </Button>
+        </>
+      }
+    />
+  );
 
   // Error state
   if (error) {
     return (
-      <div className="bg-danger-soft rounded-xl p-6 border border-danger/30">
-        <h2 className="text-lg font-bold text-danger mb-2">Error Loading Analytics</h2>
-        <p className="text-danger mb-4">{error}</p>
-        <button onClick={() => analyticsQuery.refetch()} className="px-4 py-2 rounded-lg bg-danger text-on-solid font-semibold hover:bg-danger">
-          Try Again
-        </button>
+      <div className="space-y-5">
+        {header}
+        <ErrorPanel error={analyticsQuery.error} onRetry={() => analyticsQuery.refetch()} />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {header}
+
       {/* Admin Scope Header */}
       {user && <AdminScopeHeader user={user} locationTree={locationTree} />}
 
-      {/* Time Range & Export */}
-      <div className="flex gap-2 justify-between items-center">
-        <div className="flex gap-2">
-          {[7, 14, 30, 90].map((d) => (
-            <button
-              key={d}
-              onClick={() => setDays(d)}
-              className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors ${days === d ? 'bg-primary text-on-primary' : 'bg-surface text-ink-muted border border-border hover:bg-surface-alt'}`}
-            >
-              {d}d
-            </button>
-          ))}
-        </div>
-        <button
-          onClick={handleExportPDF}
-          disabled={exporting || !data}
-          className={`px-4 py-2 text-sm font-semibold rounded-lg transition-colors flex items-center gap-2 ${exporting || !data ? 'bg-border text-ink-subtle cursor-not-allowed' : 'bg-success text-on-solid hover:bg-success-strong'}`}
-        >
-          {exporting ? (
-            <>
-              <Spinner size="sm" label={null} />
-              Exporting…
-            </>
-          ) : (
-            <>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>
-                <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z" />
-                <polyline points="13 2 13 9 20 9" />
-              </svg>
-              Export PDF
-            </>
-          )}
-        </button>
-      </div>
-
       {loading ? (
-        <div className="flex items-center justify-center h-64 text-ink-subtle">Loading analytics…</div>
+        <SkeletonRegion label="Loading analytics">
+          <div className="space-y-4">
+            <SkeletonCards count={4} />
+            <div className="rounded-card border border-border bg-surface p-5 shadow-elevation-1">
+              <Skeleton height={14} width="12rem" />
+              <Skeleton height={240} className="mt-5" rounded="card" />
+            </div>
+          </div>
+        </SkeletonRegion>
       ) : (
         <>
-          {/* Daily Trend */}
-          <div className="bg-surface rounded-card p-5">
-            <h2 className="text-sm font-bold text-ink-muted mb-4">Daily Issue Volume — Last {days} days</h2>
-            <ResponsiveContainer width="100%" height={250}>
-              <LineChart data={daily}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="count" stroke={seriesColor(0)} strokeWidth={2} dot={{ r: 3 }} name="Issues" />
-              </LineChart>
-            </ResponsiveContainer>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label={`Reported, last ${days} days`}
+              value={(data?.total_in_period ?? 0).toLocaleString()}
+              sparkline={daily.map((day) => day.count)}
+            />
+            <StatCard label="Still open" value={openCount.toLocaleString()} tone="danger" icon="alertCircle" />
+            <StatCard label="Assigned or in progress" value={inProgressCount.toLocaleString()} tone="primary" icon="activity" />
+            <StatCard label="Resolved or closed" value={resolvedCount.toLocaleString()} tone="success" icon="checkCircle" />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* By Type */}
-            <div className="bg-surface rounded-card p-5">
-              <h2 className="text-sm font-bold text-ink-muted mb-4">By Issue Type</h2>
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={byType} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis dataKey="name" type="category" tick={{ fontSize: 11 }} width={90} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill={seriesColor(0)} radius={[0, 4, 4, 0]} />
-                </BarChart>
+          <Card title="Reported per day" subtitle={`Last ${days} days`} divided={false}>
+            {daily.length > 0 ? (
+              <ResponsiveContainer width="100%" height={260}>
+                <AreaChart data={daily} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id={DAILY_GRADIENT_ID} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={seriesColor(0)} stopOpacity={0.22} />
+                      <stop offset="100%" stopColor={seriesColor(0)} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid {...CHART_GRID_PROPS} />
+                  <XAxis dataKey="label" {...CHART_AXIS_PROPS} minTickGap={16} />
+                  <YAxis allowDecimals={false} {...CHART_AXIS_PROPS} />
+                  <Tooltip {...CHART_TOOLTIP_PROPS} />
+                  <Area
+                    type="monotone"
+                    dataKey="count"
+                    name="Reported"
+                    stroke={seriesColor(0)}
+                    strokeWidth={3}
+                    fill={`url(#${DAILY_GRADIENT_ID})`}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: 'var(--color-surface)' }}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
-            </div>
+            ) : (
+              <ChartEmpty height={260} />
+            )}
+          </Card>
 
-            {/* By Status */}
-            <div className="bg-surface rounded-card p-5">
-              <h2 className="text-sm font-bold text-ink-muted mb-4">By Status</h2>
-              <ResponsiveContainer width="100%" height={220}>
-                <PieChart>
-                  <Pie data={byStatus} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}>
-                    {byStatus.map((entry) => (
-                      <Cell key={entry.name} fill={statusColor(entry.name)} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card title="By issue type" divided={false}>
+              {byType.length > 0 ? (
+                <ResponsiveContainer width="100%" height={Math.max(220, byType.length * 34)}>
+                  <BarChart data={byType} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
+                    <CartesianGrid {...CHART_GRID_PROPS} vertical horizontal={false} />
+                    <XAxis type="number" allowDecimals={false} {...CHART_AXIS_PROPS} />
+                    <YAxis dataKey="name" type="category" {...CHART_AXIS_PROPS} width={110} />
+                    <Tooltip {...CHART_TOOLTIP_PROPS} />
+                    <Bar dataKey="value" name="Issues" radius={CHART_BAR_RADIUS_HORIZONTAL} maxBarSize={22}>
+                      {byType.map((entry) => (
+                        <Cell key={entry.key} fill={issueTypeColor(entry.key)} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <ChartEmpty height={220} />
+              )}
+            </Card>
+
+            <Card title="By status" divided={false}>
+              {byStatus.length > 0 ? (
+                <ResponsiveContainer width="100%" height={260}>
+                  <PieChart>
+                    <Pie
+                      data={byStatus}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="45%"
+                      outerRadius={88}
+                      innerRadius={58}
+                      paddingAngle={3}
+                      cornerRadius={6}
+                      stroke="var(--color-surface)"
+                      strokeWidth={2}
+                    >
+                      {byStatus.map((entry) => (
+                        <Cell key={entry.key} fill={statusColor(entry.key)} />
+                      ))}
+                    </Pie>
+                    <Tooltip {...CHART_TOOLTIP_PROPS} />
+                    <Legend verticalAlign="bottom" {...CHART_LEGEND_PROPS} />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <ChartEmpty height={260} />
+              )}
+            </Card>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* By Priority */}
-            <div className="bg-surface rounded-card p-5">
-              <h2 className="text-sm font-bold text-ink-muted mb-4">By Priority</h2>
-              <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={byPriority}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={CHART_GRID_COLOR} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
-                    {byPriority.map((entry) => (
-                      <Cell key={entry.name} fill={priorityColor(entry.name)} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <Card title="By priority" divided={false}>
+              {byPriority.length > 0 ? (
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={byPriority} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <CartesianGrid {...CHART_GRID_PROPS} />
+                    <XAxis dataKey="name" {...CHART_AXIS_PROPS} />
+                    <YAxis allowDecimals={false} {...CHART_AXIS_PROPS} />
+                    <Tooltip {...CHART_TOOLTIP_PROPS} />
+                    <Bar dataKey="value" name="Issues" radius={CHART_BAR_RADIUS} maxBarSize={48}>
+                      {byPriority.map((entry) => (
+                        <Cell key={entry.key} fill={priorityColor(entry.key)} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              ) : (
+                <ChartEmpty height={220} />
+              )}
+            </Card>
 
-            {/* Top Wards */}
-            <div className="bg-surface rounded-card p-5">
-              <h2 className="text-sm font-bold text-ink-muted mb-4">Top Wards by Issue Count</h2>
-              {data?.top_wards?.length > 0 ? (
-                <div className="space-y-3">
-                  {data.top_wards.slice(0, 8).map((w, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <span className="text-xs text-ink-subtle w-4 font-bold">{i + 1}</span>
-                      <div className="flex-1">
-                        <div className="flex justify-between text-xs mb-1">
-                          <span className="font-medium text-ink-muted capitalize">{w.key}</span>
-                          <span className="text-ink-subtle">{w.count}</span>
+            <Card title="Busiest wards" subtitle="Most reports in this period" divided={false}>
+              {topWards.length > 0 ? (
+                <ol className="space-y-3">
+                  {topWards.map((ward, index) => (
+                    <li key={ward.key || index} className="flex items-center gap-3">
+                      <span className="tabular w-5 text-caption font-bold text-ink-subtle">{index + 1}</span>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex justify-between gap-3 text-sm">
+                          <span className="truncate font-semibold text-ink">{ward.key || 'Unknown'}</span>
+                          <span className="tabular font-bold text-ink">{ward.count}</span>
                         </div>
-                        <div className="h-2 bg-surface-alt rounded-full overflow-hidden">
-                          <div className="h-full bg-primary rounded-full" style={{ width: `${(w.count / data.top_wards[0].count) * 100}%` }} />
+                        <div className="h-2 overflow-hidden rounded-full bg-surface-alt">
+                          <div
+                            className="h-full rounded-full bg-gradient-brand"
+                            style={{ width: `${(ward.count / (topWards[0].count || 1)) * 100}%` }}
+                          />
                         </div>
                       </div>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ol>
               ) : (
-                <div className="text-center text-ink-subtle text-sm mt-8">No ward data</div>
+                <EmptyState size="sm" icon="locations" title="No ward data for this period" />
               )}
-            </div>
+            </Card>
           </div>
         </>
       )}

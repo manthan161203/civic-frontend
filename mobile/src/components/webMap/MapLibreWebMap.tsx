@@ -9,6 +9,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { useId, useImperativeHandle, useRef, useState } from 'react';
 import { View } from 'react-native';
 import MapGL, {
+  AttributionControl,
   GeolocateControl,
   Layer,
   Marker as MapLibreMarkerElement,
@@ -18,12 +19,13 @@ import MapGL, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 
+import { useTheme } from '@/theme';
+
 import { findCallout } from './Callout';
 import type { MapViewProps, MarkerProps, PolylineProps } from './webMap.types';
 import {
   ANIMATE_DEFAULT_MS,
   DEFAULT_CENTER,
-  DEFAULT_POLYLINE_COLOR,
   DEFAULT_POLYLINE_WIDTH,
   regionToZoom,
   toPressEvent,
@@ -49,6 +51,7 @@ export function MapLibreMapView({
   ref,
   style,
   initialRegion,
+  mapPadding,
   onPress,
   showsUserLocation,
   children,
@@ -80,12 +83,14 @@ export function MapLibreMapView({
           zoom: regionToZoom(initialRegion?.latitudeDelta),
         }}
         mapStyle={MAP_STYLE_URL}
-        attributionControl={{ compact: true }}
+        attributionControl={false}
         onClick={onPress ? (event) => onPress(toPressEvent(event.lngLat.lat, event.lngLat.lng)) : undefined}
         style={{ width: '100%', height: '100%' }}
       >
-        <NavigationControl position="top-right" showCompass={false} />
+        <NavigationControl position="top-right" showCompass={false} style={{ marginTop: mapPadding?.top ?? 0 }} />
         {showsUserLocation && <GeolocateControl position="top-right" />}
+        {/* OpenStreetMap's licence needs the attribution in view, so it moves above any card. */}
+        <AttributionControl position="bottom-left" compact style={{ marginBottom: mapPadding?.bottom ?? 0 }} />
         {children}
       </MapGL>
     </View>
@@ -103,6 +108,7 @@ export function MapLibreMarker({
   onDragEnd,
   children,
 }: MarkerProps) {
+  const theme = useTheme();
   const [isCalloutOpen, setIsCalloutOpen] = useState(false);
   const callout = findCallout(children);
   const hasCallout = Boolean(callout || title || description);
@@ -113,7 +119,7 @@ export function MapLibreMarker({
       <MapLibreMarkerElement
         latitude={coordinate.latitude}
         longitude={coordinate.longitude}
-        color={pinColor}
+        color={pinColor ?? theme.colors.primary}
         draggable={draggable}
         onDragEnd={
           onDragEnd ? (event) => onDragEnd(toPressEvent(event.lngLat.lat, event.lngLat.lng)) : undefined
@@ -135,16 +141,33 @@ export function MapLibreMarker({
           onClose={() => setIsCalloutOpen(false)}
           maxWidth="260px"
         >
+          {/* In the app's type and colours; MapLibre's own popup styles only draw the box. */}
           <div
             role={pressCallout ? 'button' : undefined}
             onClick={pressCallout}
-            style={{ cursor: pressCallout ? 'pointer' : 'default' }}
+            style={{
+              cursor: pressCallout ? 'pointer' : 'default',
+              fontFamily: theme.fonts.regular.fontFamily,
+              fontSize: theme.type.caption.fontSize,
+              lineHeight: `${theme.type.caption.lineHeight}px`,
+              color: theme.colors['ink-muted'],
+            }}
           >
             {callout ? (
               callout.props.children
             ) : (
               <>
-                {title && <strong>{title}</strong>}
+                {title && (
+                  <div
+                    style={{
+                      fontFamily: theme.fonts.bold.fontFamily,
+                      fontSize: theme.type.label.fontSize,
+                      color: theme.colors.ink,
+                    }}
+                  >
+                    {title}
+                  </div>
+                )}
                 {description && <div>{description}</div>}
               </>
             )}
@@ -157,9 +180,11 @@ export function MapLibreMarker({
 
 export function MapLibrePolyline({
   coordinates,
-  strokeColor = DEFAULT_POLYLINE_COLOR,
+  strokeColor,
   strokeWidth = DEFAULT_POLYLINE_WIDTH,
 }: PolylineProps) {
+  const theme = useTheme();
+  const lineColor = strokeColor ?? theme.colors.primary;
   const sourceId = `polyline-${useId()}`;
   return (
     <Source
@@ -177,7 +202,7 @@ export function MapLibrePolyline({
       <Layer
         id={`${sourceId}-line`}
         type="line"
-        paint={{ 'line-color': strokeColor, 'line-width': strokeWidth }}
+        paint={{ 'line-color': lineColor, 'line-width': strokeWidth }}
         layout={{ 'line-cap': 'round', 'line-join': 'round' }}
       />
     </Source>

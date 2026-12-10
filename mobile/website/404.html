@@ -5,24 +5,106 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found · Civic Seva</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="/assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/inter-800.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/site.js" defer></script>
 </head>
 <body>
-<main id="main">
-  <div class="page-hero">
-    <div class="container">
-      <h1>We could not find that page</h1>
-      <p>It may have moved. Try the home page, or report an issue in the app.</p>
+<svg hidden aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+</svg>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">Civic Seva</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="/#how">How it works</a>
+      <a href="/#tour">Product</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <div class="login">
+        <button class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="login-menu">Log in<svg class="icon icon-sm" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+        <div class="login-menu" id="login-menu" hidden>
+          <a href="https://app.__SITE_DOMAIN__/">
+            <span class="badge-icon tone-blue" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>
+            <span><strong>Citizens &amp; workers</strong><small>Report, track, see your tasks</small></span>
+          </a>
+          <a href="https://admin.__SITE_DOMAIN__/">
+            <span class="badge-icon tone-saffron" aria-hidden="true"><svg class="icon"><use href="#i-monitor"/></svg></span>
+            <span><strong>Officials</strong><small>Ward, taluka, district, state</small></span>
+          </a>
+        </div>
+      </div>
+      <a class="btn btn-dark" href="https://app.__SITE_DOMAIN__/">Report an issue</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+        <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
     </div>
   </div>
-  <section>
-    <div class="container hero-actions">
-      <a class="btn btn-primary" href="/">Go to the home page</a>
-      <a class="btn btn-ghost" href="https://app.__SITE_DOMAIN__/">Open the app</a>
-      <a class="btn btn-ghost" href="/contact">Contact us</a>
+  <nav class="mobile-menu" id="mobile-menu" aria-label="Menu" hidden>
+    <div class="wrap">
+      <a href="/#how">How it works</a>
+      <a href="/#tour">Product</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/contact">Contact</a>
+      <a href="https://app.__SITE_DOMAIN__/">Report an issue</a>
+      <p class="menu-label">Log in</p>
+      <a href="https://app.__SITE_DOMAIN__/"><span class="badge-icon tone-blue" aria-hidden="true"><svg class="icon"><use href="#i-phone"/></svg></span>Citizens &amp; workers</a>
+      <a href="https://admin.__SITE_DOMAIN__/"><span class="badge-icon tone-saffron" aria-hidden="true"><svg class="icon"><use href="#i-monitor"/></svg></span>Officials</a>
     </div>
-  </section>
+  </nav>
+</header>
+
+
+<main id="main">
+  <div class="page-hero page-hero-short">
+    <div class="hero-grid" aria-hidden="true"></div>
+    <div class="wrap">
+      <span class="kicker">Error 404</span>
+      <h1>We could not find that page</h1>
+      <p>It may have moved. Try the home page, or report an issue in the app.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary btn-lg" href="/">Go to the home page</a>
+        <a class="btn btn-ghost btn-lg" href="https://app.__SITE_DOMAIN__/">Open the app</a>
+        <a class="btn btn-ghost btn-lg" href="/contact">Contact us</a>
+      </div>
+    </div>
+  </div>
 </main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-about">
+        <a class="brand" href="/"><img src="/assets/logo.svg" alt="" width="36" height="36">Civic Seva</a>
+        <p>An independent community platform for reporting and fixing local issues.</p>
+      </div>
+      <div><h2>Product</h2><ul><li><a href="https://app.__SITE_DOMAIN__/">Web app</a></li><li><a href="https://admin.__SITE_DOMAIN__/">Admin console</a></li><li><a href="/#how">How it works</a></li></ul></div>
+      <div><h2>Help</h2><ul><li><a href="/contact">Contact</a></li><li><a href="/#faq">FAQ</a></li></ul></div>
+      <div><h2>Legal</h2><ul><li><a href="https://app.__SITE_DOMAIN__/privacy">Privacy</a></li><li><a href="https://app.__SITE_DOMAIN__/delete-account">Delete account</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© <span data-year>2026</span> Civic Seva</span><a href="mailto:__SUPPORT_EMAIL__">__SUPPORT_EMAIL__</a></div>
+  </div>
+</footer>
 </body>
 </html>

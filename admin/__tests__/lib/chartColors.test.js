@@ -4,7 +4,10 @@ import { ISSUE_TYPES } from '@civic/domain';
 import { CHART_SERIES_COUNT } from '@civic/ui-tokens';
 
 import {
+  CHART_GRID_COLOR,
   CHART_OTHER_COLOR,
+  CHART_TOOLTIP_PROPS,
+  areaGradientId,
   issueTypeColor,
   priorityColor,
   seriesColor,
@@ -30,5 +33,16 @@ describe('chart colours', () => {
     expect(statusColor('open')).toBe('var(--color-danger)');
     expect(priorityColor('urgent')).toBe('var(--color-accent)');
     expect(priorityColor('unknown')).toBe(CHART_OTHER_COLOR);
+  });
+
+  it('draw gridlines and the tooltip from theme tokens, never literal colours', () => {
+    expect(CHART_GRID_COLOR).toBe('var(--color-divider)');
+    for (const value of Object.values(CHART_TOOLTIP_PROPS.contentStyle)) {
+      expect(String(value)).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
+    }
+  });
+
+  it('make a gradient id that is safe in a url() reference', () => {
+    expect(areaGradientId('reported per day')).toBe('civic-area-reported-per-day');
   });
 });

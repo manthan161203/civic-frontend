@@ -5,11 +5,13 @@
  */
 
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import TextField from '../../components/ui/TextField';
 import { notify, notifyError } from '../../lib/notify';
+import { useTheme } from '../../theme';
 import { profileApi } from './profile.api';
-import ProfileSheet, { fieldStyles } from './ProfileSheet';
+import ProfileSheet from './ProfileSheet';
 import { toE164IndianPhone } from '@civic/domain';
 
 // Shown before the input; the number itself is built by toE164IndianPhone.
@@ -26,6 +28,8 @@ interface ChangePhoneModalProps {
 }
 
 export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onChanged }: ChangePhoneModalProps) {
+  const theme = useTheme();
+  const { colors } = theme;
   const [digits, setDigits] = useState('');
   const [code, setCode] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -91,40 +95,45 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
       onClose={onClose}
       onSave={sentTo ? verifyCode : sendCode}
     >
-      <Text style={styles.current}>Current number: {currentPhone || 'none'}</Text>
+      <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>Current number: {currentPhone || 'none'}</Text>
 
-      <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>New mobile number</Text>
-        <View style={styles.phoneRow}>
-          <Text style={styles.prefix}>{INDIA_PREFIX}</Text>
-          <TextInput
-            style={[fieldStyles.input, styles.phoneInput]}
-            value={digits}
-            onChangeText={(text) => setDigits(text.replace(/\D/g, '').slice(0, PHONE_DIGITS))}
-            placeholder="10-digit number"
-            keyboardType="phone-pad"
-            editable={!sentTo}
-            accessibilityLabel="New mobile number"
-          />
-        </View>
-      </View>
+      <TextField
+        label="New mobile number"
+        prefix={INDIA_PREFIX}
+        value={digits}
+        onChangeText={(text) => setDigits(text.replace(/\D/g, '').slice(0, PHONE_DIGITS))}
+        placeholder="10-digit number"
+        keyboardType="phone-pad"
+        editable={!sentTo}
+      />
 
       {sentTo && (
-        <View style={fieldStyles.group}>
-          <Text style={fieldStyles.label}>Code sent to {sentTo}</Text>
-          {developmentCode && <Text style={styles.developmentCode}>[DEV] code: {developmentCode}</Text>}
-          <TextInput
-            style={fieldStyles.input}
+        <View style={styles.group}>
+          {developmentCode && (
+            <Text
+              style={[
+                theme.type.caption,
+                styles.developmentCode,
+                { color: colors['warning-strong'], backgroundColor: colors['warning-soft'], borderRadius: theme.radius.xs },
+              ]}
+            >
+              [DEV] code: {developmentCode}
+            </Text>
+          )}
+          <TextField
+            label={`Code sent to ${sentTo}`}
             value={code}
             onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, CODE_DIGITS))}
             placeholder="6-digit code"
             keyboardType="number-pad"
+            autoComplete="one-time-code"
+            textContentType="oneTimeCode"
             accessibilityLabel="Code"
           />
         </View>
       )}
 
-      <Text style={styles.note}>
+      <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
         Changing your number signs you out on every device. Sign in again with the new number.
       </Text>
     </ProfileSheet>
@@ -132,17 +141,6 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
 }
 
 const styles = StyleSheet.create({
-  current: { fontSize: 13, color: '#6b7280', marginBottom: 14 },
-  phoneRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  prefix: { fontSize: 15, color: '#374151', fontWeight: '600' },
-  phoneInput: { flex: 1 },
-  developmentCode: {
-    fontSize: 12,
-    color: '#92400e',
-    backgroundColor: '#fef3c7',
-    padding: 6,
-    borderRadius: 6,
-    marginBottom: 8,
-  },
-  note: { fontSize: 12, color: '#6b7280', marginBottom: 16 },
+  group: { gap: 8 },
+  developmentCode: { padding: 6, alignSelf: 'flex-start' },
 });
