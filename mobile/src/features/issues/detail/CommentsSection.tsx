@@ -1,0 +1,233 @@
+/**
+ * The comment threads under an issue and the box to add one or reply.
+ *
+ * Anyone who can open the issue reads its public comments and may add one; staff also
+ * see internal notes. While the thread loads it shows a skeleton shaped like comments;
+ * a failed load says so instead of "No comments yet", and when the server refused (403)
+ * there is no box inviting a comment it would refuse.
+ */
+
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import Ionicons from '@react-native-vector-icons/ionicons';
+import type { UserResponse } from '@civic/api-types';
+
+import { SkeletonBlock } from '../../../components/Skeleton';
+import { useTheme } from '../../../theme';
+import CommentBubble from './CommentBubble';
+import type { CommentsLoadError, CommentThread } from './useIssueDetail';
+
+const SKELETON_ROWS = 3;
+const SEND_SIZE = 48;
+
+interface ReplyTarget {
+  commentId: string;
+  authorName: string;
+}
+
+interface CommentsSectionProps {
+  threads: CommentThread[];
+  isLoading: boolean;
+  loadError: CommentsLoadError | null;
+  user: UserResponse | null;
+  /** Resolves true when the comment was posted. */
+  onPost: (text: string, parentId: string | null) => Promise<boolean>;
+  onReport: (commentId: string) => void;
+  onDelete: (commentId: string) => void;
+}
+
+function countComments(threads: readonly CommentThread[]): number {
+  return threads.reduce((count, thread) => count + 1 + countComments(thread.replies ?? []), 0);
+}
+
+function CommentsSkeleton() {
+  return (
+    <View accessibilityLabel="Loading comments" accessibilityRole="progressbar">
+      {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+        <View key={index} style={styles.skeletonRow}>
+          <SkeletonBlock width={36} height={36} radius={18} />
+          <View style={styles.skeletonText}>
+            <SkeletonBlock width="40%" height={12} />
+            <SkeletonBlock width="90%" height={12} />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export default function CommentsSection({
+  threads,
+  isLoading,
+  loadError,
+  user,
+  onPost,
+  onReport,
+  onDelete,
+}: CommentsSectionProps) {
+  const theme = useTheme();
+  const [draft, setDraft] = useState('');
+  const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
+  const [isPosting, setIsPosting] = useState(false);
+
+  const commentCount = countComments(threads);
+  const canPost = !!draft.trim() && !isPosting;
+
+  const post = async () => {
+    if (!canPost) return;
+    setIsPosting(true);
+    // The text stays in the box when posting fails, so it can be retried without retyping.
+    const isPosted = await onPost(draft.trim(), replyTarget?.commentId ?? null);
+    setIsPosting(false);
+    if (!isPosted) return;
+    setDraft('');
+    setReplyTarget(null);
+  };
+
+  const bubble = (comment: CommentThread, isReply: boolean) => (
+    <CommentBubble
+      comment={comment}
+      user={user}
+      isReply={isReply}
+      onReply={isReply ? undefined : () => setReplyTarget({ commentId: comment.id, authorName: comment.author?.name || 'Resident' })}
+      onReport={() => onReport(comment.id)}
+      onDelete={() => onDelete(comment.id)}
+    />
+  );
+
+  return (
+    <View style={[styles.section, { backgroundColor: theme.colors.surface, padding: theme.space[4] }]}>
+      <View style={[styles.header, { gap: theme.space[2] }]}>
+        <Ionicons name="chatbubbles-outline" size={18} color={theme.colors['ink-muted']} />
+        <Text style={[theme.type.heading, { color: theme.colors.ink }]} accessibilityRole="header">
+          Comments
+        </Text>
+        {!loadError && !isLoading && commentCount > 0 && (
+          <View style={[styles.countPill, { backgroundColor: theme.colors['neutral-soft'], borderRadius: theme.radius.full }]}>
+            <Text style={[theme.type.caption, { color: theme.colors['ink-muted'] }]}>{commentCount}</Text>
+          </View>
+        )}
+      </View>
+
+      {isLoading ? (
+        <CommentsSkeleton />
+      ) : loadError ? (
+        <View style={styles.empty}>
+          <Ionicons name="lock-closed-outline" size={28} color={theme.colors['ink-subtle']} />
+          <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
+            {loadError === 'forbidden'
+              ? 'Comments on this issue are visible only to the people working on it.'
+              : 'Could not load comments. Pull down to try again.'}
+          </Text>
+        </View>
+      ) : threads.length === 0 ? (
+        <View style={styles.empty}>
+          <Ionicons name="chatbubble-ellipses-outline" size={28} color={theme.colors['ink-subtle']} />
+          <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
+            No comments yet. Ask a question, or add something the crew should know.
+          </Text>
+        </View>
+      ) : (
+        // No entering animation: on web Reanimated left the row absolutely positioned when the
+        // thread refetched during it, and the comment box was drawn over the new comment.
+        threads.map((thread) => (
+          <View key={thread.id}>
+            {bubble(thread, false)}
+            {(thread.replies ?? []).length > 0 && (
+              <View style={[styles.replies, { borderLeftColor: theme.colors.border }]}>
+                {(thread.replies ?? []).map((reply) => (
+                  <View key={reply.id}>{bubble(reply, true)}</View>
+                ))}
+              </View>
+            )}
+          </View>
+        ))
+      )}
+
+      {replyTarget && (
+        <View
+          style={[
+            styles.replyingBar,
+            { backgroundColor: theme.colors['primary-soft'], borderLeftColor: theme.colors.primary, borderRadius: theme.radius.md },
+          ]}
+        >
+          <Ionicons name="return-down-forward-outline" size={14} color={theme.colors.primary} />
+          <Text style={[theme.type.label, styles.replyingText, { color: theme.colors.primary }]} numberOfLines={1}>
+            Replying to {replyTarget.authorName}
+          </Text>
+          <Pressable
+            onPress={() => setReplyTarget(null)}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Cancel reply"
+          >
+            <Ionicons name="close-circle" size={20} color={theme.colors['ink-subtle']} />
+          </Pressable>
+        </View>
+      )}
+
+      {!isLoading && loadError !== 'forbidden' && (
+        <View style={[styles.inputRow, { borderTopColor: theme.colors.divider, gap: theme.space[2] }]}>
+          <View
+            style={[
+              styles.inputBox,
+              { borderColor: theme.colors.border, backgroundColor: theme.colors['surface-alt'], borderRadius: theme.radius.xl },
+            ]}
+          >
+            <TextInput
+              style={[theme.type.body, styles.input, { color: theme.colors.ink }]}
+              placeholder={replyTarget ? `Reply to ${replyTarget.authorName}…` : 'Add a comment…'}
+              placeholderTextColor={theme.colors['ink-subtle']}
+              accessibilityLabel={replyTarget ? `Reply to ${replyTarget.authorName}` : 'Add a comment'}
+              value={draft}
+              onChangeText={setDraft}
+              maxLength={2000}
+              multiline
+            />
+          </View>
+          <Pressable
+            style={[styles.send, { backgroundColor: theme.colors.primary }, !canPost && styles.sendDisabled]}
+            onPress={post}
+            disabled={!canPost}
+            accessibilityRole="button"
+            accessibilityLabel={replyTarget ? 'Send reply' : 'Send comment'}
+            accessibilityState={{ disabled: !canPost, busy: isPosting }}
+          >
+            {isPosting ? (
+              <ActivityIndicator size="small" color={theme.colors['on-primary']} />
+            ) : (
+              <Ionicons name="send" size={16} color={theme.colors['on-primary']} />
+            )}
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  section: { marginTop: 8 },
+  header: { flexDirection: 'row', alignItems: 'center', marginBottom: 16 },
+  countPill: { paddingHorizontal: 8, paddingVertical: 2 },
+  skeletonRow: { flexDirection: 'row', gap: 12, marginBottom: 16 },
+  skeletonText: { flex: 1, gap: 8, paddingTop: 4 },
+  empty: { alignItems: 'center', paddingVertical: 24, gap: 8 },
+  emptyText: { textAlign: 'center', maxWidth: 300 },
+  replies: { marginLeft: 18, paddingLeft: 14, borderLeftWidth: 2, marginBottom: 4 },
+  replyingBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    marginTop: 4,
+    marginBottom: 8,
+    borderLeftWidth: 3,
+  },
+  replyingText: { flex: 1 },
+  inputRow: { flexDirection: 'row', alignItems: 'flex-end', paddingTop: 12, marginTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
+  inputBox: { flex: 1, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8, minHeight: SEND_SIZE },
+  input: { maxHeight: 120, padding: 0 },
+  send: { width: SEND_SIZE, height: SEND_SIZE, borderRadius: SEND_SIZE / 2, justifyContent: 'center', alignItems: 'center' },
+  sendDisabled: { opacity: 0.4 },
+});

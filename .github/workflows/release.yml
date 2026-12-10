@@ -1,0 +1,115 @@
+name: Release
+
+# A release is a tag on production: v1.2.0. Both production images are built and pushed to GHCR
+# (civic-admin and civic-web), then the deploy job waits for approval in the `production`
+# environment and asks the server to release them. civic-backend's deploy/ssh-release.sh only
+# accepts "frontend vX.Y.Z". Run it by hand with an existing tag to redeploy or roll back.
+#
+# Repository variables (Settings → Secrets and variables → Variables; none of them is secret,
+# they end up in the browser bundle):
+#   API_URL                   https://api.<domain>
+#   SITE_DOMAIN               <domain>, the public website's bare domain (links to app. and admin.)
+#   SUPPORT_EMAIL             support@<domain>, shown on /privacy and /delete-account
+#   GOOGLE_MAPS_WEB_API_KEY   the "Civic Web Maps Key"
+#   GOOGLE_MAPS_MAP_ID        the web map id
+#   GOOGLE_WEB_CLIENT_ID      the web OAuth client id
+#   ADMIN_SENTRY_DSN, WEB_SENTRY_DSN
+# Secrets in the `production` environment: DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
+# (the same as civic-backend's).
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: An existing tag to deploy, e.g. v1.2.0 (its images must already be in GHCR)
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build and push ${{ matrix.image }}
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - image: civic-admin
+            dockerfile: admin/Dockerfile
+          - image: civic-web
+            dockerfile: mobile/Dockerfile.web
+    steps:
+      - name: Tag must look like vMAJOR.MINOR.PATCH
+        env:
+          TAG: ${{ github.ref_name }}
+        run: '[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}:${{ github.ref_name }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ github.ref_name }}
+          # Each Dockerfile reads only the arguments it declares; the rest are ignored.
+          build-args: |
+            NEXT_PUBLIC_API_URL=${{ vars.API_URL }}
+            NEXT_PUBLIC_AUTH_MODE=cookie
+            NEXT_PUBLIC_GOOGLE_MAPS_API_KEY=${{ vars.GOOGLE_MAPS_WEB_API_KEY }}
+            NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID=${{ vars.GOOGLE_MAPS_MAP_ID }}
+            NEXT_PUBLIC_GOOGLE_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+            NEXT_PUBLIC_SENTRY_DSN=${{ vars.ADMIN_SENTRY_DSN }}
+            NEXT_PUBLIC_SENTRY_ENVIRONMENT=production
+            EXPO_PUBLIC_API_URL=${{ vars.API_URL }}
+            EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY=${{ vars.GOOGLE_MAPS_WEB_API_KEY }}
+            EXPO_PUBLIC_GOOGLE_MAPS_MAP_ID=${{ vars.GOOGLE_MAPS_MAP_ID }}
+            EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+            EXPO_PUBLIC_SENTRY_DSN=${{ vars.WEB_SENTRY_DSN }}
+            SUPPORT_EMAIL=${{ vars.SUPPORT_EMAIL }}
+            SITE_DOMAIN=${{ vars.SITE_DOMAIN }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+
+  deploy:
+    name: Deploy to production
+    needs: images
+    if: ${{ !cancelled() && (needs.images.result == 'success' || needs.images.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Release on the server
+        env:
+          VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "not a release tag: $VERSION"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "deploy@${DEPLOY_HOST}" "frontend ${VERSION}"

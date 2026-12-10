@@ -1,0 +1,156 @@
+@import "tailwindcss";
+/* Colours, type, radius, elevation, easing and durations: generated from packages/ui-tokens. */
+@import "./tokens.css";
+
+/*
+ * Pin the source globs.
+ *
+ * The VCS root is /home/manthan/civic-frontend, which also contains mobile/ and
+ * packages/. Tailwind v4's automatic content detection walks up to that root,
+ * so class names from the React Native app would otherwise be scanned into this
+ * bundle — slower, and occasionally surprising.
+ */
+@source "../app";
+@source "../src";
+
+/*
+ * ── App-only theme values ────────────────────────────────────────────────────
+ *
+ * Every colour, type size, radius, shadow, easing and duration comes from
+ * packages/ui-tokens through ./tokens.css (`make tokens` regenerates it). Only
+ * what is specific to this console stays here: the fonts next/font injects and
+ * the table row heights.
+ *
+ * Plain `@theme`, not `@theme inline` or `@theme reference`: plain also emits
+ * the custom properties into `:root`, which the Recharts screens need: they
+ * pass raw colour strings to chart props, so `fill="var(--color-primary)"` has
+ * to resolve at runtime.
+ */
+@theme {
+  /* ── Typography ─────────────────────────────────────────────────────────
+   * Preflight applies --font-sans to <html>, so setting it here is enough;
+   * no `body { font-family }` override is needed (and the old one pinned the
+   * whole console to Arial). --font-app is injected by next/font in layout.js.
+   */
+  --font-sans: var(--font-app), ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-app-mono), ui-monospace, SFMono-Regular, Menlo,
+               Consolas, monospace;
+
+  /* ── Density ─────────────────────────────────────────────────────────────
+   * Row heights, exposed as tokens so "make the table denser" is one edit
+   * rather than a search across every screen.
+   */
+  --spacing-row:       2rem;     /* 32px — the dispatch-console default */
+  --spacing-row-loose: 2.75rem;  /* 44px — for rows with two lines of text */
+}
+
+/*
+ * Numerals line up in columns.
+ *
+ * Proportional digits make a column of ids, ages and counts ripple, which is
+ * exactly the wrong property for a screen whose job is scanning them.
+ */
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/*
+ * Keyframes, hoisted out of components.
+ *
+ * LoadingButton injected a <style> block containing @keyframes on every render,
+ * so the issues table — three buttons across twenty rows — put sixty identical
+ * <style> elements in the document.
+ */
+@keyframes civic-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes civic-shimmer {
+  from { background-position: -800px 0; }
+  to   { background-position:  800px 0; }
+}
+
+/*
+ * Respect a user's reduced-motion setting. Skeleton shimmer and spinners are
+ * decoration; for someone with vestibular sensitivity they are not.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/*
+ * A visible focus ring, everywhere, that is not the browser default.
+ *
+ * This console is keyboard-driven for anyone triaging at volume, and the modals
+ * now trap focus — which is only an improvement if you can see where focus is.
+ */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+/*
+ * Toasts (sonner) take the theme tokens, so they follow light and dark. The `html` prefix
+ * outranks sonner's own [data-sonner-theme] rules, which it injects after this file.
+ */
+html [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--color-surface-raised);
+  --normal-border: var(--color-border);
+  --normal-text: var(--color-ink);
+  --border-radius: var(--radius-card);
+  font-family: var(--font-sans);
+}
+
+/*
+ * Route changes: the page content cross-fades and rises 8px (docs/DESIGN-SYSTEM.md, section 4).
+ * React's <ViewTransition default="page-content"> in app/dashboard/layout.js names the
+ * element; Back and Forward do not animate. The exit takes 70% of the enter time.
+ */
+::view-transition-old(.page-content) {
+  animation: civic-page-out calc(var(--duration-medium-2) * 0.7) var(--ease-emphasized-accelerate) both;
+}
+
+::view-transition-new(.page-content) {
+  animation: civic-page-in var(--duration-medium-2) var(--ease-emphasized-decelerate) both;
+}
+
+@keyframes civic-page-out {
+  to { opacity: 0; }
+}
+
+@keyframes civic-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/*
+ * MapLibre's popups take the theme tokens, as the Google Maps popup card does, so a popup on
+ * either map library reads correctly in light and dark. MapLibre draws them white otherwise.
+ */
+.civic-map-popup .maplibregl-popup-content {
+  background: var(--color-surface-raised);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-elevation-2);
+}
+.civic-map-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--color-surface-raised);
+}
+.civic-map-popup .maplibregl-popup-close-button {
+  color: var(--color-ink-muted);
+}

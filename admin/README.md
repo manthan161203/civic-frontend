@@ -1,0 +1,48 @@
+# Civic Admin Console
+
+The web console where state, district, taluka and ward admins manage issues, workers, citizens,
+sub-admins, announcements, geofences and the location hierarchy. Next.js 16 (App Router),
+React 19.3, TanStack Query, zustand and Tailwind v4.
+
+## Run it
+
+From the repository root (see the [root README](../README.md) for installing):
+
+```bash
+cp admin/.env.example admin/.env.local
+make run-admin            # http://localhost:3000
+```
+
+| Setting (`admin/.env.local`) | Notes |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | The backend, e.g. `http://localhost:8000`. Required for a production build |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional. A browser key restricted to the Maps JavaScript API and the console's sites (HTTP referrers). With the Map ID below, every map is Google Maps |
+| `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Optional. A JavaScript vector Map ID; custom markers and the dark map style need it. Without both Google values the maps fall back to MapLibre |
+| `NEXT_PUBLIC_MAP_STYLE_URL` | Optional. The MapLibre style used when Google Maps is not configured; defaults to OpenFreeMap (no key, attribution shown) |
+
+Sign in with an admin account from the backend (its `RUN-LOCALLY.md` shows how to create one).
+Each admin only sees data inside their own district, taluka or ward; the backend enforces it, and
+the console hides what would be refused.
+
+## Where things are
+
+```
+app/                    one folder per page (app/dashboard/<page>/page.js); a new page also
+                        goes into a group in src/components/layout/navigation.constants.ts
+src/api/http.js         the shared @civic/api-client with this app's URL and token storage
+src/api/index.js        re-exports: errors, permissions, session helpers (calls live in src/features)
+src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
+src/api/queryKeys.js    TanStack Query keys
+src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
+src/components/         shared UI (ui/ holds the primitives)
+src/components/layout/  sidebar, header, theme switch and command palette; navigation.constants.ts
+                        holds the page groups both the sidebar and the palette show
+src/lib/                logger, theme, chart colours, the motion provider, toasts
+src/store/              zustand stores (auth, ui)
+__tests__/              Jest tests, including the shared packages' tests
+```
+
+## Checks
+
+`make lint`, `make typecheck`, `make test` and `make build-admin` from the root; `make check`
+runs them all.

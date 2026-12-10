@@ -1,0 +1,17 @@
+{
+  "name": "civic-frontend",
+  "private": true,
+  "description": "Civic admin console and mobile app, with their shared packages. Run `make help`.",
+  "workspaces": [
+    "packages/*",
+    "admin",
+    "mobile"
+  ],
+  "engines": {
+    "node": ">=24.3.0"
+  },
+  "allowScripts": {
+    "core-js": false,
+    "sharp": false
+  }
+}

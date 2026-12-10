@@ -1,0 +1,12 @@
+# The build context for admin/Dockerfile is the repository root. Nothing here belongs in it.
+**/node_modules
+**/.next
+**/dist
+**/.expo
+**/coverage
+.git
+credentials/
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log

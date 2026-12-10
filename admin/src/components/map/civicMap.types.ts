@@ -1,0 +1,43 @@
+import type { CSSProperties, ReactNode } from 'react';
+
+/** Positions are `{ lat, lng }` throughout, as the pages already held them. */
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+export interface CivicMapProps {
+  defaultCenter: LatLng;
+  defaultZoom: number;
+  onClick?: (position: LatLng) => void;
+  /** Hide the zoom buttons, for small inline maps. */
+  showControls?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  children?: ReactNode;
+}
+
+export interface MapMarkerProps {
+  position: LatLng;
+  onClick?: () => void;
+  draggable?: boolean;
+  onDragEnd?: (position: LatLng) => void;
+  title?: string;
+  /** A custom marker; without one, the map's default pin. */
+  children?: ReactNode;
+}
+
+export interface MapPopupProps {
+  position: LatLng;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+/** Camera moves for the map a component sits inside. */
+export interface CivicMapCamera {
+  isReady: boolean;
+  /** Centre on `position`, zooming in to `minimumZoom` if the map is further out. */
+  panTo(position: LatLng, minimumZoom?: number): void;
+  /** Frame every point, with `padding` pixels around them. */
+  fitToPoints(points: readonly LatLng[], padding?: number): void;
+}

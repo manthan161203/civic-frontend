@@ -1,0 +1,238 @@
+'use client';
+
+/**
+ * SLA: the open issues past their SLA or close to it, and compliance by priority, within the
+ * admin's jurisdiction (`GET /api/v1/issues/sla/dashboard`, capped on the server).
+ *
+ * Rebuilt on TanStack Query and the console primitives. The old screen reloaded on every
+ * filter tap, and its "on track" count read a `total_open` field the API does not send, so
+ * it showed 0 whenever anything was at risk. Each row opens the issue in the issues console's
+ * side sheet (`?issue_id=`), so there is one issue detail view, not two.
+ */
+
+import { useMemo, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
+
+import { issuesApi } from '@/features/issues/issues.api';
+import { usePagedList } from '@/hooks/usePagedList';
+import PageHeader from '@/components/ui/PageHeader';
+import Card, { StatCard } from '@/components/ui/Card';
+import DataTable from '@/components/ui/DataTable';
+import EmptyState from '@/components/ui/EmptyState';
+import AsyncBoundary from '@/components/ui/AsyncBoundary';
+import { SkeletonText } from '@/components/ui/Skeleton';
+import { StatusBadge } from '@/components/ui/Badge';
+
+const REFRESH_INTERVAL_MS = 60_000;
+const PRIORITY_ORDER = ['urgent', 'high', 'medium', 'low'];
+const VIEWS = [
+  { key: 'all', label: 'All' },
+  { key: 'breached', label: 'Past SLA' },
+  { key: 'at_risk', label: 'At risk' },
+];
+
+const HOURS_PER_DAY = 24;
+/** Past this many hours, time reads in days: "155 d over" rather than "3719 h over". */
+const HOURS_SHOWN_AS_HOURS = 48;
+
+/** "4 h left", "6 h over" or "12 d over". */
+function describeTimeLeft(hoursRemaining) {
+  const hours = Math.abs(hoursRemaining);
+  const amount =
+    hours >= HOURS_SHOWN_AS_HOURS ? `${Math.round(hours / HOURS_PER_DAY)} d` : `${Math.round(hours)} h`;
+  return hoursRemaining < 0 ? `${amount} over` : `${amount} left`;
+}
+
+export default function SlaPage() {
+  const [view, setView] = useState('all');
+  const paged = usePagedList({ initialPageSize: 20, resetOn: [view] });
+
+  const slaQuery = useQuery({
+    queryKey: ['admin', 'sla', 'dashboard'],
+    queryFn: ({ signal }) => issuesApi.getSlaDashboard({ signal }),
+    refetchInterval: REFRESH_INTERVAL_MS,
+  });
+  const sla = slaQuery.data;
+
+  const rows = useMemo(() => {
+    if (!sla) return [];
+    const breached = (sla.escalated_issues ?? []).map((issue) => ({ ...issue, slaState: 'breached' }));
+    const atRisk = (sla.at_risk_issues ?? []).map((issue) => ({ ...issue, slaState: 'at_risk' }));
+    if (view === 'breached') return breached;
+    if (view === 'at_risk') return atRisk;
+    return [...breached, ...atRisk];
+  }, [sla, view]);
+
+  const compliance = useMemo(() => {
+    const byPriority = sla?.compliance_by_priority ?? {};
+    const priorities = PRIORITY_ORDER.filter((priority) => byPriority[priority]);
+    const total = priorities.reduce((sum, priority) => sum + byPriority[priority].total, 0);
+    const compliant = priorities.reduce((sum, priority) => sum + byPriority[priority].compliant, 0);
+    return { byPriority, priorities, rate: total > 0 ? Math.round((compliant / total) * 100) : null };
+  }, [sla]);
+
+  const columns = useMemo(
+    () => [
+      {
+        key: 'id_short',
+        header: 'Issue',
+        width: '7rem',
+        render: (issue) => (
+          <a href={`/dashboard/issues?issue_id=${issue.id}`} className="tabular font-medium text-primary hover:underline">
+            #{issue.id_short}
+          </a>
+        ),
+      },
+      {
+        key: 'issue_type',
+        header: 'Type',
+        render: (issue) => <span className="text-ink">{getIssueTypeLabel(issue.issue_type)}</span>,
+      },
+      {
+        key: 'priority',
+        header: 'Priority',
+        width: '7rem',
+        render: (issue) => <StatusBadge kind="priority" value={issue.priority} />,
+      },
+      {
+        key: 'ward',
+        header: 'Ward',
+        hideBelow: 'md',
+        render: (issue) => <span className="text-ink-muted">{issue.ward || '—'}</span>,
+      },
+      {
+        key: 'sla_hours',
+        header: 'SLA',
+        align: 'right',
+        hideBelow: 'md',
+        width: '5rem',
+        render: (issue) => <span className="tabular text-ink-muted">{issue.sla_hours} h</span>,
+      },
+      {
+        key: 'hours_remaining',
+        header: 'Time',
+        align: 'right',
+        width: '7rem',
+        render: (issue) => (
+          <span
+            className={`tabular font-semibold ${issue.slaState === 'breached' ? 'text-danger' : 'text-warning'}`}
+          >
+            {describeTimeLeft(issue.hours_remaining)}
+          </span>
+        ),
+      },
+    ],
+    [],
+  );
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="SLA"
+        count={slaQuery.isPending ? undefined : rows.length}
+        subtitle="Open issues past their SLA or close to it, in your area. Refreshes every minute."
+      />
+
+      <AsyncBoundary
+        loading={slaQuery.isPending}
+        error={slaQuery.error}
+        onRetry={slaQuery.refetch}
+        skeleton={<SkeletonText lines={6} />}
+      >
+        {sla && (
+          <>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+              <StatCard
+                label="Past SLA"
+                value={sla.escalated_count.toLocaleString()}
+                tone={sla.escalated_count > 0 ? 'danger' : 'success'}
+              />
+              <StatCard
+                label="At risk"
+                value={sla.at_risk_count.toLocaleString()}
+                hint="Due within the warning window"
+                tone={sla.at_risk_count > 0 ? 'warning' : 'success'}
+              />
+              <StatCard
+                label="Resolved within SLA"
+                value={compliance.rate === null ? '—' : `${compliance.rate}%`}
+                hint="Across all priorities"
+                tone={compliance.rate !== null && compliance.rate < 80 ? 'warning' : 'success'}
+              />
+            </div>
+
+            {compliance.priorities.length > 0 && (
+              <Card title="Resolved within SLA, by priority">
+                <dl className="space-y-2">
+                  {compliance.priorities.map((priority) => {
+                    const { total, compliant, compliance_rate: rate } = compliance.byPriority[priority];
+                    const percent = Math.round(rate);
+                    return (
+                      <div key={priority} className="flex items-center gap-3">
+                        <dt className="w-20 shrink-0 text-xs text-ink-muted">{getIssuePriorityLabel(priority)}</dt>
+                        <dd className="flex flex-1 items-center gap-3">
+                          <div
+                            className="h-3 flex-1 overflow-hidden rounded-control bg-surface-alt"
+                            role="img"
+                            aria-label={`${getIssuePriorityLabel(priority)}: ${percent}% of ${total} resolved within SLA`}
+                          >
+                            <div
+                              className={`h-full rounded-control ${percent >= 80 ? 'bg-success' : percent >= 50 ? 'bg-warning' : 'bg-danger'}`}
+                              style={{ width: `${percent}%` }}
+                            />
+                          </div>
+                          <span className="tabular w-28 shrink-0 text-right text-xs text-ink-muted">
+                            {percent}% · {compliant}/{total}
+                          </span>
+                        </dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </Card>
+            )}
+
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Which issues">
+              {VIEWS.map((candidate) => (
+                <button
+                  key={candidate.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === candidate.key}
+                  onClick={() => setView(candidate.key)}
+                  className={`rounded-control px-3 py-1.5 text-sm font-medium transition-colors ${
+                    view === candidate.key
+                      ? 'bg-primary text-on-primary'
+                      : 'bg-surface-alt text-ink-muted hover:bg-border hover:text-ink'
+                  }`}
+                >
+                  {candidate.label}
+                </button>
+              ))}
+            </div>
+
+            <Card flush>
+              <DataTable
+                rows={rows}
+                columns={columns}
+                getRowId={(issue) => issue.id}
+                caption="Issues past or close to their SLA"
+                density="sm"
+                pagination={{ ...paged.paginationProps(rows.length), clientSide: true }}
+                empty={
+                  <EmptyState
+                    size="sm"
+                    icon="checkCircle"
+                    title={view === 'all' ? 'Nothing is late or close to it' : 'No issues in this view'}
+                    description="Issues appear here when they pass their SLA or are about to."
+                  />
+                }
+              />
+            </Card>
+          </>
+        )}
+      </AsyncBoundary>
+    </div>
+  );
+}
