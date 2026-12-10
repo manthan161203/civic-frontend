@@ -4,14 +4,14 @@
 (function () {
   "use strict";
 
-  var API_URL = "__API_URL__";
+  const API_URL = "__API_URL__";
 
   // ── Menus ──────────────────────────────────────────────────────────────────
-  var nav = document.getElementById("site-nav");
-  var navToggle = document.querySelector(".nav-toggle");
+  const nav = document.getElementById("site-nav");
+  const navToggle = document.querySelector(".nav-toggle");
   if (nav && navToggle) {
     navToggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
+      const open = nav.classList.toggle("open");
       navToggle.setAttribute("aria-expanded", String(open));
     });
     nav.querySelectorAll("a.nav-link").forEach(function (link) {
@@ -22,10 +22,10 @@
     });
   }
 
-  var login = document.querySelector(".login");
-  var loginButton = login && login.querySelector("button");
+  const login = document.querySelector(".login");
+  const loginButton = login && login.querySelector("button");
   if (login && loginButton) {
-    var setLoginOpen = function (open) {
+    const setLoginOpen = function (open) {
       login.classList.toggle("open", open);
       loginButton.setAttribute("aria-expanded", String(open));
     };
@@ -41,9 +41,9 @@
     });
   }
 
-  var header = document.querySelector(".site-header");
+  const header = document.querySelector(".site-header");
   if (header) {
-    var onScroll = function () {
+    const onScroll = function () {
       header.classList.toggle("scrolled", window.scrollY > 8);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -55,12 +55,12 @@
   });
 
   // ── Contact form ───────────────────────────────────────────────────────────
-  var form = document.getElementById("contact-form");
+  const form = document.getElementById("contact-form");
   if (!form) return;
 
-  var notice = document.getElementById("form-notice");
-  var submit = form.querySelector("button[type=submit]");
-  var submitLabel = submit.textContent;
+  const notice = document.getElementById("form-notice");
+  const submit = form.querySelector("button[type=submit]");
+  const submitLabel = submit.textContent;
 
   function showNotice(kind, text) {
     notice.className = "notice show " + kind;
@@ -71,7 +71,7 @@
   function clearErrors() {
     form.querySelectorAll(".field").forEach(function (field) {
       field.classList.remove("invalid");
-      var error = field.querySelector(".error");
+      const error = field.querySelector(".error");
       if (error) error.textContent = "";
     });
     notice.className = "notice";
@@ -79,11 +79,11 @@
   }
 
   function showFieldError(name, message) {
-    var input = form.elements.namedItem(name);
-    var field = input && input.closest(".field");
+    const input = form.elements.namedItem(name);
+    const field = input && input.closest(".field");
     if (!field) return false;
     field.classList.add("invalid");
-    var error = field.querySelector(".error");
+    const error = field.querySelector(".error");
     if (error) error.textContent = message.replace(/^Value error,\s*/, "");
     input.setAttribute("aria-invalid", "true");
     return true;
@@ -94,8 +94,8 @@
     clearErrors();
     if (!form.reportValidity()) return;
 
-    var data = new FormData(form);
-    var payload = {
+    const data = new FormData(form);
+    const payload = {
       name: String(data.get("name") || ""),
       email: String(data.get("email") || ""),
       phone: String(data.get("phone") || "") || null,
@@ -129,7 +129,7 @@
           return;
         }
         if (result.status === 422 && Array.isArray(result.body.errors)) {
-          var placed = result.body.errors.filter(function (error) {
+          const placed = result.body.errors.filter(function (error) {
             return error.field && showFieldError(error.field, error.message || "Check this field");
           });
           showNotice("error", placed.length ? "Please check the highlighted fields." : "Please check the form and try again.");
