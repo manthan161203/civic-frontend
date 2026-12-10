@@ -487,6 +487,25 @@ button { font: inherit; color: inherit; }
   .page-hero-short { padding-bottom: 64px; }
 }
 
+/* ── Policy pages (/privacy, /delete-account) ─────────────────────────────── */
+.doc-layout { position: relative; margin-top: -72px; padding-bottom: 100px; }
+.doc { max-width: 780px; margin-inline: auto; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 40px 44px; box-shadow: 0 30px 60px -30px rgba(29, 78, 216, 0.25); }
+.doc-updated { font-size: 14px; color: var(--muted); }
+.doc h2 { margin: 40px 0 12px; font-size: 22px; letter-spacing: -0.4px; line-height: 1.25; }
+.doc h3 { margin: 24px 0 8px; font-size: 17px; line-height: 1.3; }
+.doc p, .doc li { color: var(--ink-2); line-height: 1.65; }
+.doc p + p, .doc p + ul, .doc p + ol, .doc ul + p, .doc ol + p { margin-top: 12px; }
+.doc ul { list-style: disc; padding-left: 22px; }
+.doc ol { list-style: decimal; padding-left: 22px; }
+.doc li + li { margin-top: 8px; }
+.doc li > ul { margin-top: 8px; }
+.doc strong { color: var(--ink); }
+.doc a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .doc { padding: 26px 22px; }
+  .doc h2 { margin-top: 32px; font-size: 20px; }
+}
+
 /* ── Motion ───────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
