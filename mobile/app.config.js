@@ -107,6 +107,13 @@ if (APP_ENV !== 'development') {
   }
 }
 
+// R8 keep rules for Android release builds; see the expo-build-properties entry below.
+const ANDROID_KEEP_RULES = [
+  '-keep class androidx.work.** { *; }',
+  '-keep class androidx.room.** { *; }',
+  '-keep class * extends androidx.room.RoomDatabase { *; }',
+].join('\n');
+
 module.exports = () => ({
   expo: {
     name: env.name,
@@ -200,7 +207,16 @@ module.exports = () => ({
       '@react-native-firebase/app',
       '@react-native-firebase/messaging',
       // React Native Firebase 27 on iOS needs dynamic frameworks; "static" breaks pod install.
-      ['expo-build-properties', { ios: { useFrameworks: 'dynamic' } }],
+      // Android release builds are shrunk by R8, which renamed the Room database class that
+      // WorkManager looks up by name at startup, so every release build crashed on launch
+      // ("Failed to create an instance of class androidx.work.impl.WorkDatabase"). Keep them.
+      [
+        'expo-build-properties',
+        {
+          ios: { useFrameworks: 'dynamic' },
+          android: { extraProguardRules: ANDROID_KEEP_RULES },
+        },
+      ],
       // Google Sign-In (src/features/auth/GoogleSignInButton.native.tsx). iOS returns to the app
       // through a URL scheme made from the iOS client ID, so the plugin is added only with one.
       // Sentry: native crash reporting and, with SENTRY_AUTH_TOKEN in the build environment,
