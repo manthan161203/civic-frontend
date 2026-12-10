@@ -33,8 +33,8 @@ const ENVIRONMENTS = {
     name: 'Civic Seva (Dev)',
     slug: 'civic',
     scheme: 'civic-dev',
-    iosBundleId: 'com.civic.app.dev',
-    androidPackage: 'com.civic.app.dev',
+    iosBundleId: 'tech.civicseva.app.dev',
+    androidPackage: 'tech.civicseva.app.dev',
     apiUrl: process.env.EXPO_PUBLIC_API_URL || 'http://localhost:8000',
     // Required for http://<lan-ip>:8000 during development. Turned off below
     // for staging and production, where cleartext is a real risk.
@@ -44,8 +44,8 @@ const ENVIRONMENTS = {
     name: 'Civic Seva (Staging)',
     slug: 'civic',
     scheme: 'civic-staging',
-    iosBundleId: 'com.civic.app.staging',
-    androidPackage: 'com.civic.app.staging',
+    iosBundleId: 'tech.civicseva.app.staging',
+    androidPackage: 'tech.civicseva.app.staging',
     apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://staging-api.civic.example',
     usesCleartextTraffic: false,
   },
@@ -53,8 +53,8 @@ const ENVIRONMENTS = {
     name: 'Civic Seva',
     slug: 'civic',
     scheme: 'civic',
-    iosBundleId: 'com.civic.app',
-    androidPackage: 'com.civic.app',
+    iosBundleId: 'tech.civicseva.app',
+    androidPackage: 'tech.civicseva.app',
     apiUrl: process.env.EXPO_PUBLIC_API_URL || 'https://api.civic.example',
     usesCleartextTraffic: false,
   },
@@ -135,10 +135,10 @@ module.exports = () => ({
         googleMapsApiKey: process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
       },
       infoPlist: {
-        NSLocationWhenInUseUsageDescription: 'Civic needs your location to show nearby issues.',
-        NSCameraUsageDescription: 'Civic needs camera access to photograph issues.',
-        NSPhotoLibraryUsageDescription: 'Civic needs photo library access to attach photos.',
-        NSMicrophoneUsageDescription: 'Civic needs microphone access to record voice reports.',
+        NSLocationWhenInUseUsageDescription: 'Civic Seva needs your location to show nearby issues.',
+        NSCameraUsageDescription: 'Civic Seva needs camera access to photograph issues.',
+        NSPhotoLibraryUsageDescription: 'Civic Seva needs photo library access to attach photos.',
+        NSMicrophoneUsageDescription: 'Civic Seva needs microphone access to record voice reports.',
         ITSAppUsesNonExemptEncryption: false,
         // Lets iOS wake the app for a push that arrives in the background.
         UIBackgroundModes: ['remote-notification'],
@@ -159,9 +159,17 @@ module.exports = () => ({
         'android.permission.ACCESS_FINE_LOCATION',
         'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.CAMERA',
-        'android.permission.READ_EXTERNAL_STORAGE',
-        'android.permission.READ_MEDIA_IMAGES',
         'android.permission.RECORD_AUDIO',
+      ],
+      // Photos are picked with the system photo picker, which needs no storage permission. Google
+      // Play asks apps that hold READ_MEDIA_* for a separate declaration, so libraries may not add
+      // these back.
+      blockedPermissions: [
+        'android.permission.READ_EXTERNAL_STORAGE',
+        'android.permission.WRITE_EXTERNAL_STORAGE',
+        'android.permission.READ_MEDIA_IMAGES',
+        'android.permission.READ_MEDIA_VIDEO',
+        'android.permission.SYSTEM_ALERT_WINDOW',
       ],
     },
     web: { bundler: 'metro' },
@@ -173,12 +181,20 @@ module.exports = () => ({
       [
         'expo-image-picker',
         {
-          photosPermission: 'Allow Civic to access your photo library to attach photos.',
-          cameraPermission: 'Allow Civic to access your camera to photograph issues.',
+          photosPermission: 'Allow Civic Seva to access your photo library to attach photos.',
+          cameraPermission: 'Allow Civic Seva to access your camera to photograph issues.',
         },
       ],
-      ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Civic to use your location.' }],
-      ['expo-audio', { microphonePermission: 'Allow Civic to record a voice note describing an issue.' }],
+      ['expo-location', { locationAlwaysAndWhenInUsePermission: 'Allow Civic Seva to use your location.' }],
+      // Voice notes are recorded and played only while the app is open. Background playback would
+      // add a media foreground service, which Google Play asks apps to justify with a demo video.
+      [
+        'expo-audio',
+        {
+          microphonePermission: 'Allow Civic Seva to record a voice note describing an issue.',
+          enableBackgroundPlayback: false,
+        },
+      ],
       ['expo-notifications', { icon: './assets/notification-icon.png', color: '#1d4ed8' }],
       // A real FCM token on iOS and Android (src/features/notifications/pushToken.native.ts).
       '@react-native-firebase/app',

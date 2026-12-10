@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
-# The mobile app's web build for production: the app for iPhone users and browsers, plus the
-# /privacy and /delete-account pages Google Play links to. Built from the repository root,
+# The mobile app's web build for production (the app for iPhone users and browsers), and the
+# public website with the /privacy and /delete-account pages Google Play links to. Built from the
+# repository root,
 # because the app imports the shared packages in packages/ as source:
 #
 #   docker build -f mobile/Dockerfile.web \
@@ -21,7 +22,7 @@ ARG EXPO_PUBLIC_GOOGLE_MAPS_WEB_API_KEY=
 ARG EXPO_PUBLIC_GOOGLE_MAPS_MAP_ID=
 ARG EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID=
 ARG EXPO_PUBLIC_SENTRY_DSN=
-# The address the privacy and account-deletion pages give for questions and deletion requests.
+# The address the website's pages give for questions and deletion requests.
 ARG SUPPORT_EMAIL
 # The public website's bare domain (civicseva.tech): its links go to app.<domain> and admin.<domain>.
 ARG SITE_DOMAIN
@@ -52,21 +53,21 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 # scripts/ holds copy-maplibre-worker.mjs, which the web build's prebuild step runs.
 COPY scripts/ scripts/
 COPY mobile/ mobile/
-RUN sed -i "s/support@YOUR-DOMAIN/${SUPPORT_EMAIL}/g" mobile/public/privacy.html mobile/public/delete-account.html \
-    && npm run build:web --workspace mobile \
-    && ! grep -rq "YOUR-DOMAIN" mobile/dist/privacy.html mobile/dist/delete-account.html
+RUN npm run build:web --workspace mobile
 
 # The public website: plain files with three placeholders, filled in here. A placeholder left in a
 # page would ship a broken link, so the build fails instead.
+# nginx's redirect of the app's old /privacy and /delete-account to the website needs the domain too.
 RUN find mobile/website -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i \
       -e "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" \
       -e "s|__API_URL__|${EXPO_PUBLIC_API_URL}|g" \
       -e "s|__SUPPORT_EMAIL__|${SUPPORT_EMAIL}|g" {} + \
-    && ! grep -rqE "__(SITE_DOMAIN|API_URL|SUPPORT_EMAIL)__" mobile/website
+    && sed -i "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" mobile/web.nginx.conf \
+    && ! grep -rqE "__(SITE_DOMAIN|API_URL|SUPPORT_EMAIL)__" mobile/website mobile/web.nginx.conf
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine
-COPY mobile/web.nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=builder /src/mobile/web.nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=builder /src/mobile/dist /usr/share/nginx/html
 COPY --from=builder /src/mobile/website /usr/share/nginx/site
 # 8080: the mobile web app. 8081: the public website.
