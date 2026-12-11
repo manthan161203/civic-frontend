@@ -9,6 +9,7 @@
 
 import { createApiClient } from '@civic/api-client';
 import * as SecureStore from './secureStorage';
+import { createUuid } from '../utils/uuid';
 import { API_URL, API_TIMEOUT_MS, API_MAX_RETRIES, DEBUG_NETWORK } from '../config/env';
 import {
   noteRequestStarted,
@@ -57,6 +58,10 @@ const client = createApiClient({
   requestIdPrefix: 'mobile',
   maxAttempts: API_MAX_RETRIES,
   baseDelayMs: RETRY_BASE_DELAY_MS,
+  createIdempotencyKey: createUuid,
+  createRequestId: createUuid,
+  // React Native has no navigator.onLine; NetInfo (merged with what requests saw) knows.
+  isOnline: () => !getNetworkState().isOffline,
   hooks: {
     onRequestStart(config) {
       // The banner needs to know a request is in flight before it calls the

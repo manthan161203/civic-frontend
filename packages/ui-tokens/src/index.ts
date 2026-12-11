@@ -25,6 +25,7 @@ export {
   SCREEN_GUTTER_ADMIN,
   SCREEN_GUTTER_MOBILE,
   elevation,
+  mobileWebColumn,
   radius,
   space,
   tableRowPadding,

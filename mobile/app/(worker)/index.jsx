@@ -4,9 +4,9 @@ import {
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Location from 'expo-location';
 import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import { workersApi } from '../../src/features/workers/workers.api';
+import WorkerLocationNotice from '../../src/features/workers/components/WorkerLocationNotice';
 import {
   formatTaskAge,
   hasTaskCoordinates,
@@ -73,22 +73,7 @@ export default function WorkerDashboard() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // Push location updates to server while online
-  useEffect(() => {
-    if (!isOnline) return;
-    let sub;
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-      sub = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, timeInterval: 30000, distanceInterval: 50 },
-        (loc) => {
-          workersApi.updateLocation(loc.coords.latitude, loc.coords.longitude).catch(() => {});
-        }
-      );
-    })();
-    return () => sub?.remove();
-  }, [isOnline]);
+  // The position is sent by the worker layout while on duty (src/features/workers/workerLocation.ts).
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -215,6 +200,7 @@ export default function WorkerDashboard() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
+        <WorkerLocationNotice />
         {stats ? (
           <Card style={styles.progressCard}>
             <View

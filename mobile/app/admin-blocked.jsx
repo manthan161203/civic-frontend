@@ -4,9 +4,8 @@ import { useRouter } from 'expo-router';
 import Button from '../src/components/ui/Button';
 import IconTile from '../src/components/ui/IconTile';
 import AuthLayout from '../src/features/auth/AuthLayout';
+import { ADMIN_CONSOLE_URL } from '../src/config/env';
 import { useTheme } from '../src/theme';
-
-const ADMIN_PANEL_URL = process.env.EXPO_PUBLIC_ADMIN_URL || 'http://localhost:3000';
 
 const ROLE_LABELS = {
   ward_admin: 'Ward Admin',
@@ -21,7 +20,7 @@ export default function AdminBlockedScreen() {
   const theme = useTheme();
 
   const openAdminPanel = () => {
-    Linking.openURL(ADMIN_PANEL_URL).catch(() => {});
+    if (ADMIN_CONSOLE_URL) Linking.openURL(ADMIN_CONSOLE_URL).catch(() => {});
   };
 
   const handleLogout = async () => {
@@ -45,9 +44,11 @@ export default function AdminBlockedScreen() {
         issues, workers, and analytics.
       </Text>
 
-      <Button icon="external-link" size="lg" onPress={openAdminPanel}>
-        Open Admin Panel
-      </Button>
+      {ADMIN_CONSOLE_URL ? (
+        <Button icon="external-link" size="lg" onPress={openAdminPanel}>
+          Open Admin Panel
+        </Button>
+      ) : null}
       <Button icon="log-out" variant="secondary" size="lg" onPress={handleLogout}>
         Sign Out
       </Button>

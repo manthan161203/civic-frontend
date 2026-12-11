@@ -22,7 +22,7 @@ export default function ChangePasswordScreen() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { addToast } = useUiStore();
-  const { mustChangePassword, setMustChangePassword, user } = useAuthStore();
+  const { mustChangePassword, setMustChangePassword, setSession, user } = useAuthStore();
   const theme = useTheme();
 
   // Prevent back navigation if this is forced change
@@ -65,11 +65,14 @@ export default function ChangePasswordScreen() {
 
     setLoading(true);
     try {
-      await authApi.changePassword(
+      const tokens = await authApi.changePassword(
         mustChangePassword ? null : form.currentPassword,
         form.newPassword,
         form.confirmPassword
       );
+      // The change ended the old tokens and cleared the push token: keep the new pair, which
+      // also reloads the profile and registers the push token again.
+      await setSession(tokens.access_token, tokens.refresh_token);
 
       setMustChangePassword(false);
       addToast('Password changed successfully!', 'success');
