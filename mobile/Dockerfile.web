@@ -60,10 +60,10 @@ COPY scripts/ scripts/
 COPY mobile/ mobile/
 RUN npm run build:web --workspace mobile
 
-# The public website: plain files with four placeholders, filled in here. A placeholder left in a
+# The public website: plain files (pages, script, robots.txt, sitemap.xml) with four placeholders, filled in here. A placeholder left in a
 # page would ship a broken link, so the build fails instead.
 # nginx's redirect of the app's old /privacy and /delete-account to the website needs the domain too.
-RUN find mobile/website -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i \
+RUN find mobile/website -type f \( -name "*.html" -o -name "*.js" -o -name "*.txt" -o -name "*.xml" \) -exec sed -i \
       -e "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" \
       -e "s|__API_URL__|${EXPO_PUBLIC_API_URL}|g" \
       -e "s|__SUPPORT_EMAIL__|${SUPPORT_EMAIL}|g" \
