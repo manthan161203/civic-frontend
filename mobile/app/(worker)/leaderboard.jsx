@@ -11,9 +11,11 @@ import StatCard from '../../src/components/ui/StatCard';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
+import { useT } from '@/i18n';
 
 export default function WorkerLeaderboardScreen() {
   const router = useRouter();
+  const t = useT();
   const theme = useTheme();
   const { user } = useAuthStore();
   const [workers, setWorkers] = useState([]);
@@ -49,7 +51,9 @@ export default function WorkerLeaderboardScreen() {
     setRefreshing(false);
   };
 
-  const header = <ScreenHeader title="Leaderboard" subtitle="Workers ranked by points" onBack={() => router.back()} />;
+  const header = (
+    <ScreenHeader title={t('worker.leaderboard.title')} subtitle={t('worker.leaderboard.subtitle')} onBack={() => router.back()} />
+  );
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -76,10 +80,10 @@ export default function WorkerLeaderboardScreen() {
       {header}
       {myRewards ? (
         <View style={styles.summary}>
-          <StatCard value={myRewards.total_points ?? 0} label="My points" tone="primary" />
-          <StatCard value={myRewards.rank ? `#${myRewards.rank}` : null} label="My rank" tone="saffron" />
-          <StatCard value={myRewards.badges?.length ?? 0} label="Badges" tone="success" />
-          <StatCard value={myRewards.level_name || null} label="Level" />
+          <StatCard value={myRewards.total_points ?? 0} label={t('worker.leaderboard.myPoints')} tone="primary" />
+          <StatCard value={myRewards.rank ? `#${myRewards.rank}` : null} label={t('worker.leaderboard.myRank')} tone="saffron" />
+          <StatCard value={myRewards.badges?.length ?? 0} label={t('worker.shared.badges')} tone="success" />
+          <StatCard value={myRewards.level_name || null} label={t('worker.leaderboard.level')} />
         </View>
       ) : null}
 
@@ -99,7 +103,7 @@ export default function WorkerLeaderboardScreen() {
           />
         )}
         ListEmptyComponent={
-          <EmptyState icon="trophy" title="No points yet" message="No workers on the leaderboard yet." />
+          <EmptyState icon="trophy" title={t('worker.shared.noPointsTitle')} message={t('worker.leaderboard.emptyMessage')} />
         }
         style={styles.list}
         // The rows sit in one white card, as on the Stats screen.
