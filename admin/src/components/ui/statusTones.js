@@ -68,6 +68,7 @@ export const STATUS_TONES = {
     escalated: { tone: 'accent',  label: 'Escalated' },
     blocked:   { tone: 'warning', label: 'Blocked' },
     sos:       { tone: 'danger',  label: 'SOS' },
+    duplicate: { tone: 'info',    label: 'Duplicate' },
   },
 
   /**
