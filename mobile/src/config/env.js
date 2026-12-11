@@ -18,6 +18,7 @@
  */
 
 import Constants from 'expo-constants';
+import { Platform } from 'react-native';
 
 const extra = Constants.expoConfig?.extra ?? {};
 
@@ -82,6 +83,30 @@ export const GOOGLE_CONFIG = {
  */
 export const AADHAAR_SIGN_IN_ENABLED =
   (extra.aadhaarEnabled ?? process.env.EXPO_PUBLIC_AADHAAR_ENABLED) !== 'false';
+
+/**
+ * The admin console, for the "Open Admin Panel" button admins see. Set by
+ * EXPO_PUBLIC_ADMIN_URL (eas.json, Dockerfile.web). Without it, development uses the local
+ * console and a release build derives it from the API host (api.<domain> gives
+ * admin.<domain>); a release build never falls back to localhost, which on a phone is the
+ * phone itself (B87). Null hides the button.
+ *
+ * @type {string | null}
+ */
+export const ADMIN_CONSOLE_URL = (() => {
+  const configured = String(process.env.EXPO_PUBLIC_ADMIN_URL ?? '').trim().replace(/\/+$/, '');
+  if (configured) return configured;
+  if (IS_DEV) return 'http://localhost:3000';
+  try {
+    const apiUrl = new URL(API_URL);
+    if (apiUrl.protocol === 'https:' && apiUrl.hostname.startsWith('api.')) {
+      return `https://admin.${apiUrl.hostname.slice('api.'.length)}`;
+    }
+  } catch {
+    // An API URL that does not parse is reported by assertConfig; the button is hidden.
+  }
+  return null;
+})();
 
 /** Verbose request logging. Never on in production, regardless of config. */
 export const DEBUG_NETWORK = IS_DEV && extra.debugNetwork !== false;
