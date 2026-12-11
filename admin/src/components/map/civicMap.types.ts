@@ -37,6 +37,12 @@ export interface MapPopupProps {
   children: ReactNode;
 }
 
+/** A circle on the ground, e.g. the area a broadcast or a geofence reaches. */
+export interface MapCircleProps {
+  center: LatLng;
+  radiusKm: number;
+}
+
 /** Camera moves for the map a component sits inside. */
 export interface CivicMapCamera {
   isReady: boolean;

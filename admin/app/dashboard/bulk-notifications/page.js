@@ -6,7 +6,8 @@
 
 import { useState } from 'react';
 import { BellRing, CircleCheck, MapPin, Send } from 'lucide-react';
-import { CivicMap, MapMarker } from '@/components/map/CivicMap';
+import { CivicMap, MapCircle, MapMarker } from '@/components/map/CivicMap';
+import PanToPosition from '@/components/map/PanToPosition';
 import { adminCommsApi } from '@/features/adminComms/adminComms.api';
 import { useUiStore } from '@/store/uiStore';
 import { logger } from '@/lib/logger';
@@ -23,6 +24,8 @@ const TITLE_MAX_LENGTH = 60;
 const BODY_MAX_LENGTH = 200;
 const RADIUS_PRESETS_KM = [0.5, 1, 2, 5];
 const INPUT_CLASSES = `${CONTROL_CLASSES} ${borderClass(false)}`;
+// Gujarat's centre: where the map and the circle start.
+const GUJARAT_CENTER = { lat: 22.2587, lng: 71.1924 };
 
 // ── Confirmation Modal ─────────────────────────────────────────────────────────
 function ConfirmModal({ formData, onConfirm, onCancel, loading }) {
@@ -68,10 +71,9 @@ function ConfirmModal({ formData, onConfirm, onCancel, loading }) {
 
 export default function BulkNotificationsPage() {
   const { addToast } = useUiStore();
-  const [mapCenter, setMapCenter] = useState({ lat: 22.2587, lng: 71.1924 });
   const [formData, setFormData] = useState({
-    latitude: 22.2587,
-    longitude: 71.1924,
+    latitude: GUJARAT_CENTER.lat,
+    longitude: GUJARAT_CENTER.lng,
     radius_km: 2,
     title: '',
     body: '',
@@ -92,7 +94,6 @@ export default function BulkNotificationsPage() {
 
   const handleMapClick = ({ lat, lng }) => {
     setFormData((prev) => ({ ...prev, latitude: lat, longitude: lng }));
-    setMapCenter({ lat, lng });
     logger.debug(COMPONENT_NAME, `Location set: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
   };
 
@@ -213,11 +214,10 @@ export default function BulkNotificationsPage() {
           subtitle="Click the map to set the centre of the circle."
         >
           <div className="h-[400px] w-full">
-            <CivicMap
-              defaultCenter={{ lat: mapCenter.lat, lng: mapCenter.lng }}
-              defaultZoom={13}
-              onClick={handleMapClick}
-            >
+            <CivicMap defaultCenter={GUJARAT_CENTER} defaultZoom={13} onClick={handleMapClick}>
+              {/* Typed coordinates move the map, and the circle shows who the push reaches. */}
+              <PanToPosition lat={formData.latitude} lng={formData.longitude} />
+              <MapCircle center={{ lat: formData.latitude, lng: formData.longitude }} radiusKm={formData.radius_km} />
               <MapMarker position={{ lat: formData.latitude, lng: formData.longitude }}>
                 <span className="relative flex size-6 items-center justify-center">
                   <span className="absolute inline-flex size-full rounded-full bg-danger opacity-60 motion-safe:animate-ping" />
