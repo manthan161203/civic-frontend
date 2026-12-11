@@ -2,21 +2,28 @@
  * The issue's progress as a vertical track: Reported → Assigned → In progress → Resolved, the
  * same four steps as the issue card (components/ui/IssueTrack). A step that is done is filled
  * along the brand gradient and carries its time from the server's timeline; the current step is
- * a ring; the rest are grey. Events outside the four steps (escalated, blocked) follow, newest
- * first, with their own labels, which carry details such as why work is blocked.
+ * a ring; the rest are grey. Events outside the four steps (escalated, blocked, unblocked)
+ * follow, newest first, with their own labels, which carry details such as why work is blocked.
  */
 
 import { StyleSheet, Text, View } from 'react-native';
 import type { IssueTimelineEvent } from '@civic/api-types';
 import { formatDateTime } from '@civic/domain';
 
-import Icon from '../../../components/ui/Icon';
+import Icon, { type IconName } from '../../../components/ui/Icon';
 import { getIssueTrackStep, ISSUE_TRACK_STEPS } from '../../../components/ui/IssueTrack';
 import { useTheme } from '../../../theme';
 
 /** The timeline event that marks each of the four steps, in order. */
 const STEP_EVENTS = ['reported', 'assigned', 'in_progress', 'resolved'] as const;
 const DOT_SIZE = 22;
+
+/** The icon for each event outside the four steps; anything else gets the warning sign. */
+const OTHER_EVENT_ICONS: Readonly<Record<string, IconName>> = {
+  blocked: 'ban',
+  unblocked: 'play',
+  escalated: 'alert-triangle',
+};
 const CONNECTOR_HEIGHT = 26;
 
 /** An event without a time sorts last. */
@@ -106,7 +113,7 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
         <View style={[styles.others, { borderTopColor: colors.divider }]} accessibilityRole="list" accessibilityLabel="Other updates">
           {otherEvents.map((event, index) => (
             <View key={`${event.event}-${event.at}-${index}`} style={styles.other} accessible accessibilityRole="text">
-              <Icon name={event.event === 'blocked' ? 'ban' : 'alert-triangle'} size={16} color={colors['ink-muted']} />
+              <Icon name={OTHER_EVENT_ICONS[event.event] ?? 'alert-triangle'} size={16} color={colors['ink-muted']} />
               <View style={styles.text}>
                 <Text style={[theme.type.label, { color: colors.ink }]}>{event.label || event.event.replace(/_/g, ' ')}</Text>
                 <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDateTime(event.at, 'en-IN')}</Text>

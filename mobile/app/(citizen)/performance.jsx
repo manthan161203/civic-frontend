@@ -39,18 +39,26 @@ function getLevelProgress(total_points, level, next_level_points) {
 }
 
 // ── Transaction row ───────────────────────────────────────────────────────────
+// One entry per reward event the backend records (POINT_VALUES and RESOLUTION_REVERSED_EVENT
+// in civic-backend app/services/rewards_service.py), so no row falls back to a raw key.
 const EVENT_META = {
-  issue_reported:  { icon: 'file-text',    tone: 'primary', label: 'Issue reported' },
-  issue_resolved:  { icon: 'check-circle', tone: 'success', label: 'Issue resolved' },
-  badge_earned:    { icon: 'award',        tone: 'accent',  label: 'Badge earned' },
-  upvote_given:    { icon: 'thumbs-up',    tone: 'saffron', label: 'Upvote given' },
-  comment_added:   { icon: 'message',      tone: 'info',    label: 'Comment added' },
-  login_streak:    { icon: 'flame',        tone: 'danger',  label: 'Login streak' },
-  task_rated:      { icon: 'star',         tone: 'saffron', label: 'Rated a worker' },
-  rate_issue:      { icon: 'star',         tone: 'saffron', label: 'Rated a resolution' },
-  issue_closed:    { icon: 'lock',         tone: 'neutral', label: 'Issue closed' },
-  follow_issue:    { icon: 'bookmark',     tone: 'info',    label: 'Followed an issue' },
+  report_issue:        { icon: 'file-text',    tone: 'primary', label: 'Reported an issue' },
+  first_report:        { icon: 'gift',         tone: 'accent',  label: 'First report bonus' },
+  issue_resolved:      { icon: 'check-circle', tone: 'success', label: 'Your report was fixed' },
+  vote_received:       { icon: 'thumbs-up',    tone: 'saffron', label: 'Upvote on your report' },
+  rate_issue:          { icon: 'star',         tone: 'saffron', label: 'Rated a fix' },
+  aadhar_verified:     { icon: 'shield-check', tone: 'success', label: 'Aadhaar verified' },
+  resolve_issue:       { icon: 'check-circle', tone: 'success', label: 'Fixed an issue' },
+  first_resolution:    { icon: 'gift',         tone: 'accent',  label: 'First fix bonus' },
+  five_star_rating:    { icon: 'star',         tone: 'saffron', label: 'Five-star rating' },
+  fast_resolve:        { icon: 'zap',          tone: 'info',    label: 'Fast fix bonus' },
+  weekly_streak:       { icon: 'flame',        tone: 'danger',  label: 'Weekly streak' },
+  resolution_reversed: { icon: 'undo',         tone: 'neutral', label: 'Fix reopened, points taken back' },
 };
+
+function formatBadgeCount(count) {
+  return `${count} ${count === 1 ? 'badge' : 'badges'}`;
+}
 
 function formatEarnedAt(dateStr) {
   if (!dateStr) return '';
@@ -111,7 +119,7 @@ function LbRow({ item, index, isMe, hasDivider }) {
           {isMe ? `You · ${item.name || 'Citizen'}` : item.name || 'Citizen'}
         </Text>
         <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-          {item.badge_count ?? 0} badges · Lv.{item.level ?? 1} {item.level_name || ''}
+          {formatBadgeCount(item.badge_count ?? 0)} · Lv.{item.level ?? 1} {item.level_name || ''}
         </Text>
       </View>
       <Text style={[theme.type.label, theme.fonts.extrabold, { color: isMe ? colors.primary : colors.ink }]}>
