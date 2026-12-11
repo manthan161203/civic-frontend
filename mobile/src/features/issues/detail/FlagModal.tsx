@@ -3,12 +3,19 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import type { FlagReason } from '@civic/api-types';
-import { humanise } from '@civic/domain';
+import { useT } from '@/i18n';
 
 import ActionSheet, { Choice, useSheetStyles } from './ActionSheet';
 import type { FlagTarget } from './useIssueDetail';
 
 const FLAG_REASONS: readonly FlagReason[] = ['spam', 'duplicate', 'inappropriate', 'false_report', 'other'];
+const FLAG_REASON_LABEL_KEYS: Record<FlagReason, string> = {
+  spam: 'issue.flag.reasonSpam',
+  duplicate: 'issue.flag.reasonDuplicate',
+  inappropriate: 'issue.flag.reasonInappropriate',
+  false_report: 'issue.flag.reasonFalseReport',
+  other: 'issue.flag.reasonOther',
+};
 const MAX_DETAILS_LENGTH = 1000;
 
 interface FlagModalProps {
@@ -21,6 +28,7 @@ interface FlagModalProps {
 
 export default function FlagModal({ target, onClose, onSubmit }: FlagModalProps) {
   const sheetStyles = useSheetStyles();
+  const t = useT();
   const [reason, setReason] = useState<FlagReason>('spam');
   const [details, setDetails] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -40,26 +48,28 @@ export default function FlagModal({ target, onClose, onSubmit }: FlagModalProps)
   return (
     <ActionSheet
       submitTone="danger"
-      title={isComment ? 'Report comment' : 'Report issue'}
+      title={isComment ? t('issue.flag.titleComment') : t('issue.flag.titleIssue')}
       isVisible={target !== null}
       isSubmitting={isSubmitting}
-      submitLabel="Send report"
+      submitLabel={t('issue.flag.submit')}
       onClose={onClose}
       onSubmit={submit}
     >
-      <Text style={sheetStyles.label}>Why are you reporting {isComment ? 'this comment' : 'this issue'}?</Text>
+      <Text style={sheetStyles.label}>
+        {isComment ? t('issue.flag.reasonQuestionComment') : t('issue.flag.reasonQuestionIssue')}
+      </Text>
       <View style={sheetStyles.choices} accessibilityRole="radiogroup">
         {FLAG_REASONS.map((option) => (
-          <Choice key={option} label={humanise(option)} isSelected={reason === option} onPress={() => setReason(option)} />
+          <Choice key={option} label={t(FLAG_REASON_LABEL_KEYS[option])} isSelected={reason === option} onPress={() => setReason(option)} />
         ))}
       </View>
-      <Text style={sheetStyles.label}>Anything else the moderators should know? (optional)</Text>
+      <Text style={sheetStyles.label}>{t('issue.flag.detailsLabel')}</Text>
       <TextInput
         style={sheetStyles.textArea}
         value={details}
         onChangeText={setDetails}
-        placeholder="What is wrong with it"
-        accessibilityLabel="Details for the moderators"
+        placeholder={t('issue.flag.detailsPlaceholder')}
+        accessibilityLabel={t('issue.flag.detailsA11y')}
         maxLength={MAX_DETAILS_LENGTH}
         multiline
         numberOfLines={3}

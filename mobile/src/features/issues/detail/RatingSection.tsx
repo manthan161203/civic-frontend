@@ -5,6 +5,8 @@
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '@/i18n';
+
 import Icon from '../../../components/ui/Icon';
 import { useTheme } from '../../../theme';
 import DetailSection from './DetailSection';
@@ -20,12 +22,13 @@ interface RatingSectionProps {
 
 export default function RatingSection({ rating, isSubmitting, onRate }: RatingSectionProps) {
   const theme = useTheme();
+  const t = useT();
   const starColor = theme.colors.saffron;
 
   if (rating) {
     return (
-      <DetailSection title="Your rating">
-        <View style={styles.row} accessible accessibilityLabel={`You rated the fix ${rating} out of 5`}>
+      <DetailSection title={t('issue.rating.titleRated')}>
+        <View style={styles.row} accessible accessibilityLabel={t('issue.rating.ratedA11y', { rating, total: STARS.length })}>
           {STARS.map((star) => (
             <Icon
               key={star}
@@ -37,15 +40,15 @@ export default function RatingSection({ rating, isSubmitting, onRate }: RatingSe
           ))}
         </View>
         <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
-          Thank you. Ratings show officials which fixes hold up.
+          {t('issue.rating.thanks')}
         </Text>
       </DetailSection>
     );
   }
 
   return (
-    <DetailSection title="Rate the fix">
-      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="Rate the fix from 1 to 5 stars">
+    <DetailSection title={t('issue.rating.title')}>
+      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={t('issue.rating.groupA11y', { total: STARS.length })}>
         {STARS.map((star) => (
           <Pressable
             key={star}
@@ -53,7 +56,7 @@ export default function RatingSection({ rating, isSubmitting, onRate }: RatingSe
             disabled={isSubmitting}
             style={({ pressed }) => [styles.star, pressed && styles.pressed]}
             accessibilityRole="radio"
-            accessibilityLabel={`${star} star${star === 1 ? '' : 's'}`}
+            accessibilityLabel={t('issue.rating.stars', { count: star })}
             accessibilityState={{ disabled: isSubmitting }}
           >
             <Icon name="star" size={30} color={theme.colors['saffron-strong']} />
@@ -61,7 +64,7 @@ export default function RatingSection({ rating, isSubmitting, onRate }: RatingSe
         ))}
       </View>
       <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
-        One star means it is not fixed, and sends the issue back for review.
+        {t('issue.rating.oneStarHint')}
       </Text>
     </DetailSection>
   );

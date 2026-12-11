@@ -40,7 +40,7 @@ import { useIssueDetail, type FlagTarget } from '../../src/features/issues/detai
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 type OpenSheet = 'flag' | 'dispute' | 'survey' | 'complaint' | null;
 
@@ -54,6 +54,7 @@ const SCROLL_MARGIN = 12;
 const HIDDEN_HEADER = { headerShown: false } as const;
 
 export default function IssueDetailScreen() {
+  const t = useT();
   const language = useLanguage();
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const navigation = useNavigation();
@@ -83,9 +84,9 @@ export default function IssueDetailScreen() {
     // A custom type is filed as `other`; its own label says more than "Other". The header is
     // hidden, but the title still names the browser tab on the web.
     navigation.setOptions({
-      title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language) || 'Issue Details',
+      title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language) || t('nav.screens.issueDetails'),
     });
-  }, [navigation, issue]);
+  }, [navigation, issue, language, t]);
 
   const hasIssue = !!issue;
   useEffect(() => {
@@ -107,7 +108,7 @@ export default function IssueDetailScreen() {
       <>
         <Stack.Screen options={HIDDEN_HEADER} />
         <IssueDetailSkeleton
-          topBar={<IssueTopBar title="Issue" onBack={goBack} onHeightChange={setTopBarHeight} />}
+          topBar={<IssueTopBar title={t('issue.detail.screenTitle')} onBack={goBack} onHeightChange={setTopBarHeight} />}
           topBarHeight={topBarHeight}
         />
       </>
@@ -118,7 +119,7 @@ export default function IssueDetailScreen() {
     return (
       <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
         <Stack.Screen options={HIDDEN_HEADER} />
-        <ScreenHeader title="Issue" onBack={goBack} />
+        <ScreenHeader title={t('issue.detail.screenTitle')} onBack={goBack} />
         <ErrorState error={detail.loadError} onRetry={detail.retry} />
       </View>
     );
@@ -128,8 +129,12 @@ export default function IssueDetailScreen() {
   const share = async () => {
     try {
       await Share.share({
-        message: `Civic Seva issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status, language)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
-        title: `Civic Seva issue - ${getIssueTypeLabel(issue.issue_type, language)}`,
+        message: t('issue.detail.shareMessage', {
+          description: issue.description,
+          status: getIssueStatusLabel(issue.status, language),
+          location: issue.address || issue.ward || t('issue.detail.shareNoLocation'),
+        }),
+        title: t('issue.detail.shareTitle', { type: getIssueTypeLabel(issue.issue_type, language) }),
       });
     } catch {
       // Dismissing the share sheet is not an error worth telling anyone about.
@@ -174,7 +179,7 @@ export default function IssueDetailScreen() {
             <View style={{ height: HERO_HEIGHT, backgroundColor: theme.colors.ink }}>
               <IssuePhotos
                 urls={photoUrls}
-                description={`${typeLabel} photo`}
+                description={t('issue.detail.photoDescription', { type: typeLabel })}
                 height={HERO_HEIGHT}
                 counterOffset={SHEET_OVERLAP + 12}
               />

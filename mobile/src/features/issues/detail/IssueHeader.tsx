@@ -12,7 +12,7 @@ import { AIClassificationWidget, AIResolutionWidget } from '../../../components/
 import Icon from '../../../components/ui/Icon';
 import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 /** The same short reference the report confirmation gives (ReportConfirmation.tsx). */
 const REFERENCE_LENGTH = 8;
@@ -30,6 +30,7 @@ interface IssueHeaderProps {
 
 export default function IssueHeader({ issue, isStaff, isReporter }: IssueHeaderProps) {
   const language = useLanguage();
+  const t = useT();
   const theme = useTheme();
   const { colors } = theme;
   const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
@@ -41,10 +42,10 @@ export default function IssueHeader({ issue, isStaff, isReporter }: IssueHeaderP
       <View style={styles.chips}>
         <StatusPill status={issue.status} />
         {issue.priority ? <PriorityPill priority={issue.priority} /> : null}
-        <Pill label={typeLabel} tone="primary" accessibilityLabel={`Type: ${typeLabel}`} />
+        <Pill label={typeLabel} tone="primary" accessibilityLabel={t('issue.header.typeA11y', { type: typeLabel })} />
         <Text
           style={[theme.type.caption, styles.reference, { color: colors['ink-subtle'] }]}
-          accessibilityLabel={`Reference ${reference.split('').join(' ')}`}
+          accessibilityLabel={t('issue.header.referenceA11y', { reference: reference.split('').join(' ') })}
         >
           #{reference}
         </Text>

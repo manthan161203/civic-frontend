@@ -23,6 +23,8 @@ import Animated, { FadeIn, FadeOut, ReduceMotion, ZoomIn } from 'react-native-re
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { duration } from '@civic/ui-tokens';
 
+import { useT } from '@/i18n';
+
 import AppImage from '../../../components/AppImage';
 import IconButton from '../../../components/ui/IconButton';
 import Pill from '../../../components/ui/Pill';
@@ -50,6 +52,7 @@ export default function IssuePhotos({
   counterOffset = 12,
 }: IssuePhotosProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [measuredWidth, setMeasuredWidth] = useState<number | null>(null);
@@ -79,7 +82,7 @@ export default function IssuePhotos({
             key={url}
             onPress={() => setOpenIndex(index)}
             accessibilityRole="imagebutton"
-            accessibilityLabel={`${description} ${index + 1} of ${urls.length}. Opens full screen.`}
+            accessibilityLabel={t('issue.photos.openA11y', { description, index: index + 1, total: urls.length })}
           >
             <AppImage source={{ uri: url }} style={{ width, height }} accessibilityIgnoresInvertColors />
           </Pressable>
@@ -91,7 +94,7 @@ export default function IssuePhotos({
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
         >
-          <Pill label={`${visibleIndex + 1} / ${urls.length} photos`} isOnPhoto />
+          <Pill label={t('issue.photos.counter', { index: visibleIndex + 1, total: urls.length })} isOnPhoto />
         </View>
       )}
 
@@ -107,12 +110,12 @@ export default function IssuePhotos({
                 source={{ uri: urls[openIndex] }}
                 style={styles.fill}
                 contentFit="contain"
-                accessibilityLabel={`${description} ${openIndex + 1} of ${urls.length}`}
+                accessibilityLabel={t('issue.photos.viewerA11y', { description, index: openIndex + 1, total: urls.length })}
               />
             </Animated.View>
             <IconButton
               icon="close"
-              accessibilityLabel="Close photo"
+              accessibilityLabel={t('issue.photos.close')}
               onPress={() => setOpenIndex(null)}
               variant="glass"
               size={48}

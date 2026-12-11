@@ -7,6 +7,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useT } from '@/i18n';
+
 import { SkeletonBlock } from '../../../components/Skeleton';
 import { useTheme } from '../../../theme';
 
@@ -21,13 +23,14 @@ interface IssueDetailSkeletonProps {
 
 export default function IssueDetailSkeleton({ topBar, topBarHeight }: IssueDetailSkeletonProps) {
   const theme = useTheme();
+  const t = useT();
   const card = [
     styles.card,
     { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
   ];
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
-      <View accessibilityRole="progressbar" accessibilityLabel="Loading the issue" style={styles.fill}>
+      <View accessibilityRole="progressbar" accessibilityLabel={t('issue.detail.loading')} style={styles.fill}>
         <View style={{ height: topBarHeight }} />
         <SkeletonBlock height={HERO_HEIGHT} radius={0} />
         <View
