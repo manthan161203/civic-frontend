@@ -79,12 +79,49 @@ people disable the setting, which also kills the ones that matter.
 |---|---|---|
 | 3.1 | Home feed → tap search | The field stays visible above the keyboard |
 | 3.2 | Tap outside the field | Taps register on the list (`keyboardShouldPersistTaps`) |
-| 3.3 | **Report screen → tap the description box** | **This is the big one.** That screen had no `KeyboardAvoidingView` at all — 930 lines and seven inputs. See the note below |
+| 3.3 | Report screen → tap the description box, then the address field | Each field scrolls above the keyboard while you type |
 | 3.4 | Android with a floating/split keyboard | Layout does not break |
+| 3.5 | Android: open an issue, tap **Comment**, type two lines | The comment box and its Send button stay above the keyboard (B27) |
+| 3.6 | Android: assistant → tap the question box | The box and Send ride on top of the keyboard; the last answer stays visible above it (B33) |
+| 3.7 | Android: setup → Ward (a rural taluka with 100+ wards) → type part of a name | A full-height sheet opens with the search on top; matching wards (any part of the name) are listed **above** the keyboard and a tap picks one (B21) |
+| 3.8 | Setup → open each of District, Taluka, Ward with the page scrolled up | The list opens in its sheet, never under the "Welcome" header (B85) |
+| 3.9 | Profile → Edit → change a field in the sheet | The sheet lifts above the keyboard and the field stays visible |
+| 3.10 | Sign-in screens: phone, password, code | The focused field and the button under it are visible above the keyboard |
+| 3.11 | Any sheet open (Change phone number) → trigger an error | The toast shows **above** the sheet, once, with one buzz |
 
-> **Report screen is not yet fixed.** It is the worst keyboard defect in the app
-> and it is still outstanding — see "Not done" at the end. Check 3.3 to confirm
-> the current behaviour, not to verify a fix.
+## 3b. Push taps (needs a store or development build; Firebase is not in Expo Go)
+
+| # | Steps | Expected |
+|---|---|---|
+| 3b.1 | Citizen, app in the background: trigger "Work started on your issue", tap the push | The issue screen opens; the bell's count and the alerts list include it, marked read (B42) |
+| 3b.2 | Same with the app swiped away (closed) | The app starts and opens the same issue, once |
+| 3b.3 | Worker, app in the background: assign them a task, tap the push | The **task** screen opens, not the citizen issue screen (C3) |
+| 3b.4 | A push about no issue (an announcement) | The alerts screen opens |
+| 3b.5 | App open on Home when a push arrives | A short toast with its title; the bell's count goes up without pulling to refresh |
+| 3b.6 | Citizen opens `civic://task/<issue id>` | The issue screen for that issue, not the worker's task screen (B50) |
+
+## 3c. Worker location (Android)
+
+| # | Steps | Expected |
+|---|---|---|
+| 3c.1 | Fresh install, sign in as a worker, go on duty | The location permission is asked **once**; the status bar does not flicker; no window opens again by itself (B59) |
+| 3c.2 | Answer "Don't allow", then wait a minute and switch apps and back | No new prompt. Today shows a calm note "Civic Seva cannot see your location…" with **Allow location** and a ✕ |
+| 3c.3 | Tap **Allow location** | The prompt opens once; after allowing, the note goes away |
+| 3c.4 | Turn the phone's Location off, stay on Today for a minute, switch apps and back | The "turn on location" dialog **never** opens by itself; Today says the phone's location is off, with **Turn on location** |
+| 3c.5 | Tap **Turn on location** | The system dialog opens once; after "Turn on", the note goes away within 30 s |
+| 3c.6 | Go off duty | No location is sent and no note shows |
+
+## 3d. Sign-out and errors
+
+| # | Steps | Expected |
+|---|---|---|
+| 3d.1 | Open search on Home and type, sign out, sign back in | Home opens with the search closed and empty (B86) |
+| 3d.2 | Airplane mode, report an issue (queued), sign out, sign in as someone else, go online | The first account's report is **not** sent under the second account (C2) |
+| 3d.3 | Add a district in the console, sign out and in on the phone, open the District picker | The new district is listed (B22) |
+| 3d.4 | Profile → Change phone number → Send code (the server refuses it while codes go by email) | One clear message, no "Connection problem — retrying…" banner (B38) |
+| 3d.5 | Online, with the backend stopped: pull to refresh a list | "Can't reach Civic Seva" with **Try again** (C13) |
+| 3d.6 | Airplane mode: open a list that is not cached | "You're offline", without Try again (F2) |
+| 3d.7 | Sign in as an admin → **Open Admin Panel** | admin.civicseva.tech opens in the browser (B87) |
 
 ## 4. Loading, empty and error states
 
@@ -145,8 +182,6 @@ Screenshots help most for the safe-area items; for haptics a sentence is enough
 These are known outstanding, listed so you are not hunting for bugs I already
 know about:
 
-- `(citizen)/report.jsx` — **no `KeyboardAvoidingView`**, seven text inputs. The
-  worst remaining defect in the app.
 - `(worker)/notifications.jsx` — `refreshing={false}` is hardcoded, so
   pull-to-refresh gives no feedback that it ran.
 - Both `profile.jsx` screens and `(worker)/rewards.jsx` — no pull-to-refresh.

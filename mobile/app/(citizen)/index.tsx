@@ -88,6 +88,14 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<FeedTab>('mine');
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // The search belongs to the person who typed it: signing out (or in as someone else) while
+  // this screen stays mounted closes it and empties it (B86).
+  const [searchOwnerId, setSearchOwnerId] = useState(user?.id);
+  if (searchOwnerId !== user?.id) {
+    setSearchOwnerId(user?.id);
+    setSearchText('');
+    setIsSearchOpen(false);
+  }
   const [isProfileModalVisible, setIsProfileModalVisible] = useState(false);
 
   // A citizen with no name or home ward is asked for them before anything else.

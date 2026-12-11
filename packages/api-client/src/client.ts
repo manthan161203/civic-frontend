@@ -10,7 +10,8 @@
  * - on 401, one refresh shared by every request that is waiting, then a replay;
  *   only a refresh that fails ends the session, and 403 never does;
  * - retries with backoff for transient failures, and only for requests that are
- *   safe to repeat (GET, HEAD, OPTIONS, PUT, or a write with an Idempotency-Key);
+ *   safe to repeat (GET, HEAD, OPTIONS, PUT, or a write with an Idempotency-Key); never
+ *   for an answer that names a reason (`errors[].code`), and a 503 only with `Retry-After`;
  * - the `/api/v1` envelope unwrapped (the health probes' bare bodies returned as they are);
  * - every rejection an `ApiError`.
  */
@@ -19,7 +20,7 @@ import axios from 'axios';
 import type { AxiosInstance, AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 
 import { isVersionedUrl, unwrapBody } from './envelope';
-import { ApiError, toApiError } from './errors';
+import { ApiError, isBrowserOnline, toApiError } from './errors';
 
 type MaybePromise<T> = T | Promise<T>;
 
@@ -67,8 +68,18 @@ export interface ApiClientOptions {
   noRefreshPaths?: readonly string[];
   refreshPath?: string;
   hooks?: ApiClientHooks;
-  /** Makes the Idempotency-Key for an /api/v1 write; defaults to a random UUID. */
+  /**
+   * Makes the Idempotency-Key for an /api/v1 write; defaults to `crypto.randomUUID`. React
+   * Native has no Web Crypto, so the mobile app passes expo-crypto's `randomUUID`.
+   */
   createIdempotencyKey?: () => string;
+  /** Makes the unique part of each X-Request-ID; defaults to `crypto.randomUUID`, like the key. */
+  createRequestId?: () => string;
+  /**
+   * Whether the device has a connection right now, so a failed request can say "offline"
+   * only when it is. Defaults to `navigator.onLine`, which React Native does not have.
+   */
+  isOnline?: () => boolean;
 }
 
 export interface RequestOptions extends Omit<AxiosRequestConfig, 'url' | 'method' | 'data'> {
@@ -94,6 +105,8 @@ export function readCsrfToken(): string | null {
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BASE_DELAY_MS = 500;
 const RETRY_JITTER_MS = 250;
+/** A `Retry-After` longer than this is not waited out: the caller hears about it instead. */
+const MAX_RETRY_AFTER_MS = 10_000;
 
 const DEFAULT_NO_REFRESH_PATHS = [
   '/auth/refresh',
@@ -131,16 +144,20 @@ function needsIdempotencyKey(method: string, url: string, headers: AxiosRequestC
   return !headers || !Object.keys(headers).some((name) => name.toLowerCase() === IDEMPOTENCY_HEADER);
 }
 
-/** A random UUID v4, from `crypto.randomUUID` where the platform has it. */
+/**
+ * A random UUID v4 from the platform's Web Crypto: `crypto.randomUUID`, or `getRandomValues`
+ * where only that exists (a page served over plain http on a LAN address). There is no
+ * `Math.random` fallback: a guessable key could replay someone else's response, so a platform
+ * without Web Crypto (React Native) must pass its own generator.
+ */
 export function createRandomIdempotencyKey(): string {
   const cryptoApi = (globalThis as { crypto?: Crypto }).crypto;
   if (cryptoApi?.randomUUID) return cryptoApi.randomUUID();
-  const bytes = new Uint8Array(16);
-  if (cryptoApi?.getRandomValues) {
-    cryptoApi.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  if (!cryptoApi?.getRandomValues) {
+    throw new Error('No Web Crypto here: pass createIdempotencyKey and createRequestId to createApiClient.');
   }
+  const bytes = new Uint8Array(16);
+  cryptoApi.getRandomValues(bytes);
   // Version 4 and the RFC 4122 variant, so servers that validate UUIDs accept it.
   bytes[6] = (bytes[6] & 0x0f) | 0x40;
   bytes[8] = (bytes[8] & 0x3f) | 0x80;
@@ -165,6 +182,8 @@ export function createApiClient(options: ApiClientOptions) {
     baseDelayMs = DEFAULT_BASE_DELAY_MS,
     noRefreshPaths = DEFAULT_NO_REFRESH_PATHS,
     createIdempotencyKey = createRandomIdempotencyKey,
+    createRequestId = createRandomIdempotencyKey,
+    isOnline = isBrowserOnline,
     refreshPath = '/api/v1/auth/refresh',
     hooks = {},
   } = options;
@@ -216,15 +235,12 @@ export function createApiClient(options: ApiClientOptions) {
 
   /* Request decoration */
 
-  let requestCounter = 0;
-
   http.interceptors.request.use(async (config) => {
     const accessToken = usesCookies ? null : await tokenStorage.getAccess();
     if (accessToken) config.headers.Authorization = `Bearer ${accessToken}`;
     for (const [name, value] of Object.entries(csrfHeaders(config.method))) config.headers[name] = value;
     if (!config.headers['X-Request-ID']) {
-      requestCounter += 1;
-      config.headers['X-Request-ID'] = `${requestIdPrefix}-${Date.now().toString(36)}-${requestCounter.toString(36)}`;
+      config.headers['X-Request-ID'] = `${requestIdPrefix}-${createRequestId()}`;
     }
     hooks.onRequestStart?.(config);
     return config;
@@ -320,7 +336,7 @@ export function createApiClient(options: ApiClientOptions) {
       // A 401 that a refresh cannot fix (the replay failed too) ends the session.
       if (status === 401 && !isNoRefreshPath(original?.url)) await endSession();
 
-      throw toApiError(error);
+      throw toApiError(error, { isOnline });
     },
   );
 
@@ -333,15 +349,18 @@ export function createApiClient(options: ApiClientOptions) {
         try {
           return await attempt();
         } catch (error) {
-          const failure = toApiError(error);
+          const failure = toApiError(error, { isOnline });
           if (!failure.retryable || attemptNumber >= maxAttempts) throw failure;
+          // The server asked for a longer pause than anyone will wait on a spinner.
+          if ((failure.retryAfterMs ?? 0) > MAX_RETRY_AFTER_MS) throw failure;
           if (!hasAnnouncedRetry) {
             hasAnnouncedRetry = true;
             hooks.onRetryStart?.();
           }
           // Exponential backoff with jitter, so every open tab does not hit a
           // recovering server at the same instant.
-          const delayMs = baseDelayMs * 2 ** (attemptNumber - 1) + Math.random() * RETRY_JITTER_MS;
+          const backoffMs = baseDelayMs * 2 ** (attemptNumber - 1) + Math.random() * RETRY_JITTER_MS;
+          const delayMs = Math.max(backoffMs, failure.retryAfterMs ?? 0);
           const shouldContinue = await (hooks.waitBeforeRetry ?? sleep)(delayMs);
           if (!shouldContinue) throw failure;
         }

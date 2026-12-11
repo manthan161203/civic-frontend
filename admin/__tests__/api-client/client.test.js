@@ -9,7 +9,7 @@
  */
 
 import axios from 'axios';
-import { ApiError, createApiClient } from '@civic/api-client';
+import { ApiError, createApiClient, createRandomIdempotencyKey } from '@civic/api-client';
 
 const BASE_URL = 'http://api.test';
 
@@ -118,7 +118,7 @@ describe('envelope', () => {
 
 describe('retries', () => {
   const failTwiceThenSucceed = (config, count) =>
-    count < 3 ? respond(config, 503, { detail: 'busy' }) : respond(config, 200, { ok: true });
+    count < 3 ? respond(config, 502, { detail: 'busy' }) : respond(config, 200, { ok: true });
 
   it('retries a GET through transient failures', async () => {
     const { client, requests } = buildClient(failTwiceThenSucceed);
@@ -131,7 +131,7 @@ describe('retries', () => {
     const { client, requests } = buildClient(failTwiceThenSucceed);
     const call = verb === 'del' ? client.del('/x') : client[verb]('/x', { a: 1 });
 
-    await expect(call).rejects.toMatchObject({ status: 503 });
+    await expect(call).rejects.toMatchObject({ status: 502 });
     expect(requests).toHaveLength(1);
   });
 
@@ -174,7 +174,7 @@ describe('retries', () => {
   it('adds no key to a legacy write, which the server cannot deduplicate', async () => {
     const { client, requests } = buildClient(failTwiceThenSucceed);
 
-    await expect(client.post('/issues', { a: 1 })).rejects.toMatchObject({ status: 503 });
+    await expect(client.post('/issues', { a: 1 })).rejects.toMatchObject({ status: 502 });
     expect(requests).toHaveLength(1);
     expect(idempotencyKeyOf(requests[0])).toBeUndefined();
   });
@@ -202,10 +202,150 @@ describe('retries', () => {
     };
     const { client, requests } = buildClient(failTwiceThenSucceed, { hooks });
 
-    await expect(client.get('/x')).rejects.toMatchObject({ status: 503 });
+    await expect(client.get('/x')).rejects.toMatchObject({ status: 502 });
     expect(requests).toHaveLength(1);
     expect(hooks.onRetryStart).toHaveBeenCalledTimes(1);
     expect(hooks.onRetryFinish).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('retry rules for answers that name a reason', () => {
+  const envelopeError = (code) => ({
+    success: false,
+    data: null,
+    message: 'Changing the phone number is not available right now.',
+    errors: [{ field: null, message: 'Changing the phone number is not available right now.', code }],
+    request_id: 'r-1',
+  });
+
+  it('sends an /api/v1 write once when a 503 carries no Retry-After', async () => {
+    const hooks = { onRetryStart: jest.fn(), onRetryFinish: jest.fn() };
+    const { client, requests } = buildClient((config) => respond(config, 503, { detail: 'down' }), { hooks });
+
+    await expect(client.post('/api/v1/me/phone/send-code', { phone: '1' })).rejects.toMatchObject({ status: 503 });
+    expect(requests).toHaveLength(1);
+    // The banner's "retrying" state comes from this hook; nothing is retried, so it never fires.
+    expect(hooks.onRetryStart).not.toHaveBeenCalled();
+  });
+
+  it('retries a 503 that carries Retry-After', async () => {
+    const { client, requests } = buildClient((config, count) =>
+      count < 2 ? respond(config, 503, { detail: 'busy' }, { 'retry-after': '0' }) : respond(config, 200, { ok: true }),
+    );
+
+    await expect(client.get('/x')).resolves.toEqual({ ok: true });
+    expect(requests).toHaveLength(2);
+  });
+
+  it('does not wait out a Retry-After longer than ten seconds', async () => {
+    const { client, requests } = buildClient((config) =>
+      respond(config, 503, { detail: 'busy' }, { 'retry-after': '120' }),
+    );
+
+    await expect(client.get('/x')).rejects.toMatchObject({ status: 503, retryAfterMs: 120000 });
+    expect(requests).toHaveLength(1);
+  });
+
+  it.each([503, 500, 429])('never retries a %i whose envelope carries an error code, and exposes the code', async (status) => {
+    const { client, requests } = buildClient((config) =>
+      respond(config, status, envelopeError('phone_change_unavailable'), { 'retry-after': '0' }),
+    );
+
+    const failure = await client.post('/api/v1/me/phone/send-code', {}).catch((error) => error);
+
+    expect(failure).toBeInstanceOf(ApiError);
+    expect(failure.code).toBe('phone_change_unavailable');
+    expect(failure.retryable).toBe(false);
+    expect(failure.message).toBe('Changing the phone number is not available right now.');
+    expect(requests).toHaveLength(1);
+  });
+
+  it('leaves code null when the envelope names none', async () => {
+    const { client } = buildClient((config) => respond(config, 400, envelopeError(null)));
+
+    await expect(client.get('/api/v1/x')).rejects.toMatchObject({ code: null, status: 400 });
+  });
+});
+
+describe('offline or unreachable', () => {
+  const networkFailure = (config) => Promise.reject(new axios.AxiosError('Network Error', 'ERR_NETWORK', config, {}));
+
+  it('says offline when the injected isOnline reports no connection', async () => {
+    const { client } = buildClient(networkFailure, { isOnline: () => false, maxAttempts: 1 });
+
+    const failure = await client.get('/x').catch((error) => error);
+
+    expect(failure.kind).toBe('network');
+    expect(failure.isDeviceOffline).toBe(true);
+    expect(failure.isOffline).toBe(true);
+    expect(failure.message).toMatch(/offline/i);
+  });
+
+  it('says the server cannot be reached when the device is online', async () => {
+    const { client } = buildClient(networkFailure, { isOnline: () => true, maxAttempts: 1 });
+
+    const failure = await client.get('/x').catch((error) => error);
+
+    expect(failure.kind).toBe('network');
+    expect(failure.isOffline).toBe(false);
+    expect(failure.message).toMatch(/could not reach the server/i);
+  });
+
+  it('asks isOnline at the moment the request fails', async () => {
+    let isConnected = true;
+    const { client } = buildClient(networkFailure, { isOnline: () => isConnected, maxAttempts: 1 });
+
+    isConnected = false;
+    const failure = await client.get('/x').catch((error) => error);
+
+    expect(failure.isOffline).toBe(true);
+  });
+});
+
+describe('id generators', () => {
+  it('uses the injected generators for the Idempotency-Key and the X-Request-ID', async () => {
+    const { client, requests } = buildClient((config) => respond(config, 200, { ok: true }), {
+      createIdempotencyKey: () => 'key-from-app',
+      createRequestId: () => 'id-from-app',
+    });
+
+    await client.post('/api/v1/issues', {});
+
+    expect(requests[0].headers['Idempotency-Key']).toBe('key-from-app');
+    expect(requests[0].headers['X-Request-ID']).toBe('test-id-from-app');
+  });
+
+  it('gives every request a different random request id by default', async () => {
+    const { client, requests } = buildClient((config) => respond(config, 200, {}));
+
+    await client.get('/x');
+    await client.get('/x');
+
+    const [first, second] = requests.map((config) => config.headers['X-Request-ID']);
+    expect(first).toMatch(/^test-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(first).not.toBe(second);
+  });
+
+  it('builds a v4 UUID from getRandomValues when randomUUID is missing', () => {
+    const randomUuid = globalThis.crypto.randomUUID;
+    try {
+      Object.defineProperty(globalThis.crypto, 'randomUUID', { value: undefined, configurable: true });
+      expect(createRandomIdempotencyKey()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    } finally {
+      Object.defineProperty(globalThis.crypto, 'randomUUID', { value: randomUuid, configurable: true });
+    }
+  });
+
+  it('refuses to make a key without Web Crypto instead of falling back to Math.random', () => {
+    const cryptoApi = globalThis.crypto;
+    const random = jest.spyOn(Math, 'random');
+    try {
+      Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
+      expect(() => createRandomIdempotencyKey()).toThrow(/Web Crypto/);
+      expect(random).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(globalThis, 'crypto', { value: cryptoApi, configurable: true });
+    }
   });
 });
 
@@ -285,7 +425,7 @@ describe('request decoration', () => {
     await client.get('/x');
 
     expect(requests[0].headers.Authorization).toBe('Bearer old-access');
-    expect(requests[0].headers['X-Request-ID']).toMatch(/^test-/);
+    expect(requests[0].headers['X-Request-ID']).toMatch(/^test-[0-9a-f-]{36}$/);
   });
 });
 

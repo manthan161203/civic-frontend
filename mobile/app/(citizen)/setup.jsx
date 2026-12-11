@@ -4,7 +4,8 @@
  * Fields: Name, Email, District → Taluka → Ward, Home Location, Language.
  */
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, BackHandler, Platform } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../src/store/authStore';
@@ -22,6 +23,9 @@ import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useTheme } from '../../src/theme';
+
+/** Space kept between the focused field and the keyboard. */
+const KEYBOARD_GAP = 24;
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -155,12 +159,10 @@ export default function SetupScreen() {
         subtitle="Set up your profile and home location to get started"
       />
 
-      {/* Scrollable Content */}
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
+      {/* Scrollable content. The focused field scrolls above the keyboard (keyboard-controller). */}
+      <View style={styles.flex}>
+        <KeyboardAwareScrollView
+          bottomOffset={KEYBOARD_GAP}
           style={styles.flex}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -240,8 +242,8 @@ export default function SetupScreen() {
               </View>
             </View>
           </SetupSection>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </View>
 
       {/* Footer */}
       <View

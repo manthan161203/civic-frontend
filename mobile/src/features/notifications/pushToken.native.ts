@@ -36,3 +36,40 @@ export function onPushTokenRefresh(listener: (token: string) => void): () => voi
   if (!firebaseMessaging) return () => undefined;
   return firebaseMessaging.onTokenRefresh(firebaseMessaging.getMessaging(), listener);
 }
+
+/** The string data a push carries (`issue_id`, `action_type`, `notification_id`). */
+export type PushData = Record<string, string>;
+
+/** A push the user tapped while the app was in the background; returns the unsubscribe function. */
+export function onPushOpened(listener: (data: PushData) => void): () => void {
+  const firebaseMessaging = loadFirebaseMessaging();
+  if (!firebaseMessaging) return () => undefined;
+  return firebaseMessaging.onNotificationOpenedApp(firebaseMessaging.getMessaging(), (message) =>
+    listener(toPushData(message.data)),
+  );
+}
+
+/** The push whose tap started the app from closed, if one did. */
+export async function getInitialPush(): Promise<PushData | null> {
+  const firebaseMessaging = loadFirebaseMessaging();
+  if (!firebaseMessaging) return null;
+  const message = await firebaseMessaging.getInitialNotification(firebaseMessaging.getMessaging());
+  return message ? toPushData(message.data) : null;
+}
+
+/** A push that arrived while the app was open; FCM does not show those by itself. */
+export function onPushReceived(listener: (data: PushData, title: string | null) => void): () => void {
+  const firebaseMessaging = loadFirebaseMessaging();
+  if (!firebaseMessaging) return () => undefined;
+  return firebaseMessaging.onMessage(firebaseMessaging.getMessaging(), (message) =>
+    listener(toPushData(message.data), message.notification?.title ?? null),
+  );
+}
+
+function toPushData(data: Record<string, unknown> | undefined): PushData {
+  const pushData: PushData = {};
+  for (const [key, value] of Object.entries(data ?? {})) {
+    if (typeof value === 'string') pushData[key] = value;
+  }
+  return pushData;
+}

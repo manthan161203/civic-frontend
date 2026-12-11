@@ -5,6 +5,11 @@ import { profileApi } from '../features/profile/profile.api';
 import { toApiError } from '@civic/api-client';
 import { logger } from '../utils/logger';
 import { getPushToken, onPushTokenRefresh } from '@/features/notifications/pushToken';
+import { stopSharingWorkerLocation } from '@/features/workers/workerLocation';
+import { clearQueue } from '../api/offlineQueue';
+import { queryClient } from '../lib/queryClient';
+import { useNotificationStore } from './notificationStore';
+import { useUiStore } from './uiStore';
 
 // The last profile the server returned, so a restart without a connection can
 // still route the user to their own screens instead of signing them out.
@@ -77,6 +82,24 @@ export async function registerPushToken() {
     // Push notifications are best-effort — never block login
   } finally {
     _registeringPushToken = false;
+  }
+}
+
+/*
+ * Everything the last account left on the device besides its tokens. Sign-out used to clear
+ * only the tokens and the cached profile, so the next person to sign in on the phone inherited
+ * the queued offline actions (replayed under their account), the cached server data (places
+ * included, so new ones never appeared), the inbox and the home search (C2, B22, B86).
+ */
+async function clearAccountData() {
+  queryClient.clear();
+  useNotificationStore.setState({ notifications: [], unreadCount: 0, announcementBadge: 0 });
+  useUiStore.getState().setSearch('');
+  stopSharingWorkerLocation();
+  try {
+    await clearQueue();
+  } catch (queueError) {
+    logger.warn('AuthStore', 'Could not clear the offline queue', queueError);
   }
 }
 
@@ -162,6 +185,7 @@ export const useAuthStore = create((set, get) => ({
     await SecureStore.deleteItemAsync('refresh_token');
     await SecureStore.deleteItemAsync(CACHED_USER_KEY);
     set({ user: null, isAuthenticated: false, mustChangePassword: false });
+    await clearAccountData();
   },
 
   logout: async () => {

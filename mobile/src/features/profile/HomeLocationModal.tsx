@@ -5,13 +5,13 @@
 
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { findLocationSelection, type LocationSelection } from '@civic/domain';
+import type { LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
 import { notify, notifyError } from '../../lib/notify';
 import AddressPicker, { type PickedPoint } from '../locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
-import { useLocationTree } from '../locations/useLocationTree';
+import { useSavedLocationSelection } from '../locations/locations.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
@@ -30,7 +30,10 @@ function savedPoint(user: UserResponse): PickedPoint | null {
 
 export default function HomeLocationModal({ user, isVisible, onClose, onSaved }: HomeLocationModalProps) {
   const fieldStyles = useFieldStyles();
-  const { tree } = useLocationTree({ enabled: isVisible });
+  const savedSelection = useSavedLocationSelection(
+    { district_id: user.district_id, taluka_id: user.taluka_id, ward_id: user.ward_id, ward_name: user.ward },
+    { enabled: isVisible },
+  );
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const [address, setAddress] = useState('');
   const [location, setLocation] = useState<LocationSelection>(EMPTY_LOCATION_SELECTION);
@@ -49,13 +52,10 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible, user.id]);
 
-  const { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId } = user;
+  const savedLocation = savedSelection.data;
   useEffect(() => {
-    if (!isVisible || !tree.length) return;
-    setLocation(
-      findLocationSelection(tree, { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId }),
-    );
-  }, [isVisible, tree, savedDistrictId, savedTalukaId, savedWardId]);
+    if (isVisible && savedLocation) setLocation(savedLocation);
+  }, [isVisible, savedLocation]);
 
   const save = async () => {
     if (!point) {
