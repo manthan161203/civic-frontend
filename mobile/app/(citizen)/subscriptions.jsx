@@ -3,11 +3,11 @@
  * each ward with a switch. A subscribed ward sends its new issues and updates as alerts.
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { View, Text, FlatList, Pressable, StyleSheet, RefreshControl, Switch } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { announcementsApi } from '../../src/features/announcements/announcements.api';
-import { locationsApi } from '../../src/features/locations/locations.api';
+import { loadLocationTree } from '../../src/features/locations/useLocationTree';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
 import EmptyState from '../../src/components/ui/EmptyState';
@@ -33,8 +33,10 @@ export default function SubscriptionsScreen() {
   const load = useCallback(async () => {
     setLoadError(null);
     try {
+      // The tree is the shared session copy (3.5 MB with every gram panchayat), fetched once;
+      // only the subscriptions are asked for again on each visit.
       const [treeRes, subRes] = await Promise.all([
-        locationsApi.listTree(),
+        loadLocationTree(),
         announcementsApi.listSubscriptions(),
       ]);
       setTree(treeRes);
@@ -48,11 +50,12 @@ export default function SubscriptionsScreen() {
     }
   }, []);
 
-  useEffect(() => {
+  // Runs on the first focus too, so there is no separate mount load (it fetched everything twice).
+  useFocusEffect(useCallback(() => {
     load().finally(() => setLoading(false));
-  }, []);
+  }, [load]));
 
-  useFocusEffect(useCallback(() => { load(); }, [load]));
+  const subscribedIds = useMemo(() => new Set(subscriptions), [subscriptions]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -156,7 +159,7 @@ export default function SubscriptionsScreen() {
 
                       {isTalukaOpen &&
                         (taluka.wards || []).map((ward) => {
-                          const isSubscribed = subscriptions.includes(ward.id);
+                          const isSubscribed = subscribedIds.has(ward.id);
                           const isToggling = toggling[ward.id];
                           return (
                             <View key={ward.id} style={[styles.wardRow, { borderTopColor: colors.divider }]}>
