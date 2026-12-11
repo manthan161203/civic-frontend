@@ -143,16 +143,16 @@ export default function BulkNotificationsPage() {
   };
 
   const clearForm = () => {
+    // The map follows the form's point, so resetting the point recentres it.
     setFormData({
-      latitude: 22.2587,
-      longitude: 71.1924,
+      latitude: GUJARAT_CENTER.lat,
+      longitude: GUJARAT_CENTER.lng,
       radius_km: 2,
       title: '',
       body: '',
     });
     setResult(null);
     setError(null);
-    setMapCenter({ lat: 22.2587, lng: 71.1924 });
   };
 
   const radiusMeters = Math.round(formData.radius_km * 1000);
