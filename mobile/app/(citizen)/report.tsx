@@ -148,7 +148,15 @@ export default function ReportScreen() {
   };
 
   const finish = (sent: Awaited<ReturnType<typeof submission.send>>) => {
-    if (sent.kind === 'not_sent') return;
+    if (sent.kind === 'not_sent') {
+      // A place no ward covers is refused (422): back to the Place step, with the reason there.
+      if (sent.placeError) {
+        haptics.error();
+        setErrors({ place: sent.placeError });
+        goToStep(PLACE_STEP);
+      }
+      return;
+    }
     haptics.success();
     setOutcome(sent);
   };
