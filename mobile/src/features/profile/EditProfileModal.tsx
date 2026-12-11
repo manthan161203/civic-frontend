@@ -21,8 +21,10 @@ import TextField from '../../components/ui/TextField';
 import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
+import { appendPhoto } from '../issues/photoForm.utils';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
 import { useSavedLocationSelection } from '../locations/locations.queries';
+import { useApiMeta } from '../meta/meta.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
@@ -56,6 +58,9 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
   const [pickedPhotoUri, setPickedPhotoUri] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // While codes go by email the server cannot prove a new number, so the button is hidden.
+  const { data: meta } = useApiMeta();
+  const canChangePhone = meta?.phone_change_enabled !== false;
 
   // Start from the saved profile each time the sheet opens. Keyed on the id,
   // not the whole user: a photo upload updates the user while the sheet is
@@ -96,8 +101,8 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
     setIsUploadingPhoto(true);
     try {
       const formData = new FormData();
-      // React Native's FormData takes a file descriptor object, not a Blob.
-      formData.append('file', { uri: pickedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' } as unknown as Blob);
+      // A real file on the web too: a browser sent the old `{ uri }` object as text, and nothing saved.
+      await appendPhoto(formData, 'file', { uri: pickedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' });
       onSaved(await profileApi.uploadMyPhoto(formData));
       setPickedPhotoUri(null);
       notify.success('Profile photo updated.');
@@ -189,18 +194,25 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
           ]}
         >
           <Text style={[theme.type.body, theme.fonts.medium, { color: colors.ink }]}>{user.phone || 'Not added yet'}</Text>
-          <Button
-            size="sm"
-            variant="ghost"
-            onPress={() => {
-              onClose();
-              onChangePhone();
-            }}
-            accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
-          >
-            {user.phone ? 'Change' : 'Add'}
-          </Button>
+          {canChangePhone ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onPress={() => {
+                onClose();
+                onChangePhone();
+              }}
+              accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
+            >
+              {user.phone ? 'Change' : 'Add'}
+            </Button>
+          ) : null}
         </View>
+        {canChangePhone ? null : (
+          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+            Phone numbers cannot be changed in the app for now.
+          </Text>
+        )}
       </View>
 
       <TextField

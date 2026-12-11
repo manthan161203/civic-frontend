@@ -9,6 +9,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import { getRewardEventMeta } from '../../src/features/rewards/rewardEvents';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
@@ -39,22 +40,7 @@ function getLevelProgress(total_points, level, next_level_points) {
 }
 
 // ── Transaction row ───────────────────────────────────────────────────────────
-// One entry per reward event the backend records (POINT_VALUES and RESOLUTION_REVERSED_EVENT
-// in civic-backend app/services/rewards_service.py), so no row falls back to a raw key.
-const EVENT_META = {
-  report_issue:        { icon: 'file-text',    tone: 'primary', label: 'Reported an issue' },
-  first_report:        { icon: 'gift',         tone: 'accent',  label: 'First report bonus' },
-  issue_resolved:      { icon: 'check-circle', tone: 'success', label: 'Your report was fixed' },
-  vote_received:       { icon: 'thumbs-up',    tone: 'saffron', label: 'Upvote on your report' },
-  rate_issue:          { icon: 'star',         tone: 'saffron', label: 'Rated a fix' },
-  aadhar_verified:     { icon: 'shield-check', tone: 'success', label: 'Aadhaar verified' },
-  resolve_issue:       { icon: 'check-circle', tone: 'success', label: 'Fixed an issue' },
-  first_resolution:    { icon: 'gift',         tone: 'accent',  label: 'First fix bonus' },
-  five_star_rating:    { icon: 'star',         tone: 'saffron', label: 'Five-star rating' },
-  fast_resolve:        { icon: 'zap',          tone: 'info',    label: 'Fast fix bonus' },
-  weekly_streak:       { icon: 'flame',        tone: 'danger',  label: 'Weekly streak' },
-  resolution_reversed: { icon: 'undo',         tone: 'neutral', label: 'Fix reopened, points taken back' },
-};
+// Labels for every reward event, shared with the worker screens (features/rewards/rewardEvents.ts).
 
 function formatBadgeCount(count) {
   return `${count} ${count === 1 ? 'badge' : 'badges'}`;
@@ -73,7 +59,7 @@ function formatEarnedAt(dateStr) {
 function TxRow({ tx, hasDivider }) {
   const theme = useTheme();
   const { colors } = theme;
-  const meta = EVENT_META[tx.event_type] || { icon: 'circle', tone: 'neutral', label: tx.event_type?.replace(/_/g, ' ') };
+  const meta = getRewardEventMeta(tx.event_type);
   const isPos = tx.points >= 0;
   // Use mapped label if note looks like a raw system string (contains underscores or starts with "+N for")
   const looksRaw = !tx.note || /^[+\-]?\d+ for /.test(tx.note) || tx.note.includes('_');

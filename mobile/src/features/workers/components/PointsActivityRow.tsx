@@ -6,17 +6,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { RewardTransactionResponse } from '@civic/api-types';
 
-import type { IconName } from '../../../components/ui/Icon';
-import IconTile, { type TileTone } from '../../../components/ui/IconTile';
+import IconTile from '../../../components/ui/IconTile';
 import { useTheme } from '../../../theme';
-
-const EVENT_META: Readonly<Record<string, { icon: IconName; tone: TileTone; label: string }>> = {
-  task_resolved: { icon: 'check-circle', tone: 'success', label: 'Task resolved' },
-  task_rated: { icon: 'star', tone: 'saffron', label: 'Received rating' },
-  badge_earned: { icon: 'award', tone: 'accent', label: 'Badge earned' },
-  login_streak: { icon: 'flame', tone: 'danger', label: 'Login streak' },
-  task_accepted: { icon: 'hand', tone: 'primary', label: 'Task accepted' },
-};
+import { getRewardEventMeta } from '../../rewards/rewardEvents';
 
 const DAY_MS = 86400000;
 const WEEK_DAYS = 7;
@@ -39,11 +31,7 @@ interface PointsActivityRowProps {
 export default function PointsActivityRow({ transaction, hasDivider = false }: PointsActivityRowProps) {
   const theme = useTheme();
   const { colors } = theme;
-  const meta = EVENT_META[transaction.event_type] ?? {
-    icon: 'circle-dot' as IconName,
-    tone: 'neutral' as TileTone,
-    label: transaction.event_type?.replace(/_/g, ' '),
-  };
+  const meta = getRewardEventMeta(transaction.event_type);
   const isGain = transaction.points >= 0;
   const note = transaction.note;
   const looksRaw = !note || /^[+-]?\d+ for /.test(note) || note.includes('_');

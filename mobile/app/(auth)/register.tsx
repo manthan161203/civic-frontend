@@ -81,7 +81,7 @@ export default function RegisterScreen() {
   return (
     <AuthLayout
       title="Create an account"
-      subtitle="With a password you can sign in without waiting for a text."
+      subtitle="Sign in later with your mobile number or email and this password. Sign-in codes come to your email."
       onBack={() => router.back()}
       footer={
         <Pressable onPress={() => router.replace('/(auth)/login')} style={styles.link} accessibilityRole="link">

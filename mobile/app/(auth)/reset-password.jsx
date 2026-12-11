@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, Pressable } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import Button from '../../src/components/ui/Button';
 import TextField from '../../src/components/ui/TextField';
 import AuthLayout from '../../src/features/auth/AuthLayout';
@@ -56,10 +56,13 @@ export default function ResetPasswordScreen() {
     }
   };
 
+  // Only the forgot-password screen sends a user here, with a code it has already checked.
+  if (!phone || !code) return <Redirect href="/(auth)/forgot-password" />;
+
   return (
     <AuthLayout
       title="Create a new password"
-      subtitle="Your OTP has been verified. Set a new password below."
+      subtitle="Code checked. Choose a new password; you are signed in when it is saved."
       footer={
         <Pressable onPress={() => router.push('/(auth)/login')} style={styles.link} accessibilityRole="link">
           <Text style={[theme.type.label, { color: theme.colors.primary }]}>Back to Login</Text>
