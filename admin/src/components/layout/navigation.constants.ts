@@ -71,6 +71,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     id: 'communication',
     label: 'Communication',
     items: [
+      { href: '/dashboard/notifications', label: 'Notifications', icon: 'bell' },
       { href: '/dashboard/announcements', label: 'Announcements', icon: 'announcements' },
       { href: '/dashboard/bulk-notifications', label: 'Bulk notifications', icon: 'broadcast' },
       { href: '/dashboard/admin-messages', label: 'Messages', icon: 'messages' },
@@ -113,6 +114,7 @@ export const NAV_DESCRIPTIONS: Readonly<Record<string, string>> = {
   '/dashboard/workers': 'Field worker accounts: invite, edit, see performance and where they are.',
   '/dashboard/citizens': 'People who report issues in your area, and their accounts.',
   '/dashboard/admins': 'Admins below you in the hierarchy: create them and set their area.',
+  '/dashboard/notifications': 'Your alerts: issues that need a worker, SOS calls, escalations, blocked work, disputes and complaints.',
   '/dashboard/announcements': 'Post a notice to everyone in a ward, taluka or district.',
   '/dashboard/bulk-notifications': 'Send one push notification to everyone within a distance of a point on the map.',
   '/dashboard/admin-messages': 'Messages between admins, for handing over and coordinating work.',
