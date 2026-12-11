@@ -6,6 +6,9 @@ import { ClipboardCheck, Gauge, Repeat } from 'lucide-react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { surveysApi } from '@/features/surveys/surveys.api';
+import { fetchAllSurveys } from '@/features/surveys/surveys.utils';
+import { getErrorMessage } from '@civic/api-client';
+import { useUiStore } from '@/store/uiStore';
 import { formatDate } from '@civic/domain';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
@@ -65,7 +68,7 @@ const WINDOWS = [7, 30, 90];
 const WINDOW_OPTIONS = WINDOWS.map((window) => ({ value: String(window), label: `${window} days` }));
 
 /**
- * CSV of exactly what is on screen.
+ * CSV of every answer matching the filters (the page fetches them all first).
  *
  * Quoting matters more than it looks: `feedback` is free text a citizen typed,
  * so it routinely contains commas, quotes and newlines. The old version escaped
@@ -106,6 +109,9 @@ export default function SurveysPage() {
   const [resolved, setResolved] = useState('');
 
   const search = useDebouncedValue(searchInput, 300);
+  const addToast = useUiStore((s) => s.addToast);
+  // How far a running export has got, or null when none is running.
+  const [exportProgress, setExportProgress] = useState(null);
 
   const statsQuery = useQuery({
     queryKey: ['admin', 'surveys', 'stats', days],
@@ -118,13 +124,14 @@ export default function SurveysPage() {
   // stops the table showing an empty page that reads as "no matches".
   const paged = usePagedList({ initialPageSize: 25, resetOn: [days, speed, resolved, search] });
   const searchText = search.trim();
-  const listParams = {
+  // The filters without paging: the table adds its page, the export walks every page.
+  const surveyFilters = {
     days,
-    ...paged.params,
     speed_rating: speed ? Number(speed) : undefined,
     fully_resolved: resolved ? resolved === 'yes' : undefined,
     q: searchText || undefined,
   };
+  const listParams = { ...surveyFilters, ...paged.params };
   const listQuery = useQuery({
     queryKey: ['admin', 'surveys', 'list', listParams],
     queryFn: ({ signal }) => surveysApi.list(listParams, { signal }),
@@ -134,6 +141,20 @@ export default function SurveysPage() {
   });
   const rows = listQuery.data?.items ?? [];
   const matchingCount = listQuery.data?.total ?? 0;
+
+  // The export used to hold only the page on screen. It now fetches every matching page,
+  // 100 at a time, and says how far it has got.
+  const handleExport = async () => {
+    setExportProgress({ loaded: 0, total: matchingCount });
+    try {
+      const surveys = await fetchAllSurveys(surveyFilters, setExportProgress);
+      exportCsv(surveys, days);
+    } catch (error) {
+      addToast(getErrorMessage(error, 'Could not export the surveys'), 'error');
+    } finally {
+      setExportProgress(null);
+    }
+  };
 
   const pct = (n) => (total > 0 ? Math.round(((n ?? 0) / total) * 100) : 0);
 
@@ -227,11 +248,17 @@ export default function SurveysPage() {
 
             <Button
               variant="secondary"
-              disabled={rows.length === 0}
-              onClick={() => exportCsv(rows, days)}
+              disabled={matchingCount === 0}
+              isLoading={exportProgress !== null}
+              loadingText={
+                exportProgress && exportProgress.total > 0
+                  ? `Exporting ${exportProgress.loaded.toLocaleString()} of ${exportProgress.total.toLocaleString()}…`
+                  : 'Exporting…'
+              }
+              onClick={handleExport}
               leadingIcon={<Icon name="download" size={16} />}
             >
-              Export {rows.length} rows
+              Export {matchingCount.toLocaleString()} {matchingCount === 1 ? 'row' : 'rows'}
             </Button>
           </>
         }

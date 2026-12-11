@@ -105,12 +105,17 @@ server first.
   helpers. Write paths as string literals there: `derive-endpoint-access.py` finds calls by
   pattern. Mobile calls live in `mobile/src/features/<domain>/` the same way; `mobile/src/api/` keeps only the client, storage, network status and the offline queue. Admin query keys
   live in `admin/src/api/queryKeys.js`. Modules on `/api/v1` return payloads (no `{ data }`):
-  - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
-    `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
+  - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade` (the whole tree),
+    mobile `locations.queries.ts` (one level at a time: districts, a district's talukas, a
+    taluka's wards; a saved ward's parents found by name), `LocationCascadePicker` (each level
+    in a full-height sheet) and `AddressPicker` (helpers in `@civic/domain`);
   - auth: `authApi`; profile (`/api/v1/me`): `profileApi`, and in mobile the profile sheets
     (`EditProfileModal`, `HomeLocationModal`, `ChangePhoneModal`, `ComplaintsTab`, `SurveysTab`).
     The phone number changes only through `ChangePhoneModal` (a code to the new
-    number); the backend refuses a new number in a profile edit;
+    number), hidden while `GET /api/v1/meta` (mobile `useApiMeta`) says `phone_change_enabled`
+    false; the backend refuses a new number in a profile edit;
+  - photo uploads (mobile): `appendPhoto` / `buildPhotoForm` in `src/features/issues/photoForm.utils.ts`,
+    never a bare `{ uri, name, type }` object, which a browser sends as text;
   - issue feedback (mobile): `issueFeedbackApi` and `issueFeedback.queries.ts` in
     `src/features/issues/feedback/`: comments, upvotes, bookmarks, flags, disputes and surveys. Upvote and bookmark
     patch the cached issue at once and roll back on error; `user_bookmarked` comes with the issue;

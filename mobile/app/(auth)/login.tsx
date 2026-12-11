@@ -1,10 +1,11 @@
 /**
- * Sign in: a one-time code to a mobile number (new or returning citizens), a password, Aadhaar,
- * or Google. Mistakes are shown under the field they belong to, not in a toast that disappears.
+ * Sign in: a password (the default), a one-time code by email for an account that has an email
+ * address, Aadhaar, or Google. A new user creates an account from either tab. Mistakes are shown
+ * under the field they belong to, not in a toast that disappears.
  */
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 import { toE164IndianPhone } from '@civic/domain';
@@ -24,15 +25,19 @@ import { useTheme } from '../../src/theme';
 type Method = 'code' | 'password';
 
 const METHODS: readonly { key: Method; label: string }[] = [
-  { key: 'code', label: 'Mobile code' },
   { key: 'password', label: 'Password' },
+  { key: 'code', label: 'Email code' },
 ];
+
+const TERMS_URL = 'https://civicseva.tech/terms';
 
 export default function LoginScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { setSession } = useAuthStore();
-  const [method, setMethod] = useState<Method>('code');
+  // Codes go by email for now, so a number with no account (or no email on it) cannot use the
+  // code tab; the password tab, with Create account under it, works for everyone.
+  const [method, setMethod] = useState<Method>('password');
   const [phone, setPhone] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -101,6 +106,19 @@ export default function LoginScreen() {
     setErrors({});
   };
 
+  // On the web this opens a new tab (react-native-web's default target is _blank).
+  const openTerms = () => {
+    Linking.openURL(TERMS_URL).catch(() => notify.error('Could not open the Terms of Service.'));
+  };
+
+  const createAccountLink = (
+    <Pressable onPress={() => router.push('/(auth)/register')} style={styles.link} accessibilityRole="link">
+      <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
+        New here? <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>Create an account</Text>
+      </Text>
+    </Pressable>
+  );
+
   return (
     <AuthLayout
       isIntro
@@ -108,12 +126,20 @@ export default function LoginScreen() {
       title={'Fix your street,\ntogether.'}
       subtitle={
         method === 'code'
-          ? "Sign in with your mobile number. We'll send you a 6-digit code."
+          ? 'Sign in with your mobile number. We email a 6-digit code to the address on your account.'
           : 'Sign in with your email or mobile number and your password.'
       }
       footer={
         <Text style={[theme.type.caption, styles.footer, { color: theme.colors['ink-subtle'] }]}>
-          By continuing you agree to the Terms of Service.
+          By continuing you agree to the{' '}
+          <Text
+            onPress={openTerms}
+            accessibilityRole="link"
+            style={[theme.fonts.semibold, styles.termsLink, { color: theme.colors.primary }]}
+          >
+            Terms of Service
+          </Text>
+          .
         </Text>
       }
     >
@@ -128,7 +154,7 @@ export default function LoginScreen() {
         <View style={styles.form}>
           <TextField
             label="Mobile number"
-            hint="New here or coming back, we text you a code."
+            hint="We email you a code. New here? Create an account first."
             prefix="+91"
             placeholder="10-digit number"
             keyboardType="phone-pad"
@@ -147,6 +173,7 @@ export default function LoginScreen() {
           <Button isLoading={isSending} onPress={sendCode} size="lg" loadingText="Sending…" trailingIcon="arrow-right">
             Send code
           </Button>
+          {createAccountLink}
         </View>
       ) : (
         <View style={styles.form}>
@@ -181,11 +208,7 @@ export default function LoginScreen() {
           <Button isLoading={isSending} onPress={signInWithPassword} size="lg" loadingText="Signing in…">
             Sign in
           </Button>
-          <Pressable onPress={() => router.push('/(auth)/register')} style={styles.link} accessibilityRole="link">
-            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-              New here? <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>Create a password account</Text>
-            </Text>
-          </Pressable>
+          {createAccountLink}
         </View>
       )}
 
@@ -217,4 +240,5 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   footer: { textAlign: 'center', marginTop: 4 },
+  termsLink: { textDecorationLine: 'underline' },
 });

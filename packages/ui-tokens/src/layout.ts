@@ -21,6 +21,12 @@ export const space = {
 export const SCREEN_GUTTER_MOBILE = 16;
 export const SCREEN_GUTTER_ADMIN = 24;
 
+/**
+ * The mobile app's web build on a wide window: the citizen and worker screens sit in a centred
+ * column this wide, once the window is wider than the breakpoint, instead of stretching.
+ */
+export const mobileWebColumn = { maxWidth: 720, breakpoint: 768 } as const;
+
 export const radius = {
   /** Tags. */
   xs: 6,

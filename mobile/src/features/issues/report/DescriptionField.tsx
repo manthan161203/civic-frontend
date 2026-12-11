@@ -5,6 +5,9 @@
  * (/api/v1/ai/transcriptions, Gemini) in English, Hindi or Gujarati. The text is added to
  * whatever is already typed and can be corrected by hand; nothing is filed until the citizen
  * submits.
+ *
+ * The voice note and its language sit above the text box, and the box is kept short (it grows
+ * as text comes in), so the control is on screen above the Back / Next bar without scrolling.
  */
 
 import { useMemo, useState } from 'react';
@@ -57,25 +60,6 @@ export default function DescriptionField({ description, onChange, error }: Descr
         What is wrong?
       </Text>
 
-      <TextInput
-        style={[styles.textArea, error ? reportStyles.inputInvalid : null]}
-        placeholder="Say what you see and how long it has been like this, or record a voice note…"
-        placeholderTextColor={theme.colors['ink-subtle']}
-        accessibilityLabel="What is wrong"
-        accessibilityLabelledBy="description-label"
-        multiline
-        numberOfLines={4}
-        value={description}
-        onChangeText={onChange}
-        textAlignVertical="top"
-        maxLength={2000}
-      />
-      {error ? (
-        <Text style={reportStyles.error} accessibilityRole="alert">
-          {error}
-        </Text>
-      ) : null}
-
       <View style={styles.voiceRow}>
         <Button
           size="sm"
@@ -110,13 +94,32 @@ export default function DescriptionField({ description, onChange, error }: Descr
           })}
         </View>
       </View>
+
+      <TextInput
+        style={[styles.textArea, error ? reportStyles.inputInvalid : null]}
+        placeholder="Say what you see and how long it has been like this, or record a voice note above…"
+        placeholderTextColor={theme.colors['ink-subtle']}
+        accessibilityLabel="What is wrong"
+        accessibilityLabelledBy="description-label"
+        multiline
+        numberOfLines={3}
+        value={description}
+        onChangeText={onChange}
+        textAlignVertical="top"
+        maxLength={2000}
+      />
+      {error ? (
+        <Text style={reportStyles.error} accessibilityRole="alert">
+          {error}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 function createStyles({ colors, radius, space, type, fonts }: Theme) {
   return StyleSheet.create({
-    voiceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[3] },
+    voiceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: space[2], marginTop: space[2] },
     languages: { flexDirection: 'row', gap: space[1] },
     language: {
       minHeight: 40,
@@ -138,7 +141,7 @@ function createStyles({ colors, radius, space, type, fonts }: Theme) {
       padding: space[3],
       color: colors.ink,
       backgroundColor: colors['surface-alt'],
-      minHeight: 110,
+      minHeight: 84,
       marginTop: space[2],
     },
   });

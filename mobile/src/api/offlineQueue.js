@@ -36,6 +36,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { syncApi } from '../features/sync/sync.api';
 import { subscribeToNetwork, getNetworkState } from './networkStatus';
 import { toApiError } from '@civic/api-client';
+import { createUuid } from '../utils/uuid';
 
 const STORAGE_KEY = '@civic/offline_queue';
 
@@ -109,13 +110,6 @@ async function writeQueue(queue) {
   await notify();
 }
 
-/**
- * Stable, collision-resistant id without pulling in a uuid dependency.
- * Only has to be unique per user, which the backend keys on.
- */
-function makeClientId() {
-  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 /**
  * Queue an action for replay.
@@ -139,7 +133,8 @@ export async function enqueue(action, { issueId, payload = {}, local } = {}) {
     ...(issueId ? { issue_id: issueId } : {}),
     payload,
     timestamp: new Date().toISOString(),
-    client_id: makeClientId(),
+    // The backend deduplicates on (user, client_id), so it must never repeat: a random UUID.
+    client_id: createUuid(),
     ...(local ? { _local: local } : {}),
   };
 

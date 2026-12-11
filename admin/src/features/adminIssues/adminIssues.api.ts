@@ -35,16 +35,18 @@ export interface AdminIssueListParams {
   search?: string;
 }
 
-export interface IssueExportParams {
-  status?: string;
-  issue_type?: string;
-  ward?: string;
+/** The list's filters (without paging), plus how many days back the export reaches. */
+export interface IssueExportParams extends Omit<AdminIssueListParams, 'page' | 'size'> {
   days?: number;
 }
 
 export const adminIssuesApi = {
   list: (params: AdminIssueListParams = {}, options: RequestOptions = {}) =>
     get<PageResponse_IssueAdminResponse_>('/api/v1/admin/issues', { params, ...options }),
+
+  /** One live issue in the admin's area, in the list's shape; 404 when missing or outside it. */
+  get: (issueId: string, options: RequestOptions = {}) =>
+    get<IssueAdminResponse>(`/api/v1/admin/issues/${issueId}`, options),
 
   /** Blocked issues, blocked longest first. */
   listBlocked: (params: { page?: number; size?: number } = {}, options: RequestOptions = {}) =>
@@ -83,7 +85,10 @@ export const adminIssuesApi = {
 
   getSquad: (issueId: string) => get<SquadResponse>(`/api/v1/admin/issues/${issueId}/squad`),
 
-  /** The CSV itself, as a Blob; formula-looking cells are already neutralised by the server. */
+  /**
+   * The CSV itself, as a Blob, for the same filters as the list; formula-looking cells are
+   * already neutralised by the server.
+   */
   exportCsv: (params: IssueExportParams = {}) =>
     http.get<Blob>('/api/v1/admin/issues/export', { params, responseType: 'blob' }).then((response) => response.data),
 };

@@ -18,20 +18,25 @@ export { toE164IndianPhone, toLocalPhoneDigits } from './phone';
 export { isValidEmail } from './validation';
 export {
   filterLocationsInScope,
-  findLocationSelection,
   findScopeName,
   findTalukas,
+  findWardParentIds,
   findWards,
   findWardPath,
   formatWardLabel,
+  pickLocationSelection,
 } from './locations';
 export type {
   DistrictNode,
+  LoadedLocationLevels,
   LocationLevel,
   LocationNode,
   LocationSelection,
   LocationScope,
+  LocationSuggestionMatch,
+  TalukaListItem,
   TalukaNode,
+  WardListItem,
   WardNode,
   WardPath,
 } from './locations';

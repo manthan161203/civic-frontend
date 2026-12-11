@@ -5,12 +5,13 @@
 
 import {
   filterLocationsInScope,
-  findLocationSelection,
   findScopeName,
   findTalukas,
+  findWardParentIds,
   findWardPath,
   findWards,
   formatWardLabel,
+  pickLocationSelection,
 } from '@civic/domain';
 
 const RAIYA = { id: 'w-raiya', name: 'Raiya', ward_number: 2 };
@@ -73,27 +74,57 @@ describe('names', () => {
   });
 });
 
-describe('findLocationSelection', () => {
-  it('finds each saved level under its parent', () => {
-    expect(
-      findLocationSelection(TREE, { district_id: 'd-rajkot', taluka_id: 't-rajkot', ward_id: 'w-raiya' }),
-    ).toEqual({ district: RAJKOT, taluka: RAJKOT_TALUKA, ward: RAIYA });
-  });
+describe('pickLocationSelection (levels loaded one at a time)', () => {
+  const DISTRICTS = [
+    { id: 'd-rajkot', name: 'Rajkot' },
+    { id: 'd-surat', name: 'Surat' },
+  ];
+  const TALUKAS = [
+    { id: 't-gondal', name: 'Gondal', district_id: 'd-rajkot' },
+    { id: 't-rajkot', name: 'Rajkot', district_id: 'd-rajkot' },
+  ];
+  const WARDS = [
+    { id: 'w-kalavad', name: 'Kalavad Road', ward_number: 1, taluka_id: 't-rajkot' },
+    { id: 'w-raiya', name: 'Raiya', ward_number: 2, taluka_id: 't-rajkot' },
+  ];
+  const LEVELS = { districts: DISTRICTS, talukas: TALUKAS, wards: WARDS };
 
-  it('finds the district and taluka from the ward alone, as a citizen profile stores it', () => {
-    expect(findLocationSelection(TREE, { ward_id: 'w-raiya' })).toEqual({
-      district: RAJKOT,
-      taluka: RAJKOT_TALUKA,
-      ward: RAIYA,
+  it('finds each saved level under its parent', () => {
+    expect(pickLocationSelection(LEVELS, { district_id: 'd-rajkot', taluka_id: 't-rajkot', ward_id: 'w-raiya' })).toEqual({
+      district: DISTRICTS[0],
+      taluka: TALUKAS[1],
+      ward: WARDS[1],
     });
   });
 
-  it('stops at the first level that is missing or does not belong', () => {
-    expect(findLocationSelection(TREE, { district_id: 'd-surat', taluka_id: 't-rajkot' })).toEqual({
-      district: SURAT,
+  it('stops at the first level that is missing, not loaded or not under its parent', () => {
+    expect(pickLocationSelection(LEVELS, { district_id: 'd-surat', taluka_id: 't-rajkot', ward_id: 'w-raiya' })).toEqual({
+      district: DISTRICTS[1],
       taluka: null,
       ward: null,
     });
-    expect(findLocationSelection(TREE, null)).toEqual({ district: null, taluka: null, ward: null });
+    expect(
+      pickLocationSelection({ ...LEVELS, wards: [] }, { district_id: 'd-rajkot', taluka_id: 't-rajkot', ward_id: 'w-raiya' }),
+    ).toEqual({ district: DISTRICTS[0], taluka: TALUKAS[1], ward: null });
+    expect(pickLocationSelection(LEVELS, null)).toEqual({ district: null, taluka: null, ward: null });
+  });
+});
+
+describe('findWardParentIds', () => {
+  const SUGGESTIONS = [
+    { type: 'taluka', id: 'w-raiya', district_id: 'd-x', taluka_id: null },
+    { type: 'ward', id: 'w-other', district_id: 'd-surat', taluka_id: 't-surat' },
+    { type: 'ward', id: 'w-raiya', district_id: 'd-rajkot', taluka_id: 't-rajkot' },
+  ];
+
+  it("reads a ward's district and taluka from the match with its id", () => {
+    expect(findWardParentIds(SUGGESTIONS, 'w-raiya')).toEqual({ district_id: 'd-rajkot', taluka_id: 't-rajkot' });
+  });
+
+  it('is null when the ward is not among the matches, or a match lacks its parents', () => {
+    expect(findWardParentIds(SUGGESTIONS, 'w-missing')).toBeNull();
+    expect(findWardParentIds([{ type: 'ward', id: 'w-raiya', district_id: null, taluka_id: 't' }], 'w-raiya')).toBeNull();
+    expect(findWardParentIds(null, 'w-raiya')).toBeNull();
+    expect(findWardParentIds(SUGGESTIONS, null)).toBeNull();
   });
 });

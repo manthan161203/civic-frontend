@@ -40,6 +40,15 @@ export interface ApiErrorInit {
   retryable?: boolean;
   /** The X-Request-ID, so a support report can be matched to the backend log line. */
   requestId?: string | null;
+  /**
+   * The machine-readable reason from an `/api/v1` envelope (`errors[].code`, such as
+   * `phone_change_unavailable`), so a screen can branch on it instead of on the wording.
+   */
+  code?: string | null;
+  /** The device itself had no connection when the request failed (a `network` error only). */
+  isDeviceOffline?: boolean;
+  /** How long the server asked us to wait (`Retry-After`), when it said. */
+  retryAfterMs?: number | null;
   cause?: unknown;
 }
 
@@ -49,9 +58,23 @@ export class ApiError extends Error {
   readonly fieldErrors: FieldErrors | null;
   readonly retryable: boolean;
   readonly requestId: string | null;
+  readonly code: string | null;
+  readonly isDeviceOffline: boolean;
+  readonly retryAfterMs: number | null;
   readonly cause: unknown;
 
-  constructor({ kind, message, status, fieldErrors, retryable, requestId, cause }: ApiErrorInit) {
+  constructor({
+    kind,
+    message,
+    status,
+    fieldErrors,
+    retryable,
+    requestId,
+    code,
+    isDeviceOffline,
+    retryAfterMs,
+    cause,
+  }: ApiErrorInit) {
     super(message);
     this.name = 'ApiError';
     this.kind = kind;
@@ -59,6 +82,9 @@ export class ApiError extends Error {
     this.fieldErrors = fieldErrors ?? null;
     this.retryable = retryable ?? false;
     this.requestId = requestId ?? null;
+    this.code = code ?? null;
+    this.isDeviceOffline = isDeviceOffline ?? false;
+    this.retryAfterMs = retryAfterMs ?? null;
     this.cause = cause;
   }
 
@@ -80,9 +106,13 @@ export class ApiError extends Error {
     return this.kind === 'forbidden';
   }
 
-  /** Worth an "offline" affordance rather than an error toast. */
+  /**
+   * Worth an "offline" affordance rather than an error toast. Only when the device itself has
+   * no connection: a server that cannot be reached is not the user's connection, and calling it
+   * "offline" hid the Retry button while the phone was online.
+   */
   get isOffline(): boolean {
-    return this.kind === 'network';
+    return this.kind === 'network' && this.isDeviceOffline;
   }
 }
 
@@ -165,8 +195,55 @@ function findServerMessage(body: unknown): string | null {
   return nonEmptyString(body.detail) ?? nonEmptyString(body.message);
 }
 
-const isOfflineNow = (): boolean =>
-  typeof navigator !== 'undefined' && navigator.onLine === false;
+/**
+ * The default connectivity check: the browser's `navigator.onLine`. React Native has no
+ * `navigator.onLine` (it is undefined), so there this says "online" and the app passes its own
+ * check (NetInfo) through `ToApiErrorOptions.isOnline`.
+ */
+export const isBrowserOnline = (): boolean =>
+  typeof navigator === 'undefined' || navigator.onLine !== false;
+
+export interface ToApiErrorOptions {
+  /** Whether the device has a connection right now; defaults to `isBrowserOnline`. */
+  isOnline?: () => boolean;
+}
+
+/** The first `errors[].code` of an envelope, if the server sent one. */
+function findEnvelopeCode(errors: unknown): string | null {
+  if (!Array.isArray(errors)) return null;
+  for (const entry of errors) {
+    const code = isRecord(entry) ? nonEmptyString(entry.code) : null;
+    if (code) return code;
+  }
+  return null;
+}
+
+/** `Retry-After` in milliseconds: either delay-seconds or an HTTP date. */
+function parseRetryAfterMs(headers: Record<string, unknown> | undefined): number | null {
+  const entry = headers
+    ? Object.entries(headers).find(([name]) => name.toLowerCase() === 'retry-after')
+    : undefined;
+  const raw = nonEmptyString(entry?.[1]);
+  if (!raw) return null;
+  if (/^\d+$/.test(raw)) return Number(raw) * 1000;
+  const retryAt = Date.parse(raw);
+  return Number.isNaN(retryAt) ? null : Math.max(0, retryAt - Date.now());
+}
+
+/**
+ * Whether sending the same request again could succeed.
+ *
+ * - A response that names a reason (`errors[].code`) is a decision, not a hiccup: the
+ *   backend's `phone_change_unavailable` 503 was retried three times under "Connection
+ *   problem — retrying…" and then failed with no message.
+ * - 503 means "unavailable": only worth repeating when the server says when (`Retry-After`).
+ * - 429 and the other 5xx can pass on a second try; any other 4xx fails the same way.
+ */
+function isRetryableResponse(status: number, code: string | null, retryAfterMs: number | null): boolean {
+  if (code) return false;
+  if (status === 503) return retryAfterMs !== null;
+  return status === 429 || (status >= 500 && status < 600);
+}
 
 interface AxiosLikeError {
   isAxiosError?: boolean;
@@ -176,7 +253,7 @@ interface AxiosLikeError {
 }
 
 /** Normalise anything a request can throw into an `ApiError`. */
-export function toApiError(error: unknown): ApiError {
+export function toApiError(error: unknown, options: ToApiErrorOptions = {}): ApiError {
   if (error instanceof ApiError) return error;
   const failure = (isRecord(error) ? error : {}) as AxiosLikeError;
 
@@ -196,12 +273,14 @@ export function toApiError(error: unknown): ApiError {
 
   // DNS, connection refused, offline, CORS: axios failed with no response.
   if (failure.isAxiosError && !failure.response) {
+    const isDeviceOffline = !(options.isOnline ?? isBrowserOnline)();
     return new ApiError({
       kind: 'network',
-      message: isOfflineNow()
+      message: isDeviceOffline
         ? 'You appear to be offline. Check your connection and try again.'
-        : 'Could not reach the server. Check your connection and try again.',
+        : 'Could not reach the server. Please try again in a moment.',
       retryable: true,
+      isDeviceOffline,
       cause: error,
     });
   }
@@ -233,6 +312,8 @@ export function toApiError(error: unknown): ApiError {
       : null;
 
   const kind: ErrorKind = KIND_BY_STATUS[status] ?? (status >= 500 ? 'server' : 'unknown');
+  const code = envelope ? findEnvelopeCode(envelope.errors) : null;
+  const retryAfterMs = parseRetryAfterMs(headers);
 
   // A 422 with per-field messages points at the form; otherwise prefer the
   // server's words, then generic copy for the status.
@@ -246,9 +327,10 @@ export function toApiError(error: unknown): ApiError {
     message,
     status,
     fieldErrors,
-    // 429 and 5xx can pass on a second try; any other 4xx fails the same way.
-    retryable: status === 429 || (status >= 500 && status < 600),
+    retryable: isRetryableResponse(status, code, retryAfterMs),
     requestId,
+    code,
+    retryAfterMs,
     cause: error,
   });
 }

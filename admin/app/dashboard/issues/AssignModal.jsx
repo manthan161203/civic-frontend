@@ -1,13 +1,14 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
 import { SearchInput } from '@/components/ui/Toolbar';
@@ -29,16 +30,31 @@ import { Check } from 'lucide-react';
  *    the panel, losing the selection (see the note in Modal.jsx).
  *  - Nothing indicated *why* a worker might be a poor choice. Presence is now
  *    shown as a labelled dot rather than an unexplained coloured circle.
+ *  - It fetched the first 50 workers and searched those on the client, so a
+ *    worker beyond them could not be found. The search now runs on the server
+ *    (name or phone), debounced, over up to 100 workers a request.
  */
+
+/** The most workers the list endpoint returns in one page. */
+const WORKER_PAGE_SIZE = 100;
+const SEARCH_DEBOUNCE_MS = 300;
 export default function AssignModal({ open, issue, onClose, onAssigned }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null);
   const addToast = useUiStore((s) => s.addToast);
 
+  const searchText = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
+  const workerParams = {
+    size: WORKER_PAGE_SIZE,
+    is_active: true,
+    ...(searchText && { search: searchText }),
+  };
   const workersQuery = useQuery({
-    queryKey: qk.workers.list({ size: 50, is_active: true }),
-    queryFn: ({ signal }) => adminWorkersApi.list({ size: 50, is_active: true }, { signal }),
+    queryKey: qk.workers.list(workerParams),
+    queryFn: ({ signal }) => adminWorkersApi.list(workerParams, { signal }),
     enabled: open,
+    // The current list stays while the next search loads, instead of flashing a skeleton.
+    placeholderData: keepPreviousData,
   });
 
   // The location tree is only needed to turn ward_id into a readable name. It
@@ -56,19 +72,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
   }, [treeQuery.data]);
 
   const workers = useMemo(() => workersQuery.data?.items ?? [], [workersQuery.data]);
-
-  const filtered = useMemo(() => {
-    if (!search) return workers;
-    const needle = search.toLowerCase();
-    return workers.filter((w) => {
-      const ward = w.ward_id ? wardNames[w.ward_id] ?? '' : '';
-      return (
-        w.name?.toLowerCase().includes(needle) ||
-        w.ward?.toLowerCase().includes(needle) ||
-        ward.toLowerCase().includes(needle)
-      );
-    });
-  }, [workers, search, wardNames]);
+  const totalWorkers = workersQuery.data?.total ?? 0;
 
   const assign = useMutation({
     // One route assigns and reassigns.
@@ -122,7 +126,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search by name or ward…"
+          placeholder="Search by name or phone…"
           width="w-full"
           label="Search workers"
         />
@@ -131,7 +135,7 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
           loading={workersQuery.isPending}
           error={workersQuery.error}
           onRetry={workersQuery.refetch}
-          isEmpty={filtered.length === 0}
+          isEmpty={workers.length === 0}
           skeleton={
             <div className="space-y-2">
               {Array.from({ length: 4 }, (_, i) => (
@@ -152,14 +156,14 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
               title={search ? 'No workers match that search' : 'No workers available'}
               description={
                 search
-                  ? 'Try a different name or ward.'
+                  ? 'Try a different name or phone number.'
                   : 'Workers must be active and within your jurisdiction to appear here.'
               }
             />
           }
         >
           <ul className="max-h-72 space-y-2 overflow-y-auto p-0.5">
-            {filtered.map((worker) => {
+            {workers.map((worker) => {
               const isSelected = selected === worker.id;
               return (
                 <li key={worker.id}>
@@ -199,6 +203,11 @@ export default function AssignModal({ open, issue, onClose, onAssigned }) {
               );
             })}
           </ul>
+          {totalWorkers > workers.length && (
+            <p className="mt-2 text-caption text-ink-subtle">
+              Showing {workers.length} of {totalWorkers} workers. Search to find someone else.
+            </p>
+          )}
         </AsyncBoundary>
       </div>
     </Modal>

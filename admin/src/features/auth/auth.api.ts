@@ -20,9 +20,13 @@ export const authApi = {
   signInWithCode: (phone: string, code: string) =>
     post<TokenResponse>('/api/v1/auth/verify-otp', { phone, code }),
 
-  /** A forced change (first sign-in) sends no current password. */
+  /**
+   * A forced change (first sign-in) and a first password (`has_password` false) send no current
+   * password. Other sessions end; this one gets new tokens (new cookies, CSRF included, in
+   * cookie mode), so the caller stays signed in.
+   */
   changePassword: (currentPassword: string | undefined, newPassword: string, confirmPassword: string) =>
-    post<null>('/api/v1/auth/change-password', {
+    post<TokenResponse>('/api/v1/auth/change-password', {
       current_password: currentPassword,
       new_password: newPassword,
       confirm_password: confirmPassword,

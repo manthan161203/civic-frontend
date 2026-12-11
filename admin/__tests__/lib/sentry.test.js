@@ -78,3 +78,48 @@ describe('scrubSpan', () => {
     });
   });
 });
+
+describe('sendLogToSentry', () => {
+  const Sentry = jest.requireMock('@sentry/nextjs');
+  const { sendLogToSentry } = jest.requireActual('@/lib/sentry');
+
+  function errorRecord(error) {
+    return { level: 'error', ts: '2026-12-11T00:00:00Z', context: 'SOSBanner', message: 'Active SOS poll failed', error };
+  }
+
+  beforeEach(() => {
+    Sentry.captureException.mockClear();
+    Sentry.addBreadcrumb.mockClear();
+  });
+
+  it('reports an error as a Sentry issue', () => {
+    sendLogToSentry(errorRecord({ name: 'ApiError', message: 'Server error', kind: 'server', status: 500 }));
+
+    expect(Sentry.captureException).toHaveBeenCalledTimes(1);
+    expect(Sentry.captureException.mock.calls[0][1]).toEqual({
+      tags: { context: 'SOSBanner', request_id: undefined },
+    });
+  });
+
+  it('keeps an ended session ("Your session has expired") out of Sentry issues', () => {
+    sendLogToSentry(
+      errorRecord({ name: 'ApiError', message: 'Your session has expired', kind: 'unauthenticated', status: 401 }),
+    );
+
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+    expect(Sentry.addBreadcrumb).toHaveBeenCalledWith({
+      category: 'SOSBanner',
+      message: 'Active SOS poll failed',
+      level: 'warning',
+    });
+  });
+
+  it('keeps info and warnings as breadcrumbs and drops debug', () => {
+    sendLogToSentry({ level: 'info', ts: '', context: 'Auth', message: 'Signed in' });
+    sendLogToSentry({ level: 'warn', ts: '', context: 'Auth', message: 'Slow' });
+    sendLogToSentry({ level: 'debug', ts: '', context: 'Auth', message: 'Detail' });
+
+    expect(Sentry.addBreadcrumb.mock.calls.map(([crumb]) => crumb.level)).toEqual(['info', 'warning']);
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+});

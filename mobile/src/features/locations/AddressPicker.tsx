@@ -7,7 +7,7 @@
  */
 
 import { useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as Location from 'expo-location';
 
 import MapView, { Marker, PROVIDER_GOOGLE } from '../../components/PlatformMap';
@@ -26,6 +26,11 @@ const CLOSE_ZOOM_DELTA = 0.005;
 const STATE_ZOOM_DELTA = 0.5;
 const PAN_DURATION_MS = 500;
 const HINT_SCRIM_ALPHA = 0.6;
+/**
+ * Android leaves a filled-in address scrolled to its end ("…Gujarat, 380120, India"); with the
+ * cursor at the start while the box is not being edited, the reader sees where the place is.
+ */
+const START_OF_TEXT = { start: 0, end: 0 };
 
 export interface PickedPoint {
   latitude: number;
@@ -53,6 +58,7 @@ export default function AddressPicker({
   const mapRef = useRef<ComponentRef<typeof MapView> | null>(null);
   const [isSearching, setIsSearching] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
+  const [isEditingAddress, setIsEditingAddress] = useState(false);
 
   const moveTo = (latitude: number, longitude: number) => {
     onPointChange({ latitude, longitude });
@@ -69,7 +75,10 @@ export default function AddressPicker({
   };
 
   const searchAddress = async () => {
-    if (!address.trim()) return;
+    if (!address.trim()) {
+      notify.info('Type an address or place to search.');
+      return;
+    }
     setIsSearching(true);
     try {
       const [match] = await locationsApi.geocode(address.trim());
@@ -127,6 +136,9 @@ export default function AddressPicker({
           value={address}
           onChangeText={onAddressChange}
           onSubmitEditing={searchAddress}
+          onFocus={() => setIsEditingAddress(true)}
+          onBlur={() => setIsEditingAddress(false)}
+          selection={Platform.OS === 'android' && !isEditingAddress ? START_OF_TEXT : undefined}
           returnKeyType="search"
           accessibilityLabel="Address"
         />

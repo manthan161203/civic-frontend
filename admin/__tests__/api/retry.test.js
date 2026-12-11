@@ -11,11 +11,12 @@
 
 import { http, post, patch, del, put } from '@/api/http';
 
+// 502, not 503: a 503 is retried only when it says when to come back (Retry-After).
 const serverError = () =>
-  Object.assign(new Error('Service Unavailable'), {
+  Object.assign(new Error('Bad Gateway'), {
     isAxiosError: true,
     config: {},
-    response: { status: 503, data: {}, headers: {} },
+    response: { status: 502, data: {}, headers: {} },
   });
 
 afterEach(() => jest.restoreAllMocks());
@@ -27,7 +28,7 @@ it.each([
 ])('%s sends a failing request exactly once', async (_name, call, method) => {
   const spy = jest.spyOn(http, method).mockRejectedValue(serverError());
 
-  await expect(call()).rejects.toMatchObject({ status: 503 });
+  await expect(call()).rejects.toMatchObject({ status: 502 });
 
   expect(spy).toHaveBeenCalledTimes(1);
 });

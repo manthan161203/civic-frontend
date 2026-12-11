@@ -43,7 +43,8 @@
  * @property {string} ts          ISO 8601
  * @property {string} context     the module or screen reporting
  * @property {string} message
- * @property {{name: string, message: string, stack?: string}} [error]
+ * @property {{name: string, message: string, stack?: string, kind?: string, status?: number}} [error]
+ *   `kind` and `status` are an ApiError's, when the error was one.
  * @property {Record<string, unknown>} [meta]
  * @property {string} [requestId] X-Request-ID, for joining to backend logs
  */

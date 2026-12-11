@@ -2,13 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   StyleSheet,
   Switch,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
@@ -16,6 +14,8 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
+import { appendPhoto } from '../../src/features/issues/photoForm.utils';
+import { getAppVersionLabel } from '../../src/lib/appVersion';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
@@ -135,11 +135,8 @@ export default function WorkerProfile() {
     setUploadingPhoto(true);
     try {
       const formData = new FormData();
-      formData.append('file', {
-        uri: selectedPhotoUri,
-        name: 'profile.jpg',
-        type: 'image/jpeg',
-      });
+      // A real file on the web too: a browser sent the old `{ uri }` object as text, and nothing saved.
+      await appendPhoto(formData, 'file', { uri: selectedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' });
       const data = await profileApi.uploadMyPhoto(formData);
       setProfilePhoto(data.profile_photo_url);
       updateUser(data);
@@ -221,11 +218,8 @@ export default function WorkerProfile() {
   );
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+    <View style={styles.flex}>
+      <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <ScreenHeader variant="brand" title="Profile" overlap={HEADER_OVERLAP} />
 
         {/* Not a Card: Card clips its content, and the avatar rises out of the top edge. */}
@@ -350,14 +344,20 @@ export default function WorkerProfile() {
             title="Manage shifts"
             onPress={() => router.push('/(worker)/shifts')}
           />
+          <ListRow
+            hasDivider
+            icon="lock"
+            title={user?.has_password === false ? 'Set a password' : 'Change password'}
+            onPress={() => router.push('/(auth)/change-password')}
+          />
         </Card>
 
         <Button variant="secondary" icon="log-out" isFullWidth style={styles.section} onPress={handleLogout}>
           Sign out
         </Button>
 
-        <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>Civic Seva Worker v1.0.0</Text>
-      </ScrollView>
+        <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>{getAppVersionLabel('Civic Seva Worker')}</Text>
+      </KeyboardAwareScrollView>
 
       {/* Edit profile */}
       <Sheet
@@ -395,7 +395,7 @@ export default function WorkerProfile() {
         />
         <TextField label="Phone" hint="Your phone number cannot be changed here." value={user?.phone || ''} editable={false} />
       </Sheet>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

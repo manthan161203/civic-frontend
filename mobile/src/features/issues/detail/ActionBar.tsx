@@ -123,6 +123,8 @@ const styles = StyleSheet.create({
   },
   save: { width: SAVE_SIZE, height: SAVE_SIZE, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
   pressed: { opacity: 0.75 },
-  comment: { flex: 1 },
-  upvote: { flex: 1.5 },
+  // Less side padding than a standard button, so "Comment" and "Upvoted · 12" both fit on a
+  // narrow phone next to the save button instead of being cut to "Comm…".
+  comment: { flex: 1, paddingHorizontal: 12 },
+  upvote: { flex: 1.2, paddingHorizontal: 12 },
 });

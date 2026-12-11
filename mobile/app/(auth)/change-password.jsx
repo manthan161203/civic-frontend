@@ -22,8 +22,12 @@ export default function ChangePasswordScreen() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const { addToast } = useUiStore();
-  const { mustChangePassword, setMustChangePassword, user } = useAuthStore();
+  const { mustChangePassword, setSession, user } = useAuthStore();
   const theme = useTheme();
+  // A forced first change, or an account made with a code or Google, has no current password to type.
+  const hasPassword = user?.has_password !== false;
+  const needsCurrentPassword = !mustChangePassword && hasPassword;
+  const isSettingFirstPassword = mustChangePassword || !hasPassword;
 
   // Prevent back navigation if this is forced change
   // Only Android has a hardware back button; react-native-web reports BackHandler as unsupported.
@@ -41,8 +45,7 @@ export default function ChangePasswordScreen() {
   const validateForm = () => {
     const newErrors = {};
 
-    // Current password (skip for forced change)
-    if (!mustChangePassword && !form.currentPassword) {
+    if (needsCurrentPassword && !form.currentPassword) {
       newErrors.currentPassword = 'Current password is required';
     }
 
@@ -65,15 +68,22 @@ export default function ChangePasswordScreen() {
 
     setLoading(true);
     try {
-      await authApi.changePassword(
-        mustChangePassword ? null : form.currentPassword,
+      const tokens = await authApi.changePassword(
+        needsCurrentPassword ? form.currentPassword : null,
         form.newPassword,
         form.confirmPassword
       );
 
-      setMustChangePassword(false);
-      addToast('Password changed successfully!', 'success');
-      router.replace(user?.role === 'worker' ? '/(worker)/' : '/(citizen)/');
+      /*
+       * The change ends every session and clears the device's push token. The answer carries new
+       * tokens for this device: storing them keeps the user signed in (they used to land on the
+       * sign-in screen), reloads the profile and registers the push token again.
+       */
+      await setSession(tokens.access_token, tokens.refresh_token);
+      addToast(isSettingFirstPassword ? 'Password set.' : 'Password changed.', 'success');
+      // The root layout leaves this screen alone, so it moves on itself.
+      if (!mustChangePassword && router.canGoBack()) router.back();
+      else router.replace(user?.role === 'worker' ? '/(worker)/' : '/(citizen)/');
     } catch (err) {
       const message = getErrorMessage(err, 'Failed to change password. Please try again.');
       addToast(message, 'error');
@@ -87,8 +97,14 @@ export default function ChangePasswordScreen() {
 
   return (
     <AuthLayout
-      title={mustChangePassword ? 'Set Your Password' : 'Change Password'}
-      subtitle={mustChangePassword ? 'Welcome! Please set a secure password to activate your account.' : undefined}
+      title={mustChangePassword ? 'Set Your Password' : hasPassword ? 'Change password' : 'Set a password'}
+      subtitle={
+        mustChangePassword
+          ? 'Welcome! Please set a secure password to activate your account.'
+          : hasPassword
+            ? 'You stay signed in here. Other devices are signed out.'
+            : 'Then you can also sign in with your mobile number or email and this password.'
+      }
       // A forced change has no way back: the account is not usable until it is done.
       onBack={!mustChangePassword && router.canGoBack() ? () => router.back() : undefined}
     >
@@ -104,7 +120,7 @@ export default function ChangePasswordScreen() {
         </View>
       )}
 
-      {!mustChangePassword && (
+      {needsCurrentPassword && (
         <TextField
           label="Current password"
           placeholder="Enter current password"
@@ -141,7 +157,7 @@ export default function ChangePasswordScreen() {
       />
 
       <Button onPress={handleChangePassword} isLoading={loading} size="lg" loadingText="Saving…">
-        {mustChangePassword ? 'Activate Account' : 'Change Password'}
+        {mustChangePassword ? 'Activate Account' : hasPassword ? 'Change password' : 'Set password'}
       </Button>
     </AuthLayout>
   );

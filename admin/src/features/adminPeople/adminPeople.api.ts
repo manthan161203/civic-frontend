@@ -53,5 +53,9 @@ export const adminPeopleApi = {
   updateAdmin: (adminId: string, request: SubAdminUpdateRequest) =>
     patch<UserResponse>(`/api/v1/admin/admins/${adminId}`, request),
 
+  /** Deactivates the account for good: sessions end, the record stays. Admins come back with `reactivateAdmin`. */
   deleteUser: (userId: string) => del<null>(`/api/v1/admin/users/${userId}`),
+
+  /** Undo removing a sub-admin: they may sign in again. */
+  reactivateAdmin: (adminId: string) => post<UserResponse>(`/api/v1/admin/admins/${adminId}/reactivate`),
 };

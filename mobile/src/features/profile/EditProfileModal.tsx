@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppImage from '../../components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
-import { findLocationSelection, getImageUrl, type LocationSelection } from '@civic/domain';
+import { getImageUrl, type LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../api/client';
@@ -21,8 +21,10 @@ import TextField from '../../components/ui/TextField';
 import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
+import { appendPhoto } from '../issues/photoForm.utils';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
-import { useLocationTree } from '../locations/useLocationTree';
+import { useSavedLocationSelection } from '../locations/locations.queries';
+import { useApiMeta } from '../meta/meta.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
@@ -45,7 +47,10 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
   const theme = useTheme();
   const { colors } = theme;
   const fieldStyles = useFieldStyles();
-  const { tree } = useLocationTree({ enabled: isVisible });
+  const savedSelection = useSavedLocationSelection(
+    { district_id: user.district_id, taluka_id: user.taluka_id, ward_id: user.ward_id, ward_name: user.ward },
+    { enabled: isVisible },
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
@@ -53,6 +58,9 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
   const [pickedPhotoUri, setPickedPhotoUri] = useState<string | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  // While codes go by email the server cannot prove a new number, so the button is hidden.
+  const { data: meta } = useApiMeta();
+  const canChangePhone = meta?.phone_change_enabled !== false;
 
   // Start from the saved profile each time the sheet opens. Keyed on the id,
   // not the whole user: a photo upload updates the user while the sheet is
@@ -66,14 +74,11 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible, user.id]);
 
-  // The saved location, once the tree has loaded.
-  const { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId } = user;
+  // The saved location, once its levels have loaded.
+  const savedLocation = savedSelection.data;
   useEffect(() => {
-    if (!isVisible || !tree.length) return;
-    setLocation(
-      findLocationSelection(tree, { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId }),
-    );
-  }, [isVisible, tree, savedDistrictId, savedTalukaId, savedWardId]);
+    if (isVisible && savedLocation) setLocation(savedLocation);
+  }, [isVisible, savedLocation]);
 
   const pickPhoto = async () => {
     try {
@@ -96,8 +101,8 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
     setIsUploadingPhoto(true);
     try {
       const formData = new FormData();
-      // React Native's FormData takes a file descriptor object, not a Blob.
-      formData.append('file', { uri: pickedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' } as unknown as Blob);
+      // A real file on the web too: a browser sent the old `{ uri }` object as text, and nothing saved.
+      await appendPhoto(formData, 'file', { uri: pickedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' });
       onSaved(await profileApi.uploadMyPhoto(formData));
       setPickedPhotoUri(null);
       notify.success('Profile photo updated.');
@@ -125,6 +130,8 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
         name: name.trim(),
         email: email.trim() || undefined,
         ward_id: location.ward.id,
+        // The name too, so the next edit can find the ward's district and taluka by it.
+        ward: location.ward.name,
         language,
       });
       onSaved(saved);
@@ -187,18 +194,25 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
           ]}
         >
           <Text style={[theme.type.body, theme.fonts.medium, { color: colors.ink }]}>{user.phone || 'Not added yet'}</Text>
-          <Button
-            size="sm"
-            variant="ghost"
-            onPress={() => {
-              onClose();
-              onChangePhone();
-            }}
-            accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
-          >
-            {user.phone ? 'Change' : 'Add'}
-          </Button>
+          {canChangePhone ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              onPress={() => {
+                onClose();
+                onChangePhone();
+              }}
+              accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
+            >
+              {user.phone ? 'Change' : 'Add'}
+            </Button>
+          ) : null}
         </View>
+        {canChangePhone ? null : (
+          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+            Phone numbers cannot be changed in the app for now.
+          </Text>
+        )}
       </View>
 
       <TextField

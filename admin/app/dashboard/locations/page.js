@@ -72,7 +72,7 @@ export default function LocationsPage() {
   const [saving, setSaving] = useState(false);
   const [wardLat, setWardLat] = useState(null);
   const [wardLon, setWardLon] = useState(null);
-  const [geoStatus, setGeoStatus] = useState(null); // null | 'fetching' | 'success' | 'failed'
+  const [geoStatus, setGeoStatus] = useState(null); // null | 'fetching' | 'success' | 'manual' | 'failed'
   const [suggestions, setSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const geocodingRef = useRef(false);
@@ -268,9 +268,14 @@ export default function LocationsPage() {
         Finding it on the map…
       </div>
     );
-    if (geoStatus === 'success') return (
+    // A pin the admin placed by hand was not "found"; the wording says what happened.
+    if (geoStatus === 'success' || geoStatus === 'manual') return (
       <div className="flex items-center justify-between gap-2">
-        <span className="text-caption text-success">Found. Drag the pin if it is not quite right.</span>
+        <span className="text-caption text-success">
+          {geoStatus === 'manual'
+            ? 'Pin placed. Drag it if it is not quite right.'
+            : 'Found. Drag the pin if it is not quite right.'}
+        </span>
         <Button size="sm" variant="ghost" onClick={() => { setWardLat(null); setWardLon(null); geocodeLocation(); }}>
           Find again
         </Button>
@@ -449,7 +454,7 @@ export default function LocationsPage() {
                 )}
               </div>
               {GeoStatusBanner()}
-              <WardMapPicker lat={wardLat} lon={wardLon} onSetLat={setWardLat} onSetLon={setWardLon} onManualSet={() => setGeoStatus('success')} fallbackCenter={parentMapCenter} />
+              <WardMapPicker lat={wardLat} lon={wardLon} onSetLat={setWardLat} onSetLon={setWardLon} onManualSet={() => setGeoStatus('manual')} fallbackCenter={parentMapCenter} />
               <p className="text-caption text-ink-subtle">Click the map to place the pin; drag it to adjust.</p>
             </div>
           </form>

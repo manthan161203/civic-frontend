@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useController, useFormContext } from 'react-hook-form';
 import Field, { CONTROL_CLASSES, borderClass } from '../Field';
 import Spinner from '../Spinner';
 import Icon from '../Icon';
@@ -35,42 +35,89 @@ function errorFor(errors, name) {
  */
 
 /** @param {TextFieldProps & Record<string, any>} props */
-export function TextField({ name, label, hint, prefix, transform, rules, ...inputProps }) {
-  const { register, formState, setValue, getValues } = useFormContext();
+export function TextField({ transform, ...props }) {
+  // Two components rather than one with a branch, because the masked field needs its own
+  // subscription (useController) and hooks cannot be called conditionally.
+  return transform ? <MaskedTextField transform={transform} {...props} /> : <PlainTextField {...props} />;
+}
+
+/** The input inside a field, with the optional static prefix. */
+function TextInput({ name, prefix, describedBy, invalid, inputProps }) {
+  return (
+    <div className="relative">
+      {prefix && (
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-muted">
+          {prefix}
+        </span>
+      )}
+      <input
+        id={name}
+        aria-invalid={invalid}
+        aria-describedby={describedBy}
+        className={`${CONTROL_CLASSES} ${borderClass(invalid)} ${prefix ? 'pl-12' : ''}`}
+        {...inputProps}
+      />
+    </div>
+  );
+}
+
+/** An uncontrolled input registered with the form: no re-render per keystroke. */
+function PlainTextField({ name, label, hint, prefix, rules, ...inputProps }) {
+  const { register, formState } = useFormContext();
   const error = errorFor(formState.errors, name);
-  const registered = register(name, rules);
 
   return (
     <Field label={label} htmlFor={name} hint={hint} error={error} required={Boolean(rules?.required)}>
       {({ describedBy, invalid }) => (
-        <div className="relative">
-          {prefix && (
-            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink-muted">
-              {prefix}
-            </span>
-          )}
-          <input
-            id={name}
-            aria-invalid={invalid}
-            aria-describedby={describedBy}
-            {...registered}
-            onChange={(e) => {
-              if (transform) {
-                // Masking happens here rather than at submit so the user sees
-                // what will actually be sent — but the *payload* transform
-                // (adding "+91", dropping empty strings) stays at submit, so a
-                // 422 on `phone` still highlights the box they typed into.
-                const next = transform(e.target.value);
-                setValue(name, next, { shouldValidate: formState.isSubmitted });
-                return;
-              }
-              registered.onChange(e);
-            }}
-            value={transform ? (getValues(name) ?? '') : undefined}
-            className={`${CONTROL_CLASSES} ${borderClass(invalid)} ${prefix ? 'pl-12' : ''}`}
-            {...inputProps}
-          />
-        </div>
+        <TextInput
+          name={name}
+          prefix={prefix}
+          describedBy={describedBy}
+          invalid={invalid}
+          inputProps={{ ...register(name, rules), ...inputProps }}
+        />
+      )}
+    </Field>
+  );
+}
+
+/**
+ * A controlled input whose typed text is masked as it changes, e.g. digits only.
+ *
+ * It renders from `useController`, which subscribes to the field. It used to render
+ * `getValues(name)` after `setValue`, which subscribes to nothing, so the box only redrew
+ * when something else re-rendered the form: after a reset, typed digits did not show.
+ */
+function MaskedTextField({ name, label, hint, prefix, transform, rules, ...inputProps }) {
+  const { field, fieldState } = useController({ name, rules });
+
+  return (
+    <Field
+      label={label}
+      htmlFor={name}
+      hint={hint}
+      error={fieldState.error?.message}
+      required={Boolean(rules?.required)}
+    >
+      {({ describedBy, invalid }) => (
+        <TextInput
+          name={name}
+          prefix={prefix}
+          describedBy={describedBy}
+          invalid={invalid}
+          inputProps={{
+            ...inputProps,
+            name: field.name,
+            ref: field.ref,
+            onBlur: field.onBlur,
+            // Masking happens here rather than at submit so the user sees what will
+            // actually be sent, but the *payload* transform (adding "+91", dropping empty
+            // strings) stays at submit, so a 422 on `phone` still highlights this box.
+            onChange: (event) => field.onChange(transform(event.target.value)),
+            value: field.value ?? '',
+            disabled: inputProps.disabled ?? field.disabled,
+          }}
+        />
       )}
     </Field>
   );

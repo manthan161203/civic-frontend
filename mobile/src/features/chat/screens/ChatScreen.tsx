@@ -9,7 +9,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
-  KeyboardAvoidingView,
   Platform,
   Pressable,
   ScrollView,
@@ -18,6 +17,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -80,8 +80,10 @@ export default function ChatScreen() {
   };
 
   return (
-    // The header is inside, so the view starts at the top of the screen and needs no offset.
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // The header is inside, so the view starts at the top of the screen and needs no offset. The
+    // composer rides on the keyboard on Android too (keyboard-controller); React Native's own
+    // avoider did nothing there, so the question box sat under the keyboard.
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScreenHeader
         variant="surface"
         title="Civic Seva assistant"
@@ -223,7 +225,7 @@ function ReplyLine({ block, styles }: { block: ReplyBlock; styles: Styles }) {
   const text = (
     <Text style={[styles.assistantText, block.kind === 'bullet' && styles.bulletText]}>
       {block.parts.map((part, index) => (
-        <Text key={index} style={part.isBold ? styles.bold : undefined}>
+        <Text key={index} style={part.isCode ? styles.code : part.isBold ? styles.bold : undefined}>
           {part.text}
         </Text>
       ))}
@@ -309,6 +311,11 @@ function createStyles({ colors, space, radius, type, fonts }: Theme) {
     bulletMark: { ...type.body, color: colors.primary },
     bulletText: { flex: 1 },
     bold: fonts.bold,
+    // Inline code (an issue reference): a monospace span on a tint, without the backticks.
+    code: {
+      fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+      backgroundColor: colors['surface-alt'],
+    },
     typing: { flexDirection: 'row', gap: space[1], paddingVertical: space[3] },
     dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors['ink-subtle'] },
     // A horizontal ScrollView otherwise grows to fill the column on web, stretching the chips.

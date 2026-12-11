@@ -21,8 +21,16 @@ export interface MapPressEvent {
   nativeEvent: { coordinate: Coordinate };
 }
 
+/** As react-native-maps takes it for `fitToCoordinates`. */
+export interface FitToCoordinatesOptions {
+  edgePadding?: MapPadding;
+  animated?: boolean;
+}
+
 export interface MapViewHandle {
   animateToRegion(region: Region, durationMs?: number): void;
+  /** Moves and zooms the camera so every coordinate is in view, inside `edgePadding`. */
+  fitToCoordinates(coordinates: Coordinate[], options?: FitToCoordinatesOptions): void;
 }
 
 /** Space a screen draws over the map's edges, as react-native-maps takes it. */

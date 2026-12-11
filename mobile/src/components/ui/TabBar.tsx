@@ -37,6 +37,11 @@ interface TabBarProps extends BottomTabBarProps {
 const BAR_HEIGHT = 68;
 const CENTRAL_SIZE = 60;
 const CENTRAL_LIFT = 30;
+/**
+ * How far the raised middle button reaches up into the screen above the bar. A list on a tab
+ * screen adds it to its bottom padding, or the button covers the last row's buttons.
+ */
+export const TAB_BAR_CENTRAL_OVERHANG = CENTRAL_LIFT;
 const MAX_BADGE = 99;
 const GRADIENT_START = { x: 0, y: 0 };
 const GRADIENT_END = { x: 1, y: 1 };

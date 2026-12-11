@@ -185,8 +185,18 @@ describe('toApiError', () => {
   });
 
   describe('retryability', () => {
-    it.each([429, 500, 502, 503, 504])('marks %i retryable', (status) => {
+    it.each([429, 500, 502, 504])('marks %i retryable', (status) => {
       expect(toApiError(axiosError(status, {})).retryable).toBe(true);
+    });
+
+    it('does not retry a 503 that gives no Retry-After', () => {
+      expect(toApiError(axiosError(503, {})).retryable).toBe(false);
+    });
+
+    it('retries a 503 that says when to come back', () => {
+      const e = toApiError(axiosError(503, {}, { 'retry-after': '2' }));
+      expect(e.retryable).toBe(true);
+      expect(e.retryAfterMs).toBe(2000);
     });
 
     it.each([400, 401, 403, 404, 409, 422])('does not retry %i', (status) => {

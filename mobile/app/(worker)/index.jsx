@@ -4,9 +4,9 @@ import {
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Location from 'expo-location';
 import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
 import { workersApi } from '../../src/features/workers/workers.api';
+import WorkerLocationNotice from '../../src/features/workers/components/WorkerLocationNotice';
 import {
   formatTaskAge,
   hasTaskCoordinates,
@@ -73,22 +73,7 @@ export default function WorkerDashboard() {
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
-  // Push location updates to server while online
-  useEffect(() => {
-    if (!isOnline) return;
-    let sub;
-    (async () => {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') return;
-      sub = await Location.watchPositionAsync(
-        { accuracy: Location.Accuracy.Balanced, timeInterval: 30000, distanceInterval: 50 },
-        (loc) => {
-          workersApi.updateLocation(loc.coords.latitude, loc.coords.longitude).catch(() => {});
-        }
-      );
-    })();
-    return () => sub?.remove();
-  }, [isOnline]);
+  // The position is sent by the worker layout while on duty (src/features/workers/workerLocation.ts).
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -133,7 +118,7 @@ export default function WorkerDashboard() {
           <View style={styles.nameRow}>
             <Text
               style={[theme.type.heading, theme.fonts.extrabold, styles.name, { color: colors.ink }]}
-              numberOfLines={1}
+              numberOfLines={2}
               accessibilityRole="header"
             >
               {user?.name || 'Your day'}
@@ -215,6 +200,7 @@ export default function WorkerDashboard() {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
       >
+        <WorkerLocationNotice />
         {stats ? (
           <Card style={styles.progressCard}>
             <View
@@ -340,6 +326,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 16, gap: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerText: { flex: 1, gap: 2, minWidth: 0 },
+  // A long name wraps to a second line rather than being cut ("ZZ Test Work...").
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flexShrink: 1, letterSpacing: -0.3 },
   dutyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingLeft: 16, paddingRight: 8 },

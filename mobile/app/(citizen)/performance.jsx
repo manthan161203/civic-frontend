@@ -9,6 +9,7 @@ import { useState, useCallback } from 'react';
 import { View, Text, ScrollView, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import { getRewardEventMeta } from '../../src/features/rewards/rewardEvents';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { StatsSkeleton } from '../../src/components/Skeleton';
@@ -39,18 +40,11 @@ function getLevelProgress(total_points, level, next_level_points) {
 }
 
 // ── Transaction row ───────────────────────────────────────────────────────────
-const EVENT_META = {
-  issue_reported:  { icon: 'file-text',    tone: 'primary', label: 'Issue reported' },
-  issue_resolved:  { icon: 'check-circle', tone: 'success', label: 'Issue resolved' },
-  badge_earned:    { icon: 'award',        tone: 'accent',  label: 'Badge earned' },
-  upvote_given:    { icon: 'thumbs-up',    tone: 'saffron', label: 'Upvote given' },
-  comment_added:   { icon: 'message',      tone: 'info',    label: 'Comment added' },
-  login_streak:    { icon: 'flame',        tone: 'danger',  label: 'Login streak' },
-  task_rated:      { icon: 'star',         tone: 'saffron', label: 'Rated a worker' },
-  rate_issue:      { icon: 'star',         tone: 'saffron', label: 'Rated a resolution' },
-  issue_closed:    { icon: 'lock',         tone: 'neutral', label: 'Issue closed' },
-  follow_issue:    { icon: 'bookmark',     tone: 'info',    label: 'Followed an issue' },
-};
+// Labels for every reward event, shared with the worker screens (features/rewards/rewardEvents.ts).
+
+function formatBadgeCount(count) {
+  return `${count} ${count === 1 ? 'badge' : 'badges'}`;
+}
 
 function formatEarnedAt(dateStr) {
   if (!dateStr) return '';
@@ -65,7 +59,7 @@ function formatEarnedAt(dateStr) {
 function TxRow({ tx, hasDivider }) {
   const theme = useTheme();
   const { colors } = theme;
-  const meta = EVENT_META[tx.event_type] || { icon: 'circle', tone: 'neutral', label: tx.event_type?.replace(/_/g, ' ') };
+  const meta = getRewardEventMeta(tx.event_type);
   const isPos = tx.points >= 0;
   // Use mapped label if note looks like a raw system string (contains underscores or starts with "+N for")
   const looksRaw = !tx.note || /^[+\-]?\d+ for /.test(tx.note) || tx.note.includes('_');
@@ -111,7 +105,7 @@ function LbRow({ item, index, isMe, hasDivider }) {
           {isMe ? `You · ${item.name || 'Citizen'}` : item.name || 'Citizen'}
         </Text>
         <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-          {item.badge_count ?? 0} badges · Lv.{item.level ?? 1} {item.level_name || ''}
+          {formatBadgeCount(item.badge_count ?? 0)} · Lv.{item.level ?? 1} {item.level_name || ''}
         </Text>
       </View>
       <Text style={[theme.type.label, theme.fonts.extrabold, { color: isMe ? colors.primary : colors.ink }]}>

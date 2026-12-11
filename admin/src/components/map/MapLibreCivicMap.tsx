@@ -54,12 +54,14 @@ export function MapLibreCivicMap({
   onClick,
   showControls = true,
   controlsPosition = 'top-right',
+  scrollZoom = true,
   className,
   style,
   children,
 }: CivicMapProps) {
   return (
     <MapGL
+      scrollZoom={scrollZoom}
       mapLib={loadMapLib()}
       initialViewState={{
         latitude: defaultCenter.lat,

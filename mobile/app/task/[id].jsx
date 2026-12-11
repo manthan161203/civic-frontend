@@ -11,13 +11,17 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
-import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
+import { Redirect, useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
+import { useAuthStore } from '../../src/store/authStore';
 import { hasTaskCoordinates, openTaskDirections } from '../../src/features/workers/workerTask.utils';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { flattenComments, issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
+import { appendPhoto } from '../../src/features/issues/photoForm.utils';
 import { BASE_URL } from '../../src/api/client';
-import { formatDateTime, getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { getErrorMessage, getFieldErrors } from '@civic/api-client';
+import { ADMIN_ROLES } from '@civic/api-types';
+import { formatDateTime, getImageUrl, getIssueTypeLabel, getRoleLabel } from '@civic/domain';
 import { compressImage } from '../../src/utils/imageUtils';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState, { EmptyState } from '../../src/components/ErrorState';
@@ -32,7 +36,32 @@ import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme } from '../../src/theme';
 
-export default function TaskDetailScreen() {
+/** The server refuses a shorter block reason (422); checked here so the sheet can say so. */
+const MIN_BLOCK_REASON_LENGTH = 3;
+
+// "Other" carries the reporter's own words; every other type has a label.
+const describeTaskType = (task) => task.custom_issue_type_label || getIssueTypeLabel(task.issue_type);
+
+/** The message to show for a failed action: the field's own message for a 422, not "correct the fields". */
+function describeActionError(error, fallback) {
+  const fieldErrors = getFieldErrors(error);
+  const firstFieldMessage = fieldErrors ? Object.values(fieldErrors)[0] : null;
+  return firstFieldMessage || getErrorMessage(error, fallback);
+}
+
+/*
+ * The task screen is a worker's (Resolve, Reject, Block, internal notes). Anyone else opening
+ * `civic://task/<id>` saw it, and the server then refused every action (B50): a citizen goes to
+ * the issue screen for the same issue instead.
+ */
+export default function TaskRoute() {
+  const { id } = useLocalSearchParams();
+  const role = useAuthStore((state) => state.user?.role);
+  if (role && role !== 'worker') return <Redirect href={`/issue/${encodeURIComponent(String(id))}`} />;
+  return <TaskDetailScreen />;
+}
+
+function TaskDetailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams();
@@ -43,6 +72,8 @@ export default function TaskDetailScreen() {
   const [actionLoading, setActionLoading] = useState(false);
   const [reasonModal, setReasonModal] = useState(null); // 'reject' | 'block' | null
   const [reasonText, setReasonText] = useState('');
+  const [reasonError, setReasonError] = useState(null);
+  const [isSubmittingReason, setIsSubmittingReason] = useState(false);
   const [noteInput, setNoteInput] = useState('');
   const [notesLoading, setNotesLoading] = useState(false);
   const [notes, setNotes] = useState([]);
@@ -58,7 +89,7 @@ export default function TaskDetailScreen() {
       setIssue(loadedIssue);
       setNotes(flattenComments(comments).filter((comment) => comment.is_internal));
       setLoadError(null);
-      navigation.setOptions({ title: loadedIssue.issue_type?.replace('_', ' ') || 'Task' });
+      navigation.setOptions({ title: describeTaskType(loadedIssue) || 'Task' });
     } catch (err) {
       // Kept in state rather than announced and forgotten: a worker standing at
       // the site needs the retry button, not a dismissed alert.
@@ -113,10 +144,13 @@ export default function TaskDetailScreen() {
     setActionLoading(false);
   };
 
-  const reject = () => {
+  const openReasonSheet = (kind) => {
     setReasonText('');
-    setReasonModal('reject');
+    setReasonError(null);
+    setReasonModal(kind);
   };
+
+  const reject = () => openReasonSheet('reject');
 
   const resolve = async () => {
     try {
@@ -133,24 +167,18 @@ export default function TaskDetailScreen() {
       setActionLoading(true);
       const compressedUri = await compressImage(result.assets[0].uri);
       const form = new FormData();
-      form.append('after_photo', {
-        uri: compressedUri,
-        name: 'after.jpg',
-        type: 'image/jpeg',
-      });
+      // A real image file on the web too: a browser sent the old `{ uri }` object as text (422).
+      await appendPhoto(form, 'after_photo', { uri: compressedUri, name: 'after.jpg', type: 'image/jpeg' });
       await workersApi.resolveTask(id, form);
       setIssue((prev) => ({ ...prev, status: 'resolved' }));
       notify.success('Marked resolved. Nice work.');
     } catch (err) {
-      notifyError(err, 'Could not mark this resolved. The photo may not have uploaded.');
+      notify.error(describeActionError(err, 'Could not mark this resolved. The photo may not have uploaded.'));
     }
     setActionLoading(false);
   };
 
-  const block = () => {
-    setReasonText('');
-    setReasonModal('block');
-  };
+  const block = () => openReasonSheet('block');
 
   const addNote = async () => {
     const body = noteInput.trim();
@@ -179,32 +207,42 @@ export default function TaskDetailScreen() {
     setNotesLoading(false);
   };
 
+  // The sheet stays open until the server accepts the reason, so a mistake can be fixed in place.
   const submitReason = async () => {
-    if (!reasonText.trim()) return;
-    setReasonModal(null);
-    setActionLoading(true);
+    const reason = reasonText.trim();
+    if (!reason || isSubmittingReason) return;
+    if (reasonModal === 'block' && reason.length < MIN_BLOCK_REASON_LENGTH) {
+      setReasonError(`Write at least ${MIN_BLOCK_REASON_LENGTH} characters, so the admin knows what is in the way.`);
+      return;
+    }
+    setReasonError(null);
+    setIsSubmittingReason(true);
     try {
       if (reasonModal === 'reject') {
-        await workersApi.rejectTask(id, reasonText.trim());
+        await workersApi.rejectTask(id, reason);
+        setReasonModal(null);
         // Leaving immediately is right — the task is no longer theirs, so the
         // screen behind the old "OK" button showed stale work.
         notify.success('Task rejected and sent back for reassignment.');
         router.back();
       } else {
-        await workersApi.blockTask(id, reasonText.trim());
+        await workersApi.blockTask(id, reason);
+        setReasonModal(null);
         /*
          * `is_blocked`, not `status`. Blocking does not change the status —
          * it sets a boolean alongside it — so writing `status: 'blocked'`
          * optimistically put a value in state that the server can never send
          * back, and the screen reverted the moment it refocused and refetched.
          */
-        setIssue((prev) => ({ ...prev, is_blocked: true, blocked_reason: reasonText.trim() }));
+        setIssue((prev) => ({ ...prev, is_blocked: true, blocked_reason: reason }));
         notify.success('Reported as blocked. An admin has been notified.');
       }
     } catch (err) {
-      notifyError(err, reasonModal === 'reject' ? 'Could not reject this task.' : 'Could not report this block.');
+      setReasonError(
+        describeActionError(err, reasonModal === 'reject' ? 'Could not reject this task.' : 'Could not report this block.'),
+      );
     }
-    setActionLoading(false);
+    setIsSubmittingReason(false);
   };
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
@@ -234,7 +272,7 @@ export default function TaskDetailScreen() {
   const photoUri = getImageUrl(issue.before_photos?.[0], BASE_URL);
   const isActive = ['assigned', 'in_progress'].includes(issue.status);
   const canNavigate = hasTaskCoordinates(issue);
-  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const typeLabel = describeTaskType(issue);
   const hasActionBar = canNavigate || isActive;
 
   const metaRow = (icon, text) => (
@@ -272,6 +310,18 @@ export default function TaskDetailScreen() {
           {metaRow('calendar', formatDateTime(issue.created_at, 'en-IN'))}
           {issue.reporter_name ? metaRow('user', `Reported by ${issue.reporter_name}`) : null}
           {issue.is_blocked && issue.blocked_reason ? metaRow('ban', `Blocked: ${issue.blocked_reason}`) : null}
+          {issue.admin_unblock_note ? (
+            <View
+              style={[styles.adminNote, { backgroundColor: colors['info-soft'], borderRadius: theme.radius.md }]}
+              accessible
+              accessibilityLabel={`Admin's note when the block was cleared: ${issue.admin_unblock_note}`}
+            >
+              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['info-strong'] }]}>
+                Admin&apos;s note when the block was cleared
+              </Text>
+              <Text style={[theme.type.body, { color: colors.ink }]}>{issue.admin_unblock_note}</Text>
+            </View>
+          ) : null}
           <View style={styles.track}>
             <IssueTrack status={issue.status} hasLabels />
           </View>
@@ -289,10 +339,12 @@ export default function TaskDetailScreen() {
           </View>
         )}
 
-        {/* Task Notes — internal, visible to workers and admins only */}
+        {/* Task notes: internal comments, the worker's own and the admins' (block replies, rejection reasons). */}
         <Card style={styles.card}>
           <View style={styles.notesTitleRow}>
-            <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]}>Task notes</Text>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>
+              Task notes and admin replies
+            </Text>
             <Pill label="Internal" tone="warning" accessibilityLabel="Internal: only workers and admins see these" />
           </View>
 
@@ -303,7 +355,12 @@ export default function TaskDetailScreen() {
                 style={[styles.note, index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}
               >
                 <View style={styles.noteHeader}>
-                  <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || 'Unknown'}</Text>
+                  <View style={styles.noteAuthor}>
+                    <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || 'Unknown'}</Text>
+                    {ADMIN_ROLES.includes(note.author?.role) ? (
+                      <Pill label={getRoleLabel(note.author.role)} tone="info" />
+                    ) : null}
+                  </View>
                   <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
                     {formatDateTime(note.created_at, 'en-IN')}
                   </Text>
@@ -369,8 +426,9 @@ export default function TaskDetailScreen() {
                   </Button>
                 )}
                 {issue.status === 'in_progress' && (
-                  <Button icon="camera" style={styles.grow} onPress={resolve} accessibilityLabel="Resolve with Photo">
-                    Resolve with photo
+                  // A short label that fits a phone; the camera icon and the camera opening say "photo".
+                  <Button icon="camera" style={styles.grow} onPress={resolve} accessibilityLabel="Resolve with a photo">
+                    Resolve
                   </Button>
                 )}
               </View>
@@ -400,6 +458,8 @@ export default function TaskDetailScreen() {
             isFullWidth
             onPress={submitReason}
             disabled={!reasonText.trim()}
+            isLoading={isSubmittingReason}
+            loadingText="Sending…"
           >
             Submit
           </Button>
@@ -407,11 +467,16 @@ export default function TaskDetailScreen() {
       >
         <TextField
           label={reasonModal === 'reject' ? 'Reason for rejection' : 'Why you cannot go on'}
+          hint={reasonModal === 'block' ? `At least ${MIN_BLOCK_REASON_LENGTH} characters.` : undefined}
           value={reasonText}
-          onChangeText={setReasonText}
+          onChangeText={(text) => {
+            setReasonText(text);
+            if (reasonError) setReasonError(null);
+          }}
           placeholder="Enter reason..."
           multiline
           autoFocus
+          error={reasonError}
         />
       </Sheet>
     </View>
@@ -433,6 +498,8 @@ const styles = StyleSheet.create({
   notesTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 },
   note: { paddingVertical: 10, gap: 4 },
   noteHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  noteAuthor: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1, flexWrap: 'wrap' },
+  adminNote: { padding: 10, gap: 2, marginTop: 4 },
   actionBar: { paddingHorizontal: 16, paddingTop: 12, gap: 8, borderTopWidth: StyleSheet.hairlineWidth },
   actionRow: { flexDirection: 'row', gap: 10 },
   spinner: { marginVertical: 14 },
