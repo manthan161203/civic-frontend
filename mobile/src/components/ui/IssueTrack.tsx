@@ -6,9 +6,18 @@
 
 import { StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 export const ISSUE_TRACK_STEPS = ['Reported', 'Assigned', 'In progress', 'Resolved'] as const;
+
+/** Each step's name as a translation key, in the order of ISSUE_TRACK_STEPS. */
+export const ISSUE_TRACK_STEP_KEYS = [
+  'components.issueTrack.steps.reported',
+  'components.issueTrack.steps.assigned',
+  'components.issueTrack.steps.inProgress',
+  'components.issueTrack.steps.resolved',
+] as const;
 
 /** How many of the four steps an issue in ``status`` has reached (1 to 4). */
 export function getIssueTrackStep(status: string | null | undefined): number {
@@ -32,6 +41,7 @@ interface IssueTrackProps {
 
 export default function IssueTrack({ status, hasLabels = false }: IssueTrackProps) {
   const theme = useTheme();
+  const t = useT();
   const reached = getIssueTrackStep(status);
   const [first, second, ...others] = theme.brandGradient;
   const last = others[others.length - 1] ?? second;
@@ -39,7 +49,11 @@ export default function IssueTrack({ status, hasLabels = false }: IssueTrackProp
   return (
     <View
       accessible
-      accessibilityLabel={`Progress: step ${reached} of 4, ${ISSUE_TRACK_STEPS[reached - 1]}`}
+      accessibilityLabel={t('components.issueTrack.progress', {
+        step: reached,
+        total: ISSUE_TRACK_STEP_KEYS.length,
+        name: t(ISSUE_TRACK_STEP_KEYS[reached - 1]),
+      })}
       style={styles.wrap}
     >
       <View style={styles.bars}>
@@ -55,9 +69,9 @@ export default function IssueTrack({ status, hasLabels = false }: IssueTrackProp
       </View>
       {hasLabels ? (
         <View style={styles.bars}>
-          {ISSUE_TRACK_STEPS.map((step, index) => (
+          {ISSUE_TRACK_STEP_KEYS.map((stepKey, index) => (
             <Text
-              key={step}
+              key={stepKey}
               style={[
                 theme.type.caption,
                 styles.label,
@@ -66,7 +80,7 @@ export default function IssueTrack({ status, hasLabels = false }: IssueTrackProp
               ]}
               numberOfLines={1}
             >
-              {step}
+              {t(stepKey)}
             </Text>
           ))}
         </View>
