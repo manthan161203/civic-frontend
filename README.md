@@ -32,6 +32,7 @@ make run-mobile                      # Expo Go on a phone on the same Wi-Fi
 | Command | What it does |
 |---|---|
 | `make lint` / `make typecheck` / `make test` | ESLint, tsc, and the Jest suite |
+| `make i18n-check` | Mobile translations: every key in English, Gujarati and Hindi with the same `{params}`; lists text still written in screens ([mobile/src/i18n/README.md](mobile/src/i18n/README.md)) |
 | `make check` | Everything CI runs, one step at a time |
 | `make api-types` | Regenerate `packages/api-types` after a backend API change |
 | `make tokens` | Regenerate `admin/app/tokens.css` after changing `packages/ui-tokens` |

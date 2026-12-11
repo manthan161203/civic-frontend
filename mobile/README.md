@@ -136,6 +136,7 @@ src/components/         other shared UI (ErrorState, Skeleton, Toast, OfflineBan
                         ui/WebColumn centres the tab screens on a wide web window
 app/+not-found.tsx      "Page not found" for any unknown address
 src/theme/              useTheme() over @civic/ui-tokens, and Inter (fonts.ts), loaded behind the splash
+src/i18n/               translations: useT(), t(), the language store, locales/{en,gu,hi}/<namespace>.json
 ```
 
 Every screen follows `docs/DESIGN-SYSTEM.md` (Civic Seva 2.0): colours, radii and gradients from
@@ -143,9 +144,22 @@ Every screen follows `docs/DESIGN-SYSTEM.md` (Civic Seva 2.0): colours, radii an
 `fontWeight`), icons from `src/components/ui/Icon.tsx`. App icon, adaptive icon and splash in
 `assets/` are rendered from the logo in `website/assets/logo.svg`.
 
+## Languages
+
+The app speaks English, Gujarati and Hindi through a small in-house module, `src/i18n/` (no i18n
+library): `const t = useT()` then `t('citizen.home.searchPlaceholder')`, with `{name}` parameters
+and plurals by `count`. The dictionaries are one JSON file per namespace per language in
+`src/i18n/locales/`. The language is the signed-in user's `language`; signed out, the last one
+chosen on the phone, else the phone's own language, else English. Choosing one in setup or edit
+profile switches the app at once. Issue types, statuses, priorities and roles come translated from
+`@civic/domain` (pass the language). Gujarati and Hindi are drawn in the system face, since Inter
+has neither script. How to add a key, the naming rules and the check:
+[src/i18n/README.md](src/i18n/README.md). A native speaker must review the Gujarati and Hindi
+before launch.
+
 ## Checks
 
-`make lint`, `make typecheck` and `make build-mobile-web` from the root. Mobile has no unit test
+`make lint`, `make typecheck`, `make i18n-check` and `make build-mobile-web` from the root. Mobile has no unit test
 runner yet; the shared packages are tested from the admin suite.
 
 ## Public website
