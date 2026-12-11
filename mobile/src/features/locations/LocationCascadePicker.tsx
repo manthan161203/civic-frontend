@@ -6,7 +6,7 @@
  */
 
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import {
   findTalukas,
   findWards,
@@ -18,6 +18,9 @@ import {
 import Icon from '../../components/ui/Icon';
 import { useTheme } from '../../theme';
 import { useLocationTree } from './useLocationTree';
+
+// Rural talukas list 100+ gram panchayats, so a long level gets a search box.
+const SEARCH_THRESHOLD = 15;
 
 export const EMPTY_LOCATION_SELECTION: LocationSelection = { district: null, taluka: null, ward: null };
 
@@ -53,6 +56,11 @@ function LevelDropdown<T extends LocationNode>({
 }: LevelDropdownProps<T>) {
   const theme = useTheme();
   const { colors } = theme;
+  // Cleared whenever the list opens, closes or a choice is made, so it never outlives its list.
+  const [query, setQuery] = useState('');
+  const isSearchable = options.length > SEARCH_THRESHOLD;
+  const needle = query.trim().toLowerCase();
+  const shown = needle ? options.filter((option) => describe(option).toLowerCase().includes(needle)) : options;
   return (
     <View style={styles.fieldGroup}>
       <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>{label}</Text>
@@ -66,7 +74,10 @@ function LevelDropdown<T extends LocationNode>({
           },
           !isEnabled && styles.disabled,
         ]}
-        onPress={onToggle}
+        onPress={() => {
+          setQuery('');
+          onToggle();
+        }}
         disabled={!isEnabled}
         accessibilityRole="button"
         accessibilityLabel={label}
@@ -93,8 +104,26 @@ function LevelDropdown<T extends LocationNode>({
             { borderRadius: theme.radius.md, borderColor: colors.border, backgroundColor: colors['surface-raised'] },
           ]}
         >
-          <ScrollView nestedScrollEnabled style={styles.dropdownScroll}>
-            {options.map((option, index) => {
+          {isSearchable ? (
+            <View style={[styles.searchRow, { borderBottomColor: colors.divider }]}>
+              <Icon name="search" size={18} color={colors['ink-subtle']} />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder={`Search ${label.replace(/\s*\*$/, '').toLowerCase()}s`}
+                placeholderTextColor={colors['ink-subtle']}
+                style={[theme.type.body, styles.flex, { color: colors.ink }]}
+                autoCorrect={false}
+                autoCapitalize="none"
+                accessibilityLabel={`Search ${label}`}
+              />
+            </View>
+          ) : null}
+          <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.dropdownScroll}>
+            {shown.length === 0 ? (
+              <Text style={[theme.type.body, styles.noMatch, { color: colors['ink-muted'] }]}>No match</Text>
+            ) : null}
+            {shown.map((option, index) => {
               const isSelected = selected?.id === option.id;
               return (
                 <Pressable
@@ -104,7 +133,10 @@ function LevelDropdown<T extends LocationNode>({
                     index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
                     (isSelected || pressed) && { backgroundColor: colors['primary-soft'] },
                   ]}
-                  onPress={() => onPick(option)}
+                  onPress={() => {
+                    setQuery('');
+                    onPick(option);
+                  }}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                 >
@@ -196,7 +228,16 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.6 },
   flex: { flex: 1 },
-  dropdownMenu: { borderWidth: StyleSheet.hairlineWidth, marginTop: 4, maxHeight: 240, overflow: 'hidden' },
+  dropdownMenu: { borderWidth: StyleSheet.hairlineWidth, marginTop: 4, maxHeight: 300, overflow: 'hidden' },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 16,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  noMatch: { paddingHorizontal: 16, paddingVertical: 14 },
   dropdownScroll: { maxHeight: 240 },
   dropdownItem: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16, paddingVertical: 10 },
 });
