@@ -15,8 +15,11 @@ import type {
   GeofenceAlertResponse,
   GeofenceCreateRequest,
   GeofenceResponse,
+  GeofenceUpdateRequest,
+  GeofenceWorkersResponse,
   PageResponse_AdminAnnouncementResponse_,
   PageResponse_AdminFlagResponse_,
+  PageResponse_GeofenceAlertResponse_,
   PageResponse_GeofenceResponse_,
 } from '@civic/api-types';
 
@@ -58,7 +61,22 @@ export const adminCommsApi = {
 
   createGeofence: (request: GeofenceCreateRequest) => post<GeofenceResponse>('/api/v1/admin/geofences', request),
 
+  /** Rename, move or resize a zone; only the fields sent change. */
+  updateGeofence: (geofenceId: string, changes: GeofenceUpdateRequest) =>
+    patch<GeofenceResponse>(`/api/v1/admin/geofences/${geofenceId}`, changes),
+
   deleteGeofence: (geofenceId: string) => del<null>(`/api/v1/admin/geofences/${geofenceId}`),
+
+  /** Alerts already sent to a zone, newest first. */
+  listGeofenceAlerts: (geofenceId: string, page = 1, size = 10, options: RequestOptions = {}) =>
+    get<PageResponse_GeofenceAlertResponse_>(`/api/v1/admin/geofences/${geofenceId}/alerts`, {
+      params: { page, size },
+      ...options,
+    }),
+
+  /** Workers whose last known position is inside a zone, with how fresh that position is. */
+  listGeofenceWorkers: (geofenceId: string, options: RequestOptions = {}) =>
+    get<GeofenceWorkersResponse>(`/api/v1/admin/geofences/${geofenceId}/workers`, options),
 
   /** A broadcast to a saved zone or to an ad-hoc circle, limited to people in the admin's area. */
   sendGeofenceAlert: (request: GeofenceAlertCreateRequest) =>
