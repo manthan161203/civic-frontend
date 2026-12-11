@@ -63,6 +63,7 @@ export function GoogleCivicMap({
   onClick,
   showControls = true,
   controlsPosition = 'top-right',
+  scrollZoom = true,
   className,
   style,
   children,
@@ -81,8 +82,9 @@ export function GoogleCivicMap({
         zoomControl={showControls}
         zoomControlOptions={{ position: CONTROL_POSITIONS[controlsPosition] }}
         clickableIcons={false}
-        // Scroll zooms the map, as it did on MapLibre, instead of asking for Ctrl + scroll.
-        gestureHandling="greedy"
+        // Scroll zooms the map, as it does on MapLibre, instead of asking for Ctrl + scroll; a map
+        // inside a scrolling panel turns that off and lets the scroll reach the panel.
+        gestureHandling={scrollZoom ? 'greedy' : 'cooperative'}
         draggableCursor={onClick ? 'crosshair' : undefined}
         onClick={
           onClick
