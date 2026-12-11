@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-nat
 import { useRouter } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
-import { profileApi } from '../../src/features/profile/profile.api';
+import { useAuthStore } from '../../src/store/authStore';
 import WorkerLeaderboardRow from '../../src/features/workers/components/WorkerLeaderboardRow';
 import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import BrandGradient from '../../src/components/ui/BrandGradient';
@@ -14,15 +14,6 @@ import IconTile from '../../src/components/ui/IconTile';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
 import { useTheme, withAlpha } from '../../src/theme';
-
-/** An icon for each badge the backend awards workers; anything new gets the medal. */
-const BADGE_ICONS = {
-  super_active: 'star',
-  issue_solver: 'trophy',
-  team_player: 'users',
-  prompt_responder: 'zap',
-  perfect_attendance: 'calendar',
-};
 
 const PERIODS = [
   { key: 'weekly', label: 'Weekly' },
@@ -44,7 +35,9 @@ const PERIOD_DAYS = { weekly: 7, monthly: 30, alltime: undefined };
 export default function RewardsPage() {
   const router = useRouter();
   const theme = useTheme();
-  const [profile, setProfile] = useState(null);
+  const { user } = useAuthStore();
+  // The badges come from /rewards/me, like the Stats screen; the profile has never carried them.
+  const [rewards, setRewards] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -59,15 +52,15 @@ export default function RewardsPage() {
     setLoading(true);
     setError('');
     try {
-      const [meRes, leaderRes, statsRes] = await Promise.all([
-        profileApi.getMyProfile(),
+      const [rewardsRes, leaderRes, statsRes] = await Promise.all([
+        rewardsApi.getMine(),
         rewardsApi.listLeaderboard('worker', { page: 1, size: 50, days: PERIOD_DAYS[timePeriod] }),
         workersApi.getStats(),
       ]);
 
-      setProfile(meRes || {});
+      setRewards(rewardsRes);
       // `is_me` was added by the legacy path; the v1 rows carry `user_id`.
-      setLeaderboard(leaderRes.items.map((entry) => ({ ...entry, is_me: entry.user_id === meRes?.id })));
+      setLeaderboard(leaderRes.items.map((entry) => ({ ...entry, is_me: entry.user_id === user?.id })));
       setStats(statsRes);
     } catch (err) {
       logger.error('WorkerRewards', 'Failed to load rewards', err);
@@ -148,28 +141,25 @@ export default function RewardsPage() {
             </View>
 
             {/* Badges */}
-            {profile?.badges && profile.badges.length > 0 && (
+            {rewards?.badges?.length > 0 && (
               <>
                 <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>
                   Earned badges
                 </Text>
                 <View style={styles.badges}>
-                  {profile.badges.map((badge, idx) => {
-                    const name = badge.replace(/_/g, ' ');
-                    return (
-                      <Card key={idx} padding={10} style={styles.badge}>
-                        <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${name}`}>
-                          <IconTile icon={BADGE_ICONS[badge] || 'medal'} tone="saffron" size={44} />
-                          <Text
-                            style={[theme.type.caption, theme.fonts.semibold, styles.badgeLabel, { color: colors.ink }]}
-                            numberOfLines={2}
-                          >
-                            {name}
-                          </Text>
-                        </View>
-                      </Card>
-                    );
-                  })}
+                  {rewards.badges.map((badge) => (
+                    <Card key={badge.key} padding={10} style={styles.badge}>
+                      <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${badge.name}`}>
+                        <IconTile icon="award" tone="saffron" size={44} />
+                        <Text
+                          style={[theme.type.caption, theme.fonts.semibold, styles.badgeLabel, { color: colors.ink }]}
+                          numberOfLines={2}
+                        >
+                          {badge.name}
+                        </Text>
+                      </View>
+                    </Card>
+                  ))}
                 </View>
               </>
             )}

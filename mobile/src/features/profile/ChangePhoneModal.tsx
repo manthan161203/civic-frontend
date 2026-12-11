@@ -6,6 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { getErrorMessage, toApiError } from '@civic/api-client';
 
 import TextField from '../../components/ui/TextField';
 import { notify, notifyError } from '../../lib/notify';
@@ -18,6 +19,8 @@ import { toE164IndianPhone } from '@civic/domain';
 const INDIA_PREFIX = '+91';
 const PHONE_DIGITS = 10;
 const CODE_DIGITS = 6;
+/** `errors[].code` when the server cannot change numbers at all (codes go by email only). */
+const PHONE_CHANGE_UNAVAILABLE = 'phone_change_unavailable';
 
 interface ChangePhoneModalProps {
   currentPhone: string | null | undefined;
@@ -35,6 +38,7 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [developmentCode, setDevelopmentCode] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const [unavailableMessage, setUnavailableMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isVisible) return;
@@ -42,6 +46,7 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
     setCode('');
     setSentTo(null);
     setDevelopmentCode(null);
+    setUnavailableMessage(null);
   }, [isVisible]);
 
   const sendCode = async () => {
@@ -61,7 +66,12 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
       setDevelopmentCode(sent.dev_otp ?? null);
       notify.success('Code sent to your new number.');
     } catch (error) {
-      notifyError(error, 'Could not send the code. Try again.');
+      // Not a hiccup to retry: the server says why, and that stays on the sheet.
+      if (toApiError(error).code === PHONE_CHANGE_UNAVAILABLE) {
+        setUnavailableMessage(getErrorMessage(error));
+      } else {
+        notifyError(error, 'Could not send the code. Try again.');
+      }
     } finally {
       setIsBusy(false);
     }
@@ -96,6 +106,19 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
       onSave={sentTo ? verifyCode : sendCode}
     >
       <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>Current number: {currentPhone || 'none'}</Text>
+
+      {unavailableMessage ? (
+        <Text
+          style={[
+            theme.type.body,
+            styles.unavailable,
+            { color: colors['warning-strong'], backgroundColor: colors['warning-soft'], borderRadius: theme.radius.md },
+          ]}
+          accessibilityRole="alert"
+        >
+          {unavailableMessage}
+        </Text>
+      ) : null}
 
       <TextField
         label="New mobile number"
@@ -143,4 +166,5 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
 const styles = StyleSheet.create({
   group: { gap: 8 },
   developmentCode: { padding: 6, alignSelf: 'flex-start' },
+  unavailable: { padding: 12 },
 });

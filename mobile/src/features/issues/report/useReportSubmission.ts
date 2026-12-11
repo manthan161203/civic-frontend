@@ -23,7 +23,20 @@ const DUPLICATE_RADIUS_KM = 0.3;
 export type SubmitOutcome =
   | { kind: 'reported'; issueId: string }
   | { kind: 'saved_offline' }
-  | { kind: 'not_sent' };
+  /** `placeError`: the server refused the place (no ward covers it); the screen shows it on the Place step. */
+  | { kind: 'not_sent'; placeError?: string };
+
+/** The fields the server names when it refuses where a report is. */
+const PLACE_FIELDS = ['location', 'ward_id'] as const;
+/** ValidationError prefixes its message with "Invalid <field>: "; the rest is the plain sentence. */
+const FIELD_PREFIX = /^Invalid [\w ]+:\s*/;
+
+/** The server's own words when it refused the place, e.g. a point outside every ward (422). */
+function findPlaceError(error: unknown): string | null {
+  const fieldErrors = toApiError(error).fieldErrors;
+  const message = PLACE_FIELDS.map((field) => fieldErrors?.[field]).find(Boolean);
+  return message ? message.replace(FIELD_PREFIX, '') : null;
+}
 
 function describePhotos(count: number): string {
   return `${count} photo${count === 1 ? '' : 's'}`;
@@ -98,6 +111,11 @@ export function useReportSubmission({ isOffline }: { isOffline: boolean }) {
       notify.success('Reported. Thank you.');
       return { kind: 'reported', issueId: created.id };
     } catch (error) {
+      const placeError = findPlaceError(error);
+      if (placeError) {
+        notify.error(placeError, 6000);
+        return { kind: 'not_sent', placeError };
+      }
       notifyError(error, 'Could not send the report.');
       return { kind: 'not_sent' };
     } finally {

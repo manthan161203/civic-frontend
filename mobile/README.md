@@ -115,14 +115,19 @@ and `SENTRY_ORG` as EAS secrets and the build uploads them (without them it uplo
 ## Where things are
 
 ```
-app/(auth)/             sign-in (phone code, password, Google, Aadhaar)
+app/(auth)/             sign-in (password by default, a code by email, Google, Aadhaar), register,
+                        forgot and reset password (the code is checked before the reset step),
+                        change password (also opened from both profiles; Set a password when
+                        the account has none)
 app/(citizen)/          citizen tabs: Home, Map, Report (the saffron centre button), Rewards, Profile;
                         alerts, announcements and the assistant open from Home
 app/(worker)/           worker tabs: Today, Map, Tasks (centre), Stats, Profile; alerts open
                         from Today, rewards from Stats, history and shifts from Stats and Profile
 app/issue/, app/task/   issue and task detail screens
 src/api/client.js       the shared @civic/api-client with SecureStore tokens and offline hooks
-src/features/<domain>/  every API call, on /api/v1, in TypeScript (issues, workers, rewards, ...)
+src/features/<domain>/  every API call, on /api/v1, in TypeScript (issues, workers, rewards, ...);
+                        features/meta reads GET /api/v1/meta once (hides Change phone number
+                        while phone_change_enabled is false)
 src/api/offlineQueue.js writes made offline, sent when the connection returns
 src/store/              zustand stores (auth, notifications, ...)
 src/components/ui/      the Civic Seva 2.0 primitives: Button, Card, ListRow, Chip, Pill, Sheet,

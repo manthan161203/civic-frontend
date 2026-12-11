@@ -27,8 +27,10 @@ import { logger } from '@/utils/logger';
 import { findCallout } from './Callout';
 import type { MapViewHandle, MapViewProps, MarkerProps, PolylineProps } from './webMap.types';
 import {
+  boundsOf,
   DEFAULT_CENTER,
   DEFAULT_POLYLINE_WIDTH,
+  NO_PADDING,
   regionToZoom,
   toPressEvent,
 } from './webMap.utils';
@@ -52,6 +54,11 @@ function CameraHandle({ handleRef }: { handleRef?: Ref<MapViewHandle> }) {
         if (!map) return;
         map.panTo({ lat: region.latitude, lng: region.longitude });
         map.setZoom(regionToZoom(region.latitudeDelta));
+      },
+      fitToCoordinates(coordinates, options) {
+        const bounds = boundsOf(coordinates);
+        if (!map || !bounds) return;
+        map.fitBounds(bounds, options?.edgePadding ?? NO_PADDING);
       },
     }),
     [map],
