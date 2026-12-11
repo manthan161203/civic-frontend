@@ -34,12 +34,16 @@ src/api/http.js         the shared @civic/api-client with this app's URL and tok
 src/api/index.js        re-exports: errors, permissions, session helpers (calls live in src/features)
 src/api/permissions.js  role checks, driven by the generated role map in @civic/api-types
 src/api/queryKeys.js    TanStack Query keys
-src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile)
+src/features/<domain>/  domains moved to /api/v1, in TypeScript (locations, auth, profile,
+                        notifications: the admin's own alerts from /api/v1/me/notifications)
 src/components/         shared UI (ui/ holds the primitives: Button, Card, StatCard, Badge,
                         Tabs, SegmentedControl, Modal and Sheet, DataTable, form fields, Avatar,
-                        and Icon, the lucide-react wrapper every icon goes through)
+                        PlacePicker for a district, taluka or ward, SearchPicker for a record
+                        picked by typing, and Icon, the lucide-react wrapper every icon goes through)
+src/components/map/     CivicMap (Google Maps or MapLibre) with MapMarker, MapPopup, MapCircle,
+                        and PanToPosition to keep a map on a point the page holds
 src/components/layout/  the light sidebar (grouped, folds to icons), the glass header (search,
-                        Light/Dark switch, messages, account menu) and the command palette;
+                        Light/Dark switch, the alerts bell, messages, account menu) and the command palette;
                         navigation.constants.ts holds the page groups all of them show
 src/lib/                logger, theme (light by default, dark on request), chart colours, the
                         motion provider, toasts

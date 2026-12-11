@@ -3,11 +3,18 @@ import { useState, useEffect, useId } from 'react';
 import { Building2, Globe, Landmark, MapPin, Megaphone } from 'lucide-react';
 import { CivicMap, MapMarker } from '@/components/map/CivicMap';
 import { adminCommsApi } from '@/features/adminComms/adminComms.api';
-import { useLocationCascade } from '@/features/locations/locations.queries';
+import {
+  buildDefaultAudience,
+  buildPublishQuestion,
+  listAnnouncementAudiences,
+  trimPlaceToScope,
+} from '@/features/adminComms/announcementAudience.utils';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { logger } from '@/lib/logger';
 import { getErrorMessage } from '@/lib/apiError';
 import { formatDate } from '@civic/domain';
 import { useUiStore } from '@/store/uiStore';
+import { useAuthStore } from '@/store/authStore';
 import Button from '@/components/ui/Button';
 import Card from '@/components/ui/Card';
 import Modal from '@/components/ui/Modal';
@@ -18,6 +25,8 @@ import Tooltip from '@/components/ui/Tooltip';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import Field, { CONTROL_CLASSES, borderClass, FormError } from '@/components/ui/Field';
+import PlacePicker from '@/components/ui/PlacePicker';
+import { describePlace } from '@/components/ui/placePicker.utils';
 import { resolveTone } from '@/components/ui/statusTones';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
 
@@ -44,105 +53,79 @@ const FILTER_OPTIONS = [{ value: '', label: 'All' }, ...SCOPE_OPTIONS];
 // Gujarat's centre: where the optional map pin starts.
 const DEFAULT_PIN = { lat: 22.2587, lng: 71.1924 };
 
-const EMPTY_DRAFT = { title: '', body: '', scope: 'state' };
-
 /**
  * The fields shared by "new" and "edit": title, message, audience and the optional map pin.
  * State lives in the parent so the live preview can read it as it is typed.
+ *
+ * A new post starts on the admin's own level and place (`buildDefaultAudience`), and offers only
+ * the audiences their role may use; the server refuses the rest.
  */
 function useAnnouncementDraft(announcement) {
-  const [form, setForm] = useState(
+  const user = useAuthStore((state) => state.user);
+  const [startingAudience] = useState(() =>
     announcement
-      ? { title: announcement.title, body: announcement.body, scope: announcement.scope }
-      : EMPTY_DRAFT,
+      ? {
+          scope: announcement.scope,
+          place: {
+            districtId: announcement.district_id || '',
+            talukaId: announcement.taluka_id || '',
+            wardId: announcement.ward_id || '',
+          },
+        }
+      : buildDefaultAudience(user),
   );
-  const [selectedDistrict, setSelectedDistrict] = useState(announcement?.district_id || '');
-  const [selectedTaluka, setSelectedTaluka] = useState(announcement?.taluka_id || '');
-  const [selectedWard, setSelectedWard] = useState(announcement?.ward_id || '');
+
+  const [form, setForm] = useState({
+    title: announcement?.title ?? '',
+    body: announcement?.body ?? '',
+    scope: startingAudience.scope,
+  });
+  const [place, setPlace] = useState(startingAudience.place);
   const [attachLocation, setAttachLocation] = useState(announcement ? announcement.location_lat != null : false);
   const [pin, setPin] = useState({
     lat: announcement?.location_lat || DEFAULT_PIN.lat,
     lng: announcement?.location_lng || DEFAULT_PIN.lng,
   });
-
-  // Every level comes from the one cached location tree.
-  const cascade = useLocationCascade({ districtId: selectedDistrict, talukaId: selectedTaluka });
+  const { tree } = useLocationTree();
 
   const chooseScope = (scope) => {
     setForm((current) => ({ ...current, scope }));
-    setSelectedDistrict('');
-    setSelectedTaluka('');
-    setSelectedWard('');
+    setPlace((current) => trimPlaceToScope(current, scope));
   };
 
   const reset = () => {
-    setForm(EMPTY_DRAFT);
-    setSelectedDistrict('');
-    setSelectedTaluka('');
-    setSelectedWard('');
+    const audience = buildDefaultAudience(user);
+    setForm({ title: '', body: '', scope: audience.scope });
+    setPlace(audience.place);
     setAttachLocation(false);
     setPin(DEFAULT_PIN);
   };
 
-  // The name the citizen app shows as the sender's area, for the preview.
-  const placeName =
-    form.scope === 'ward'
-      ? cascade.wards.find((ward) => ward.id === selectedWard)?.name
-      : form.scope === 'taluka'
-        ? cascade.talukas.find((taluka) => taluka.id === selectedTaluka)?.name
-        : form.scope === 'district'
-          ? cascade.districts.find((district) => district.id === selectedDistrict)?.name
-          : undefined;
+  // The name of the place the notice goes to, for the preview's sender line and the confirm.
+  const placeName = form.scope === 'state' ? undefined : (describePlace(tree, place, form.scope) ?? undefined);
 
   return {
+    user,
+    audiences: listAnnouncementAudiences(user),
     form,
     setForm,
     chooseScope,
-    selectedDistrict,
-    setSelectedDistrict,
-    selectedTaluka,
-    setSelectedTaluka,
-    selectedWard,
-    setSelectedWard,
+    place,
+    setPlace,
     attachLocation,
     setAttachLocation,
     pin,
     setPin,
-    cascade,
     placeName,
     reset,
   };
 }
 
-function SelectControl({ id, label, value, onChange, disabled, placeholder, options }) {
-  return (
-    <Field label={label} htmlFor={id}>
-      {({ describedBy }) => (
-        <select
-          id={id}
-          value={value}
-          onChange={(event) => onChange(event.target.value)}
-          disabled={disabled}
-          aria-describedby={describedBy}
-          className={`${CONTROL_CLASSES} ${borderClass(false)}`}
-        >
-          <option value="">{placeholder}</option>
-          {options.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-      )}
-    </Field>
-  );
-}
-
 /** Title, message and (for a new post) the audience and its place. */
 function AnnouncementFields({ draft, isScopeEditable, scopeLabel }) {
   const idPrefix = useId();
-  const { form, setForm, cascade } = draft;
-  const areaError = cascade.error ? 'Could not load the area list. Reload to try again.' : '';
+  const { form, setForm } = draft;
+  const audienceOptions = SCOPE_OPTIONS.filter((option) => draft.audiences.includes(option.value));
 
   return (
     <div className="space-y-4">
@@ -175,12 +158,12 @@ function AnnouncementFields({ draft, isScopeEditable, scopeLabel }) {
         )}
       </Field>
 
-      {isScopeEditable ? (
+      {isScopeEditable && audienceOptions.length > 1 ? (
         <div>
           <p className="mb-1.5 text-label text-ink">Audience</p>
           <SegmentedControl
             label="Audience"
-            options={SCOPE_OPTIONS}
+            options={audienceOptions}
             value={form.scope}
             onChange={draft.chooseScope}
             className="w-full sm:w-auto"
@@ -191,59 +174,19 @@ function AnnouncementFields({ draft, isScopeEditable, scopeLabel }) {
           <p className="text-caption text-ink-subtle">Audience</p>
           <p className="mt-0.5 flex items-center gap-2 text-sm font-semibold text-ink">
             <StatusBadge kind="announcementScope" value={form.scope} />
-            {scopeLabel}
+            {isScopeEditable ? draft.placeName : scopeLabel}
           </p>
           <p className="mt-1 text-caption text-ink-subtle">
-            The audience cannot change after posting; post a new announcement for a different area.
+            {isScopeEditable
+              ? 'Your announcements reach the people in your own ward.'
+              : 'The audience cannot change after posting; post a new announcement for a different area.'}
           </p>
         </div>
       )}
 
-      {isScopeEditable && form.scope !== 'state' && (
-        <div className="space-y-3 rounded-2xl border border-border bg-surface-alt p-4">
-          {/* Without this, a failed area fetch is an empty dropdown and no
-              explanation — the admin cannot pick a scope and cannot tell
-              whether that is a bug or an empty database. */}
-          <FormError message={areaError} />
-          <div className="grid gap-3 sm:grid-cols-3">
-            <SelectControl
-              id={`${idPrefix}-district`}
-              label="District"
-              value={draft.selectedDistrict}
-              onChange={(value) => {
-                draft.setSelectedDistrict(value);
-                draft.setSelectedTaluka('');
-                draft.setSelectedWard('');
-              }}
-              placeholder="Select district"
-              options={cascade.districts}
-            />
-            {(form.scope === 'taluka' || form.scope === 'ward') && (
-              <SelectControl
-                id={`${idPrefix}-taluka`}
-                label="Taluka"
-                value={draft.selectedTaluka}
-                onChange={(value) => {
-                  draft.setSelectedTaluka(value);
-                  draft.setSelectedWard('');
-                }}
-                disabled={!draft.selectedDistrict}
-                placeholder="Select taluka"
-                options={cascade.talukas}
-              />
-            )}
-            {form.scope === 'ward' && (
-              <SelectControl
-                id={`${idPrefix}-ward`}
-                label="Ward"
-                value={draft.selectedWard}
-                onChange={draft.setSelectedWard}
-                disabled={!draft.selectedTaluka}
-                placeholder="Select ward"
-                options={cascade.wards}
-              />
-            )}
-          </div>
+      {isScopeEditable && form.scope !== 'state' && audienceOptions.length > 1 && (
+        <div className="rounded-2xl border border-border bg-surface-alt p-4">
+          <PlacePicker level={form.scope} scope={draft.user} value={draft.place} onChange={draft.setPlace} required />
         </div>
       )}
 
@@ -353,22 +296,35 @@ function PhonePreview({ draft }) {
 
 // ── Composer (new announcement) ───────────────────────────────────────────────
 function Composer({ onCreated }) {
+  const confirm = useConfirm();
   const draft = useAnnouncementDraft(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const { form, selectedDistrict, selectedTaluka, selectedWard, attachLocation, pin } = draft;
+  const { form, place, attachLocation, pin } = draft;
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
     const payload = { ...form };
-    if (form.scope === 'district' && selectedDistrict) payload.district_id = selectedDistrict;
-    if (form.scope === 'taluka' && selectedTaluka) payload.taluka_id = selectedTaluka;
-    if (form.scope === 'ward' && selectedWard) payload.ward_id = selectedWard;
+    if (form.scope === 'district') payload.district_id = place.districtId;
+    if (form.scope === 'taluka') payload.taluka_id = place.talukaId;
+    if (form.scope === 'ward') payload.ward_id = place.wardId;
+    if (form.scope !== 'state' && !payload[`${form.scope}_id`]) {
+      setError(`Pick the ${form.scope} to publish to.`);
+      return;
+    }
     if (attachLocation) {
       payload.location_lat = pin.lat;
       payload.location_lng = pin.lng;
     }
+
+    // Publishing pushes to every phone in the area at once, so the audience is said back first.
+    const isConfirmed = await confirm({
+      title: buildPublishQuestion(form.scope, draft.placeName),
+      description: `“${form.title.trim()}” goes to the app and as a push notification. It cannot be unsent.`,
+      confirmLabel: 'Publish',
+    });
+    if (!isConfirmed) return;
 
     setSaving(true);
     try {

@@ -64,3 +64,43 @@ it('shows the temporary password until the admin closes it', () => {
   expect(screen.getByText(TEMP_PASSWORD)).toBeInTheDocument();
   expect(screen.getByText(/Give Ravi this temporary password/)).toBeInTheDocument();
 });
+
+it('picks the ward through district and taluka, not one list of every ward (B15)', async () => {
+  const tree = [
+    {
+      id: 'district-1',
+      name: 'Rajkot',
+      talukas: [
+        { id: 'taluka-1', name: 'Rajkot City', wards: [{ id: 'ward-1', name: 'Raiya', ward_number: 1 }] },
+        { id: 'taluka-2', name: 'Gondal', wards: [{ id: 'ward-2', name: 'Gondal East', ward_number: 1 }] },
+      ],
+    },
+    { id: 'district-2', name: 'Surat', talukas: [] },
+  ];
+  jest.spyOn(adminWorkersApi, 'create').mockResolvedValue({ user: { id: 'worker-2' }, invitation_email_sent: true });
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  queryClient.setQueryData(qk.locations.all, tree);
+  render(
+    <QueryClientProvider client={queryClient}>
+      <WorkerFormModal open worker={null} onClose={() => {}} />
+    </QueryClientProvider>,
+  );
+
+  const ward = screen.getByRole('combobox', { name: 'Ward' });
+  expect(ward).toBeDisabled();
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'District' }), 'district-1');
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Taluka' }), 'taluka-2');
+  expect([...ward.querySelectorAll('option')].map((option) => option.value)).toEqual(['', 'ward-2']);
+  await userEvent.selectOptions(ward, 'ward-2');
+
+  await userEvent.type(screen.getByLabelText(/^Full name/), 'Asha');
+  await userEvent.type(screen.getByLabelText(/^Phone/), '9876543211');
+  await userEvent.type(screen.getByLabelText(/^Email/), 'asha@example.com');
+  await userEvent.click(screen.getByRole('button', { name: /invite/i }));
+
+  await waitFor(() => expect(adminWorkersApi.create).toHaveBeenCalled());
+  expect(adminWorkersApi.create.mock.calls[0][0]).toEqual(
+    expect.objectContaining({ ward_id: 'ward-2' }),
+  );
+  expect(adminWorkersApi.create.mock.calls[0][0]).not.toHaveProperty('district_id');
+});

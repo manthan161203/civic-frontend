@@ -134,6 +134,7 @@ export const ROUTE_ROLES = {
   '/dashboard/admins': ['admin', 'district_admin', 'taluka_admin'],
   '/dashboard/admin-overrides': ['admin'],
   '/dashboard/admin-messages': ['admin', 'district_admin', 'taluka_admin', 'ward_admin'],
+  '/dashboard/notifications': ['admin', 'district_admin', 'taluka_admin', 'ward_admin'],
   '/dashboard/locations': ['admin', 'district_admin'],
   '/dashboard/custom-types': ['admin', 'district_admin'],
   '/dashboard/bulk-notifications': ['admin', 'district_admin'],

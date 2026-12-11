@@ -8,6 +8,7 @@ import { canVisit } from '../../api/permissions';
 import { useAuthStore } from '../../store/authStore';
 import { OPEN_COMMAND_PALETTE_EVENT } from './CommandPalette';
 import MessagesBell, { MESSAGES_HREF } from './MessagesBell';
+import NotificationsBell, { NOTIFICATIONS_HREF } from './NotificationsBell';
 import ProfileMenu from './ProfileMenu';
 import ThemeSwitch from './ThemeSwitch';
 import { NAV_GROUPS } from './navigation.constants';
@@ -29,6 +30,7 @@ const TITLES: Record<string, PageTitle> = {
   '/dashboard/announcements': { title: 'Announcements', sub: 'Broadcast messages to citizens' },
   '/dashboard/locations': { title: 'Locations', sub: 'District → Taluka → Ward hierarchy' },
   '/dashboard/admin-messages': { title: 'Messages', sub: 'Inter-admin communication and coordination' },
+  '/dashboard/notifications': { title: 'Notifications', sub: 'Alerts about issues and people in your area' },
   '/dashboard/admin-overrides': { title: 'Override Management', sub: 'Manage cross-scope emergency access' },
   '/dashboard/info': { title: 'Help', sub: 'Roles, the issue lifecycle and every page of the console' },
   '/dashboard/map': { title: 'Live Map', sub: 'Issue heatmap and worker locations' },
@@ -81,8 +83,8 @@ interface HeaderUser {
 }
 
 /**
- * The glass top bar: where you are, search (the command palette), the theme, unread messages
- * and the account menu. It sticks to the top of the scrolling page, which shows through it.
+ * The glass top bar: where you are, search (the command palette), the theme, unread alerts,
+ * unread messages and the account menu. It sticks to the top of the scrolling page, which shows through it.
  */
 export default function Header() {
   const pathname = usePathname();
@@ -136,6 +138,7 @@ export default function Header() {
         <div className="hidden sm:block">
           <ThemeSwitch />
         </div>
+        {user && canVisit({ role: user.role ?? undefined }, NOTIFICATIONS_HREF) && <NotificationsBell />}
         {user && canVisit({ role: user.role ?? undefined }, MESSAGES_HREF) && <MessagesBell />}
         {user && <ProfileMenu name={user.name} role={user.role} />}
       </div>
