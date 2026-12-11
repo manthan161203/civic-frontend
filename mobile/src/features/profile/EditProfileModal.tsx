@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppImage from '../../components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
-import { findLocationSelection, getImageUrl, type LocationSelection } from '@civic/domain';
+import { getImageUrl, type LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../api/client';
@@ -22,7 +22,7 @@ import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
-import { useLocationTree } from '../locations/useLocationTree';
+import { useSavedLocationSelection } from '../locations/locations.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
@@ -45,7 +45,10 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
   const theme = useTheme();
   const { colors } = theme;
   const fieldStyles = useFieldStyles();
-  const { tree } = useLocationTree({ enabled: isVisible });
+  const savedSelection = useSavedLocationSelection(
+    { district_id: user.district_id, taluka_id: user.taluka_id, ward_id: user.ward_id, ward_name: user.ward },
+    { enabled: isVisible },
+  );
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
@@ -66,14 +69,11 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible, user.id]);
 
-  // The saved location, once the tree has loaded.
-  const { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId } = user;
+  // The saved location, once its levels have loaded.
+  const savedLocation = savedSelection.data;
   useEffect(() => {
-    if (!isVisible || !tree.length) return;
-    setLocation(
-      findLocationSelection(tree, { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId }),
-    );
-  }, [isVisible, tree, savedDistrictId, savedTalukaId, savedWardId]);
+    if (isVisible && savedLocation) setLocation(savedLocation);
+  }, [isVisible, savedLocation]);
 
   const pickPhoto = async () => {
     try {
@@ -125,6 +125,8 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
         name: name.trim(),
         email: email.trim() || undefined,
         ward_id: location.ward.id,
+        // The name too, so the next edit can find the ward's district and taluka by it.
+        ward: location.ward.name,
         language,
       });
       onSaved(saved);

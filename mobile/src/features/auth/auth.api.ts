@@ -49,8 +49,12 @@ export const authApi = {
       confirm_password: confirmPassword,
     }),
 
+  /**
+   * Ends every other session and answers with a fresh token pair for this one; the backend also
+   * clears the device's push token, so the caller stores the pair and registers the token again.
+   */
   changePassword: (currentPassword: string | null, newPassword: string, confirmPassword: string) =>
-    post<null>('/api/v1/auth/change-password', {
+    post<TokenResponse>('/api/v1/auth/change-password', {
       current_password: currentPassword,
       new_password: newPassword,
       confirm_password: confirmPassword,

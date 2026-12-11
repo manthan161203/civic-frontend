@@ -9,8 +9,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
-  KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +16,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -80,8 +79,10 @@ export default function ChatScreen() {
   };
 
   return (
-    // The header is inside, so the view starts at the top of the screen and needs no offset.
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // The header is inside, so the view starts at the top of the screen and needs no offset. The
+    // composer rides on the keyboard on Android too (keyboard-controller); React Native's own
+    // avoider did nothing there, so the question box sat under the keyboard.
+    <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScreenHeader
         variant="surface"
         title="Civic Seva assistant"

@@ -4,6 +4,7 @@ import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import TabBar from '../../src/components/ui/TabBar';
+import WebColumn from '../../src/components/ui/WebColumn';
 import { useTheme } from '../../src/theme';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
@@ -37,7 +38,7 @@ export default function CitizenLayout() {
   }, []);
 
   return (
-    <>
+    <WebColumn>
       <OfflineBanner />
       <Tabs
         tabBar={(props) => <TabBar {...props} items={CITIZEN_TABS} />}
@@ -61,6 +62,6 @@ export default function CitizenLayout() {
         <Tabs.Screen name="subscriptions" options={HIDDEN_TAB_OPTIONS} />
         <Tabs.Screen name="setup" options={{ ...HIDDEN_TAB_OPTIONS, tabBarStyle: { display: 'none' } }} />
       </Tabs>
-    </>
+    </WebColumn>
   );
 }

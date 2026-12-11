@@ -5,12 +5,13 @@
 
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Redirect, useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 
 import OtpInput, { emptyOtp } from '../../src/components/ui/OtpInput';
 import Button from '../../src/components/ui/Button';
 import TextField from '../../src/components/ui/TextField';
+import { AADHAAR_SIGN_IN_ENABLED } from '../../src/config/env';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
 import { notify } from '../../src/lib/notify';
@@ -28,7 +29,17 @@ function groupInFours(text: string): string {
     .replace(/(\d{4})(?=\d)/g, '$1 ');
 }
 
-export default function AadhaarScreen() {
+/*
+ * While Aadhaar sign-in is switched off (production, until there is a KYC contract) the login
+ * screen hides its button, and the page itself sends anyone who types /aadhar to sign-in:
+ * every request from its form would be refused with 503 (B11).
+ */
+export default function AadhaarRoute() {
+  if (!AADHAAR_SIGN_IN_ENABLED) return <Redirect href="/(auth)/login" />;
+  return <AadhaarScreen />;
+}
+
+function AadhaarScreen() {
   const router = useRouter();
   const theme = useTheme();
   const { setSession } = useAuthStore();

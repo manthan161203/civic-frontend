@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { findLocationSelection, isValidEmail } from '@civic/domain';
+import { isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
-import { useLocationTree } from '../features/locations/useLocationTree';
+import { useSavedLocationSelection } from '../features/locations/locations.queries';
 import { profileApi } from '../features/profile/profile.api';
 import { getErrorMessage } from '@civic/api-client';
 import { useTheme } from '../theme';
@@ -25,7 +25,18 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const [language, setLanguage] = useState('en');
   const [location, setLocation] = useState(EMPTY_LOCATION_SELECTION);
   const { district, taluka, ward } = location;
-  const { tree: districts, isLoading: loading, error: treeError } = useLocationTree({ enabled: visible });
+  const savedSelection = useSavedLocationSelection(
+    {
+      district_id: user?.district_id,
+      taluka_id: user?.taluka_id,
+      ward_id: user?.ward_id,
+      ward_name: user?.ward,
+    },
+    { enabled: visible },
+  );
+  const loading = savedSelection.isLoading;
+  const savedLocation = savedSelection.data;
+  const treeError = savedSelection.error;
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -40,11 +51,10 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
     if (user.language) setLanguage(user.language);
   }, [visible, user?.id]);
 
-  // Pre-select the user's saved district, taluka and ward once the tree is in.
+  // Pre-select the user's saved district, taluka and ward once their levels are in.
   useEffect(() => {
-    if (!visible || !(user?.ward_id || user?.district_id) || !districts.length) return;
-    setLocation(findLocationSelection(districts, user));
-  }, [visible, user?.id, districts]);
+    if (visible && savedLocation) setLocation(savedLocation);
+  }, [visible, savedLocation]);
 
   useEffect(() => {
     if (treeError) setError('Failed to load location data');
@@ -89,6 +99,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
         email: email.trim(),
         language,
         ward_id: ward.id,
+        ward: ward.name,
       });
       // Small delay to ensure backend fully processes the update
       await new Promise(resolve => setTimeout(resolve, 500));
