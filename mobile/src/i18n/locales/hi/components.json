@@ -1,1 +1,120 @@
-{}
+{
+  "aiInsight": {
+    "classificationTitle": "AI वर्गीकरण",
+    "predictedType": "अनुमानित प्रकार",
+    "severity": "गंभीरता",
+    "severityLevels": {
+      "high": "ज़्यादा",
+      "medium": "मध्यम",
+      "low": "कम"
+    },
+    "confidence": "भरोसा",
+    "confidenceAccessibility": "भरोसा {percent} प्रतिशत",
+    "summary": "AI सारांश",
+    "photoCheckTitle": "फ़ोटो जाँच",
+    "photoCheckClear": "फ़ोटो जाँच: बाद वाली फ़ोटो में मरम्मत दिखती है।",
+    "photoCheckUnclear": "फ़ोटो जाँच: बाद वाली फ़ोटो में मरम्मत शायद साफ़ नहीं दिखती।",
+    "photoCheckUnclearReporter": "फ़ोटो जाँच: बाद वाली फ़ोटो में मरम्मत शायद साफ़ नहीं दिखती। आप काम को रेटिंग दे सकते हैं या शिकायत फिर से खोल सकते हैं।",
+    "resolutionTitle": "समाधान की जाँच",
+    "afterPhoto": "बाद की फ़ोटो",
+    "showsFix": "मरम्मत दिखती है",
+    "noFix": "मरम्मत नहीं दिखती",
+    "quality": "गुणवत्ता",
+    "qualityLevels": {
+      "good": "अच्छी",
+      "partial": "अधूरी",
+      "poor": "खराब"
+    },
+    "assessment": "AI आकलन"
+  },
+  "citizenProfile": {
+    "title": "अपनी प्रोफ़ाइल पूरी करें",
+    "subtitle": "आपकी शिकायत सही वार्ड तक पहुँचाने के लिए हर जानकारी ज़रूरी है।",
+    "submit": "पूरा करें",
+    "nameLabel": "पूरा नाम",
+    "namePlaceholder": "आपका नाम",
+    "emailLabel": "ईमेल",
+    "emailPlaceholder": "your@email.com",
+    "errors": {
+      "placesLoadFailed": "जगहों की सूची लोड नहीं हो सकी।",
+      "nameRequired": "कृपया अपना पूरा नाम डालें।",
+      "emailRequired": "कृपया अपना ईमेल डालें।",
+      "emailInvalid": "कृपया सही ईमेल पता डालें।",
+      "districtRequired": "कृपया ज़िला चुनें।",
+      "talukaRequired": "कृपया तालुका चुनें।",
+      "wardRequired": "कृपया वार्ड चुनें।",
+      "saveFailed": "प्रोफ़ाइल सहेजी नहीं जा सकी। कृपया फिर से कोशिश करें।"
+    }
+  },
+  "issueCard": {
+    "withWorker": "{worker} के पास",
+    "fixedBy": "{worker} ने ठीक की",
+    "waitingForWorker": "कर्मचारी का इंतज़ार",
+    "placeMissing": "जगह नहीं दी गई",
+    "upvotes_one": "{count} समर्थन",
+    "upvotes_other": "{count} समर्थन",
+    "comments_one": "{count} टिप्पणी",
+    "comments_other": "{count} टिप्पणियाँ",
+    "accessibilitySummary": "{type}, {status}. {title}. {place}.",
+    "reportedAgo": "{age} दर्ज हुई।",
+    "counts": "{upvotes}, {comments}."
+  },
+  "issueTrack": {
+    "steps": {
+      "reported": "दर्ज",
+      "assigned": "सौंपी गई",
+      "inProgress": "काम जारी",
+      "resolved": "हल हुई"
+    },
+    "progress": "प्रगति: {total} में से चरण {step}, {name}"
+  },
+  "otpInput": {
+    "groupLabel": "वन-टाइम कोड, {digits} अंक",
+    "digitLabel": "{total} में से अंक {position}"
+  },
+  "pill": {
+    "status": "स्थिति: {label}",
+    "priority": "प्राथमिकता: {label}"
+  },
+  "textField": {
+    "showPassword": "पासवर्ड दिखाएँ",
+    "hidePassword": "पासवर्ड छिपाएँ"
+  },
+  "map": {
+    "showMyLocation": "मेरा स्थान दिखाएँ",
+    "youAreHere": "आप यहाँ हैं"
+  },
+  "skeleton": {
+    "loadingIssues": "समस्याएँ लोड हो रही हैं"
+  },
+  "avatar": {
+    "noName": "नाम नहीं"
+  },
+  "workerLocation": {
+    "servicesOff": "आपके फ़ोन की लोकेशन बंद है, इसलिए आपके पास के काम आपको नहीं मिल सकते।",
+    "permissionDenied": "Civic Seva आपका स्थान नहीं देख पा रहा, इसलिए आपके पास के काम आपको नहीं मिल सकते।",
+    "turnOn": "लोकेशन चालू करें",
+    "openSettings": "सेटिंग्स खोलें",
+    "allow": "लोकेशन की अनुमति दें",
+    "hide": "यह सूचना छिपाएँ"
+  },
+  "workerLeaderboard": {
+    "tasks_one": "{count} काम",
+    "tasks_other": "{count} काम",
+    "rating": "रेटिंग {rating}",
+    "fallbackName": "कर्मचारी",
+    "nameWithYou": "{name} (आप)",
+    "accessibility": "रैंक {rank}. {name}. {details}. {points} पॉइंट।"
+  },
+  "pointsActivity": {
+    "today": "आज",
+    "yesterday": "कल",
+    "daysAgo": "{days} दिन पहले",
+    "points": "{points} पॉइंट"
+  },
+  "workerTaskCard": {
+    "blocked": "रुका हुआ",
+    "noAddress": "पता नहीं",
+    "priority": "{priority} प्राथमिकता"
+  }
+}

@@ -5,7 +5,7 @@ import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/loc
 import { useSavedLocationSelection } from '../features/locations/locations.queries';
 import { profileApi } from '../features/profile/profile.api';
 import { getErrorMessage } from '@civic/api-client';
-import { setLanguage as setAppLanguage } from '../i18n';
+import { setLanguage as setAppLanguage, useT } from '../i18n';
 import { useTheme } from '../theme';
 import Button from './ui/Button';
 import Chip from './ui/Chip';
@@ -15,6 +15,7 @@ import TextField from './ui/TextField';
 
 export default function CitizenProfileModal({ visible, onComplete, onCancel, user }) {
   const theme = useTheme();
+  const t = useT();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
@@ -34,7 +35,9 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const treeError = savedSelection.error;
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  // A check of our own is kept as its translation key, so a language tapped here redraws it;
+  // the server's own words are kept as they came.
+  const [error, setError] = useState(null);
 
 
   // Pre-populate form with existing user data
@@ -52,7 +55,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   }, [visible, savedLocation]);
 
   useEffect(() => {
-    if (treeError) setError('Failed to load location data');
+    if (treeError) setError({ key: 'components.citizenProfile.errors.placesLoadFailed' });
   }, [treeError]);
 
   const validateEmail = (email) => {
@@ -62,32 +65,32 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const handleSave = async () => {
     // Validation
     if (!fullName.trim()) {
-      setError('Please enter your full name');
+      setError({ key: 'components.citizenProfile.errors.nameRequired' });
       return;
     }
     if (!email.trim()) {
-      setError('Please enter your email');
+      setError({ key: 'components.citizenProfile.errors.emailRequired' });
       return;
     }
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError({ key: 'components.citizenProfile.errors.emailInvalid' });
       return;
     }
     if (!district) {
-      setError('Please select a district');
+      setError({ key: 'components.citizenProfile.errors.districtRequired' });
       return;
     }
     if (!taluka) {
-      setError('Please select a taluka');
+      setError({ key: 'components.citizenProfile.errors.talukaRequired' });
       return;
     }
     if (!ward) {
-      setError('Please select a ward');
+      setError({ key: 'components.citizenProfile.errors.wardRequired' });
       return;
     }
 
     setSaving(true);
-    setError('');
+    setError(null);
     try {
       await profileApi.updateMyProfile({
         name: fullName.trim(),
@@ -102,8 +105,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       onComplete?.();
     } catch (err) {
       setSaving(false);
-      const msg = getErrorMessage(err, 'Failed to save profile. Please try again.');
-      setError(msg);
+      setError({ message: getErrorMessage(err, t('components.citizenProfile.errors.saveFailed')) });
     }
   };
 
@@ -119,18 +121,18 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
         setAppLanguage(user?.language);
         onCancel?.();
       }}
-      title="Complete your profile"
-      subtitle="Every field is needed to route your reports to the right ward."
+      title={t('components.citizenProfile.title')}
+      subtitle={t('components.citizenProfile.subtitle')}
       footer={
         <Button
           isLoading={saving}
           onPress={handleSave}
           disabled={loading}
           size="lg"
-          loadingText="Saving..."
+          loadingText={t('common.words.saving')}
           isFullWidth
         >
-          Complete
+          {t('components.citizenProfile.submit')}
         </Button>
       }
     >
@@ -141,16 +143,16 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       ) : (
         <>
           <TextField
-            label="Full name"
-            placeholder="Your name"
+            label={t('components.citizenProfile.nameLabel')}
+            placeholder={t('components.citizenProfile.namePlaceholder')}
             value={fullName}
             onChangeText={setFullName}
             editable={!saving}
             autoComplete="name"
           />
           <TextField
-            label="Email"
-            placeholder="your@email.com"
+            label={t('components.citizenProfile.emailLabel')}
+            placeholder={t('components.citizenProfile.emailPlaceholder')}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -160,7 +162,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
           />
 
           <View style={styles.field}>
-            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Language</Text>
+            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>{t('common.words.language')}</Text>
             <View style={styles.languageButtons}>
               {APP_LANGUAGES.map((lang) => (
                 <Chip
@@ -188,7 +190,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
             >
               <Icon name="alert-circle" size={16} color={theme.colors.danger} />
               <Text style={[theme.type.label, theme.fonts.medium, styles.errorText, { color: theme.colors['danger-strong'] }]}>
-                {error}
+                {error.key ? t(error.key) : error.message}
               </Text>
             </View>
           ) : null}

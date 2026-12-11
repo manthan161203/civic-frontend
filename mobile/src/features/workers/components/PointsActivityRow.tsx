@@ -7,20 +7,21 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { RewardTransactionResponse } from '@civic/api-types';
 
 import IconTile from '../../../components/ui/IconTile';
+import { useLocaleTag, useT, type Translate } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { getRewardEventMeta } from '../../rewards/rewardEvents';
 
 const DAY_MS = 86400000;
 const WEEK_DAYS = 7;
 
-function formatEarnedAt(dateString: string | null | undefined): string {
+function formatEarnedAt(dateString: string | null | undefined, t: Translate, localeTag: string): string {
   if (!dateString) return '';
   const date = new Date(dateString);
   const days = Math.floor((Date.now() - date.getTime()) / DAY_MS);
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Yesterday';
-  if (days < WEEK_DAYS) return `${days}d ago`;
-  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  if (days === 0) return t('components.pointsActivity.today');
+  if (days === 1) return t('components.pointsActivity.yesterday');
+  if (days < WEEK_DAYS) return t('components.pointsActivity.daysAgo', { days });
+  return date.toLocaleDateString(localeTag, { day: 'numeric', month: 'short' });
 }
 
 interface PointsActivityRowProps {
@@ -30,14 +31,16 @@ interface PointsActivityRowProps {
 
 export default function PointsActivityRow({ transaction, hasDivider = false }: PointsActivityRowProps) {
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
   const meta = getRewardEventMeta(transaction.event_type);
   const isGain = transaction.points >= 0;
   const note = transaction.note;
   const looksRaw = !note || /^[+-]?\d+ for /.test(note) || note.includes('_');
   const label = looksRaw ? meta.label : note;
-  const when = formatEarnedAt(transaction.earned_at);
-  const points = `${isGain ? '+' : ''}${transaction.points} pts`;
+  const when = formatEarnedAt(transaction.earned_at, t, localeTag);
+  const points = t('components.pointsActivity.points', { points: `${isGain ? '+' : ''}${transaction.points}` });
 
   return (
     <View

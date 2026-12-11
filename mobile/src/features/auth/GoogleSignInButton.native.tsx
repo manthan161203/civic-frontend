@@ -11,6 +11,7 @@ import { Platform } from 'react-native';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 
 import { GOOGLE_CONFIG } from '../../config/env';
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 import type { GoogleSignInButtonProps } from './googleSignIn.types';
 
@@ -41,6 +42,7 @@ function loadGoogleSignIn(): GoogleSignInModule | null {
 
 export default function GoogleSignInButton({ onIdToken, onError, isDisabled }: GoogleSignInButtonProps) {
   const theme = useTheme();
+  const t = useT();
   const googleSignIn = loadGoogleSignIn();
   if (!googleSignIn) return null;
   const { GoogleSignin, GoogleSigninButton, isErrorWithCode, isSuccessResponse, statusCodes } = googleSignIn;
@@ -54,17 +56,17 @@ export default function GoogleSignInButton({ onIdToken, onError, isDisabled }: G
       // Civic keeps its own session; forgetting Google's lets the next sign-in pick an account.
       void GoogleSignin.signOut().catch(() => undefined);
       if (!idToken) {
-        onError('Google did not confirm who you are. Try again.');
+        onError(t('auth.google.notConfirmed'));
         return;
       }
       await onIdToken(idToken);
     } catch (error) {
       if (isErrorWithCode(error) && error.code === statusCodes.IN_PROGRESS) return;
       if (isErrorWithCode(error) && error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
-        onError('Google Play services are needed to sign in with Google on this phone.');
+        onError(t('auth.google.playServicesMissing'));
         return;
       }
-      onError('Google sign-in did not work. Try again, or use your mobile number.');
+      onError(t('auth.google.failed'));
     }
   };
 
@@ -75,7 +77,7 @@ export default function GoogleSignInButton({ onIdToken, onError, isDisabled }: G
       onPress={signIn}
       disabled={isDisabled}
       style={{ width: '100%', height: 48 }}
-      accessibilityLabel="Sign in with Google"
+      accessibilityLabel={t('auth.google.buttonLabel')}
     />
   );
 }
