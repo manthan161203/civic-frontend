@@ -42,9 +42,9 @@ export function useSosReport(user: UserResponse | null, onSent: () => void) {
         latitude,
         longitude,
         address: user?.ward || 'Unknown',
-        ward: user?.ward || '',
         severity: null,
         is_sos: true,
+        confirmed_not_duplicate: false,
       });
       logger.info('SOS', `SOS issue created: ${created.id}`);
       haptics.success();
