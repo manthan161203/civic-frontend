@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import { getRewardLevelLabel } from '../../src/features/rewards/rewardEvents';
 import { useAuthStore } from '../../src/store/authStore';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -77,7 +78,7 @@ function CitizenRow({ item, index, myId }) {
         </Text>
         <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
           {t('citizen.rewards.badgeCount', { count: item.badge_count ?? 0 })} ·{' '}
-          {t('citizen.rewards.level', { level: item.level ?? 1 })} {item.level_name || ''}
+          {t('citizen.rewards.level', { level: item.level ?? 1 })} {getRewardLevelLabel(item.level_name, t)}
         </Text>
       </View>
       <View style={styles.pointsCell}>

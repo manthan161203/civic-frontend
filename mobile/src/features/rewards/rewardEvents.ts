@@ -49,3 +49,23 @@ export function getRewardEventMeta(eventType: string | null | undefined, t: Tran
     label: words ? words.charAt(0).toUpperCase() + words.slice(1) : t('citizen.rewardEvents.fallback'),
   };
 }
+
+/**
+ * The backend's level names (rewards_service._LEVELS) as keys; the worker screens own the words
+ * (`worker.levels.*`) and the citizen screens show the same ones.
+ */
+const REWARD_LEVEL_NAME_KEYS: Readonly<Record<string, string>> = {
+  Newcomer: 'worker.levels.newcomer',
+  Active: 'worker.levels.active',
+  Contributor: 'worker.levels.contributor',
+  Champion: 'worker.levels.champion',
+  Hero: 'worker.levels.hero',
+  Legend: 'worker.levels.legend',
+};
+
+/** A level name in the app's language; one this version does not know is shown as the server sent it. */
+export function getRewardLevelLabel(levelName: string | null | undefined, t: Translate = translateNow): string {
+  if (!levelName) return '';
+  const key = REWARD_LEVEL_NAME_KEYS[levelName];
+  return key ? t(key) : levelName;
+}

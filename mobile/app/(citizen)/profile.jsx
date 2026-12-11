@@ -9,6 +9,7 @@ import { BASE_URL } from '../../src/api/client';
 import { workerComplaintsApi } from '../../src/features/workers/workerComplaints.api';
 import { issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import { getRewardLevelLabel } from '../../src/features/rewards/rewardEvents';
 import { profileApi } from '../../src/features/profile/profile.api';
 import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
 import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
@@ -215,7 +216,7 @@ export default function ProfileScreen() {
           ) : null}
           <View style={styles.chips}>
             <Pill label={getRoleLabel(user.role || 'citizen', language)} tone="primary" />
-            {rewards?.level_name ? <Pill label={rewards.level_name} tone="saffron" /> : null}
+            {rewards?.level_name ? <Pill label={getRewardLevelLabel(rewards.level_name, t)} tone="saffron" /> : null}
           </View>
           {stats.length > 0 && (
             <View style={[styles.stats, { borderTopColor: colors.divider }]}>
