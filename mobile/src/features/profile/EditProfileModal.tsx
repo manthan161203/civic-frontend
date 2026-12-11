@@ -18,7 +18,7 @@ import Button from '../../components/ui/Button';
 import Chip from '../../components/ui/Chip';
 import Icon from '../../components/ui/Icon';
 import TextField from '../../components/ui/TextField';
-import { setLanguage as setAppLanguage } from '../../i18n';
+import { setLanguage as setAppLanguage, useT } from '../../i18n';
 import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
@@ -40,6 +40,7 @@ interface EditProfileModalProps {
 
 export default function EditProfileModal({ user, isVisible, onClose, onSaved, onChangePhone }: EditProfileModalProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const fieldStyles = useFieldStyles();
   const savedSelection = useSavedLocationSelection(
@@ -98,7 +99,7 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
         setPickedPhotoUri(await compressImage(result.assets[0].uri));
       }
     } catch (error) {
-      notifyError(error, 'Could not open your photo library.');
+      notifyError(error, t('citizen.editProfile.photoLibraryFailed'));
     }
   };
 
@@ -111,9 +112,9 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       await appendPhoto(formData, 'file', { uri: pickedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' });
       onSaved(await profileApi.uploadMyPhoto(formData));
       setPickedPhotoUri(null);
-      notify.success('Profile photo updated.');
+      notify.success(t('citizen.editProfile.photoUpdated'));
     } catch (error) {
-      notifyError(error, 'Could not upload that photo.');
+      notifyError(error, t('citizen.editProfile.photoUploadFailed'));
     } finally {
       setIsUploadingPhoto(false);
     }
@@ -121,13 +122,13 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
 
   const save = async () => {
     const missing = [];
-    if (!name.trim()) missing.push('your name');
-    if (!location.district) missing.push('a district');
-    if (!location.taluka) missing.push('a taluka');
-    if (!location.ward) missing.push('a ward');
+    if (!name.trim()) missing.push(t('citizen.editProfile.missingName'));
+    if (!location.district) missing.push(t('citizen.editProfile.missingDistrict'));
+    if (!location.taluka) missing.push(t('citizen.editProfile.missingTaluka'));
+    if (!location.ward) missing.push(t('citizen.editProfile.missingWard'));
     if (missing.length > 0 || !location.ward) {
       // One message with everything, not four alerts fixed one at a time.
-      notify.error(`Still needed: ${missing.join(', ')}.`, 5000);
+      notify.error(t('citizen.editProfile.stillNeeded', { items: missing.join(', ') }), 5000);
       return;
     }
     setIsSaving(true);
@@ -142,9 +143,9 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       });
       onSaved(saved);
       onClose();
-      notify.success('Profile updated.');
+      notify.success(t('citizen.editProfile.saved'));
     } catch (error) {
-      notifyError(error, 'Could not update your profile.');
+      notifyError(error, t('citizen.editProfile.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -154,10 +155,10 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
 
   return (
     <ProfileSheet
-      title="Edit Profile"
+      title={t('citizen.editProfile.title')}
       isVisible={isVisible}
       isSaving={isSaving}
-      saveLabel="Save Changes"
+      saveLabel={t('citizen.editProfile.saveLabel')}
       onClose={closeWithoutSaving}
       onSave={save}
     >
@@ -168,12 +169,12 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
           ) : (
             <View style={styles.photoPlaceholder}>
               <Icon name="image" size={44} color={colors['ink-subtle']} />
-              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>No photo</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('citizen.editProfile.noPhoto')}</Text>
             </View>
           )}
         </View>
         <Button variant="secondary" icon="image" onPress={pickPhoto} isFullWidth>
-          Choose Photo
+          {t('citizen.editProfile.choosePhoto')}
         </Button>
         {pickedPhotoUri && (
           <Button
@@ -181,25 +182,30 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
             icon="cloud-upload"
             onPress={uploadPhoto}
             isLoading={isUploadingPhoto}
-            loadingText="Uploading…"
+            loadingText={t('citizen.editProfile.uploading')}
             isFullWidth
           >
-            Upload Photo
+            {t('citizen.editProfile.uploadPhoto')}
           </Button>
         )}
       </View>
 
-      <TextField label="Full Name *" value={name} onChangeText={setName} placeholder="Your full name" />
+      <TextField
+        label={t('citizen.editProfile.nameLabel')}
+        value={name}
+        onChangeText={setName}
+        placeholder={t('citizen.editProfile.namePlaceholder')}
+      />
 
       <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Phone</Text>
+        <Text style={fieldStyles.label}>{t('citizen.editProfile.phoneLabel')}</Text>
         <View
           style={[
             styles.phoneRow,
             { borderColor: colors.border, backgroundColor: colors['surface-alt'], borderRadius: theme.radius.md },
           ]}
         >
-          <Text style={[theme.type.body, theme.fonts.medium, { color: colors.ink }]}>{user.phone || 'Not added yet'}</Text>
+          <Text style={[theme.type.body, theme.fonts.medium, { color: colors.ink }]}>{user.phone || t('citizen.editProfile.phoneMissing')}</Text>
           {canChangePhone ? (
             <Button
               size="sm"
@@ -208,24 +214,24 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
                 closeWithoutSaving();
                 onChangePhone();
               }}
-              accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
+              accessibilityLabel={user.phone ? t('citizen.editProfile.changePhoneLabel') : t('citizen.editProfile.addPhoneLabel')}
             >
-              {user.phone ? 'Change' : 'Add'}
+              {user.phone ? t('citizen.editProfile.changePhone') : t('citizen.editProfile.addPhone')}
             </Button>
           ) : null}
         </View>
         {canChangePhone ? null : (
           <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-            Phone numbers cannot be changed in the app for now.
+            {t('citizen.editProfile.phoneChangeUnavailable')}
           </Text>
         )}
       </View>
 
       <TextField
-        label="Email"
+        label={t('citizen.editProfile.emailLabel')}
         value={email}
         onChangeText={setEmail}
-        placeholder="your@email.com"
+        placeholder={t('citizen.editProfile.emailPlaceholder')}
         keyboardType="email-address"
         autoCapitalize="none"
       />
@@ -233,7 +239,7 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       <LocationCascadePicker selection={location} onChange={setLocation} isRequired />
 
       <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Language Preference</Text>
+        <Text style={fieldStyles.label}>{t('common.words.language')}</Text>
         <View style={styles.languageRow} accessibilityRole="radiogroup">
           {APP_LANGUAGES.map((option) => (
             <Chip

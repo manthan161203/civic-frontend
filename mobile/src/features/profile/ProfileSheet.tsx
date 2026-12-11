@@ -8,6 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import Button from '../../components/ui/Button';
 import Sheet from '../../components/ui/Sheet';
+import { useT } from '@/i18n';
 import { useTheme } from '../../theme';
 
 interface ProfileSheetProps {
@@ -29,6 +30,7 @@ export default function ProfileSheet({
   onSave,
   children,
 }: ProfileSheetProps) {
+  const t = useT();
   return (
     <Sheet
       isVisible={isVisible}
@@ -37,9 +39,9 @@ export default function ProfileSheet({
       footer={
         <View style={styles.actions}>
           <Button variant="secondary" onPress={onClose} style={styles.action}>
-            Cancel
+            {t('common.actions.cancel')}
           </Button>
-          <Button onPress={onSave} isLoading={isSaving} loadingText="Saving…" style={styles.action}>
+          <Button onPress={onSave} isLoading={isSaving} loadingText={t('common.words.saving')} style={styles.action}>
             {saveLabel}
           </Button>
         </View>

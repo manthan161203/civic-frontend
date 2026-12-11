@@ -29,13 +29,7 @@ import { confirm, notify, notifyError } from '../../src/lib/notify';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
-import { useLanguage } from '@/i18n';
-
-const TABS = [
-  { key: 'profile', label: 'Profile' },
-  { key: 'complaints', label: 'Complaints' },
-  { key: 'surveys', label: 'Surveys' },
-];
+import { t as translateNow, useLanguage, useT } from '@/i18n';
 
 const BAND_HEIGHT = 150;
 const CARD_OVERLAP = 96;
@@ -48,6 +42,7 @@ const AVATAR_SIZE = 84;
  */
 export default function ProfileScreen() {
   const language = useLanguage();
+  const t = useT();
   const router = useRouter();
   const theme = useTheme();
   const { colors } = theme;
@@ -100,9 +95,9 @@ export default function ProfileScreen() {
    */
   const signOut = async () => {
     const isConfirmed = await confirm({
-      title: 'Sign out?',
-      message: 'Anything still waiting to send will stay on this device until you sign in again.',
-      confirmLabel: 'Sign out',
+      title: translateNow('citizen.profile.signOutTitle'),
+      message: translateNow('citizen.profile.signOutMessage'),
+      confirmLabel: translateNow('common.actions.signOut'),
       destructive: true,
     });
     if (isConfirmed) logout();
@@ -110,12 +105,12 @@ export default function ProfileScreen() {
 
   const exportMyData = async () => {
     const isConfirmed = await confirm({
-      title: 'Download your data?',
+      title: translateNow('citizen.profile.exportTitle'),
       message:
         Platform.OS === 'web'
-          ? 'Downloads your profile, reports, notifications and rewards as a JSON file.'
-          : 'Saves your profile, reports, notifications and rewards as a JSON file. Choose where to keep it.',
-      confirmLabel: 'Download',
+          ? translateNow('citizen.profile.exportMessageWeb')
+          : translateNow('citizen.profile.exportMessageNative'),
+      confirmLabel: translateNow('citizen.profile.exportConfirm'),
     });
     if (!isConfirmed) return;
     setIsExporting(true);
@@ -124,14 +119,16 @@ export default function ProfileScreen() {
       try {
         exported = await profileApi.exportMyData();
       } catch (error) {
-        notifyError(error, 'Could not export your data. Try again later.');
+        notifyError(error, translateNow('citizen.profile.exportFailed'));
         return;
       }
       try {
         await saveMyDataFile(exported);
-        notify.success(Platform.OS === 'web' ? 'Your data file has downloaded.' : 'Your data file is ready.');
+        notify.success(
+          Platform.OS === 'web' ? translateNow('citizen.profile.exportDoneWeb') : translateNow('citizen.profile.exportDoneNative'),
+        );
       } catch {
-        notify.error('Your data could not be saved as a file. Try again.');
+        notify.error(translateNow('citizen.profile.exportSaveFailed'));
       }
     } finally {
       setIsExporting(false);
@@ -144,18 +141,17 @@ export default function ProfileScreen() {
    */
   const deleteMyAccount = async () => {
     const isIntended = await confirm({
-      title: 'Delete your account?',
-      message:
-        'Your name, phone number, email, photo, comments and rewards are erased permanently. Reports you filed stay, without your name, so the work on them can finish. This cannot be undone.',
-      confirmLabel: 'Continue',
+      title: translateNow('citizen.profile.deleteTitle'),
+      message: translateNow('citizen.profile.deleteMessage'),
+      confirmLabel: translateNow('citizen.profile.deleteContinue'),
       destructive: true,
     });
     if (!isIntended) return;
     const isCertain = await confirm({
-      title: 'Delete permanently?',
-      message: 'Last chance — there is no way to restore this account or anything in it.',
-      confirmLabel: 'Delete my account',
-      cancelLabel: 'Keep my account',
+      title: translateNow('citizen.profile.deleteFinalTitle'),
+      message: translateNow('citizen.profile.deleteFinalMessage'),
+      confirmLabel: translateNow('citizen.profile.deleteFinalConfirm'),
+      cancelLabel: translateNow('citizen.profile.deleteFinalCancel'),
       destructive: true,
     });
     if (!isCertain) return;
@@ -163,19 +159,20 @@ export default function ProfileScreen() {
       await profileApi.deleteMyAccount();
       await logout();
     } catch (error) {
-      notifyError(error, 'Could not delete your account. Try again, or contact support.');
+      notifyError(error, translateNow('citizen.profile.deleteFailed'));
     }
   };
 
   if (!user) return null;
+  const displayName = user.name || t('citizen.profile.fallbackName');
   const photoUrl = getImageUrl(user.profile_photo_url, BASE_URL);
   const hasHome = user.latitude != null && user.longitude != null;
   const contactLine = [user.email, user.ward].filter(Boolean).join(' · ');
   const stats = rewards
     ? [
-        { label: 'Points', value: rewards.total_points || 0 },
-        { label: 'Rank', value: rewards.rank ? `#${rewards.rank}` : null },
-        { label: 'Badges', value: rewards.badges?.length || 0 },
+        { key: 'points', label: t('citizen.profile.statPoints'), value: rewards.total_points || 0 },
+        { key: 'rank', label: t('citizen.profile.statRank'), value: rewards.rank ? `#${rewards.rank}` : null },
+        { key: 'badges', label: t('citizen.profile.statBadges'), value: rewards.badges?.length || 0 },
       ].filter((stat) => stat.value !== null)
     : [];
 
@@ -196,9 +193,9 @@ export default function ProfileScreen() {
             style={styles.avatarButton}
             onPress={() => setIsEditingProfile(true)}
             accessibilityRole="button"
-            accessibilityLabel="Edit profile and photo"
+            accessibilityLabel={t('citizen.profile.editAvatarLabel')}
           >
-            <Avatar name={user.name || 'Civic Seva user'} photoUrl={photoUrl} size={AVATAR_SIZE} tone="saffron" hasRing />
+            <Avatar name={displayName} photoUrl={photoUrl} size={AVATAR_SIZE} tone="saffron" hasRing />
             <View
               style={[
                 styles.cameraBadge,
@@ -209,7 +206,7 @@ export default function ProfileScreen() {
             </View>
           </Pressable>
           <Text style={[theme.type.title, theme.fonts.extrabold, styles.centred, { color: colors.ink }]}>
-            {user.name || 'Civic Seva user'}
+            {displayName}
           </Text>
           {contactLine ? (
             <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]} numberOfLines={2}>
@@ -224,7 +221,7 @@ export default function ProfileScreen() {
             <View style={[styles.stats, { borderTopColor: colors.divider }]}>
               {stats.map((stat, index) => (
                 <View
-                  key={stat.label}
+                  key={stat.key}
                   style={[
                     styles.stat,
                     index > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: colors.divider },
@@ -245,25 +242,34 @@ export default function ProfileScreen() {
             <ListRow
               icon="home"
               iconTone={hasHome ? 'primary' : 'neutral'}
-              title="Home Location"
+              title={t('citizen.profile.homeTitle')}
               subtitle={
                 hasHome
                   ? `${user.ward ? `${user.ward} · ` : ''}${user.latitude.toFixed(5)}, ${user.longitude.toFixed(5)}`
-                  : 'Not set — tap to add'
+                  : t('citizen.profile.homeNotSet')
               }
               onPress={() => setIsEditingHome(true)}
               hasChevron={false}
-              accessibilityHint={hasHome ? 'Edit your home location' : 'Set your home location'}
+              accessibilityHint={hasHome ? t('citizen.profile.homeEditHint') : t('citizen.profile.homeSetHint')}
               trailing={
                 <View style={[styles.editTag, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
                   <Icon name={hasHome ? 'pencil' : 'plus'} size={14} color={colors.primary} />
-                  <Text style={[theme.type.caption, theme.fonts.bold, { color: colors.primary }]}>{hasHome ? 'Edit' : 'Set'}</Text>
+                  <Text style={[theme.type.caption, theme.fonts.bold, { color: colors.primary }]}>{hasHome ? t('common.actions.edit') : t('citizen.profile.homeSet')}</Text>
                 </View>
               }
             />
           </Card>
 
-          <SegmentedControl segments={TABS} value={activeTab} onChange={setActiveTab} accessibilityLabel="Profile sections" />
+          <SegmentedControl
+            segments={[
+              { key: 'profile', label: t('nav.citizenTabs.profile') },
+              { key: 'complaints', label: t('citizen.profile.complaintsTab') },
+              { key: 'surveys', label: t('citizen.profile.surveysTab') },
+            ]}
+            value={activeTab}
+            onChange={setActiveTab}
+            accessibilityLabel={t('citizen.profile.tabsLabel')}
+          />
 
           {activeTab === 'complaints' && <ComplaintsTab complaints={complaints} isLoading={isLoadingComplaints} />}
 
@@ -275,26 +281,26 @@ export default function ProfileScreen() {
                 <ListRow
                   icon="trophy"
                   iconTone="saffron"
-                  title="Leaderboard & Badges"
+                  title={t('citizen.leaderboard.title')}
                   onPress={() => router.push('/(citizen)/leaderboard')}
                 />
                 <ListRow
                   icon="bot"
                   iconTone="primary"
-                  title="AI Assistant"
+                  title={t('citizen.profile.assistant')}
                   onPress={() => router.push('/(citizen)/chat')}
                   hasDivider
                 />
                 <ListRow
                   icon="bell"
                   iconTone="success"
-                  title="Ward Subscriptions"
+                  title={t('citizen.subscriptions.title')}
                   onPress={() => router.push('/(citizen)/subscriptions')}
                   hasDivider
                 />
                 <ListRow
                   icon="download"
-                  title={isExporting ? 'Preparing your data…' : 'Download My Data'}
+                  title={isExporting ? t('citizen.profile.exportPreparing') : t('citizen.profile.exportRow')}
                   onPress={isExporting ? undefined : exportMyData}
                   hasChevron={!isExporting}
                   trailing={isExporting ? <ActivityIndicator size="small" color={colors['ink-subtle']} /> : null}
@@ -302,20 +308,20 @@ export default function ProfileScreen() {
                 />
                 <ListRow
                   icon="user"
-                  title="Edit Profile"
+                  title={t('citizen.editProfile.title')}
                   onPress={() => setIsEditingProfile(true)}
                   hasDivider
                 />
                 <ListRow
                   icon="lock"
-                  title={user.has_password === false ? 'Set a password' : 'Change password'}
+                  title={user.has_password === false ? t('citizen.profile.setPassword') : t('citizen.profile.changePassword')}
                   onPress={() => router.push('/(auth)/change-password')}
                   hasDivider
                 />
               </Card>
 
               <Button variant="secondary" icon="log-out" onPress={signOut} isFullWidth>
-                Sign out
+                {t('common.actions.signOut')}
               </Button>
 
               {/* Kept well away from Sign out, so a stray tap cannot start it. */}
@@ -324,13 +330,13 @@ export default function ProfileScreen() {
                 accessibilityRole="summary"
               >
                 <Text style={[theme.type.label, theme.fonts.bold, { color: colors.danger }]} accessibilityRole="header">
-                  Danger zone
+                  {t('citizen.profile.dangerTitle')}
                 </Text>
                 <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
-                  Deleting your account erases your details for good. It cannot be undone.
+                  {t('citizen.profile.dangerMessage')}
                 </Text>
                 <Button variant="danger" icon="trash" onPress={deleteMyAccount} isFullWidth>
-                  Delete account
+                  {t('citizen.profile.deleteAccount')}
                 </Button>
               </View>
 

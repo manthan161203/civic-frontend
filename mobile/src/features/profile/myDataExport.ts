@@ -5,6 +5,7 @@
 
 import type { MyDataExport } from '@civic/api-types';
 
+import { t } from '@/i18n';
 import { saveJsonFile } from '../../utils/saveJsonFile';
 
 const padTwo = (value: number) => String(value).padStart(2, '0');
@@ -17,5 +18,5 @@ export function buildMyDataFileName(madeOn: Date = new Date()): string {
 
 /** Hands an export the server sent to the user as a file. */
 export function saveMyDataFile(exported: MyDataExport): Promise<void> {
-  return saveJsonFile(buildMyDataFileName(), exported, 'Save your Civic Seva data');
+  return saveJsonFile(buildMyDataFileName(), exported, t('citizen.profile.exportDialogTitle'));
 }
