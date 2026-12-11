@@ -15,6 +15,7 @@ import ErrorState from '../../src/components/ErrorState';
 import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import SegmentedControl from '../../src/components/ui/SegmentedControl';
 import StatCard from '../../src/components/ui/StatCard';
+import { TAB_BAR_CENTRAL_OVERHANG } from '../../src/components/ui/TabBar';
 import Chip from '../../src/components/ui/Chip';
 import Button from '../../src/components/ui/Button';
 import Sheet from '../../src/components/ui/Sheet';
@@ -41,10 +42,10 @@ function SummaryRow({ tasks, history }) {
 
   return (
     <View style={styles.summary}>
-      <StatCard value={assigned} label="Assigned" tone="primary" />
-      <StatCard value={inProgress} label="In progress" tone="warning" />
-      <StatCard value={blocked} label="Blocked" tone="danger" />
-      <StatCard value={done} label="Completed" tone="success" />
+      <StatCard value={assigned} label="Assigned" tone="primary" style={styles.summaryTile} />
+      <StatCard value={inProgress} label="In progress" tone="warning" style={styles.summaryTile} />
+      <StatCard value={blocked} label="Blocked" tone="danger" style={styles.summaryTile} />
+      <StatCard value={done} label="Done" tone="success" style={styles.summaryTile} />
     </View>
   );
 }
@@ -407,6 +408,8 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   flex: { flex: 1 },
   summary: { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 12 },
+  // Four tiles share a phone's width, so they keep less padding and the labels keep their words whole.
+  summaryTile: { paddingHorizontal: 8 },
   segments: { marginHorizontal: 16, marginBottom: 4 },
   chipsScroll: { flexGrow: 0 },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8, alignItems: 'center', flexDirection: 'row' },
@@ -414,7 +417,8 @@ const styles = StyleSheet.create({
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
   sectionDot: { width: 8, height: 8, borderRadius: 4 },
   sectionCount: { paddingHorizontal: 8, paddingVertical: 2 },
-  list: { paddingBottom: 24, paddingTop: 4 },
+  // Clear of the raised Tasks button, which used to cover the last card's Accept and Reject.
+  list: { paddingBottom: 24 + TAB_BAR_CENTRAL_OVERHANG, paddingTop: 4 },
   separator: { height: 10 },
   quickActions: { flexDirection: 'row', gap: 8, marginTop: 8 },
 });

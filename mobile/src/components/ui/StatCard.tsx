@@ -9,6 +9,9 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { useTheme } from '../../theme';
 import Icon, { type IconName } from './Icon';
 
+/** The smallest a label shrinks to fit its tile, as a share of the caption size. */
+const MIN_LABEL_SCALE = 0.7;
+
 type StatTone = 'ink' | 'primary' | 'success' | 'warning' | 'danger' | 'saffron';
 
 interface StatCardProps {
@@ -25,6 +28,7 @@ export default function StatCard({ value, label, tone = 'ink', icon, hint, style
   const theme = useTheme();
   const { colors } = theme;
   if (value === null || value === undefined || value === '') return null;
+  const isOneWord = !label.trim().includes(' ');
   const valueColor = tone === 'ink' ? colors.ink : tone === 'saffron' ? colors['saffron-strong'] : colors[tone];
   return (
     <View
@@ -40,7 +44,16 @@ export default function StatCard({ value, label, tone = 'ink', icon, hint, style
       <Text style={[theme.type.title, theme.fonts.extrabold, styles.value, { color: valueColor }]} numberOfLines={1}>
         {value}
       </Text>
-      <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={2}>
+      {/*
+        A narrow tile broke a one-word label mid-word ("Assigne d"). One word keeps to one line and
+        shrinks to fit; longer labels wrap between words, and shrink before a word would break.
+      */}
+      <Text
+        style={[theme.type.caption, { color: colors['ink-subtle'] }]}
+        numberOfLines={isOneWord ? 1 : 2}
+        adjustsFontSizeToFit
+        minimumFontScale={MIN_LABEL_SCALE}
+      >
         {label}
       </Text>
       {hint ? (

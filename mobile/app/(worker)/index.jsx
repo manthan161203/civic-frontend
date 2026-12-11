@@ -133,7 +133,7 @@ export default function WorkerDashboard() {
           <View style={styles.nameRow}>
             <Text
               style={[theme.type.heading, theme.fonts.extrabold, styles.name, { color: colors.ink }]}
-              numberOfLines={1}
+              numberOfLines={2}
               accessibilityRole="header"
             >
               {user?.name || 'Your day'}
@@ -340,6 +340,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 16, gap: 14, borderBottomWidth: StyleSheet.hairlineWidth },
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerText: { flex: 1, gap: 2, minWidth: 0 },
+  // A long name wraps to a second line rather than being cut ("ZZ Test Work...").
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flexShrink: 1, letterSpacing: -0.3 },
   dutyRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingLeft: 16, paddingRight: 8 },
