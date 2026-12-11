@@ -1,14 +1,12 @@
 import { Tabs, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { workersApi } from '../../src/features/workers/workers.api';
+import { shareWorkerLocation, stopSharingWorkerLocation } from '../../src/features/workers/workerLocation';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import TabBar from '../../src/components/ui/TabBar';
 import { useTheme } from '../../src/theme';
-import { logger } from '../../src/utils/logger';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
 /*
@@ -16,6 +14,8 @@ import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
  * and rewards have no tab of their own any more: Today opens alerts (the bell) and Stats opens
  * rewards; history, shifts and the leaderboard are opened from Stats and Profile as before.
  */
+const LOCATION_INTERVAL_MS = 30 * 1000;
+
 const WORKER_TABS = [
   { name: 'index', label: 'Today', icon: 'home' },
   { name: 'map', label: 'Map', icon: 'map' },
@@ -29,7 +29,7 @@ export default function WorkerLayout() {
   const { fetchNotifications } = useNotificationStore();
   const router = useRouter();
   const theme = useTheme();
-  const locationIntervalRef = useRef(null);
+  const isOnDuty = Boolean(user?.is_online);
 
   useEffect(() => {
     if (user && user.role === 'citizen') router.replace('/(citizen)/');
@@ -39,44 +39,27 @@ export default function WorkerLayout() {
     fetchNotifications();
   }, []);
 
-  // Location tracking — send every 2 minutes while app is active
+  /*
+   * While on duty, the position goes to the backend every 30 seconds and on each return to the
+   * app. Only this first run may show the permission prompt, once per app session; the timer
+   * and the foreground handler only check it, because the prompt itself sends the app to the
+   * background and back, and asking from there looped (src/features/workers/workerLocation.ts).
+   */
   useEffect(() => {
-    let cancelled = false;
-
-    const sendLocation = async () => {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          logger.warn('Background location permission not granted; positions will not update');
-          return;
-        }
-        const pos = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        if (!cancelled) {
-          workersApi.updateLocation(pos.coords.latitude, pos.coords.longitude)
-            .catch(err => {
-              logger.warn('WorkerLayout', 'Failed to update location', err);
-            });
-        }
-      } catch (err) {
-        logger.warn('WorkerLayout', 'Location tracking error', err);
-      }
-    };
-
-    sendLocation();
-    locationIntervalRef.current = setInterval(sendLocation, 30 * 1000); // every 30 sec
-
+    if (!isOnDuty) {
+      stopSharingWorkerLocation();
+      return undefined;
+    }
+    shareWorkerLocation({ mayAsk: true });
+    const interval = setInterval(() => shareWorkerLocation(), LOCATION_INTERVAL_MS);
     const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') sendLocation();
+      if (state === 'active') shareWorkerLocation();
     });
-
     return () => {
-      cancelled = true;
-      clearInterval(locationIntervalRef.current);
+      clearInterval(interval);
       appStateSub.remove();
     };
-  }, []);
+  }, [isOnDuty]);
 
   return (
     <>
