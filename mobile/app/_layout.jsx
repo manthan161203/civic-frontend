@@ -26,6 +26,7 @@ import { notify } from '../src/lib/notify';
 import { useNotificationStore } from '../src/store/notificationStore';
 import { buildPushKey, buildPushRoute, markPushOpened } from '../src/features/notifications/pushRouting';
 import { getInitialPush, onPushOpened, onPushReceived } from '../src/features/notifications/pushToken';
+import { t, useLanguageStore, useT } from '../src/i18n';
 
 // Error reporting first, so a failure anywhere below is reported (src/lib/sentry.ts).
 initSentry();
@@ -44,11 +45,7 @@ const CONFIG_PROBLEMS = assertConfig();
 
 if (!__DEV__ && CONFIG_PROBLEMS.some((p) => p.level === 'error')) {
   setTimeout(() => {
-    Alert.alert(
-      'Configuration Error',
-      'This build is misconfigured and cannot reach the server. Please contact support.',
-      [{ text: 'OK' }],
-    );
+    Alert.alert(t('common.errors.configTitle'), t('common.errors.configBody'), [{ text: t('common.actions.ok') }]);
   }, 500);
 }
 
@@ -62,6 +59,7 @@ if (!__DEV__ && CONFIG_PROBLEMS.some((p) => p.level === 'error')) {
  */
 export function ErrorBoundary({ error, retry }) {
   const theme = useTheme();
+  const t = useT();
   useEffect(() => {
     logger.error('ErrorBoundary', 'A screen failed to render', error);
   }, [error]);
@@ -69,17 +67,17 @@ export function ErrorBoundary({ error, retry }) {
   return (
     <View style={[errorStyles.container, { backgroundColor: theme.colors.canvas }]} accessibilityRole="alert">
       <Text style={[theme.type.heading, errorStyles.centred, { color: theme.colors.ink }]}>
-        Something went wrong on this screen
+        {t('common.errors.screenCrashTitle')}
       </Text>
       <Text style={[theme.type.body, errorStyles.body, { color: theme.colors['ink-muted'] }]}>
-        It has been logged. Try again, or go back and reopen it.
+        {t('common.errors.screenCrashBody')}
       </Text>
       <Pressable
         style={[errorStyles.button, { backgroundColor: theme.colors.primary, borderRadius: theme.radius.full }]}
         onPress={retry}
         accessibilityRole="button"
       >
-        <Text style={[theme.type.label, { color: theme.colors['on-primary'] }]}>Try again</Text>
+        <Text style={[theme.type.label, { color: theme.colors['on-primary'] }]}>{t('common.actions.tryAgain')}</Text>
       </Pressable>
     </View>
   );
@@ -97,8 +95,13 @@ function RootLayout() {
   // Inter loads behind the splash screen. A font that fails to load is not fatal: text falls
   // back to the system face, so the app still starts.
   const [areFontsLoaded, fontError] = useFonts(INTER_FONT_ASSETS);
-  const isLoading = isSessionLoading || (!areFontsLoaded && !fontError);
+  // The remembered language is read behind the splash too, so the first screen is not drawn in
+  // English and then redrawn in Gujarati.
+  const isLanguageRestored = useLanguageStore((state) => state.isRestored);
+  const isLoading = isSessionLoading || (!areFontsLoaded && !fontError) || !isLanguageRestored;
+  const userLanguage = useAuthStore((state) => state.user?.language);
   const theme = useTheme();
+  const t = useT();
   const router = useRouter();
   const segments = useSegments();
   const notifListenerRef = useRef(null);
@@ -135,8 +138,15 @@ function RootLayout() {
   useEffect(() => wireQueryLifecycle(), []);
 
   useEffect(() => {
+    useLanguageStore.getState().restoreLanguage();
     initSession();
   }, []);
+
+  // The signed-in user's language wins: on every profile load, and whenever setup or edit
+  // profile saves a new one. Signed out, the language stays the last one chosen.
+  useEffect(() => {
+    if (userLanguage) useLanguageStore.getState().setLanguage(userLanguage);
+  }, [userLanguage]);
 
   /*
    * Watch connectivity for the lifetime of the app.
@@ -354,8 +364,8 @@ function RootLayout() {
         <Stack.Screen name="(citizen)" />
         <Stack.Screen name="(worker)" />
         <Stack.Screen name="admin-blocked" />
-        <Stack.Screen name="issue/[id]" options={detailHeaderOptions(theme, 'Issue Details')} />
-        <Stack.Screen name="task/[id]" options={detailHeaderOptions(theme, 'Task Details')} />
+        <Stack.Screen name="issue/[id]" options={detailHeaderOptions(theme, t('nav.screens.issueDetails'), t('common.actions.back'))} />
+        <Stack.Screen name="task/[id]" options={detailHeaderOptions(theme, t('nav.screens.taskDetails'), t('common.actions.back'))} />
       </Stack>
       <Toast />
     </KeyboardProvider>
@@ -366,11 +376,11 @@ function RootLayout() {
 }
 
 /** The white header the issue and task detail screens open with. */
-function detailHeaderOptions(theme, title) {
+function detailHeaderOptions(theme, title, backTitle) {
   return {
     headerShown: true,
     title,
-    headerBackTitle: 'Back',
+    headerBackTitle: backTitle,
     headerStyle: { backgroundColor: theme.colors.surface },
     headerTintColor: theme.colors.ink,
     headerTitleStyle: { ...theme.fonts.bold, fontSize: theme.type.heading.fontSize },

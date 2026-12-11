@@ -15,6 +15,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
+import { useT } from '../../i18n';
 import { haptics } from '../../lib/haptics';
 import { useTheme } from '../../theme';
 import Icon, { type IconName } from './Icon';
@@ -48,6 +49,7 @@ const GRADIENT_END = { x: 1, y: 1 };
 
 export default function TabBar({ state, descriptors, emitter, navigateToTab, insets, items }: TabBarProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const focusedRoute = state.routes[state.index];
   const focusedOptions = focusedRoute ? descriptors[focusedRoute.key]?.options : undefined;
@@ -121,7 +123,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab, ins
               onPress={() => press(route.key, isFocused)}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
               accessibilityRole="tab"
-              accessibilityLabel={badgeCount > 0 ? `${label}, ${badgeCount} new` : label}
+              accessibilityLabel={badgeCount > 0 ? t('nav.tabBar.newCount', { label, count: badgeCount }) : label}
               accessibilityState={{ selected: isFocused }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >

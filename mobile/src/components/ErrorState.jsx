@@ -24,12 +24,14 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { haptics } from '../lib/haptics';
 import Button from './ui/Button';
 import IconTile from './ui/IconTile';
+import { useT } from '../i18n';
 
 /**
  * @param {{ error: unknown, onRetry?: () => void, compact?: boolean }} props
  */
 export default function ErrorState({ error, onRetry, compact = false }) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const { isOffline } = useNetworkStatus();
   const apiError = toApiError(error);
@@ -44,27 +46,27 @@ export default function ErrorState({ error, onRetry, compact = false }) {
   const { icon, title, message, tone } = forbidden
     ? {
         icon: 'lock',
-        title: 'Not available to you',
-        message: 'This belongs to someone else, or to another area.',
+        title: t('common.errors.forbiddenTitle'),
+        message: t('common.errors.forbiddenBody'),
         tone: 'neutral',
       }
     : offline
       ? {
           icon: 'cloud-off',
-          title: "You're offline",
-          message: 'This will load as soon as you have a connection.',
+          title: t('common.errors.offlineTitle'),
+          message: t('common.errors.offlineBody'),
           tone: 'warning',
         }
       : unreachable
         ? {
             icon: 'cloud-off',
-            title: "Can't reach Civic Seva",
-            message: 'The server is not answering right now. Please try again in a moment.',
+            title: t('common.errors.unreachableTitle'),
+            message: t('common.errors.unreachableBody'),
             tone: 'warning',
           }
         : {
             icon: 'alert-circle',
-            title: 'Could not load this',
+            title: t('common.errors.loadFailedTitle'),
             message: apiError.message,
             tone: 'danger',
           };
@@ -90,9 +92,9 @@ export default function ErrorState({ error, onRetry, compact = false }) {
             haptics.tap();
             onRetry();
           }}
-          accessibilityLabel="Try again"
+          accessibilityLabel={t('common.actions.tryAgain')}
         >
-          Try again
+          {t('common.actions.tryAgain')}
         </Button>
       )}
 
@@ -100,7 +102,7 @@ export default function ErrorState({ error, onRetry, compact = false }) {
           backend. ApiError carries it from the X-Request-ID response header. */}
       {apiError.requestId && !offline && (
         <Text style={[theme.type.caption, styles.reference, { color: colors['ink-subtle'] }]}>
-          Reference {apiError.requestId}
+          {t('common.errors.reference', { requestId: apiError.requestId })}
         </Text>
       )}
     </View>
