@@ -10,7 +10,8 @@ import { getErrorMessage } from '@civic/api-client';
 import { creatableRoles } from '@/api/scopeFilter';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
-import { formatDate } from '@civic/domain';
+import { findScopeName, formatDate } from '@civic/domain';
+import { useLocationTree } from '@/features/locations/locations.queries';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { usePagedList } from '@/hooks/usePagedList';
 
@@ -49,6 +50,13 @@ import AdminForm from './AdminForm';
 
 const ROLE_FILTERS = ['admin', 'district_admin', 'taluka_admin', 'ward_admin'];
 
+/** The level each admin role runs, shown under the place name. */
+const SCOPE_LEVEL_BY_ROLE = {
+  district_admin: 'District',
+  taluka_admin: 'Taluka',
+  ward_admin: 'Ward',
+};
+
 export default function AdminsPage() {
   const { user: me } = useAuthStore();
   const addToast = useUiStore((s) => s.addToast);
@@ -83,19 +91,34 @@ export default function AdminsPage() {
   const rows = adminsQuery.data?.items ?? [];
   const total = adminsQuery.data?.total ?? 0;
 
+  // Place names for the Jurisdiction column, from the one cached location tree.
+  const { tree: locationTree } = useLocationTree();
+
   const invalidate = () => queryClient.invalidateQueries({ queryKey: qk.admins.all });
 
-  const remove = useMutation({
+  // The server keeps the account and only deactivates it, so the wording says so and the row
+  // stays in the list with a way back.
+  const deactivate = useMutation({
     mutationFn: (id) => adminPeopleApi.deleteUser(id),
     onSuccess: () => {
-      addToast('Admin removed', 'success');
+      addToast('Admin deactivated', 'success');
       invalidate();
     },
-    onError: (e) => addToast(getErrorMessage(e, 'Could not remove this admin'), 'error'),
+    onError: (e) => addToast(getErrorMessage(e, 'Could not deactivate this admin'), 'error'),
+  });
+
+  const reactivate = useMutation({
+    mutationFn: (id) => adminPeopleApi.reactivateAdmin(id),
+    onSuccess: (saved) => {
+      addToast(`${saved?.name ?? 'Admin'} can sign in again`, 'success');
+      invalidate();
+    },
+    onError: (e) => addToast(getErrorMessage(e, 'Could not reactivate this admin'), 'error'),
   });
 
   const canManage = can(me, 'manageAdmins');
   const canDelete = can(me, 'deleteUser');
+  const canReactivate = can(me, 'reactivateAdmin');
   const hasFilters = Boolean(filters.role || filters.search);
 
   const columns = useMemo(
@@ -125,24 +148,27 @@ export default function AdminsPage() {
         header: 'Jurisdiction',
         hideBelow: 'md',
         render: (admin) => {
-          // The most specific level they hold. Printing all three ids would be
-          // three UUIDs; the level is what an operator actually needs.
-          const level = admin.ward_id
-            ? 'Ward'
-            : admin.taluka_id
-              ? 'Taluka'
-              : admin.district_id
-                ? 'District'
-                : 'Statewide';
-          return <span className="text-xs text-ink-muted">{level}</span>;
+          // The place they run, by name, with its level beneath it. The level alone ("Ward")
+          // did not say which ward.
+          const level = SCOPE_LEVEL_BY_ROLE[admin.role];
+          if (!level) return <span className="text-xs text-ink-muted">Statewide</span>;
+          const placeName = findScopeName(locationTree, admin);
+          return (
+            <span className="min-w-0">
+              <span className="block truncate text-sm text-ink">{placeName ?? `Unknown ${level.toLowerCase()}`}</span>
+              <span className="block text-caption text-ink-subtle">{level}</span>
+            </span>
+          );
         },
       },
       {
         key: 'is_active',
         header: 'Status',
         hideBelow: 'md',
+        // Whether the account may sign in. This showed presence ("Online") for accounts that
+        // had never signed in.
         render: (admin) => (
-          <StatusBadge kind="presence" value={admin.is_active ? 'online' : 'offline'} />
+          <StatusBadge kind="accountStatus" value={admin.is_active ? 'active' : 'deactivated'} />
         ),
       },
       {
@@ -173,33 +199,51 @@ export default function AdminsPage() {
               >
                 Edit
               </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                tone="danger"
-                disabled={!canDelete || isSelf}
-                onClick={async () => {
-                  // Replaces window.prompt(). Typing the name is still required
-                  // — this is irreversible — but it is validated, and Cancel is
-                  // what holds focus.
-                  const ok = await confirm({
-                    title: `Remove ${admin.name}?`,
-                    description: 'They lose access immediately. This cannot be undone.',
-                    tone: 'danger',
-                    confirmLabel: 'Remove admin',
-                    requireTyping: admin.name,
-                  });
-                  if (ok) remove.mutate(admin.id);
-                }}
-              >
-                Remove
-              </Button>
+              {admin.is_active ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  tone="danger"
+                  disabled={!canDelete || isSelf}
+                  isLoading={deactivate.isPending && deactivate.variables === admin.id}
+                  onClick={async () => {
+                    // Typing the name is still asked for: it ends their sessions at once.
+                    const ok = await confirm({
+                      title: `Deactivate ${admin.name}?`,
+                      description: "Deactivate this admin? They can't sign in until reactivated.",
+                      tone: 'danger',
+                      confirmLabel: 'Deactivate admin',
+                      requireTyping: admin.name,
+                    });
+                    if (ok) deactivate.mutate(admin.id);
+                  }}
+                >
+                  Deactivate
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={!canReactivate || isSelf}
+                  isLoading={reactivate.isPending && reactivate.variables === admin.id}
+                  onClick={async () => {
+                    const ok = await confirm({
+                      title: `Reactivate ${admin.name}?`,
+                      description: 'They can sign in again with their phone or email.',
+                      confirmLabel: 'Reactivate',
+                    });
+                    if (ok) reactivate.mutate(admin.id);
+                  }}
+                >
+                  Reactivate
+                </Button>
+              )}
             </div>
           );
         },
       },
     ],
-    [me?.id, canManage, canDelete, confirm, remove],
+    [me?.id, canManage, canDelete, canReactivate, confirm, deactivate, reactivate, locationTree],
   );
 
   return (
@@ -259,6 +303,8 @@ export default function AdminsPage() {
               rows={rows}
               columns={columns}
               getRowId={(admin) => admin.id}
+              // A deactivated admin stays listed, dimmed, so they can be reactivated.
+              rowClassName={(admin) => (admin.is_active ? '' : 'bg-surface-alt/60')}
               caption="Administrators in your jurisdiction"
               density="sm"
               loading={adminsQuery.isPending}

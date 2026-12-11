@@ -157,6 +157,12 @@ export const STATUS_TONES = {
     no:  { tone: 'danger',  label: 'No' },
   },
 
+  /** An account that may sign in, or one that was deactivated (`is_active`). */
+  accountStatus: {
+    active:      { tone: 'success', label: 'Active' },
+    deactivated: { tone: 'neutral', label: 'Deactivated' },
+  },
+
   /** Worker availability */
   presence: {
     online:  { tone: 'success', label: 'Online' },
