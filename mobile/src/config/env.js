@@ -153,8 +153,10 @@ export function assertConfig() {
     });
   }
 
-  if (!GOOGLE_MAPS_API_KEY) {
-    problems.push({ level: 'warn', message: 'No Google Maps key — map screens will render blank.' });
+  // Only the native maps need this key. The web build draws Google Maps with its own browser
+  // key, or MapLibre without one, so warning there was false on every load (B48).
+  if (Platform.OS !== 'web' && !GOOGLE_MAPS_API_KEY) {
+    problems.push({ level: 'warn', message: 'No Google Maps key — native map screens will render blank.' });
   }
 
   for (const { level, message } of problems) {
