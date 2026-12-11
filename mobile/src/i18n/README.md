@@ -48,7 +48,8 @@ hard-coded `fontFamily`, or Gujarati and Hindi lose their weights.
    | `common` | Buttons and words used everywhere (`common.actions.save`), shared errors, the offline banner, not-found and admin-blocked |
    | `nav` | Tab labels and stack titles |
    | `auth` | Sign-in, register, OTP, forgot, reset and change password, Aadhaar, setup |
-   | `citizen` | Home, report, the issue screen, map, announcements, notifications, rewards, leaderboard, profile, subscriptions, chat |
+   | `citizen` | Home, map, announcements, notifications, rewards, leaderboard, profile, subscriptions |
+   | `issue` | The issue screen and its sheets, the report flow (`app/(citizen)/report.tsx` and `src/features/issues/report`), the home issue lists, SOS, the assistant chat |
    | `worker` | Every worker screen and the task screen |
    | `components` | Shared components in `src/components` and `src/features/*/components` that belong to no one screen |
 
