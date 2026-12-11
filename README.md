@@ -9,7 +9,7 @@ problems, workers resolve them, and admins (state, district, taluka, ward) manag
 | [admin/](admin/README.md) | Web console for admins | Next.js 16.5, React 19.3, TanStack Query, zustand, Tailwind v4, Jest |
 | [mobile/](mobile/README.md) | App for citizens and workers (Android, iOS and web) | Expo SDK 58, expo-router, React Native 0.88, zustand |
 | `packages/api-client/` | `@civic/api-client`: the one HTTP client both apps build from | TypeScript, axios |
-| `packages/domain/` | `@civic/domain`: labels, checks and location-tree helpers both apps share | TypeScript |
+| `packages/domain/` | `@civic/domain`: labels, checks and location helpers (the admin tree, mobile's one-level-at-a-time picker) both apps share | TypeScript |
 | `packages/ui-tokens/` | `@civic/ui-tokens`: the design tokens both apps draw with (colours light and dark, type, space, radius, elevation, motion) | TypeScript |
 | `packages/api-types/` | `@civic/api-types`: types and a role map generated from the backend | openapi-typescript |
 
@@ -45,8 +45,11 @@ through TestFlight or `eas go` on iOS.
 
 - Both apps talk to the backend only through `@civic/api-client`, configured in
   `admin/src/api/http.js` and `mobile/src/api/client.js` (base URL and where tokens are kept). It
-  refreshes tokens, retries only requests that are safe to repeat, unwraps the `/api/v1` response
-  envelope and turns every failure into an `ApiError`.
+  refreshes tokens, retries only requests that are safe to repeat (never an answer that names a
+  reason in `errors[].code`, and a 503 only with `Retry-After`), unwraps the `/api/v1` response
+  envelope and turns every failure into an `ApiError` (with `code`, and `isOffline` only when the
+  device has no connection; mobile passes NetInfo's view as `isOnline` and expo-crypto UUIDs for
+  request ids and idempotency keys).
 - The backend is moving domain by domain to `/api/v1`. When a domain moves, both apps switch to it
   in a paired pull request. Moved so far: **locations**, **auth**, **profile** and **issues** (reading,
   reporting and changing issues; comments, votes and the rest follow) in `src/features/<domain>/` in each app.
