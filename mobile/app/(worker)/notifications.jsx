@@ -18,10 +18,13 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import { formatDateTime } from '@civic/domain';
 import { confirm } from '../../src/lib/notify';
+import { useLocaleTag, useT } from '@/i18n';
 
 // The worker's alerts: the same data and store as the citizen's, opened from the bell on Today.
 export default function WorkerNotificationsScreen() {
   const router = useRouter();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const theme = useTheme();
   const {
     notifications, unreadCount, isLoading,
@@ -57,9 +60,9 @@ export default function WorkerNotificationsScreen() {
    */
   const handleDeleteAll = async () => {
     const ok = await confirm({
-      title: 'Clear every notification?',
-      message: 'They are removed from this device and your account. This cannot be undone.',
-      confirmLabel: 'Clear all',
+      title: t('worker.alerts.clearAllTitle'),
+      message: t('worker.alerts.clearAllMessage'),
+      confirmLabel: t('worker.alerts.clearAllConfirm'),
       destructive: true,
     });
     if (ok) deleteAll();
@@ -67,8 +70,8 @@ export default function WorkerNotificationsScreen() {
 
   const handleDeleteOne = async (id) => {
     const ok = await confirm({
-      title: 'Delete this notification?',
-      confirmLabel: 'Delete',
+      title: t('worker.alerts.deleteOneTitle'),
+      confirmLabel: t('common.actions.delete'),
       destructive: true,
     });
     if (ok) deleteOne(id);
@@ -88,8 +91,11 @@ export default function WorkerNotificationsScreen() {
       onPress={() => handlePress(n)}
       onLongPress={() => handleDeleteOne(n.id)}
       accessibilityRole="button"
-      accessibilityLabel={`${n.is_read ? '' : 'Unread. '}${n.title}. ${n.body || n.message || ''}`}
-      accessibilityHint="Opens the task. Long press to delete."
+      accessibilityLabel={t(n.is_read ? 'worker.alerts.itemAccessibility' : 'worker.alerts.unreadItemAccessibility', {
+        title: n.title,
+        body: n.body || n.message || '',
+      })}
+      accessibilityHint={t('worker.alerts.itemHint')}
     >
       <IconTile icon="bell" tone={n.is_read ? 'neutral' : 'primary'} size={42} />
       <View style={styles.textCol}>
@@ -102,13 +108,13 @@ export default function WorkerNotificationsScreen() {
           {n.body || n.message}
         </Text>
         <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>
-          {formatDateTime(n.created_at, 'en-IN')}
+          {formatDateTime(n.created_at, localeTag)}
         </Text>
       </View>
       {!n.is_read && <View style={[styles.dot, { backgroundColor: theme.colors.saffron }]} />}
       <IconButton
         icon="trash"
-        accessibilityLabel="Delete notification"
+        accessibilityLabel={t('worker.alerts.deleteAccessibility')}
         variant="plain"
         size={40}
         iconSize={18}
@@ -120,19 +126,19 @@ export default function WorkerNotificationsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.canvas }]}>
       <ScreenHeader
-        title="Alerts"
-        subtitle={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        title={t('nav.screens.alerts')}
+        subtitle={unreadCount > 0 ? t('worker.alerts.unreadCount', { count: unreadCount }) : t('worker.alerts.allCaughtUp')}
         onBack={() => router.back()}
         right={
           notifications.length > 0 ? (
-            <IconButton icon="trash-bin" accessibilityLabel="Clear all notifications" onPress={handleDeleteAll} />
+            <IconButton icon="trash-bin" accessibilityLabel={t('worker.alerts.clearAllAccessibility')} onPress={handleDeleteAll} />
           ) : null
         }
       />
       {unreadCount > 0 && (
         <View style={styles.actions}>
           <Button variant="secondary" size="sm" icon="check-all" onPress={markAllRead}>
-            {`Mark all read (${unreadCount})`}
+            {t('worker.alerts.markAllRead', { count: unreadCount })}
           </Button>
         </View>
       )}
@@ -151,7 +157,11 @@ export default function WorkerNotificationsScreen() {
           }
           contentContainerStyle={styles.list}
           ListEmptyComponent={
-            <EmptyState icon="bell-off" title="You're all caught up" message="New tasks and updates will show up here." />
+            <EmptyState
+              icon="bell-off"
+              title={t('worker.alerts.emptyTitle')}
+              message={t('worker.alerts.emptyMessage')}
+            />
           }
         />
       )}
