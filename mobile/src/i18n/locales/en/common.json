@@ -1,0 +1,60 @@
+{
+  "actions": {
+    "tryAgain": "Try again",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "back": "Back",
+    "ok": "OK",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "next": "Next",
+    "done": "Done",
+    "edit": "Edit",
+    "delete": "Delete",
+    "submit": "Submit",
+    "search": "Search",
+    "signOut": "Sign out",
+    "goHome": "Go to the home screen"
+  },
+  "words": {
+    "yes": "Yes",
+    "no": "No",
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "language": "Language"
+  },
+  "errors": {
+    "screenCrashTitle": "Something went wrong on this screen",
+    "screenCrashBody": "It has been logged. Try again, or go back and reopen it.",
+    "configTitle": "Configuration Error",
+    "configBody": "This build is misconfigured and cannot reach the server. Please contact support.",
+    "forbiddenTitle": "Not available to you",
+    "forbiddenBody": "This belongs to someone else, or to another area.",
+    "offlineTitle": "You're offline",
+    "offlineBody": "This will load as soon as you have a connection.",
+    "unreachableTitle": "Can't reach Civic Seva",
+    "unreachableBody": "The server is not answering right now. Please try again in a moment.",
+    "loadFailedTitle": "Could not load this",
+    "reference": "Reference {requestId}"
+  },
+  "network": {
+    "offline": "No connection — you're offline",
+    "retrying": "Connection problem — retrying…",
+    "slow": "Slow connection — still working…"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "subtitle": "This page does not exist, or it has moved."
+  },
+  "adminBlocked": {
+    "title": "Admin Access Detected",
+    "signedInAsRole": "You're signed in as {role}.",
+    "useConsole": "The mobile app is for citizens and field workers only. Please use the {console} to manage issues, workers, and analytics.",
+    "consoleName": "Civic Seva admin console",
+    "openConsole": "Open Admin Panel",
+    "signedInAsName": "Signed in as {name}",
+    "fallbackRole": "Admin"
+  }
+}

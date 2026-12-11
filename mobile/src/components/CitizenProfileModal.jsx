@@ -1,22 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { isValidEmail } from '@civic/domain';
+import { APP_LANGUAGES, isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
 import { useSavedLocationSelection } from '../features/locations/locations.queries';
 import { profileApi } from '../features/profile/profile.api';
 import { getErrorMessage } from '@civic/api-client';
+import { setLanguage as setAppLanguage } from '../i18n';
 import { useTheme } from '../theme';
 import Button from './ui/Button';
 import Chip from './ui/Chip';
 import Icon from './ui/Icon';
 import Sheet from './ui/Sheet';
 import TextField from './ui/TextField';
-
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'हिंदी' },
-  { code: 'gu', label: 'ગુજરાતી' },
-];
 
 export default function CitizenProfileModal({ visible, onComplete, onCancel, user }) {
   const theme = useTheme();
@@ -119,7 +114,10 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       isVisible={visible}
       // The sheet cannot be closed mid-save, as before.
       onClose={() => {
-        if (!saving) onCancel?.();
+        if (saving) return;
+        // Chosen but not saved: back to the saved language.
+        setAppLanguage(user?.language);
+        onCancel?.();
       }}
       title="Complete your profile"
       subtitle="Every field is needed to route your reports to the right ward."
@@ -164,14 +162,17 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
           <View style={styles.field}>
             <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Language</Text>
             <View style={styles.languageButtons}>
-              {LANGUAGES.map((lang) => (
+              {APP_LANGUAGES.map((lang) => (
                 <Chip
                   key={lang.code}
-                  label={lang.label}
+                  label={lang.nativeName}
                   variant="choice"
                   isSelected={language === lang.code}
                   onPress={() => {
-                    if (!saving) setLanguage(lang.code);
+                    if (saving) return;
+                    setLanguage(lang.code);
+                    // The app switches at once, so the reader sees the language they chose.
+                    setAppLanguage(lang.code);
                   }}
                 />
               ))}

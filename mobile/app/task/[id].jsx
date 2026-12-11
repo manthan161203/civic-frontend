@@ -35,12 +35,13 @@ import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme } from '../../src/theme';
+import { getLanguage, useLanguage } from '@/i18n';
 
 /** The server refuses a shorter block reason (422); checked here so the sheet can say so. */
 const MIN_BLOCK_REASON_LENGTH = 3;
 
 // "Other" carries the reporter's own words; every other type has a label.
-const describeTaskType = (task) => task.custom_issue_type_label || getIssueTypeLabel(task.issue_type);
+const describeTaskType = (task) => task.custom_issue_type_label || getIssueTypeLabel(task.issue_type, getLanguage());
 
 /** The message to show for a failed action: the field's own message for a 422, not "correct the fields". */
 function describeActionError(error, fallback) {
@@ -62,6 +63,7 @@ export default function TaskRoute() {
 }
 
 function TaskDetailScreen() {
+  const language = useLanguage();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams();
@@ -358,7 +360,7 @@ function TaskDetailScreen() {
                   <View style={styles.noteAuthor}>
                     <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || 'Unknown'}</Text>
                     {ADMIN_ROLES.includes(note.author?.role) ? (
-                      <Pill label={getRoleLabel(note.author.role)} tone="info" />
+                      <Pill label={getRoleLabel(note.author.role, language)} tone="info" />
                     ) : null}
                   </View>
                   <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>

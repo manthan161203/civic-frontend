@@ -9,6 +9,7 @@ import { ISSUE_STATUS_TONES, type Tone } from '@civic/ui-tokens';
 import { getIssuePriorityLabel, getIssueStatusLabel } from '@civic/domain';
 
 import { useTheme, withAlpha } from '../../theme';
+import { useLanguage } from '@/i18n';
 
 /** The backend's priorities as tones, for the pill and for any dot or ring drawn beside it. */
 export const PRIORITY_TONES: Readonly<Record<string, Tone>> = {
@@ -44,7 +45,8 @@ export default function Pill({ label, tone = 'neutral', accessibilityLabel, isOn
 const PHOTO_SCRIM_ALPHA = 0.6;
 
 export function StatusPill({ status }: { status: string }) {
-  const label = getIssueStatusLabel(status);
+  const language = useLanguage();
+  const label = getIssueStatusLabel(status, language);
   return <Pill label={label} tone={ISSUE_STATUS_TONES[status] ?? 'neutral'} accessibilityLabel={`Status: ${label}`} />;
 }
 
@@ -53,7 +55,8 @@ export function getPriorityTone(priority: string | null | undefined): Tone {
 }
 
 export function PriorityPill({ priority }: { priority: string }) {
-  const label = getIssuePriorityLabel(priority);
+  const language = useLanguage();
+  const label = getIssuePriorityLabel(priority, language);
   return (
     <Pill label={label} tone={getPriorityTone(priority)} accessibilityLabel={`Priority: ${label}`} />
   );

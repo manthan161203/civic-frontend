@@ -9,6 +9,7 @@ import TabBar from '../../src/components/ui/TabBar';
 import WebColumn from '../../src/components/ui/WebColumn';
 import { useTheme } from '../../src/theme';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
+import { useT } from '@/i18n';
 
 /*
  * The same floating tab bar as citizens, with Tasks as the saffron action in the middle. Alerts
@@ -17,12 +18,19 @@ import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
  */
 const LOCATION_INTERVAL_MS = 30 * 1000;
 
+/** The tab buttons; labels are dictionary keys, read in the current language when drawn. */
 const WORKER_TABS = [
-  { name: 'index', label: 'Today', icon: 'home' },
-  { name: 'map', label: 'Map', icon: 'map' },
-  { name: 'tasks', label: 'Tasks', icon: 'list-checks', isCentral: true, accessibilityLabel: 'My tasks' },
-  { name: 'performance', label: 'Stats', icon: 'chart' },
-  { name: 'profile', label: 'Profile', icon: 'user' },
+  { name: 'index', labelKey: 'nav.workerTabs.today', icon: 'home' },
+  { name: 'map', labelKey: 'nav.workerTabs.map', icon: 'map' },
+  {
+    name: 'tasks',
+    labelKey: 'nav.workerTabs.tasks',
+    icon: 'list-checks',
+    isCentral: true,
+    accessibilityLabelKey: 'nav.workerTabs.tasksAccessibility',
+  },
+  { name: 'performance', labelKey: 'nav.workerTabs.stats', icon: 'chart' },
+  { name: 'profile', labelKey: 'nav.workerTabs.profile', icon: 'user' },
 ];
 
 export default function WorkerLayout() {
@@ -30,6 +38,12 @@ export default function WorkerLayout() {
   const { fetchNotifications } = useNotificationStore();
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
+  const tabItems = WORKER_TABS.map(({ labelKey, accessibilityLabelKey, ...tab }) => ({
+    ...tab,
+    label: t(labelKey),
+    accessibilityLabel: accessibilityLabelKey ? t(accessibilityLabelKey) : undefined,
+  }));
   const isOnDuty = Boolean(user?.is_online);
 
   useEffect(() => {
@@ -66,21 +80,21 @@ export default function WorkerLayout() {
     <WebColumn>
       <OfflineBanner />
       <Tabs
-        tabBar={(props) => <TabBar {...props} items={WORKER_TABS} />}
+        tabBar={(props) => <TabBar {...props} items={tabItems} />}
         screenOptions={{
           // Every screen draws its own header (src/components/ui/ScreenHeader).
           headerShown: false,
           sceneStyle: { backgroundColor: theme.colors.canvas },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: 'Today' }} />
-        <Tabs.Screen name="map" options={{ title: 'Map' }} />
-        <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
-        <Tabs.Screen name="performance" options={{ title: 'Stats' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+        <Tabs.Screen name="index" options={{ title: t('nav.workerTabs.today') }} />
+        <Tabs.Screen name="map" options={{ title: t('nav.workerTabs.map') }} />
+        <Tabs.Screen name="tasks" options={{ title: t('nav.workerTabs.tasks') }} />
+        <Tabs.Screen name="performance" options={{ title: t('nav.workerTabs.stats') }} />
+        <Tabs.Screen name="profile" options={{ title: t('nav.workerTabs.profile') }} />
         {/* Opened with router.push, without a tab button; see HIDDEN_TAB_OPTIONS. */}
-        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Alerts' }} />
-        <Tabs.Screen name="rewards" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Rewards' }} />
+        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: t('nav.screens.alerts') }} />
+        <Tabs.Screen name="rewards" options={{ ...HIDDEN_TAB_OPTIONS, title: t('nav.screens.rewards') }} />
         <Tabs.Screen name="history" options={HIDDEN_TAB_OPTIONS} />
         <Tabs.Screen name="shifts" options={HIDDEN_TAB_OPTIONS} />
         <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />

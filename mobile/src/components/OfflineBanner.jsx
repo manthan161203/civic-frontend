@@ -35,6 +35,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useTheme, withAlpha } from '../theme';
 import Icon from './ui/Icon';
+import { useT } from '../i18n';
 
 const HEIGHT = 34;
 const RETRY_SPIN_MS = 900;
@@ -46,17 +47,17 @@ const STATES = {
   offline: {
     icon: 'cloud-off',
     background: 'danger',
-    text: "No connection — you're offline",
+    textKey: 'common.network.offline',
   },
   retrying: {
     icon: 'refresh',
     background: 'warning',
-    text: 'Connection problem — retrying…',
+    textKey: 'common.network.retrying',
   },
   slow: {
     icon: 'hourglass',
     background: 'warning-strong',
-    text: 'Slow connection — still working…',
+    textKey: 'common.network.slow',
   },
 };
 
@@ -67,6 +68,7 @@ const STATES = {
  */
 export default function OfflineBanner({ onRetry }) {
   const theme = useTheme();
+  const t = useT();
   const { isOffline, isSlow, isRetrying } = useNetworkStatus();
   // The banner sat at `top: 0`, i.e. underneath the status bar. SDK 54
   // defaults Android to edge-to-edge, so this was wrong on both platforms.
@@ -123,7 +125,7 @@ export default function OfflineBanner({ onRetry }) {
       </Animated.View>
 
       <Text style={[theme.type.caption, theme.fonts.semibold, styles.text, { color: theme.colors['on-solid'] }]} numberOfLines={1}>
-        {state.text}
+        {t(state.textKey)}
       </Text>
 
       {/* Offering "retry" while offline would be a lie — the request cannot
@@ -135,7 +137,7 @@ export default function OfflineBanner({ onRetry }) {
           style={[styles.retry, { backgroundColor: withAlpha(theme.colors['on-solid'], RETRY_FILL_ALPHA), borderRadius: theme.radius.full }]}
           accessibilityRole="button"
         >
-          <Text style={[theme.type.caption, theme.fonts.bold, { color: theme.colors['on-solid'] }]}>Retry</Text>
+          <Text style={[theme.type.caption, theme.fonts.bold, { color: theme.colors['on-solid'] }]}>{t('common.actions.retry')}</Text>
         </Pressable>
       )}
     </Animated.View>

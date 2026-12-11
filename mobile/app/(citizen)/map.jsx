@@ -34,6 +34,7 @@ import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
+import { useLanguage } from '@/i18n';
 
 // How long to wait for a GPS fix before falling back to the saved home
 // location. A permission prompt nobody answers never resolves at all.
@@ -73,6 +74,7 @@ function describeOwner(issue) {
 }
 
 export default function MapScreen() {
+  const language = useLanguage();
   const router = useRouter();
   const theme = useTheme();
   const { colors } = theme;
@@ -219,7 +221,7 @@ export default function MapScreen() {
 
   const renderSelected = (issue) => {
     const photo = getImageUrl(issue.before_photos?.[0], BASE_URL);
-    const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+    const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
     const owner = describeOwner(issue);
     return (
       <>
@@ -296,8 +298,8 @@ export default function MapScreen() {
         {visibleIssues.slice(0, MAX_LISTED).map((issue, index) => (
           <ListRow
             key={issue.id}
-            title={issue.description || getIssueTypeLabel(issue.issue_type)}
-            subtitle={[getIssueStatusLabel(issue.status), issue.created_at ? formatRelativeTime(issue.created_at) : null]
+            title={issue.description || getIssueTypeLabel(issue.issue_type, language)}
+            subtitle={[getIssueStatusLabel(issue.status, language), issue.created_at ? formatRelativeTime(issue.created_at) : null]
               .filter(Boolean)
               .join(' · ')}
             leading={<View style={[styles.dot, { backgroundColor: toneColor(issue.status) }]} />}
@@ -339,7 +341,7 @@ export default function MapScreen() {
               coordinate={{ latitude: issue.latitude, longitude: issue.longitude }}
               pinColor={toneColor(issue.status)}
               onPress={() => setSelectedId(issue.id)}
-              accessibilityLabel={`${issue.description || getIssueTypeLabel(issue.issue_type)}, ${getIssueStatusLabel(issue.status)}`}
+              accessibilityLabel={`${issue.description || getIssueTypeLabel(issue.issue_type, language)}, ${getIssueStatusLabel(issue.status, language)}`}
             />
           ) : null,
         )}

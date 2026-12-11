@@ -1,6 +1,7 @@
 import { toApiError } from '@civic/api-client';
 import type { IssueResponse } from '@civic/api-types';
 import { getIssueTypeLabel } from '@civic/domain';
+import { getLanguage } from '@/i18n';
 
 export const MAX_MESSAGE_CHARACTERS = 2000;
 /** The character count shows once a message gets this close to the limit. */
@@ -20,7 +21,7 @@ export const GENERAL_SUGGESTIONS: readonly Suggestion[] = [
 ];
 
 export function buildIssueSuggestions(issue: IssueResponse): Suggestion[] {
-  const type = getIssueTypeLabel(issue.issue_type).toLowerCase();
+  const type = getIssueTypeLabel(issue.issue_type, getLanguage()).toLowerCase();
   return [
     { label: 'Where it stands', prompt: 'Where does this issue stand, and what happens next?' },
     { label: 'How long it takes', prompt: `How long does a ${type} issue usually take to resolve?` },

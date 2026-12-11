@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import AppImage from '../../components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
-import { getImageUrl, type LocationSelection } from '@civic/domain';
+import { APP_LANGUAGES, getImageUrl, type LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
 import { BASE_URL } from '../../api/client';
@@ -18,6 +18,7 @@ import Button from '../../components/ui/Button';
 import Chip from '../../components/ui/Chip';
 import Icon from '../../components/ui/Icon';
 import TextField from '../../components/ui/TextField';
+import { setLanguage as setAppLanguage } from '../../i18n';
 import { useTheme } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
 import { compressImage } from '../../utils/imageUtils';
@@ -27,12 +28,6 @@ import { useSavedLocationSelection } from '../locations/locations.queries';
 import { useApiMeta } from '../meta/meta.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
-
-const LANGUAGE_OPTIONS = [
-  { code: 'en', label: 'English' },
-  { code: 'gu', label: 'Gujarati' },
-  { code: 'hi', label: 'Hindi' },
-] as const;
 
 interface EditProfileModalProps {
   user: UserResponse;
@@ -79,6 +74,17 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
   useEffect(() => {
     if (isVisible && savedLocation) setLocation(savedLocation);
   }, [isVisible, savedLocation]);
+
+  // The app switches as soon as a language is chosen, so the reader sees it before saving; closing
+  // without saving goes back to the saved one.
+  const chooseLanguage = (code: string) => {
+    setLanguage(code);
+    setAppLanguage(code);
+  };
+  const closeWithoutSaving = () => {
+    setAppLanguage(user.language);
+    onClose();
+  };
 
   const pickPhoto = async () => {
     try {
@@ -152,7 +158,7 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       isVisible={isVisible}
       isSaving={isSaving}
       saveLabel="Save Changes"
-      onClose={onClose}
+      onClose={closeWithoutSaving}
       onSave={save}
     >
       <View style={[styles.photoSection, { borderBottomColor: colors.divider }]}>
@@ -199,7 +205,7 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
               size="sm"
               variant="ghost"
               onPress={() => {
-                onClose();
+                closeWithoutSaving();
                 onChangePhone();
               }}
               accessibilityLabel={user.phone ? 'Change phone number' : 'Add phone number'}
@@ -229,13 +235,13 @@ export default function EditProfileModal({ user, isVisible, onClose, onSaved, on
       <View style={fieldStyles.group}>
         <Text style={fieldStyles.label}>Language Preference</Text>
         <View style={styles.languageRow} accessibilityRole="radiogroup">
-          {LANGUAGE_OPTIONS.map((option) => (
+          {APP_LANGUAGES.map((option) => (
             <Chip
               key={option.code}
               variant="choice"
-              label={option.label}
+              label={option.nativeName}
               isSelected={language === option.code}
-              onPress={() => setLanguage(option.code)}
+              onPress={() => chooseLanguage(option.code)}
             />
           ))}
         </View>

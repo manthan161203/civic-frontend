@@ -12,6 +12,7 @@ import { formatDate, getIssueTypeLabel } from '@civic/domain';
 import type { IssueResponse } from '@civic/api-types';
 
 import { useTheme } from '../../../theme';
+import { useLanguage } from '@/i18n';
 
 const VALUE_LINES = 2;
 
@@ -28,12 +29,13 @@ interface Fact {
 }
 
 export default function IssueFacts({ issue }: { issue: IssueResponse }) {
+  const language = useLanguage();
   const theme = useTheme();
   const { colors } = theme;
   const facts: Fact[] = [
     issue.ward
       ? { label: 'Ward', value: issue.ward }
-      : { label: 'Type', value: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type) },
+      : { label: 'Type', value: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language) },
     { label: 'Reported', value: formatShortDate(issue.created_at) },
     { label: 'Upvotes', value: String(issue.upvote_count || 0) },
   ];

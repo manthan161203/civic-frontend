@@ -9,6 +9,7 @@ import { useTheme } from '../theme';
 import { haptics } from '../lib/haptics';
 import Icon from './ui/Icon';
 import IconTile from './ui/IconTile';
+import { useT } from '../i18n';
 
 /**
  * Transient messages.
@@ -109,6 +110,7 @@ const toastEntering = FadeInDown.duration(duration.short4)
 
 function ToastItem({ toast, onDismiss }) {
   const theme = useTheme();
+  const t = useT();
   const variant = VARIANTS[toast.type] ?? VARIANTS.info;
 
   useEffect(() => {
@@ -163,7 +165,7 @@ function ToastItem({ toast, onDismiss }) {
         hitSlop={12}
         style={styles.dismiss}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss"
+        accessibilityLabel={t('common.actions.dismiss')}
       >
         <Icon name="close" size={16} color={theme.colors['ink-subtle']} />
       </Pressable>

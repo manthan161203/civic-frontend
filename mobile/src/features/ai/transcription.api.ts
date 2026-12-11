@@ -1,18 +1,13 @@
 /** `/api/v1/ai/transcriptions`: a voice note to text, on Gemini. Resolves to the payload. */
 
 import type { TranscriptionResponse } from '@civic/api-types';
+import type { AppLanguage } from '@civic/domain';
 import { Platform } from 'react-native';
 
 import { post } from '../../api/client';
 
-/** The languages the backend transcribes: English, Hindi, Gujarati. */
-export type SpokenLanguage = 'en' | 'hi' | 'gu';
-
-export const SPOKEN_LANGUAGES: readonly { code: SpokenLanguage; label: string }[] = [
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'हिंदी' },
-  { code: 'gu', label: 'ગુજરાતી' },
-];
+/** The backend transcribes the app's own languages (APP_LANGUAGES in @civic/domain). */
+export type SpokenLanguage = AppLanguage;
 
 const NATIVE_FILE_NAME = 'voice-note.m4a';
 const NATIVE_FILE_TYPE = 'audio/mp4';

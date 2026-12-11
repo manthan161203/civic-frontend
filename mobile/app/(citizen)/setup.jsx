@@ -10,7 +10,7 @@ import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../src/store/authStore';
 import { profileApi } from '../../src/features/profile/profile.api';
-import { isValidEmail } from '@civic/domain';
+import { APP_LANGUAGES, isValidEmail } from '@civic/domain';
 import AddressPicker from '../../src/features/locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../../src/features/locations/LocationCascadePicker';
 import Button from '../../src/components/ui/Button';
@@ -22,16 +22,11 @@ import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
+import { setLanguage as setAppLanguage, useLanguage } from '../../src/i18n';
 import { useTheme } from '../../src/theme';
 
 /** Space kept between the focused field and the keyboard. */
 const KEYBOARD_GAP = 24;
-
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'हिंदी' },
-  { code: 'gu', label: 'ગુજરાતી' },
-];
 
 /**
  * Validation lives beside the field it is about.
@@ -84,7 +79,10 @@ export default function SetupScreen() {
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [language, setLanguage] = useState(user?.language || 'en');
+  // A new citizen starts in the language the app already speaks (the device's, or the last one
+  // chosen on this phone).
+  const appLanguage = useLanguage();
+  const [language, setLanguage] = useState(user?.language || appLanguage);
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({});
 
@@ -230,13 +228,17 @@ export default function SetupScreen() {
             <View style={styles.fieldGroup}>
               <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>Language Preference</Text>
               <View style={styles.langRow} accessibilityRole="radiogroup">
-                {LANGUAGES.map(({ code, label }) => (
+                {APP_LANGUAGES.map(({ code, nativeName }) => (
                   <Chip
                     key={code}
                     variant="choice"
-                    label={label}
+                    label={nativeName}
                     isSelected={language === code}
-                    onPress={() => setLanguage(code)}
+                    onPress={() => {
+                      setLanguage(code);
+                      // The app switches at once, so the rest of setup reads in the chosen language.
+                      setAppLanguage(code);
+                    }}
                   />
                 ))}
               </View>

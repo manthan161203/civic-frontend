@@ -30,11 +30,13 @@ import { BASE_URL } from '../../src/api/client';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
 import { notify, notifyError } from '../../src/lib/notify';
+import { useLanguage } from '@/i18n';
 
 const UP_NEXT_COUNT = 3;
 
 
 export default function WorkerDashboard() {
+  const language = useLanguage();
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -257,7 +259,7 @@ export default function WorkerDashboard() {
                 {nextTask.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={nextTask.status} />}
               </View>
               <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} numberOfLines={2}>
-                {nextTask.description || getIssueTypeLabel(nextTask.issue_type)}
+                {nextTask.description || getIssueTypeLabel(nextTask.issue_type, language)}
               </Text>
               <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={2}>
                 {[nextTask.address || 'Location unknown', formatTaskAge(nextTask.created_at)].filter(Boolean).join(' · ')}
@@ -306,8 +308,8 @@ export default function WorkerDashboard() {
                   leading={
                     <View style={[styles.dot, { backgroundColor: colors[getPriorityTone(task.priority)] }]} />
                   }
-                  title={task.description || getIssueTypeLabel(task.issue_type)}
-                  subtitle={[getIssueTypeLabel(task.issue_type), task.address || 'Location unknown'].join(' · ')}
+                  title={task.description || getIssueTypeLabel(task.issue_type, language)}
+                  subtitle={[getIssueTypeLabel(task.issue_type, language), task.address || 'Location unknown'].join(' · ')}
                   onPress={() => router.push(`/task/${task.id}`)}
                 />
               ))}

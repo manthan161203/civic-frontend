@@ -12,7 +12,8 @@
     "prebuild:web": "node ../scripts/copy-maplibre-worker.mjs public",
     "build:web": "expo export --platform web",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "i18n-check": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
     "@civic/api-client": "^0.1.0",

@@ -10,6 +10,7 @@ import IconButton from '../../src/components/ui/IconButton';
 import Card from '../../src/components/ui/Card';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { useTheme } from '../../src/theme';
+import { useLanguage } from '@/i18n';
 
 // India, when there is neither a task nor the worker's position to show.
 const COUNTRY_REGION = { latitude: 20.5937, longitude: 78.9629, latitudeDelta: 5, longitudeDelta: 5 };
@@ -63,6 +64,7 @@ async function readWorkerPosition() {
  * out of view. With no task it centres on the worker.
  */
 export default function WorkerMapScreen() {
+  const language = useLanguage();
   const router = useRouter();
   const theme = useTheme();
   const mapRef = useRef(null);
@@ -142,7 +144,7 @@ export default function WorkerMapScreen() {
               key={task.id}
               coordinate={{ latitude: task.latitude, longitude: task.longitude }}
               pinColor={pinColorFor(task.priority)}
-              title={task.custom_issue_type_label || getIssueTypeLabel(task.issue_type)}
+              title={task.custom_issue_type_label || getIssueTypeLabel(task.issue_type, language)}
               description={task.address || task.description?.slice(0, 60)}
               onCalloutPress={() => router.push(`/task/${task.id}`)}
             />

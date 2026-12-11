@@ -29,6 +29,7 @@ import { confirm, notify, notifyError } from '../../src/lib/notify';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
+import { useLanguage } from '@/i18n';
 
 const TABS = [
   { key: 'profile', label: 'Profile' },
@@ -46,6 +47,7 @@ const AVATAR_SIZE = 84;
  * (`src/features/profile`).
  */
 export default function ProfileScreen() {
+  const language = useLanguage();
   const router = useRouter();
   const theme = useTheme();
   const { colors } = theme;
@@ -215,7 +217,7 @@ export default function ProfileScreen() {
             </Text>
           ) : null}
           <View style={styles.chips}>
-            <Pill label={getRoleLabel(user.role || 'citizen')} tone="primary" />
+            <Pill label={getRoleLabel(user.role || 'citizen', language)} tone="primary" />
             {rewards?.level_name ? <Pill label={rewards.level_name} tone="saffron" /> : null}
           </View>
           {stats.length > 0 && (

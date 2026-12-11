@@ -14,6 +14,7 @@ import Icon, { type IconName } from '../../../components/ui/Icon';
 import TextField from '../../../components/ui/TextField';
 import { useTheme } from '../../../theme';
 import { useReportStyles } from './reportForm.styles';
+import { getLanguage, useLanguage } from '@/i18n';
 
 export interface IssueTypeChoice {
   issueType: IssueType;
@@ -43,7 +44,7 @@ export function findChosenCustomType(
 /** The label a reader sees for the choice: the custom label, or the type's own. */
 export function describeIssueTypeChoice(choice: IssueTypeChoice): string {
   if (choice.issueType === 'other' && choice.customLabel.trim()) return choice.customLabel.trim();
-  return getIssueTypeLabel(choice.issueType);
+  return getIssueTypeLabel(choice.issueType, getLanguage());
 }
 
 /** The icon each built-in type is drawn with; custom types share one. */
@@ -96,6 +97,7 @@ function TypeTile({ label, icon, isSelected, onPress }: TypeTileProps) {
 }
 
 export default function IssueTypePicker({ choice, customTypes, onChange, error }: IssueTypePickerProps) {
+  const language = useLanguage();
   const reportStyles = useReportStyles();
   const chosenCustomType = findChosenCustomType(choice, customTypes);
 
@@ -106,7 +108,7 @@ export default function IssueTypePicker({ choice, customTypes, onChange, error }
         {ISSUE_TYPES.map((issueType) => (
           <TypeTile
             key={issueType}
-            label={getIssueTypeLabel(issueType)}
+            label={getIssueTypeLabel(issueType, language)}
             icon={TYPE_ICONS[issueType]}
             isSelected={choice.issueType === issueType && !chosenCustomType}
             onPress={() => onChange({ issueType, customLabel: '' })}

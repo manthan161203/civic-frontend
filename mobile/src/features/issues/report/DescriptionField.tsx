@@ -17,7 +17,9 @@ import Button from '../../../components/ui/Button';
 
 import { notify } from '../../../lib/notify';
 import { haptics } from '../../../lib/haptics';
-import { SPOKEN_LANGUAGES, type SpokenLanguage } from '../../ai/transcription.api';
+import { APP_LANGUAGES } from '@civic/domain';
+import { useLanguage } from '../../../i18n';
+import type { SpokenLanguage } from '../../ai/transcription.api';
 import { MAX_VOICE_NOTE_SECONDS, useVoiceNote } from '../../ai/useVoiceNote';
 import { useTheme, type Theme } from '../../../theme';
 import { useReportStyles } from './reportForm.styles';
@@ -33,7 +35,9 @@ export default function DescriptionField({ description, onChange, error }: Descr
   const theme = useTheme();
   const reportStyles = useReportStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
-  const [language, setLanguage] = useState<SpokenLanguage>('en');
+  // Most people speak the language they read the app in.
+  const appLanguage = useLanguage();
+  const [language, setLanguage] = useState<SpokenLanguage>(appLanguage);
   const voiceNote = useVoiceNote({
     language,
     onText: (text) => {
@@ -73,7 +77,7 @@ export default function DescriptionField({ description, onChange, error }: Descr
           {isRecording ? `Stop · ${voiceNote.elapsedSeconds}s / ${MAX_VOICE_NOTE_SECONDS}s` : 'Voice note'}
         </Button>
         <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel="Language you will speak">
-          {SPOKEN_LANGUAGES.map(({ code, label }) => {
+          {APP_LANGUAGES.map(({ code, nativeName: label }) => {
             const isChosen = code === language;
             return (
               <Pressable

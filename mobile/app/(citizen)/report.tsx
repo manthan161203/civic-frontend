@@ -44,6 +44,7 @@ import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme, withAlpha } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
+import { useLanguage } from '@/i18n';
 
 const STEPS = ['Photo', 'Place', 'Details', 'Check'] as const;
 const PHOTO_STEP = 0;
@@ -64,6 +65,7 @@ interface StepErrors {
 const KEYBOARD_GAP = 24;
 
 export default function ReportScreen() {
+  const language = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const theme = useTheme();
@@ -216,7 +218,7 @@ export default function ReportScreen() {
     { label: 'Place', value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || 'The pin on the map', stepIndex: PLACE_STEP },
     { label: 'Ward', value: location.selection.ward?.name ?? 'Not chosen', stepIndex: PLACE_STEP },
     { label: 'Kind of problem', value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
-    { label: 'How urgent', value: getIssuePriorityLabel(priority), stepIndex: DETAILS_STEP },
+    { label: 'How urgent', value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
     { label: 'What is wrong', value: description.trim(), stepIndex: DETAILS_STEP },
   ];
   const isLastStep = stepIndex === CHECK_STEP;
@@ -322,7 +324,7 @@ export default function ReportScreen() {
 
       <DuplicateSheet
         duplicates={submission.duplicates}
-        typeLabel={chosenCustomType?.label ?? getIssueTypeLabel(typeChoice.issueType)}
+        typeLabel={chosenCustomType?.label ?? getIssueTypeLabel(typeChoice.issueType, language)}
         onOpen={openDuplicate}
         onReportAnyway={reportAnyway}
         onCancel={submission.dismissDuplicates}

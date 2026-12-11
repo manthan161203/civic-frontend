@@ -8,13 +8,15 @@ import { useRouter } from 'expo-router';
 
 import Button from '../src/components/ui/Button';
 import AuthLayout from '../src/features/auth/AuthLayout';
+import { useT } from '../src/i18n';
 
 export default function NotFoundScreen() {
   const router = useRouter();
+  const t = useT();
   return (
-    <AuthLayout title="Page not found" subtitle="This page does not exist, or it has moved.">
+    <AuthLayout title={t('common.notFound.title')} subtitle={t('common.notFound.subtitle')}>
       <Button icon="home" size="lg" onPress={() => router.replace('/')}>
-        Go to the home screen
+        {t('common.actions.goHome')}
       </Button>
     </AuthLayout>
   );

@@ -1,0 +1,12 @@
+{
+  "_comment": "Literal text the i18n check accepts as it is: the brand, proper nouns and units that read the same in every language. Add an entry only when the text must not be translated. Files listed under files hold only text developers read (log messages), so their literals are not reported.",
+  "literals": [
+    "Civic Seva",
+    "km",
+    "m",
+    "AI"
+  ],
+  "files": [
+    "src/config/env.js"
+  ]
+}
