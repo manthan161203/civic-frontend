@@ -13,6 +13,7 @@ import ComplaintsTab from '../../src/features/profile/ComplaintsTab';
 import ChangePhoneModal from '../../src/features/profile/ChangePhoneModal';
 import EditProfileModal from '../../src/features/profile/EditProfileModal';
 import HomeLocationModal from '../../src/features/profile/HomeLocationModal';
+import { saveMyDataFile } from '../../src/features/profile/myDataExport';
 import SurveysTab from '../../src/features/profile/SurveysTab';
 import Avatar from '../../src/components/ui/Avatar';
 import BrandGradient from '../../src/components/ui/BrandGradient';
@@ -22,6 +23,7 @@ import Icon from '../../src/components/ui/Icon';
 import ListRow from '../../src/components/ui/ListRow';
 import Pill from '../../src/components/ui/Pill';
 import SegmentedControl from '../../src/components/ui/SegmentedControl';
+import { getAppVersionLabel } from '../../src/lib/appVersion';
 import { confirm, notify, notifyError } from '../../src/lib/notify';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
@@ -106,24 +108,28 @@ export default function ProfileScreen() {
   const exportMyData = async () => {
     const isConfirmed = await confirm({
       title: 'Download your data?',
-      message: 'Exports your profile, reports, notifications and rewards as JSON.',
-      confirmLabel: 'Export',
+      message:
+        Platform.OS === 'web'
+          ? 'Downloads your profile, reports, notifications and rewards as a JSON file.'
+          : 'Saves your profile, reports, notifications and rewards as a JSON file. Choose where to keep it.',
+      confirmLabel: 'Download',
     });
     if (!isConfirmed) return;
     setIsExporting(true);
     try {
-      const exported = await profileApi.exportMyData();
-      const counts = [
-        [exported.issues_reported?.length || 0, 'report'],
-        [exported.notifications?.length || 0, 'notification'],
-        [exported.reward_transactions?.length || 0, 'transaction'],
-        [exported.badges_earned?.length || 0, 'badge'],
-      ]
-        .filter(([count]) => count > 0)
-        .map(([count, noun]) => `${count} ${noun}${count === 1 ? '' : 's'}`);
-      notify.success(counts.length ? `Exported ${counts.join(', ')}.` : 'Export ready — nothing recorded yet.', 6000);
-    } catch (error) {
-      notifyError(error, 'Could not export your data. Try again later.');
+      let exported;
+      try {
+        exported = await profileApi.exportMyData();
+      } catch (error) {
+        notifyError(error, 'Could not export your data. Try again later.');
+        return;
+      }
+      try {
+        await saveMyDataFile(exported);
+        notify.success(Platform.OS === 'web' ? 'Your data file has downloaded.' : 'Your data file is ready.');
+      } catch {
+        notify.error('Your data could not be saved as a file. Try again.');
+      }
     } finally {
       setIsExporting(false);
     }
@@ -297,18 +303,37 @@ export default function ProfileScreen() {
                   onPress={() => setIsEditingProfile(true)}
                   hasDivider
                 />
+                <ListRow
+                  icon="lock"
+                  title={user.has_password === false ? 'Set a password' : 'Change password'}
+                  onPress={() => router.push('/(auth)/change-password')}
+                  hasDivider
+                />
               </Card>
 
-              <View style={styles.accountActions}>
-                <Button variant="secondary" icon="log-out" onPress={signOut} style={styles.flex}>
-                  Sign out
-                </Button>
-                <Button variant="danger-soft" icon="trash" onPress={deleteMyAccount} style={styles.flex}>
+              <Button variant="secondary" icon="log-out" onPress={signOut} isFullWidth>
+                Sign out
+              </Button>
+
+              {/* Kept well away from Sign out, so a stray tap cannot start it. */}
+              <View
+                style={[styles.dangerZone, { borderColor: colors['danger-soft'], borderRadius: theme.radius.lg }]}
+                accessibilityRole="summary"
+              >
+                <Text style={[theme.type.label, theme.fonts.bold, { color: colors.danger }]} accessibilityRole="header">
+                  Danger zone
+                </Text>
+                <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
+                  Deleting your account erases your details for good. It cannot be undone.
+                </Text>
+                <Button variant="danger" icon="trash" onPress={deleteMyAccount} isFullWidth>
                   Delete account
                 </Button>
               </View>
 
-              <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]}>Civic Seva v1.0.0</Text>
+              <Text style={[theme.type.caption, styles.centred, { color: colors['ink-subtle'] }]}>
+                {getAppVersionLabel('Civic Seva')}
+              </Text>
             </>
           )}
         </View>
@@ -371,5 +396,5 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center' },
   body: { paddingHorizontal: 16, paddingTop: 14, gap: 14 },
   editTag: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 6 },
-  accountActions: { flexDirection: 'row', gap: 10 },
+  dangerZone: { marginTop: 20, padding: 14, gap: 10, borderWidth: 1 },
 });
