@@ -35,20 +35,21 @@ import { useAuthStore } from '../../../store/authStore';
 import { useTheme, type Theme } from '../../../theme';
 import { useIssue } from '../../issues/issues.queries';
 import {
-  GENERAL_SUGGESTIONS,
   MAX_MESSAGE_CHARACTERS,
   SHOW_COUNT_FROM,
+  buildGeneralSuggestions,
   buildIssueSuggestions,
   parseReply,
   type ReplyBlock,
 } from '../chat.utils';
 import { useChat, type ChatMessage } from '../useChat';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 const TYPING_DOT_COUNT = 3;
 const TYPING_PULSE_MS = 600;
 
 export default function ChatScreen() {
+  const t = useT();
   const language = useLanguage();
   const { issue_id: issueIdParam } = useLocalSearchParams<{ issue_id?: string }>();
   const issueId = typeof issueIdParam === 'string' && issueIdParam ? issueIdParam : null;
@@ -60,10 +61,13 @@ export default function ChatScreen() {
   const { messages, send, isSending } = useChat(issueId);
   const [draft, setDraft] = useState('');
 
-  const suggestions = issue ? buildIssueSuggestions(issue) : GENERAL_SUGGESTIONS;
+  // Rebuilt on every render, so a language change shows at once.
+  const suggestions = issue ? buildIssueSuggestions(issue) : buildGeneralSuggestions();
   const greeting = issue
-    ? `Ask me anything about this ${getIssueTypeLabel(issue.issue_type, language).toLowerCase()} issue.`
-    : `Hi${userName ? ` ${userName}` : ''}! Ask me about your reports, your ward, or how things work.`;
+    ? t('issue.chat.greetingIssue', { type: getIssueTypeLabel(issue.issue_type, language).toLowerCase() })
+    : userName
+      ? t('issue.chat.greetingNamed', { name: userName })
+      : t('issue.chat.greeting');
 
   const submit = (text: string) => {
     if (!text.trim() || isSending) return;
@@ -88,8 +92,8 @@ export default function ChatScreen() {
     <KeyboardAvoidingView style={styles.container} behavior="padding">
       <ScreenHeader
         variant="surface"
-        title="Civic Seva assistant"
-        subtitle="Answers from your own reports and ward"
+        title={t('issue.chat.title')}
+        subtitle={t('issue.chat.subtitle')}
         onBack={goBack}
       />
       {issue && (
@@ -97,7 +101,10 @@ export default function ChatScreen() {
           style={styles.context}
           onPress={() => router.push(`/issue/${issue.id}`)}
           accessibilityRole="link"
-          accessibilityLabel={`About: ${getIssueTypeLabel(issue.issue_type, language)}, ${getIssueStatusLabel(issue.status, language)}. Open the issue.`}
+          accessibilityLabel={t('issue.chat.contextA11y', {
+            type: getIssueTypeLabel(issue.issue_type, language),
+            status: getIssueStatusLabel(issue.status, language),
+          })}
         >
           <IconTile icon="file-text" tone="primary" size={32} />
           <Text style={styles.contextText} numberOfLines={1}>
@@ -151,11 +158,11 @@ export default function ChatScreen() {
             style={styles.input}
             value={draft}
             onChangeText={setDraft}
-            placeholder="Ask a question…"
+            placeholder={t('issue.chat.placeholder')}
             placeholderTextColor={theme.colors['ink-subtle']}
             multiline
             maxLength={MAX_MESSAGE_CHARACTERS}
-            accessibilityLabel="Your question"
+            accessibilityLabel={t('issue.chat.inputA11y')}
           />
           {draft.length >= SHOW_COUNT_FROM && (
             <Text style={styles.count}>
@@ -168,7 +175,7 @@ export default function ChatScreen() {
           onPress={() => submit(draft)}
           disabled={!draft.trim() || isSending}
           accessibilityRole="button"
-          accessibilityLabel="Send"
+          accessibilityLabel={t('issue.chat.send')}
           accessibilityState={{ disabled: !draft.trim() || isSending, busy: isSending }}
         >
           <Icon name="arrow-up" size={20} color={theme.colors['on-primary']} strokeWidth={2.4} />
@@ -189,6 +196,7 @@ function MessageBubble({
   styles: Styles;
   onRetry: (prompt: string) => void;
 }) {
+  const t = useT();
   if (message.role === 'user') {
     return (
       <Animated.View entering={enterFade} style={[styles.bubble, styles.userBubble]}>
@@ -216,7 +224,7 @@ function MessageBubble({
           accessibilityRole="button"
           style={styles.retry}
         >
-          <Text style={styles.retryText}>Send again</Text>
+          <Text style={styles.retryText}>{t('issue.chat.retry')}</Text>
         </Pressable>
       )}
     </Animated.View>
@@ -243,10 +251,11 @@ function ReplyLine({ block, styles }: { block: ReplyBlock; styles: Styles }) {
 }
 
 function TypingIndicator({ styles }: { styles: Styles }) {
+  const t = useT();
   return (
     <View
       style={[styles.bubble, styles.assistantBubble, styles.typing]}
-      accessibilityLabel="The assistant is typing"
+      accessibilityLabel={t('issue.chat.typing')}
     >
       {Array.from({ length: TYPING_DOT_COUNT }, (_, index) => (
         <TypingDot key={index} delayMs={(index * TYPING_PULSE_MS) / TYPING_DOT_COUNT} styles={styles} />
