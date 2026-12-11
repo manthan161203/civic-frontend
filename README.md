@@ -68,6 +68,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #97 | `chore/api-types-build-6` | API types regenerated for the build 6 backend fixes (civic-backend #104-#106); the report screen sends `confirmed_not_duplicate` when the citizen says theirs is a different problem (B41); SOS stops sending the dropped `ward` field |
 | #96 | `fix/build6-website` | Website fixes from build 6: a `/terms` page (not a government service, call 112 in an emergency, fair use, content licence, governing law) linked from every footer; the Play badge and FAQ link the Google Play test through the new `PLAY_STORE_URL` build argument (set it to the store listing on launch day); `robots.txt`, `sitemap.xml`, a 1200x630 share image and Open Graph and Twitter card tags on every page |
 | #94 | `fix/android-hermes-and-ux` | Android fixes from the first device test: issue lists no longer fall into the error screen (Hermes has no `Intl.RelativeTimeFormat`; `formatRelativeTime` falls back to matching English), sign-in screens keep a brand strip behind the status bar, long location lists (gram panchayats) get a search box, and Ward Subscriptions loads the location tree once per session instead of twice per visit |
 | #93 | `fix/android-startup-crash` | Android release builds no longer crash on launch: R8 keep rules for WorkManager and Room (`expo-build-properties` `extraProguardRules` in `mobile/app.config.js`) |

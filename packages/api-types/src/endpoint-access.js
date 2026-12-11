@@ -54,6 +54,16 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/account_routes"
   },
+  "POST /api/v1/admin/admins/{admin_id}/reactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/account_routes"
+  },
   "GET /api/v1/admin/analytics": {
     "roles": [
       "admin",
@@ -174,6 +184,26 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/custom_issue_type_routes"
   },
+  "DELETE /api/v1/admin/custom-issue-types/{type_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "PATCH /api/v1/admin/custom-issue-types/{type_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/custom_issue_type_routes"
+  },
   "POST /api/v1/admin/custom-issue-types/{type_id}/approve": {
     "roles": [
       "admin",
@@ -184,6 +214,16 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "POST /api/v1/admin/custom-issue-types/{type_id}/unapprove": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
     "router": "v1/custom_issue_type_routes"
   },
   "GET /api/v1/admin/dashboard": {
@@ -464,6 +504,16 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/issue_routes"
   },
+  "GET /api/v1/admin/issues/{issue_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
+    "router": "v1/issue_routes"
+  },
   "POST /api/v1/admin/issues/{issue_id}/assign": {
     "roles": [
       "admin",
@@ -543,7 +593,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/me/scope": {
@@ -580,6 +632,16 @@ export const ENDPOINT_ACCESS = {
     "surfaces": [
       "admin"
     ],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/recipients": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [],
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/sent": {
@@ -1015,6 +1077,11 @@ export const ENDPOINT_ACCESS = {
       "admin",
       "mobile"
     ],
+    "router": "v1/auth_routes"
+  },
+  "POST /api/v1/auth/verify-reset-code": {
+    "roles": null,
+    "surfaces": [],
     "router": "v1/auth_routes"
   },
   "POST /api/v1/chat": {

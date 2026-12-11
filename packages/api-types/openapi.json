@@ -1345,6 +1345,25 @@
         "title": "AnnouncementUpdateRequest",
         "type": "object"
       },
+      "ApiMetaResponse": {
+        "properties": {
+          "phone_change_enabled": {
+            "description": "False while one-time codes go by email only: a new phone number is proven by a text message, so the apps hide Change phone number",
+            "title": "Phone Change Enabled",
+            "type": "boolean"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "phone_change_enabled"
+        ],
+        "title": "ApiMetaResponse",
+        "type": "object"
+      },
       "ApiResponse_AadharSendOTPResponse_": {
         "properties": {
           "data": {
@@ -1783,6 +1802,50 @@
           }
         },
         "title": "ApiResponse[AdminWorkerLocationResponse]",
+        "type": "object"
+      },
+      "ApiResponse_ApiMetaResponse_": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApiMetaResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[ApiMetaResponse]",
         "type": "object"
       },
       "ApiResponse_AuthProvidersResponse_": {
@@ -5167,52 +5230,6 @@
         "title": "ApiResponse[WorkerTaskStatsResponse]",
         "type": "object"
       },
-      "ApiResponse_dict_": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Data"
-          },
-          "errors": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/ErrorDetail"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Errors"
-          },
-          "message": {
-            "default": "",
-            "title": "Message",
-            "type": "string"
-          },
-          "request_id": {
-            "title": "Request Id",
-            "type": "string"
-          },
-          "success": {
-            "default": true,
-            "title": "Success",
-            "type": "boolean"
-          }
-        },
-        "title": "ApiResponse[dict]",
-        "type": "object"
-      },
       "ApiResponse_list_AdminWorkerLocationResponse__": {
         "properties": {
           "data": {
@@ -5741,6 +5758,54 @@
         "title": "ApiResponse[list[LocationSuggestion]]",
         "type": "object"
       },
+      "ApiResponse_list_MessageRecipientResponse__": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/MessageRecipientResponse"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ErrorDetail"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          },
+          "message": {
+            "default": "",
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "title": "Request Id",
+            "type": "string"
+          },
+          "success": {
+            "default": true,
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "title": "ApiResponse[list[MessageRecipientResponse]]",
+        "type": "object"
+      },
       "ApiResponse_list_PublicIssueMarker__": {
         "properties": {
           "data": {
@@ -6179,7 +6244,7 @@
         "type": "object"
       },
       "BlockResponseRequest": {
-        "description": "A reply to the worker that leaves the task blocked.",
+        "description": "A reply to the worker about a blocked task, kept as an internal comment.\n\n``can_proceed`` true clears the block, as unblocking does; false leaves it blocked.",
         "properties": {
           "can_proceed": {
             "default": false,
@@ -6582,7 +6647,7 @@
         "type": "object"
       },
       "ChangePasswordRequest": {
-        "description": "Request body for ``POST /auth/change-password`` (authenticated).\n\nChanges the password for the currently authenticated user.\n\nWhen ``must_change_password`` is True (worker's first login):\n    - ``current_password`` should be None or empty (the temp password was already verified).\n    - The endpoint will not ask for the current password.\n\nWhen ``must_change_password`` is False (voluntary password change):\n    - ``current_password`` is required for security verification.\n\nAttributes:\n    current_password: Current password (required for voluntary changes, optional for forced).\n    new_password: The new password (minimum 8 characters).\n    confirm_password: Must match new_password.",
+        "description": "Request body for ``POST /auth/change-password`` (authenticated).\n\n``current_password`` is required only when the account already has a password of the\nuser's own. It is left out by a worker on their first sign-in (``must_change_password``)\nand by an account that has no password yet (``has_password`` false on ``/me``: it signs\nin with a code or Google), which sets its first one here.\n\nThe answer is a ``TokenResponse``: every other session ends and this one gets new tokens\n(in cookies for ``X-Auth-Mode: cookie``).\n\nAttributes:\n    current_password: Current password (only when the account has one of the user's own).\n    new_password: The new password (minimum 8 characters).\n    confirm_password: Must match new_password.",
         "properties": {
           "confirm_password": {
             "description": "Must match new_password",
@@ -6598,7 +6663,7 @@
                 "type": "null"
               }
             ],
-            "description": "Current password (skip for first-time workers)",
+            "description": "Current password; leave out on a worker's first sign-in or when has_password is false",
             "title": "Current Password"
           },
           "new_password": {
@@ -7011,6 +7076,22 @@
           "count"
         ],
         "title": "CountByKey",
+        "type": "object"
+      },
+      "CustomIssueTypeRenameRequest": {
+        "description": "A new label for a custom issue type; its slug follows the label.",
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "CustomIssueTypeRenameRequest",
         "type": "object"
       },
       "CustomIssueTypeResponse": {
@@ -8913,6 +8994,18 @@
             ],
             "title": "Ai Suggested Description"
           },
+          "assigned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned At"
+          },
           "assigned_worker_id": {
             "anyOf": [
               {
@@ -9102,6 +9195,16 @@
             "title": "Issue Type",
             "type": "string"
           },
+          "latest_dispute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueLatestDispute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "latitude": {
             "title": "Latitude",
             "type": "number"
@@ -9173,6 +9276,18 @@
           "severity": {
             "title": "Severity",
             "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
           },
           "status": {
             "title": "Status",
@@ -9436,6 +9551,12 @@
             "description": "Human-readable address for display",
             "title": "Address"
           },
+          "confirmed_not_duplicate": {
+            "default": false,
+            "description": "The citizen was warned of a similar report nearby and chose 'It is a different problem': the report is filed as its own issue, never linked as a duplicate",
+            "title": "Confirmed Not Duplicate",
+            "type": "boolean"
+          },
           "custom_issue_type_label": {
             "anyOf": [
               {
@@ -9521,19 +9642,6 @@
             "default": "medium",
             "description": "high | medium | low"
           },
-          "ward": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Ward name, kept only when no ward is picked or near the pin",
-            "title": "Ward"
-          },
           "ward_id": {
             "anyOf": [
               {
@@ -9544,7 +9652,7 @@
                 "type": "null"
               }
             ],
-            "description": "Structured ward UUID (from /locations/talukas/{id}/wards)",
+            "description": "Structured ward UUID (from /locations/talukas/{id}/wards). Without it the report goes to the ward nearest the pin; with no ward near the pin it is refused (422)",
             "title": "Ward Id"
           }
         },
@@ -9554,6 +9662,55 @@
           "longitude"
         ],
         "title": "IssueCreate",
+        "type": "object"
+      },
+      "IssueLatestDispute": {
+        "description": "The newest dispute on an issue and the admin's decision, as the issue shows it.\n\nShown to the citizen who filed it and to staff; null for every other citizen, since the\nreason and the admin's note are between the disputer and the admins (B67).\n\nAttributes:\n    id:          Dispute UUID.\n    status:      open | under_review | accepted | rejected.\n    admin_notes: The admin's note to the citizen, if any.\n    created_at:  When the citizen disputed the resolution.\n    reviewed_at: When an admin accepted or rejected it; null while it is undecided.",
+        "properties": {
+          "admin_notes": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Admin Notes"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "reviewed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewed At"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "created_at"
+        ],
+        "title": "IssueLatestDispute",
         "type": "object"
       },
       "IssuePriority": {
@@ -9642,7 +9799,7 @@
         "type": "object"
       },
       "IssueResponse": {
-        "description": "Full issue response returned by most issue endpoints.\n\nAttributes:\n    id:                      Issue UUID.\n    reporter_id:             UUID of the citizen who reported the issue.\n    assigned_worker_id:      UUID of the assigned worker (null if unassigned).\n    issue_type:              Category — garbage, pothole, streetlight, drain, other.\n    severity:                Priority — high, medium, low.\n    status:                  Current status — open, assigned, in_progress, resolved, closed.\n    description:             Free-text description.\n    latitude:                GPS latitude.\n    longitude:               GPS longitude.\n    address:                 Human-readable address.\n    ward:                    Ward name/number.\n    before_photos:           List of URLs for before-photos.\n    after_photos:            List of URLs for after-photos (uploaded by worker on resolution).\n    ai_issue_type:           AI-classified issue type (from before-photo analysis).\n    ai_severity:             AI-predicted severity.\n    ai_confidence:           AI classification confidence score (0.0 - 1.0).\n    ai_suggested_description: AI-generated description from photo analysis.\n    ai_is_resolved:          AI verification of whether the after-photo shows resolution.\n    ai_resolution_quality:   AI quality assessment — ``\"good\"`` | ``\"partial\"`` | ``\"poor\"``.\n    ai_resolution_notes:     AI notes on the resolution quality.\n    resolution_notes:        Worker's manual resolution notes.\n    citizen_rating:          Citizen's satisfaction rating (1-5, null if not rated).\n    is_duplicate:            Whether AI flagged this as a duplicate of another issue.\n    is_escalated:            Whether the issue has been escalated (auto or manual).\n    escalated_at:            Timestamp when escalation occurred.\n    is_blocked:              Whether the worker flagged this as blocked.\n    blocked_reason:          Reason the task is blocked.\n    parent_issue_id:         UUID of the original issue (if this is a duplicate).\n    created_at:              When the issue was created.\n    updated_at:              Last modification timestamp.\n    resolved_at:             When the issue was resolved (null if not resolved).\n    reporter:                Embedded reporter info (id, name, phone).",
+        "description": "Full issue response returned by most issue endpoints.\n\nAttributes:\n    id:                      Issue UUID.\n    reporter_id:             UUID of the citizen who reported the issue.\n    assigned_worker_id:      UUID of the assigned worker (null if unassigned).\n    issue_type:              Category — garbage, pothole, streetlight, drain, other.\n    severity:                Priority — high, medium, low.\n    status:                  Current status — open, assigned, in_progress, resolved, closed.\n    description:             Free-text description.\n    latitude:                GPS latitude.\n    longitude:               GPS longitude.\n    address:                 Human-readable address.\n    ward:                    Ward name/number.\n    before_photos:           List of URLs for before-photos.\n    after_photos:            List of URLs for after-photos (uploaded by worker on resolution).\n    ai_issue_type:           AI-classified issue type (from before-photo analysis).\n    ai_severity:             AI-predicted severity.\n    ai_confidence:           AI classification confidence score (0.0 - 1.0).\n    ai_suggested_description: AI-generated description from photo analysis.\n    ai_is_resolved:          AI verification of whether the after-photo shows resolution.\n    ai_resolution_quality:   AI quality assessment — ``\"good\"`` | ``\"partial\"`` | ``\"poor\"``.\n    ai_resolution_notes:     AI notes on the resolution quality.\n    resolution_notes:        Worker's manual resolution notes.\n    citizen_rating:          Citizen's satisfaction rating (1-5, null if not rated).\n    is_duplicate:            Whether AI flagged this as a duplicate of another issue.\n    is_escalated:            Whether the issue has been escalated (auto or manual).\n    escalated_at:            Timestamp when escalation occurred.\n    is_blocked:              Whether the worker flagged this as blocked.\n    blocked_reason:          Reason the task is blocked.\n    parent_issue_id:         UUID of the original issue (if this is a duplicate).\n    created_at:              When the issue was created.\n    updated_at:              Last modification timestamp.\n    resolved_at:             When the issue was resolved (null if not resolved).\n    reporter:                Embedded reporter info (id, name, phone).\n    admin_unblock_note:      The admin's note when a block was cleared; staff only\n                             (null for citizens).\n    latest_dispute:          The newest dispute and its decision; for the citizen who\n                             filed it and for staff, null for everyone else.",
         "properties": {
           "address": {
             "anyOf": [
@@ -9749,6 +9906,18 @@
               }
             ],
             "title": "Ai Suggested Description"
+          },
+          "assigned_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned At"
           },
           "assigned_worker_id": {
             "anyOf": [
@@ -9939,6 +10108,16 @@
             "title": "Issue Type",
             "type": "string"
           },
+          "latest_dispute": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssueLatestDispute"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "latitude": {
             "title": "Latitude",
             "type": "number"
@@ -10010,6 +10189,18 @@
           "severity": {
             "title": "Severity",
             "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
           },
           "status": {
             "title": "Status",
@@ -10611,6 +10802,49 @@
         "title": "MessagePerson",
         "type": "object"
       },
+      "MessageRecipientResponse": {
+        "description": "An admin the caller may write to. No phone number or email: a name, a role and a place.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "place_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ward, taluka or district they run; null for a super admin",
+            "title": "Place Name"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role"
+        ],
+        "title": "MessageRecipientResponse",
+        "type": "object"
+      },
       "MyDataExport": {
         "description": "Everything the platform holds about one user (the right of access).",
         "properties": {
@@ -10876,6 +11110,11 @@
             "title": "Admin Id",
             "type": "string"
           },
+          "admin_name": {
+            "description": "\"Unknown\" when the account is gone",
+            "title": "Admin Name",
+            "type": "string"
+          },
           "admin_role": {
             "title": "Admin Role",
             "type": "string"
@@ -10911,13 +11150,27 @@
             "type": "string"
           },
           "target_scope": {
+            "description": "<level>:<id>, as stored",
             "title": "Target Scope",
             "type": "string"
+          },
+          "target_scope_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ward, taluka or district's name; null if it is gone",
+            "title": "Target Scope Name"
           }
         },
         "required": [
           "id",
           "admin_id",
+          "admin_name",
           "admin_role",
           "target_scope",
           "accessed_resource_type",
@@ -10990,6 +11243,18 @@
             "format": "uuid",
             "title": "Target Scope Id",
             "type": "string"
+          },
+          "target_scope_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The granted ward, taluka or district's name; null if it is gone",
+            "title": "Target Scope Name"
           }
         },
         "required": [
@@ -12043,6 +12308,7 @@
         "type": "object"
       },
       "SlaCompliance": {
+        "description": "Issues of one priority resolved in the compliance window: ``total`` resolved,\n``compliant`` within their SLA, ``violated`` after it.",
         "properties": {
           "compliance_rate": {
             "title": "Compliance Rate",
@@ -12071,7 +12337,7 @@
         "type": "object"
       },
       "SlaDashboardResponse": {
-        "description": "Open issues past or near their SLA, within the admin's scope.",
+        "description": "Open issues past or near their SLA, and how many recent resolutions met it, within\nthe admin's scope. Open issues never count towards compliance: they are reported as\n``open_on_track`` (still inside their deadline) and ``open_overdue`` (past it).",
         "properties": {
           "at_risk_count": {
             "title": "At Risk Count",
@@ -12091,6 +12357,10 @@
             "title": "Compliance By Priority",
             "type": "object"
           },
+          "compliance_period_days": {
+            "title": "Compliance Period Days",
+            "type": "integer"
+          },
           "escalated_count": {
             "title": "Escalated Count",
             "type": "integer"
@@ -12101,6 +12371,14 @@
             },
             "title": "Escalated Issues",
             "type": "array"
+          },
+          "open_on_track": {
+            "title": "Open On Track",
+            "type": "integer"
+          },
+          "open_overdue": {
+            "title": "Open Overdue",
+            "type": "integer"
           },
           "updated_at": {
             "format": "date-time",
@@ -12114,6 +12392,9 @@
           "at_risk_count",
           "at_risk_issues",
           "compliance_by_priority",
+          "compliance_period_days",
+          "open_on_track",
+          "open_overdue",
           "updated_at"
         ],
         "title": "SlaDashboardResponse",
@@ -12536,6 +12817,20 @@
             ],
             "title": "District Id"
           },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where sign-in codes go while OTP_DELIVERY is email (then required on create); unique. The admin entering it vouches for it, so it counts as verified.",
+            "title": "Email"
+          },
           "language": {
             "$ref": "#/components/schemas/Language",
             "default": "en"
@@ -12606,6 +12901,20 @@
               }
             ],
             "title": "District Id"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where sign-in codes go while OTP_DELIVERY is email (then required on create); unique. The admin entering it vouches for it, so it counts as verified.",
+            "title": "Email"
           },
           "name": {
             "anyOf": [
@@ -13546,7 +13855,7 @@
         "type": "object"
       },
       "UserResponse": {
-        "description": "User profile returned in auth responses and profile endpoints.\n\nAttributes:\n    id:              Unique user UUID.\n    phone:           Phone number (null if signed up via Google/Aadhaar only).\n    email:           Email address (null if not provided).\n    name:            Display name (null if not set yet).\n    role:            One of ``\"citizen\"``, ``\"worker\"``, ``\"admin\"``.\n    ward:            Ward/area the user belongs to (null if not set).\n    language:        Preferred language — ``\"en\"`` | ``\"hi\"`` | ``\"gu\"``.\n    is_active:       Whether the account is active.\n    google_id:       Google account ID if Google auth is linked (null otherwise).\n    aadhar_verified: Whether the user has completed Aadhaar verification.\n    profile_photo_url: URL to the user's profile photo (null if not set).\n    must_change_password: True if user must change password before using the app (workers on first login).\n    created_at:      Timestamp when the user account was created.",
+        "description": "User profile returned in auth responses and profile endpoints.\n\nAttributes:\n    id:              Unique user UUID.\n    phone:           Phone number (null if signed up via Google/Aadhaar only).\n    email:           Email address (null if not provided).\n    name:            Display name (null if not set yet).\n    role:            One of ``\"citizen\"``, ``\"worker\"``, ``\"admin\"``.\n    ward:            Ward/area the user belongs to (null if not set).\n    language:        Preferred language — ``\"en\"`` | ``\"hi\"`` | ``\"gu\"``.\n    is_active:       Whether the account is active.\n    google_id:       Google account ID if Google auth is linked (null otherwise).\n    aadhar_verified: Whether the user has completed Aadhaar verification.\n    profile_photo_url: URL to the user's profile photo (null if not set).\n    must_change_password: True if user must change password before using the app (workers on first login).\n    has_password:    True if the account has a password (never the hash itself).\n    created_at:      Timestamp when the user account was created.",
         "properties": {
           "aadhar_verified": {
             "default": false,
@@ -13602,6 +13911,12 @@
               }
             ],
             "title": "Google Id"
+          },
+          "has_password": {
+            "default": false,
+            "description": "Whether the account has a password; false for code-only and Google accounts, which set a first one with change-password and no current password",
+            "title": "Has Password",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -13828,6 +14143,33 @@
         "title": "VerifyOTPRequest",
         "type": "object"
       },
+      "VerifyResetCodeRequest": {
+        "description": "Request body for ``POST /auth/verify-reset-code``: the phone the reset code was sent for\nand the code. The code is checked, not used; ``/auth/reset-password`` uses it.",
+        "properties": {
+          "code": {
+            "description": "6-digit OTP code",
+            "examples": [
+              "123456"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "phone": {
+            "description": "Phone number that received the OTP",
+            "examples": [
+              "+919876543210"
+            ],
+            "title": "Phone",
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
+        ],
+        "title": "VerifyResetCodeRequest",
+        "type": "object"
+      },
       "WardAnomaly": {
         "properties": {
           "change_pct": {
@@ -14044,8 +14386,16 @@
             ],
             "title": "Avg Resolution Hours"
           },
+          "handling_score": {
+            "title": "Handling Score",
+            "type": "number"
+          },
           "open_issues": {
             "title": "Open Issues",
+            "type": "integer"
+          },
+          "open_overdue_issues": {
+            "title": "Open Overdue Issues",
             "type": "integer"
           },
           "rating_score": {
@@ -14085,11 +14435,13 @@
           "ward",
           "window_days",
           "score",
+          "handling_score",
           "resolution_rate",
           "speed_score",
           "rating_score",
           "total_issues",
           "open_issues",
+          "open_overdue_issues",
           "resolved_issues"
         ],
         "title": "WardHealthResponse",
@@ -14119,6 +14471,10 @@
               }
             ],
             "title": "Avg Resolve Hours"
+          },
+          "handling_score": {
+            "title": "Handling Score",
+            "type": "number"
           },
           "rank": {
             "title": "Rank",
@@ -14157,6 +14513,7 @@
           "rank",
           "ward",
           "score",
+          "handling_score",
           "total_issues",
           "resolved_issues",
           "resolution_rate",
@@ -14803,6 +15160,12 @@
               }
             ],
             "title": "Google Id"
+          },
+          "has_password": {
+            "default": false,
+            "description": "Whether the account has a password; false for code-only and Google accounts, which set a first one with change-password and no current password",
+            "title": "Has Password",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
@@ -15497,7 +15860,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Admin accounts below you, in your area",
+        "summary": "Admin accounts below you, in your area; removed ones have is_active false",
         "tags": [
           "Admin: accounts"
         ]
@@ -15535,10 +15898,10 @@
             "description": "No such ward, taluka or district"
           },
           "409": {
-            "description": "The phone is already registered"
+            "description": "The phone or the email is already in use"
           },
           "422": {
-            "description": "The place that matches the role is missing"
+            "description": "The place that matches the role is missing, or the email while sign-in codes go by email"
           }
         },
         "security": [
@@ -15598,10 +15961,10 @@
             "description": "No such admin in your area"
           },
           "409": {
-            "description": "The phone is already registered"
+            "description": "The phone or the email is already in use"
           },
           "422": {
-            "description": "The place that matches the role is missing"
+            "description": "The place that matches the role is missing, or the email while sign-in codes go by email"
           }
         },
         "security": [
@@ -15609,7 +15972,60 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Change an admin below you: name, phone, role or place",
+        "summary": "Change an admin below you: name, phone, email, role or place",
+        "tags": [
+          "Admin: accounts"
+        ]
+      }
+    },
+    "/api/v1/admin/admins/{admin_id}/reactivate": {
+      "post": {
+        "operationId": "reactivate_sub_admin_api_v1_admin_admins__admin_id__reactivate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "admin_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Admin Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_UserResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "You may not remove this admin, so you may not reactivate them"
+          },
+          "404": {
+            "description": "No such admin"
+          },
+          "409": {
+            "description": "The admin is already active"
+          },
+          "422": {
+            "description": "Your own account"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Undo removing an admin: they may sign in again",
         "tags": [
           "Admin: accounts"
         ]
@@ -16250,6 +16666,117 @@
         ]
       }
     },
+    "/api/v1/admin/custom-issue-types/{type_id}": {
+      "delete": {
+        "operationId": "delete_custom_type_api_v1_admin_custom_issue_types__type_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Type Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the state admin"
+          },
+          "404": {
+            "description": "No such custom issue type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete a custom issue type; typed again, it starts over unapproved (state admin)",
+        "tags": [
+          "Admin: issue types"
+        ]
+      },
+      "patch": {
+        "operationId": "rename_custom_type_api_v1_admin_custom_issue_types__type_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Type Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomIssueTypeRenameRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CustomIssueTypeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the state admin"
+          },
+          "404": {
+            "description": "No such custom issue type"
+          },
+          "409": {
+            "description": "Another issue type already has this name"
+          },
+          "422": {
+            "description": "An empty label, or one with no letter or digit"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Rename a custom issue type; its slug follows the label (state admin only)",
+        "tags": [
+          "Admin: issue types"
+        ]
+      }
+    },
     "/api/v1/admin/custom-issue-types/{type_id}/approve": {
       "post": {
         "operationId": "approve_custom_type_api_v1_admin_custom_issue_types__type_id__approve_post",
@@ -16302,6 +16829,63 @@
           }
         ],
         "summary": "Approve a custom issue type for every citizen (state admin only)",
+        "tags": [
+          "Admin: issue types"
+        ]
+      }
+    },
+    "/api/v1/admin/custom-issue-types/{type_id}/unapprove": {
+      "post": {
+        "operationId": "unapprove_custom_type_api_v1_admin_custom_issue_types__type_id__unapprove_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "type_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Type Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_CustomIssueTypeResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not the state admin"
+          },
+          "404": {
+            "description": "No such custom issue type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop offering a custom issue type to citizens (state admin only)",
         "tags": [
           "Admin: issue types"
         ]
@@ -17421,6 +18005,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -17437,6 +18022,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 200,
                   "type": "string"
                 },
                 {
@@ -17485,6 +18071,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maxLength": 100,
                   "type": "string"
                 },
                 {
@@ -17861,6 +18448,18 @@
         "parameters": [
           {
             "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
             "name": "status",
             "required": false,
             "schema": {
@@ -17911,14 +18510,124 @@
           },
           {
             "in": "query",
-            "name": "days",
+            "name": "severity",
             "required": false,
             "schema": {
-              "default": 30,
-              "maximum": 365,
-              "minimum": 1,
-              "title": "Days",
-              "type": "integer"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssueSeverity"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Severity"
+            }
+          },
+          {
+            "in": "query",
+            "name": "priority",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/IssuePriority"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Priority"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_escalated",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Escalated"
+            }
+          },
+          {
+            "in": "query",
+            "name": "is_blocked",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Is Blocked"
+            }
+          },
+          {
+            "description": "The insights screen's drill-down",
+            "in": "query",
+            "name": "ai_flag",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "low_confidence",
+                    "poor_resolution"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The insights screen's drill-down",
+              "title": "Ai Flag"
+            }
+          },
+          {
+            "description": "Description, address or ward",
+            "in": "query",
+            "name": "search",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 200,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Description, address or ward",
+              "title": "Search"
             }
           }
         ],
@@ -17936,7 +18645,7 @@
             "description": "Not an admin"
           },
           "422": {
-            "description": "An unknown status, or days outside 1-365"
+            "description": "An unknown status, severity, priority or AI flag, or days outside 1-365"
           }
         },
         "security": [
@@ -17998,6 +18707,61 @@
           }
         ],
         "summary": "Hide the issue everywhere; the record stays for the audit trail",
+        "tags": [
+          "Admin: issues"
+        ]
+      },
+      "get": {
+        "operationId": "get_issue_api_v1_admin_issues__issue_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "issue_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Issue Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_IssueAdminResponse_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          },
+          "404": {
+            "description": "No live issue with this id in your area"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One live issue in your area, in the shape the issue list uses",
         "tags": [
           "Admin: issues"
         ]
@@ -18143,7 +18907,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Reply to the worker about the block; the issue stays blocked",
+        "summary": "Reply to the worker about the block (staff only); can_proceed clears it",
         "tags": [
           "Admin: issues"
         ]
@@ -18538,7 +19302,7 @@
             "description": "Not signed in"
           },
           "403": {
-            "description": "Not an admin"
+            "description": "Not an admin, or the receiver is outside your chain and area (see GET /admin/messages/recipients)"
           },
           "404": {
             "description": "No such active admin"
@@ -18634,6 +19398,38 @@
           }
         ],
         "summary": "Messages you received, newest first",
+        "tags": [
+          "Admin: messages"
+        ]
+      }
+    },
+    "/api/v1/admin/messages/recipients": {
+      "get": {
+        "operationId": "list_recipients_api_v1_admin_messages_recipients_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_list_MessageRecipientResponse__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an admin"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Admins you may write to: your taluka and district admins, the super admins, and every admin below you in your area",
         "tags": [
           "Admin: messages"
         ]
@@ -19606,7 +20402,7 @@
             }
           },
           {
-            "description": "Omit for active workers only",
+            "description": "Omit for active workers only; false for deactivated ones. Ignored with pending_invite=true",
             "in": "query",
             "name": "is_active",
             "required": false,
@@ -19620,12 +20416,12 @@
                 }
               ],
               "default": true,
-              "description": "Omit for active workers only",
+              "description": "Omit for active workers only; false for deactivated ones. Ignored with pending_invite=true",
               "title": "Is Active"
             }
           },
           {
-            "description": "Invited, never signed in",
+            "description": "true: invited and never signed in (these are inactive until then)",
             "in": "query",
             "name": "pending_invite",
             "required": false,
@@ -19638,7 +20434,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Invited, never signed in",
+              "description": "true: invited and never signed in (these are inactive until then)",
               "title": "Pending Invite"
             }
           },
@@ -19754,7 +20550,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Workers in your area; active ones unless is_active says otherwise",
+        "summary": "Workers in your area: active ones by default, or the invited ones with pending_invite",
         "tags": [
           "Admin: workers"
         ]
@@ -20832,14 +21628,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                  "$ref": "#/components/schemas/ApiResponse_TokenResponse_"
                 }
               }
             },
             "description": "Successful Response"
           },
           "400": {
-            "description": "Wrong current password"
+            "description": "Wrong or missing current password"
           },
           "401": {
             "description": "Not signed in"
@@ -20853,7 +21649,7 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Change the password; every session ends, this one included",
+        "summary": "Change the password, or set a first one; other sessions end and this one gets new tokens",
         "tags": [
           "Auth"
         ]
@@ -21274,6 +22070,46 @@
         ]
       }
     },
+    "/api/v1/auth/verify-reset-code": {
+      "post": {
+        "operationId": "verify_reset_code_api_v1_auth_verify_reset_code_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyResetCodeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponse_NoneType_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Wrong or expired code"
+          },
+          "422": {
+            "description": "The request is invalid"
+          },
+          "429": {
+            "description": "A code was sent less than a minute ago, or too many requests"
+          }
+        },
+        "summary": "Check a password-reset code without using it; a wrong code counts as a guess",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/chat": {
       "post": {
         "operationId": "send_chat_message_api_v1_chat_post",
@@ -21308,7 +22144,7 @@
             "description": "Today's chat turns are used up"
           },
           "503": {
-            "description": "The assistant is unavailable"
+            "description": "The assistant is unavailable or busy"
           }
         },
         "security": [
@@ -24919,14 +25755,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResponse_dict_"
+                  "$ref": "#/components/schemas/ApiResponse_ApiMetaResponse_"
                 }
               }
             },
             "description": "Successful Response"
           }
         },
-        "summary": "API version",
+        "summary": "API version, and whether a phone-number change can be offered",
         "tags": [
           "Meta"
         ]
