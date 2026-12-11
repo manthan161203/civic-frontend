@@ -44,9 +44,15 @@ import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme, withAlpha } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
-const STEPS = ['Photo', 'Place', 'Details', 'Check'] as const;
+/** The steps in order, as keys: the stepper shows them in the app's language. */
+const STEP_KEYS = [
+  'citizen.report.stepPhoto',
+  'citizen.report.stepPlace',
+  'citizen.report.stepDetails',
+  'citizen.report.stepCheck',
+] as const;
 const PHOTO_STEP = 0;
 const PLACE_STEP = 1;
 const DETAILS_STEP = 2;
@@ -66,6 +72,7 @@ const KEYBOARD_GAP = 24;
 
 export default function ReportScreen() {
   const language = useLanguage();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const theme = useTheme();
@@ -110,13 +117,13 @@ export default function ReportScreen() {
   /** What is missing on the step, so "Next" can stop there and say so. */
   const findStepErrors = (index: number): StepErrors => {
     if (index === PLACE_STEP && !location.point) {
-      return { place: 'Place the pin: use your location, search an address, or tap the map.' };
+      return { place: t('citizen.report.placeRequired') };
     }
     if (index === DETAILS_STEP) {
       const found: StepErrors = {};
-      if (!description.trim()) found.description = 'Say what is wrong before going on.';
+      if (!description.trim()) found.description = t('citizen.report.descriptionRequired');
       if (typeChoice.issueType === 'other' && !typeChoice.customLabel.trim()) {
-        found.customLabel = 'Name the kind of problem, or pick one above.';
+        found.customLabel = t('citizen.report.customLabelRequired');
       }
       return found;
     }
@@ -214,20 +221,29 @@ export default function ReportScreen() {
     );
   }
 
+  const steps = STEP_KEYS.map((key) => t(key));
   const reviewRows: ReviewRow[] = [
-    { label: 'Place', value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || 'The pin on the map', stepIndex: PLACE_STEP },
-    { label: 'Ward', value: location.selection.ward?.name ?? 'Not chosen', stepIndex: PLACE_STEP },
-    { label: 'Kind of problem', value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
-    { label: 'How urgent', value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
-    { label: 'What is wrong', value: description.trim(), stepIndex: DETAILS_STEP },
+    {
+      label: t('citizen.report.reviewPlace'),
+      value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || t('citizen.report.reviewPinOnly'),
+      stepIndex: PLACE_STEP,
+    },
+    {
+      label: t('citizen.report.reviewWard'),
+      value: location.selection.ward?.name ?? t('citizen.report.reviewWardMissing'),
+      stepIndex: PLACE_STEP,
+    },
+    { label: t('citizen.report.reviewType'), value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
+    { label: t('citizen.report.reviewPriority'), value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
+    { label: t('citizen.report.reviewDescription'), value: description.trim(), stepIndex: DETAILS_STEP },
   ];
   const isLastStep = stepIndex === CHECK_STEP;
 
   const forwardLabel = isLastStep
-    ? 'Send report'
+    ? t('citizen.report.send')
     : stepIndex === PHOTO_STEP && photos.length === 0
-      ? 'Skip photo'
-      : 'Next';
+      ? t('citizen.report.skipPhoto')
+      : t('common.actions.next');
 
   return (
     // The keyboard would cover the description and address fields without the scroll view
@@ -235,12 +251,12 @@ export default function ReportScreen() {
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <ScreenHeader
         variant="surface"
-        title="Report an issue"
+        title={t('nav.citizenTabs.reportAccessibility')}
         onBack={() => router.push('/(citizen)/')}
         backIcon="close"
-        backLabel="Close the report and go home"
+        backLabel={t('citizen.report.closeLabel')}
       >
-        <ReportStepper steps={STEPS} currentIndex={stepIndex} />
+        <ReportStepper steps={steps} currentIndex={stepIndex} />
       </ScreenHeader>
       <KeyboardAwareScrollView
         ref={scrollRef}
@@ -283,7 +299,7 @@ export default function ReportScreen() {
           <View style={[styles.offline, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
             <Icon name="cloud-off" size={18} color={theme.colors['warning-strong']} />
             <Text style={[theme.type.body, styles.fill, { color: theme.colors['warning-strong'] }]}>
-              You are offline. The report is kept on your phone and sent when you reconnect.
+              {t('citizen.report.offlineNotice')}
             </Text>
           </View>
         )}
@@ -305,16 +321,16 @@ export default function ReportScreen() {
             size="lg"
             onPress={() => goToStep(stepIndex - 1)}
             style={styles.back}
-            accessibilityLabel={`Back to ${STEPS[stepIndex - 1].toLowerCase()}`}
+            accessibilityLabel={t('citizen.report.backToStep', { step: steps[stepIndex - 1] })}
           >
-            Back
+            {t('common.actions.back')}
           </Button>
         )}
         <Button
           size="lg"
           onPress={isLastStep ? send : next}
           isLoading={submission.isSubmitting}
-          loadingText="Sending…"
+          loadingText={t('citizen.report.sending')}
           trailingIcon={isLastStep ? 'send' : 'arrow-right'}
           style={styles.forward}
         >
