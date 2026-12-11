@@ -7,6 +7,7 @@
 import { useState, type ReactNode, type Ref } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 import Icon from './Icon';
 
@@ -23,6 +24,7 @@ interface TextFieldProps extends Omit<TextInputProps, 'style'> {
 
 export default function TextField({ label, hint, error, prefix, isSecret = false, ref, ...inputProps }: TextFieldProps) {
   const theme = useTheme();
+  const t = useT();
   const [isRevealed, setIsRevealed] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const borderColor = error ? theme.colors.danger : isFocused ? theme.colors.primary : theme.colors.border;
@@ -73,7 +75,7 @@ export default function TextField({ label, hint, error, prefix, isSecret = false
             onPress={() => setIsRevealed((current) => !current)}
             style={styles.reveal}
             accessibilityRole="button"
-            accessibilityLabel={isRevealed ? 'Hide password' : 'Show password'}
+            accessibilityLabel={isRevealed ? t('components.textField.hidePassword') : t('components.textField.showPassword')}
           >
             <Icon name={isRevealed ? 'eye-off' : 'eye'} size={20} color={theme.colors['ink-muted']} />
           </Pressable>

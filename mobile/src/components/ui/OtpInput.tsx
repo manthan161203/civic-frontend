@@ -7,6 +7,7 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, TextInput, View, type TextInputInstance, type TextInputKeyPressEvent } from 'react-native';
 
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 
 export const OTP_LENGTH = 6;
@@ -26,6 +27,7 @@ export function emptyOtp(): string[] {
 
 export default function OtpInput({ digits, onChange, onComplete, hasError = false, isDisabled = false }: OtpInputProps) {
   const theme = useTheme();
+  const t = useT();
   const inputs = useRef<(TextInputInstance | null)[]>([]);
   const isEmpty = digits.every((digit) => digit === '');
 
@@ -59,7 +61,7 @@ export default function OtpInput({ digits, onChange, onComplete, hasError = fals
   };
 
   return (
-    <View style={styles.row} accessibilityLabel="One-time code, 6 digits">
+    <View style={styles.row} accessibilityLabel={t('components.otpInput.groupLabel', { digits: OTP_LENGTH })}>
       {digits.map((digit, index) => (
         <TextInput
           key={index}
@@ -88,7 +90,7 @@ export default function OtpInput({ digits, onChange, onComplete, hasError = fals
           autoFocus={index === 0}
           editable={!isDisabled}
           selectTextOnFocus
-          accessibilityLabel={`Digit ${index + 1} of ${OTP_LENGTH}`}
+          accessibilityLabel={t('components.otpInput.digitLabel', { position: index + 1, total: OTP_LENGTH })}
         />
       ))}
     </View>

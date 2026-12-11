@@ -10,7 +10,7 @@ import IconButton from '../../src/components/ui/IconButton';
 import Card from '../../src/components/ui/Card';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { useTheme } from '../../src/theme';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 // India, when there is neither a task nor the worker's position to show.
 const COUNTRY_REGION = { latitude: 20.5937, longitude: 78.9629, latitudeDelta: 5, longitudeDelta: 5 };
@@ -65,6 +65,7 @@ async function readWorkerPosition() {
  */
 export default function WorkerMapScreen() {
   const language = useLanguage();
+  const t = useT();
   const router = useRouter();
   const theme = useTheme();
   const mapRef = useRef(null);
@@ -111,8 +112,8 @@ export default function WorkerMapScreen() {
   const header = (
     <ScreenHeader
       variant="surface"
-      title="Task map"
-      subtitle={loading ? 'Loading your tasks…' : `${tasks.length} active task${tasks.length !== 1 ? 's' : ''}`}
+      title={t('worker.map.title')}
+      subtitle={loading ? t('worker.map.loading') : t('worker.map.activeCount', { count: tasks.length })}
     />
   );
 
@@ -157,8 +158,8 @@ export default function WorkerMapScreen() {
             <Card elevation="raised" style={styles.emptyCard}>
               <EmptyState
                 icon="map"
-                title="No tasks on the map"
-                message="Go online on Today to start receiving task assignments."
+                title={t('worker.map.emptyTitle')}
+                message={t('worker.shared.goOnlineHint')}
                 isCompact
               />
             </Card>
@@ -167,7 +168,7 @@ export default function WorkerMapScreen() {
 
         <IconButton
           icon="locate"
-          accessibilityLabel="Show my location"
+          accessibilityLabel={t('worker.map.showMyLocation')}
           variant="surface"
           size={48}
           iconSize={22}

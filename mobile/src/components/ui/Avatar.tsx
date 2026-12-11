@@ -7,6 +7,7 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 import AppImage from '../AppImage';
 
@@ -34,11 +35,12 @@ interface AvatarProps {
 
 export default function Avatar({ name, photoUrl, size = 44, tone = 'brand', hasRing = false, style }: AvatarProps) {
   const theme = useTheme();
+  const t = useT();
   const radius = Math.round(size * 0.33);
   const ring = hasRing ? { borderWidth: 4, borderColor: theme.colors.surface } : null;
   const box = [styles.box, { width: size, height: size, borderRadius: radius }, ring, style];
   const ink = tone === 'saffron' ? theme.colors['on-saffron'] : tone === 'neutral' ? theme.colors.ink : theme.colors['on-primary'];
-  const label = name ? `${name}` : 'No name';
+  const label = name ? `${name}` : t('components.avatar.noName');
 
   if (photoUrl) {
     return (

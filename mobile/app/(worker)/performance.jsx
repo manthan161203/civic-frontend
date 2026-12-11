@@ -18,6 +18,7 @@ import IconTile from '../../src/components/ui/IconTile';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
+import { useT } from '@/i18n';
 
 // ── Level system ──────────────────────────────────────────────────────────────
 const LEVEL_THRESHOLDS = [0, 100, 250, 500, 1000];
@@ -27,6 +28,17 @@ const LEVEL_TONES = {
   Skilled: 'success',
   Advanced: 'accent',
   Expert: 'saffron',
+};
+
+// The backend's level names (rewards_service._LEVELS), shown in the reader's language; a name
+// this version does not know is shown as the server sent it.
+const LEVEL_NAME_KEYS = {
+  Newcomer: 'worker.levels.newcomer',
+  Active: 'worker.levels.active',
+  Contributor: 'worker.levels.contributor',
+  Champion: 'worker.levels.champion',
+  Hero: 'worker.levels.hero',
+  Legend: 'worker.levels.legend',
 };
 
 function getLevelStart(level) {
@@ -43,6 +55,7 @@ function getLevelProgress(total_points, level, next_level_points) {
 
 export default function PerformanceScreen() {
   const router = useRouter();
+  const t = useT();
   const theme = useTheme();
   const { user } = useAuthStore();
   const [rewards, setRewards] = useState(null);
@@ -79,7 +92,7 @@ export default function PerformanceScreen() {
     setRefreshing(false);
   };
 
-  const header = <ScreenHeader title="Stats" subtitle="Your points, level and standing" />;
+  const header = <ScreenHeader title={t('nav.workerTabs.stats')} subtitle={t('worker.stats.subtitle')} />;
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -104,6 +117,7 @@ export default function PerformanceScreen() {
   const { colors } = theme;
   const levelName = rewards?.level_name ?? 'Newcomer';
   const tone = LEVEL_TONES[levelName] ?? 'neutral';
+  const levelLabel = LEVEL_NAME_KEYS[levelName] ? t(LEVEL_NAME_KEYS[levelName]) : levelName;
   const ringColor = tone === 'saffron' ? colors.saffron : tone === 'neutral' ? colors['ink-subtle'] : colors[tone];
   const progress = rewards
     ? getLevelProgress(rewards.total_points, rewards.level, rewards.next_level_points)
@@ -128,19 +142,19 @@ export default function PerformanceScreen() {
           <View style={styles.hero}>
             <ProgressRing progress={progress} size={104} strokeWidth={10} color={ringColor}>
               <Text style={[theme.type.label, theme.fonts.extrabold, { color: colors.ink }]}>
-                {`Lv.${rewards?.level ?? 1}`}
+                {t('worker.stats.levelShort', { level: rewards?.level ?? 1 })}
               </Text>
-              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{levelName}</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{levelLabel}</Text>
             </ProgressRing>
             <View style={styles.heroRight}>
-              <Pill label={levelName} tone={tone} />
+              <Pill label={levelLabel} tone={tone} />
               <Text style={[theme.type.display, styles.tabular, { color: colors.ink }]}>{rewards?.total_points ?? 0}</Text>
-              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>total points</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('worker.stats.totalPoints')}</Text>
               {rewards?.next_level_points ? (
                 <View
                   style={[styles.xpBar, { backgroundColor: colors['neutral-soft'], borderRadius: theme.radius.full }]}
                   accessible
-                  accessibilityLabel={`${Math.round(progress * 100)} percent of the way to the next level`}
+                  accessibilityLabel={t('worker.stats.levelProgressAccessibility', { percent: Math.round(progress * 100) })}
                 >
                   <View
                     style={[
@@ -152,8 +166,8 @@ export default function PerformanceScreen() {
               ) : null}
               <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
                 {rewards?.next_level_points
-                  ? `${rewards.next_level_points - rewards.total_points} pts to next level`
-                  : 'Max level reached'}
+                  ? t('worker.stats.pointsToNextLevel', { points: rewards.next_level_points - rewards.total_points })
+                  : t('worker.stats.maxLevel')}
               </Text>
             </View>
           </View>
@@ -161,9 +175,9 @@ export default function PerformanceScreen() {
 
         {/* ── Stats row ──────────────────────────────────── */}
         <View style={styles.statsRow}>
-          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label="Rank" tone="saffron" icon="trophy" />
-          <StatCard value={rewards?.badges?.length ?? 0} label="Badges" tone="primary" icon="award" />
-          <StatCard value={rewards?.total_points ?? 0} label="Points" tone="success" icon="star" />
+          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label={t('worker.stats.rank')} tone="saffron" icon="trophy" />
+          <StatCard value={rewards?.badges?.length ?? 0} label={t('worker.shared.badges')} tone="primary" icon="award" />
+          <StatCard value={rewards?.total_points ?? 0} label={t('worker.shared.points')} tone="success" icon="star" />
         </View>
 
         {/* ── Rewards and shifts ─────────────────────────── */}
@@ -171,16 +185,16 @@ export default function PerformanceScreen() {
           <ListRow
             icon="gift"
             iconTone="saffron"
-            title="Rewards"
-            subtitle="Points by week or month, badges and rankings"
+            title={t('nav.screens.rewards')}
+            subtitle={t('worker.stats.rewardsSubtitle')}
             onPress={() => router.push('/(worker)/rewards')}
           />
           <ListRow
             hasDivider
             icon="calendar"
             iconTone="primary"
-            title="My shift schedule"
-            subtitle="Manage your weekly availability"
+            title={t('worker.stats.shiftsTitle')}
+            subtitle={t('worker.stats.shiftsSubtitle')}
             onPress={() => router.push('/(worker)/shifts')}
           />
         </Card>
@@ -189,12 +203,12 @@ export default function PerformanceScreen() {
         {rewards?.badges?.length > 0 && (
           <View style={styles.section}>
             <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>
-              Earned badges
+              {t('worker.shared.earnedBadges')}
             </Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badges}>
               {rewards.badges.map((badge) => (
                 <Card key={badge.key} padding={10} style={styles.badge}>
-                  <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${badge.name}`}>
+                  <View style={styles.badgeInner} accessible accessibilityLabel={t('worker.shared.badgeAccessibility', { name: badge.name })}>
                     <IconTile icon="award" tone="saffron" size={44} />
                     <Text style={[theme.type.caption, theme.fonts.semibold, styles.centred, { color: colors.ink }]} numberOfLines={2}>
                       {badge.name}
@@ -209,13 +223,13 @@ export default function PerformanceScreen() {
         {/* ── Leaderboard ─────────────────────────────────── */}
         <Card padding={0} style={styles.section}>
           <View style={styles.cardHeader}>
-            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>Worker leaderboard</Text>
-            <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/leaderboard')} accessibilityLabel="See the full leaderboard">
-              See all
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>{t('worker.stats.leaderboardTitle')}</Text>
+            <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/leaderboard')} accessibilityLabel={t('worker.stats.seeLeaderboardAccessibility')}>
+              {t('worker.shared.seeAll')}
             </Button>
           </View>
           {displayRows.length === 0 ? (
-            <EmptyState icon="trophy" title="No points yet" message="Resolve a task to start." isCompact />
+            <EmptyState icon="trophy" title={t('worker.shared.noPointsTitle')} message={t('worker.shared.noPointsMessage')} isCompact />
           ) : (
             displayRows.map((item, index) => (
               <WorkerLeaderboardRow
@@ -233,7 +247,7 @@ export default function PerformanceScreen() {
         {rewards?.recent_transactions?.length > 0 && (
           <Card padding={0} style={styles.section}>
             <Text style={[theme.type.heading, theme.fonts.bold, styles.cardHeaderText, { color: colors.ink }]}>
-              Recent activity
+              {t('worker.stats.recentActivity')}
             </Text>
             {rewards.recent_transactions.slice(0, 8).map((tx, index) => (
               <PointsActivityRow key={tx.id} transaction={tx} hasDivider={index > 0} />

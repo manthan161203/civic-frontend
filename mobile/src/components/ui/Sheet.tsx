@@ -24,6 +24,7 @@ import { duration } from '@civic/ui-tokens';
 
 import Toast from '../Toast';
 import { springConfig } from '../../lib/motion';
+import { useT } from '../../i18n';
 import { useTheme, withAlpha } from '../../theme';
 import IconButton from './IconButton';
 
@@ -63,6 +64,7 @@ export default function Sheet({
   isFullHeight = false,
 }: SheetProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { colors } = theme;
 
@@ -73,7 +75,7 @@ export default function Sheet({
           entering={backdropEntering}
           style={[StyleSheet.absoluteFill, { backgroundColor: withAlpha(colors.ink, BACKDROP_ALPHA) }]}
         >
-          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Close" />
+          <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel={t('common.actions.close')} />
         </Animated.View>
         <Animated.View
           entering={sheetEntering}
@@ -99,7 +101,7 @@ export default function Sheet({
                 </Text>
                 {subtitle ? <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{subtitle}</Text> : null}
               </View>
-              <IconButton icon="close" accessibilityLabel="Close" onPress={onClose} variant="soft" size={40} />
+              <IconButton icon="close" accessibilityLabel={t('common.actions.close')} onPress={onClose} variant="soft" size={40} />
             </View>
           ) : null}
           {isScrollable ? (

@@ -14,6 +14,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '../../i18n';
 import { useTheme } from '../../theme';
 import BrandGradient from './BrandGradient';
 import IconButton from './IconButton';
@@ -53,6 +54,7 @@ export default function ScreenHeader({
   style,
 }: ScreenHeaderProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const { colors } = theme;
   const isBrand = variant === 'brand';
@@ -63,7 +65,7 @@ export default function ScreenHeader({
   const back = onBack ? (
     <IconButton
       icon={backIcon === 'close' ? 'close' : 'arrow-left'}
-      accessibilityLabel={backLabel ?? (backIcon === 'close' ? 'Close' : 'Back')}
+      accessibilityLabel={backLabel ?? (backIcon === 'close' ? t('common.actions.close') : t('common.actions.back'))}
       onPress={onBack}
       variant={isBrand ? 'glass' : 'soft'}
       size={42}

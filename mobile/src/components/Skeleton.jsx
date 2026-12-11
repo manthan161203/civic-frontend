@@ -24,6 +24,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SKELETON_DELAY_MS, SKELETON_SHIMMER_MS } from '@civic/ui-tokens';
+import { useT } from '../i18n';
 import { useTheme } from '../theme';
 import { timingConfig } from '../lib/motion';
 
@@ -106,7 +107,8 @@ export function IssueCardSkeleton() {
 }
 
 /** @param {{ count?: number, label?: string }} props */
-export function IssueListSkeleton({ count = 5, label = 'Loading issues' }) {
+export function IssueListSkeleton({ count = 5, label }) {
+  const t = useT();
   return (
     <View
       // Announced once, politely, rather than a dozen elements each saying
@@ -114,7 +116,7 @@ export function IssueListSkeleton({ count = 5, label = 'Loading issues' }) {
       // screen-reader user.
       accessible
       accessibilityRole={Platform.OS === 'ios' ? 'text' : 'none'}
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? t('components.skeleton.loadingIssues')}
       accessibilityState={{ busy: true }}
     >
       {Array.from({ length: count }, (_, i) => (

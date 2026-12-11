@@ -9,6 +9,7 @@ import type { LeaderboardEntryResponse } from '@civic/api-types';
 
 import Avatar from '../../../components/ui/Avatar';
 import Icon from '../../../components/ui/Icon';
+import { useT } from '../../../i18n';
 import { useTheme } from '../../../theme';
 
 const PODIUM_SIZE = 3;
@@ -24,18 +25,20 @@ interface WorkerLeaderboardRowProps {
 
 export default function WorkerLeaderboardRow({ entry, rank, isMe = false, hasDivider = false, hasLevel = false }: WorkerLeaderboardRowProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const isPodium = rank >= 1 && rank <= PODIUM_SIZE;
   const medalColor = rank === 1 ? colors['saffron-strong'] : rank === 2 ? colors['ink-muted'] : colors.warning;
   const details = [
-    `${entry.tasks_completed ?? 0} tasks`,
-    entry.avg_rating ? `Rating ${entry.avg_rating.toFixed(1)}` : null,
+    t('components.workerLeaderboard.tasks', { count: entry.tasks_completed ?? 0 }),
+    entry.avg_rating ? t('components.workerLeaderboard.rating', { rating: entry.avg_rating.toFixed(1) }) : null,
     hasLevel ? entry.level_name : null,
     entry.ward,
   ]
     .filter(Boolean)
     .join(' · ');
-  const name = `${entry.name || 'Worker'}${isMe ? ' (You)' : ''}`;
+  const shownName = entry.name || t('components.workerLeaderboard.fallbackName');
+  const name = isMe ? t('components.workerLeaderboard.nameWithYou', { name: shownName }) : shownName;
 
   return (
     <View
@@ -45,7 +48,12 @@ export default function WorkerLeaderboardRow({ entry, rank, isMe = false, hasDiv
         isMe && { backgroundColor: colors['primary-soft'] },
       ]}
       accessible
-      accessibilityLabel={`Rank ${rank}. ${name}. ${details}. ${entry.total_points ?? 0} points.`}
+      accessibilityLabel={t('components.workerLeaderboard.accessibility', {
+        rank,
+        name,
+        details,
+        points: entry.total_points ?? 0,
+      })}
     >
       <View style={styles.rank}>
         {isPodium ? <Icon name="medal" size={16} color={medalColor} /> : null}

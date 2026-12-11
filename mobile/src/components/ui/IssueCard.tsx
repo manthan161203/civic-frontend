@@ -19,17 +19,21 @@ import Card from './Card';
 import Icon from './Icon';
 import IssueTrack from './IssueTrack';
 import Pill, { PriorityPill, StatusPill } from './Pill';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useLocaleTag, useT, type Translate } from '@/i18n';
 
 const ROW_THUMB_SIZE = 84;
 const TILE_WIDTH = 232;
 const TILE_PHOTO_HEIGHT = 104;
 const ACTIVE_STATUSES = ['assigned', 'in_progress'];
 
-function describeOwner(issue: IssueResponse): string | null {
+function describeOwner(issue: IssueResponse, t: Translate): string | null {
   const worker = issue.assigned_worker_name;
-  if (worker) return ACTIVE_STATUSES.includes(issue.status) ? `With ${worker}` : `Fixed by ${worker}`;
-  return issue.status === 'open' ? 'Waiting for a worker' : null;
+  if (worker) {
+    return ACTIVE_STATUSES.includes(issue.status)
+      ? t('components.issueCard.withWorker', { worker })
+      : t('components.issueCard.fixedBy', { worker });
+  }
+  return issue.status === 'open' ? t('components.issueCard.waitingForWorker') : null;
 }
 
 interface IssueCardProps {
@@ -43,18 +47,36 @@ interface IssueCardProps {
 
 export default function IssueCard({ issue, onPress, variant = 'row', distanceLabel, style }: IssueCardProps) {
   const language = useLanguage();
+  const localeTag = useLocaleTag();
+  const t = useT();
   const theme = useTheme();
   const { colors } = theme;
   const photo = getImageUrl(issue.before_photos?.[0], BASE_URL);
   const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
   const title = issue.description || typeLabel;
-  const place = issue.address || issue.ward || 'Place not given';
-  const age = issue.created_at ? formatRelativeTime(issue.created_at) : null;
+  const place = issue.address || issue.ward || t('components.issueCard.placeMissing');
+  const age = issue.created_at ? formatRelativeTime(issue.created_at, undefined, localeTag) : null;
   const meta = [distanceLabel, age].filter(Boolean).join(' · ');
-  const owner = describeOwner(issue);
+  const owner = describeOwner(issue, t);
   const upvotes = issue.upvote_count || 0;
   const comments = issue.comment_count || 0;
-  const label = `${typeLabel}, ${getIssueStatusLabel(issue.status, language)}. ${title}. ${place}.${age ? ` Reported ${age}.` : ''} ${upvotes} upvotes, ${comments} comments.`;
+  const upvotesLabel = t('components.issueCard.upvotes', { count: upvotes });
+  // Read out as separate sentences; each is whole in its own language.
+  const label = [
+    t('components.issueCard.accessibilitySummary', {
+      type: typeLabel,
+      status: getIssueStatusLabel(issue.status, language),
+      title,
+      place,
+    }),
+    age ? t('components.issueCard.reportedAgo', { age }) : null,
+    t('components.issueCard.counts', {
+      upvotes: upvotesLabel,
+      comments: t('components.issueCard.comments', { count: comments }),
+    }),
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   const placeholder = (size: { width: number | '100%'; height: number }) => (
     <View style={[styles.placeholder, size, { backgroundColor: colors['primary-soft'] }]}>
@@ -73,7 +95,7 @@ export default function IssueCard({ issue, onPress, variant = 'row', distanceLab
           )}
           <View style={styles.tileChips}>
             <StatusPill status={issue.status} />
-            <Pill label={`▲ ${upvotes}`} isOnPhoto accessibilityLabel={`${upvotes} upvotes`} />
+            <Pill label={`▲ ${upvotes}`} isOnPhoto accessibilityLabel={upvotesLabel} />
           </View>
         </View>
         <View style={styles.tileBody}>
