@@ -68,6 +68,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
+| #96 | `fix/build6-website` | Website fixes from build 6: a `/terms` page (not a government service, call 112 in an emergency, fair use, content licence, governing law) linked from every footer; the Play badge and FAQ link the Google Play test through the new `PLAY_STORE_URL` build argument (set it to the store listing on launch day); `robots.txt`, `sitemap.xml`, a 1200x630 share image and Open Graph and Twitter card tags on every page |
 | #94 | `fix/android-hermes-and-ux` | Android fixes from the first device test: issue lists no longer fall into the error screen (Hermes has no `Intl.RelativeTimeFormat`; `formatRelativeTime` falls back to matching English), sign-in screens keep a brand strip behind the status bar, long location lists (gram panchayats) get a search box, and Ward Subscriptions loads the location tree once per session instead of twice per visit |
 | #93 | `fix/android-startup-crash` | Android release builds no longer crash on launch: R8 keep rules for WorkManager and Room (`expo-build-properties` `extraProguardRules` in `mobile/app.config.js`) |
 | #91 | `feat/child-safety-page` | Website `/child-safety` page (standards against child sexual abuse and exploitation, how to report, what happens, contact), which Google Play requires for the Social category; linked from every page's footer |
