@@ -68,7 +68,7 @@ Every branch adds one line here when it merges, newest first.
 
 | PR | Branch | What changed |
 |---|---|---|
-| #NN | `fix/android-hermes-and-ux` | Android fixes from the first device test: issue lists no longer fall into the error screen (Hermes has no `Intl.RelativeTimeFormat`; `formatRelativeTime` falls back to matching English), sign-in screens keep a brand strip behind the status bar, long location lists (gram panchayats) get a search box, and Ward Subscriptions loads the location tree once per session instead of twice per visit |
+| #94 | `fix/android-hermes-and-ux` | Android fixes from the first device test: issue lists no longer fall into the error screen (Hermes has no `Intl.RelativeTimeFormat`; `formatRelativeTime` falls back to matching English), sign-in screens keep a brand strip behind the status bar, long location lists (gram panchayats) get a search box, and Ward Subscriptions loads the location tree once per session instead of twice per visit |
 | #93 | `fix/android-startup-crash` | Android release builds no longer crash on launch: R8 keep rules for WorkManager and Room (`expo-build-properties` `extraProguardRules` in `mobile/app.config.js`) |
 | #91 | `feat/child-safety-page` | Website `/child-safety` page (standards against child sexual abuse and exploitation, how to report, what happens, contact), which Google Play requires for the Social category; linked from every page's footer |
 | #89 | `feat/play-store-ready` | Ready for Google Play: package `tech.civicseva.app` (and `.staging`, `.dev`), storage and media permissions blocked, no background audio service, permission prompts say Civic Seva; website `/privacy` and `/delete-account` pages with footer links, and the app domain's old copies redirect there |
