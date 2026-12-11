@@ -38,12 +38,19 @@ function regionAround(points) {
   };
 }
 
-/** The worker's position, or null when it is refused or cannot be read. */
+/**
+ * The worker's position, or null when it cannot be read. Never prompts and never opens Android's
+ * "turn on location" dialog: the worker layout asks for the permission and sends the position
+ * (features/workers/workerLocation.ts), so this map only reads it.
+ */
 async function readWorkerPosition() {
   try {
-    const { status } = await Location.requestForegroundPermissionsAsync();
-    if (status !== 'granted') return null;
-    const position = await Location.getCurrentPositionAsync({});
+    const permission = await Location.getForegroundPermissionsAsync();
+    if (!permission.granted || !(await Location.hasServicesEnabledAsync())) return null;
+    const position = await Location.getCurrentPositionAsync({
+      accuracy: Location.Accuracy.Balanced,
+      mayShowUserSettingsDialog: false,
+    });
     return position.coords;
   } catch {
     return null;
@@ -65,8 +72,6 @@ export default function WorkerMapScreen() {
 
   useEffect(() => {
     init();
-    const interval = setInterval(updateLocation, 30000);
-    return () => clearInterval(interval);
   }, []);
 
   const init = async () => {
@@ -77,7 +82,6 @@ export default function WorkerMapScreen() {
     setTasks(loadedTasks);
     setUserLocation(coords);
     setLoading(false);
-    if (coords) workersApi.updateLocation(coords.latitude, coords.longitude).catch(() => {});
   };
 
   const mappedTasks = tasks.filter(hasCoordinates);
@@ -98,14 +102,6 @@ export default function WorkerMapScreen() {
     // Fitted once per load, not on every position update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading]);
-
-  const updateLocation = async () => {
-    try {
-      const loc = await Location.getCurrentPositionAsync({});
-      setUserLocation(loc.coords);
-      await workersApi.updateLocation(loc.coords.latitude, loc.coords.longitude);
-    } catch {}
-  };
 
   const pinColorFor = (priority) =>
     priority === 'urgent' ? theme.colors.danger : priority === 'high' ? theme.colors.saffron : theme.colors.primary;
