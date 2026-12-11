@@ -13,7 +13,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
@@ -59,6 +60,9 @@ interface StepErrors {
   customLabel?: string;
 }
 
+/** Space kept between the focused field and the keyboard. */
+const KEYBOARD_GAP = 24;
+
 export default function ReportScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -66,7 +70,7 @@ export default function ReportScreen() {
   const { isOffline } = useNetworkStatus();
   const location = useReportLocation();
   const submission = useReportSubmission({ isOffline });
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [stepIndex, setStepIndex] = useState(PHOTO_STEP);
   const [errors, setErrors] = useState<StepErrors>({});
@@ -214,12 +218,9 @@ export default function ReportScreen() {
       : 'Next';
 
   return (
-    // The keyboard would cover the description and address fields without this. The header is
-    // inside the view, so nothing above it needs an offset.
-    <KeyboardAvoidingView
-      style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    // The keyboard would cover the description and address fields without the scroll view
+    // below, which moves the focused field above it (keyboard-controller, Android included).
+    <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <ScreenHeader
         variant="surface"
         title="Report an issue"
@@ -229,8 +230,9 @@ export default function ReportScreen() {
       >
         <ReportStepper steps={STEPS} currentIndex={stepIndex} />
       </ScreenHeader>
-      <ScrollView
+      <KeyboardAwareScrollView
         ref={scrollRef}
+        bottomOffset={KEYBOARD_GAP}
         style={styles.fill}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -273,7 +275,7 @@ export default function ReportScreen() {
             </Text>
           </View>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View
         style={[
@@ -315,7 +317,7 @@ export default function ReportScreen() {
         onReportAnyway={reportAnyway}
         onCancel={submission.dismissDuplicates}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

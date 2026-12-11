@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { AppState, ActivityIndicator, Alert, View, Text, Pressable, StyleSheet } from 'react-native';
 import { useAuthStore, registerPushToken } from '../src/store/authStore';
 import { onSessionEnded } from '../src/api/client';
@@ -296,6 +297,13 @@ function RootLayout() {
     <SafeAreaProvider>
     <QueryClientProvider client={queryClient}>
     <GestureHandlerRootView style={{ flex: 1 }}>
+    {/*
+     * Keyboard handling for every screen and sheet (react-native-keyboard-controller). Android
+     * draws edge-to-edge, where the window no longer resizes for the keyboard and React
+     * Native's own KeyboardAvoidingView did nothing, so inputs sat under the keyboard. On the
+     * web it is a plain view.
+     */}
+    <KeyboardProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(auth)" />
@@ -306,6 +314,7 @@ function RootLayout() {
         <Stack.Screen name="task/[id]" options={detailHeaderOptions(theme, 'Task Details')} />
       </Stack>
       <Toast />
+    </KeyboardProvider>
     </GestureHandlerRootView>
     </QueryClientProvider>
     </SafeAreaProvider>

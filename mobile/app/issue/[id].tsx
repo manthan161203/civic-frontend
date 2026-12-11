@@ -10,17 +10,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  RefreshControl,
-  ScrollView,
-  Share,
-  StyleSheet,
-  View,
-  type ScrollViewInstance,
-  type TextInputInstance,
-} from 'react-native';
+import { RefreshControl, Share, StyleSheet, View, type TextInputInstance } from 'react-native';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { Stack, useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
@@ -73,7 +64,7 @@ export default function IssueDetailScreen() {
   const { issue } = detail;
   const [openSheet, setOpenSheet] = useState<OpenSheet>(null);
   const [flagTarget, setFlagTarget] = useState<FlagTarget | null>(null);
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
   const commentInputRef = useRef<TextInputInstance>(null);
   const sheetY = useRef(0);
   const commentsY = useRef(0);
@@ -156,9 +147,12 @@ export default function IssueDetailScreen() {
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <Stack.Screen options={HIDDEN_HEADER} />
-      <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
+      {/* The comment box is near the end of the page: while typing, the page scrolls it and its
+          Send button above the keyboard, which covers the action bar (keyboard-controller). */}
+      <View style={styles.fill}>
+        <KeyboardAwareScrollView
           ref={scrollRef}
+          bottomOffset={COMMENT_KEYBOARD_GAP}
           style={styles.fill}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
@@ -242,7 +236,7 @@ export default function IssueDetailScreen() {
               />
             </View>
           </View>
-        </ScrollView>
+        </KeyboardAwareScrollView>
 
         <ActionBar
           upvoteCount={issue.upvote_count || 0}
@@ -254,7 +248,7 @@ export default function IssueDetailScreen() {
           bottomInset={insets.bottom}
           isFinished={isFinished}
         />
-      </KeyboardAvoidingView>
+      </View>
 
       <View style={[styles.topBar, { top: insets.top + 8 }]} pointerEvents="box-none">
         {backButton}
@@ -284,6 +278,9 @@ export default function IssueDetailScreen() {
     </View>
   );
 }
+
+/** Space between the comment box and the keyboard, so the box's border and shadow show. */
+const COMMENT_KEYBOARD_GAP = 16;
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
