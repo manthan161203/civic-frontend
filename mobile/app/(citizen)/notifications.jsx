@@ -20,26 +20,27 @@ import IconTile from '../../src/components/ui/IconTile';
 import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import Sheet from '../../src/components/ui/Sheet';
 import { useTheme } from '../../src/theme';
+import { t as translateNow, useLocaleTag, useT } from '@/i18n';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "Today", "Yesterday" or the date, for the group an alert falls in. */
-function dayLabel(value) {
+/** "Today", "Yesterday" or the date, for the group an alert falls in, in the app's language. */
+function dayLabel(value, t, localeTag) {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Earlier';
+  if (Number.isNaN(date.getTime())) return t('citizen.notifications.dayEarlier');
   const startOfToday = new Date();
   startOfToday.setHours(0, 0, 0, 0);
-  if (date >= startOfToday) return 'Today';
-  if (date.getTime() >= startOfToday.getTime() - DAY_MS) return 'Yesterday';
-  return formatDate(value);
+  if (date >= startOfToday) return t('citizen.notifications.dayToday');
+  if (date.getTime() >= startOfToday.getTime() - DAY_MS) return t('citizen.notifications.dayYesterday');
+  return formatDate(value, localeTag);
 }
 
 /** The list rows: a header before the first alert of each day. */
-function buildRows(notifications) {
+function buildRows(notifications, t, localeTag) {
   const rows = [];
   let lastLabel = null;
   notifications.forEach((notification) => {
-    const label = dayLabel(notification.created_at);
+    const label = dayLabel(notification.created_at, t, localeTag);
     if (label !== lastLabel) {
       rows.push({ kind: 'day', key: `day-${label}`, label });
       lastLabel = label;
@@ -52,6 +53,8 @@ function buildRows(notifications) {
 export default function NotificationsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
   const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState(null); // notification shown in the detail sheet
@@ -63,7 +66,7 @@ export default function NotificationsScreen() {
   useEffect(() => { fetchNotifications(); }, []);
   useFocusEffect(useCallback(() => { fetchNotifications(); }, [fetchNotifications]));
 
-  const rows = useMemo(() => buildRows(notifications), [notifications]);
+  const rows = useMemo(() => buildRows(notifications, t, localeTag), [notifications, t, localeTag]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -88,9 +91,9 @@ export default function NotificationsScreen() {
    */
   const handleDeleteAll = async () => {
     const ok = await confirm({
-      title: 'Clear every notification?',
-      message: 'They are removed from this device and your account. This cannot be undone.',
-      confirmLabel: 'Clear all',
+      title: translateNow('citizen.notifications.clearAllTitle'),
+      message: translateNow('citizen.notifications.clearAllMessage'),
+      confirmLabel: translateNow('citizen.notifications.clearAllConfirm'),
       destructive: true,
     });
     if (ok) deleteAll();
@@ -98,8 +101,8 @@ export default function NotificationsScreen() {
 
   const handleDeleteOne = async (id) => {
     const ok = await confirm({
-      title: 'Delete this notification?',
-      confirmLabel: 'Delete',
+      title: translateNow('citizen.notifications.deleteOneTitle'),
+      confirmLabel: translateNow('common.actions.delete'),
       destructive: true,
     });
     if (ok) deleteOne(id);
@@ -129,8 +132,11 @@ export default function NotificationsScreen() {
         onPress={() => handlePress(n)}
         onLongPress={() => handleDeleteOne(n.id)}
         accessibilityRole="button"
-        accessibilityLabel={`${isUnread ? 'Unread. ' : ''}${n.title}. ${n.body || n.message || ''}`}
-        accessibilityHint={n.issue_id ? 'Opens the issue' : 'Opens the full message'}
+        accessibilityLabel={t(isUnread ? 'citizen.notifications.itemLabelUnread' : 'citizen.notifications.itemLabel', {
+          title: n.title,
+          body: n.body || n.message || '',
+        })}
+        accessibilityHint={n.issue_id ? t('citizen.notifications.openIssueHint') : t('citizen.notifications.openMessageHint')}
       >
         <IconTile icon={n.issue_id ? 'file-text' : 'megaphone'} tone={isUnread ? 'primary' : 'neutral'} size={42} />
         <View style={styles.textCol}>
@@ -148,12 +154,12 @@ export default function NotificationsScreen() {
           </Text>
           <View style={styles.metaRow}>
             <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-              {formatDateTime(n.created_at, 'en-IN')}
+              {formatDateTime(n.created_at, localeTag)}
             </Text>
             {n.location_lat != null && (
               <View style={styles.locBadge}>
                 <Icon name="pin" size={12} color={colors.success} />
-                <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors.success }]}>Has location</Text>
+                <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors.success }]}>{t('citizen.notifications.hasLocation')}</Text>
               </View>
             )}
           </View>
@@ -163,7 +169,7 @@ export default function NotificationsScreen() {
           variant="plain"
           size={36}
           iconSize={18}
-          accessibilityLabel="Delete notification"
+          accessibilityLabel={t('citizen.notifications.deleteOneLabel')}
           onPress={() => handleDeleteOne(n.id)}
         />
       </Pressable>
@@ -173,12 +179,16 @@ export default function NotificationsScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.canvas }]}>
       <ScreenHeader
-        title="Notifications"
-        subtitle={unreadCount > 0 ? `${unreadCount} unread` : 'All caught up'}
+        title={t('citizen.notifications.title')}
+        subtitle={
+          unreadCount > 0
+            ? t('citizen.notifications.unreadCount', { count: unreadCount })
+            : t('citizen.notifications.allCaughtUp')
+        }
         onBack={() => router.navigate('/(citizen)/')}
         right={
           notifications.length > 0 ? (
-            <IconButton icon="trash-bin" accessibilityLabel="Clear all notifications" onPress={handleDeleteAll} />
+            <IconButton icon="trash-bin" accessibilityLabel={t('citizen.notifications.clearAllLabel')} onPress={handleDeleteAll} />
           ) : null
         }
       />
@@ -186,7 +196,7 @@ export default function NotificationsScreen() {
       {unreadCount > 0 && (
         <View style={styles.actionsBar}>
           <Button size="sm" variant="secondary" icon="check-all" onPress={markAllRead}>
-            {`Mark all read (${unreadCount})`}
+            {t('citizen.notifications.markAllRead', { count: unreadCount })}
           </Button>
         </View>
       )}
@@ -204,8 +214,8 @@ export default function NotificationsScreen() {
           ListEmptyComponent={
             <EmptyState
               icon="bell-off"
-              title="You're all caught up"
-              message="Updates on your reports and news for your ward will appear here."
+              title={t('citizen.notifications.emptyTitle')}
+              message={t('citizen.notifications.emptyMessage')}
             />
           }
         />
@@ -215,7 +225,7 @@ export default function NotificationsScreen() {
         isVisible={!!selected}
         onClose={() => setSelected(null)}
         title={selected?.title}
-        subtitle={selected ? formatDateTime(selected.created_at, 'en-IN') : undefined}
+        subtitle={selected ? formatDateTime(selected.created_at, localeTag) : undefined}
         footer={
           <View style={styles.sheetButtons}>
             {/* View on Map — only shown when location is attached */}
@@ -229,16 +239,16 @@ export default function NotificationsScreen() {
                   Linking.openURL(url);
                 }}
               >
-                View on Map
+                {t('citizen.notifications.viewOnMap')}
               </Button>
             )}
-            <Button isFullWidth onPress={() => setSelected(null)}>Close</Button>
+            <Button isFullWidth onPress={() => setSelected(null)}>{t('common.actions.close')}</Button>
           </View>
         }
       >
         <View style={styles.sheetType}>
           <IconTile icon="megaphone" tone="primary" size={36} />
-          <Text style={[theme.type.caption, theme.fonts.bold, { color: colors.primary }]}>ANNOUNCEMENT</Text>
+          <Text style={[theme.type.caption, theme.fonts.bold, { color: colors.primary }]}>{t('citizen.notifications.sheetKind').toUpperCase()}</Text>
         </View>
         <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{selected?.body || selected?.message}</Text>
       </Sheet>

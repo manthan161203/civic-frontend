@@ -1,1 +1,49 @@
-{}
+{
+  "announcements": {
+    "scope": {
+      "state": "राज्य",
+      "district": "ज़िला",
+      "taluka": "तालुका",
+      "ward": "वार्ड"
+    },
+    "cardLabel": "{scope} घोषणा, {date}. {title}",
+    "collapseHint": "कम दिखाता है",
+    "expandHint": "पूरी घोषणा दिखाता है",
+    "emptyTitle": "आपके वार्ड के लिए कोई घोषणा नहीं",
+    "emptyMessage": "आपके वार्ड कार्यालय और सरकार की खबरें यहाँ दिखेंगी।"
+  },
+  "subscriptions": {
+    "title": "वार्ड सब्सक्रिप्शन",
+    "toggleFailed": "यह सब्सक्रिप्शन बदला नहीं जा सका।",
+    "intro": "नई समस्याओं और अपडेट की सूचना पाने के लिए वार्ड सब्सक्राइब करें।",
+    "wardNumber": "वार्ड नं. {number}",
+    "switchLabel": "{ward} के लिए सूचनाएँ",
+    "emptyTitle": "कोई इलाका उपलब्ध नहीं",
+    "emptyMessage": "आपका इलाका सेट होने के बाद वार्ड यहाँ दिखेंगे।"
+  },
+  "notifications": {
+    "title": "सूचनाएँ",
+    "dayEarlier": "पहले",
+    "dayToday": "आज",
+    "dayYesterday": "कल",
+    "clearAllTitle": "सारी सूचनाएँ हटा दें?",
+    "clearAllMessage": "ये इस फ़ोन और आपके खाते से हटा दी जाएँगी। इसे वापस नहीं लाया जा सकता।",
+    "clearAllConfirm": "सब हटाएँ",
+    "clearAllLabel": "सारी सूचनाएँ हटाएँ",
+    "deleteOneTitle": "यह सूचना हटा दें?",
+    "deleteOneLabel": "सूचना हटाएँ",
+    "itemLabel": "{title}. {body}",
+    "itemLabelUnread": "बिना पढ़ी. {title}. {body}",
+    "openIssueHint": "समस्या खोलता है",
+    "openMessageHint": "पूरा संदेश खोलता है",
+    "hasLocation": "जगह के साथ",
+    "unreadCount_one": "{count} बिना पढ़ी",
+    "unreadCount_other": "{count} बिना पढ़ी",
+    "allCaughtUp": "सब पढ़ लिया",
+    "markAllRead": "सब पढ़ी हुई करें ({count})",
+    "emptyTitle": "कोई नई सूचना नहीं",
+    "emptyMessage": "आपकी शिकायतों के अपडेट और आपके वार्ड की खबरें यहाँ दिखेंगी।",
+    "viewOnMap": "नक्शे पर देखें",
+    "sheetKind": "घोषणा"
+  }
+}

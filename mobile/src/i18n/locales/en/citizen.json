@@ -1,1 +1,49 @@
-{}
+{
+  "announcements": {
+    "scope": {
+      "state": "State",
+      "district": "District",
+      "taluka": "Taluka",
+      "ward": "Ward"
+    },
+    "cardLabel": "{scope} announcement, {date}. {title}",
+    "collapseHint": "Shows less",
+    "expandHint": "Shows the full announcement",
+    "emptyTitle": "No announcements for your ward",
+    "emptyMessage": "News from your ward office and the government will appear here."
+  },
+  "subscriptions": {
+    "title": "Ward Subscriptions",
+    "toggleFailed": "Could not update that subscription.",
+    "intro": "Subscribe to wards to get notified about new issues and updates.",
+    "wardNumber": "Ward #{number}",
+    "switchLabel": "Alerts for {ward}",
+    "emptyTitle": "No locations available",
+    "emptyMessage": "Wards appear here once your area is set up."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "dayEarlier": "Earlier",
+    "dayToday": "Today",
+    "dayYesterday": "Yesterday",
+    "clearAllTitle": "Clear every notification?",
+    "clearAllMessage": "They are removed from this device and your account. This cannot be undone.",
+    "clearAllConfirm": "Clear all",
+    "clearAllLabel": "Clear all notifications",
+    "deleteOneTitle": "Delete this notification?",
+    "deleteOneLabel": "Delete notification",
+    "itemLabel": "{title}. {body}",
+    "itemLabelUnread": "Unread. {title}. {body}",
+    "openIssueHint": "Opens the issue",
+    "openMessageHint": "Opens the full message",
+    "hasLocation": "Has location",
+    "unreadCount_one": "{count} unread",
+    "unreadCount_other": "{count} unread",
+    "allCaughtUp": "All caught up",
+    "markAllRead": "Mark all read ({count})",
+    "emptyTitle": "You're all caught up",
+    "emptyMessage": "Updates on your reports and news for your ward will appear here.",
+    "viewOnMap": "View on Map",
+    "sheetKind": "Announcement"
+  }
+}

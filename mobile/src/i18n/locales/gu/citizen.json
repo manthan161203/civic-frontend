@@ -1,1 +1,49 @@
-{}
+{
+  "announcements": {
+    "scope": {
+      "state": "રાજ્ય",
+      "district": "જિલ્લો",
+      "taluka": "તાલુકો",
+      "ward": "વોર્ડ"
+    },
+    "cardLabel": "{scope} જાહેરાત, {date}. {title}",
+    "collapseHint": "ઓછું બતાવે છે",
+    "expandHint": "આખી જાહેરાત બતાવે છે",
+    "emptyTitle": "તમારા વોર્ડ માટે કોઈ જાહેરાત નથી",
+    "emptyMessage": "તમારી વોર્ડ ઑફિસ અને સરકારના સમાચાર અહીં દેખાશે."
+  },
+  "subscriptions": {
+    "title": "વોર્ડ સબ્સ્ક્રિપ્શન",
+    "toggleFailed": "આ સબ્સ્ક્રિપ્શન બદલી ન શકાયું.",
+    "intro": "નવી સમસ્યાઓ અને અપડેટની સૂચના મેળવવા માટે વોર્ડ સબ્સ્ક્રાઇબ કરો.",
+    "wardNumber": "વોર્ડ નં. {number}",
+    "switchLabel": "{ward} માટે સૂચનાઓ",
+    "emptyTitle": "કોઈ વિસ્તાર ઉપલબ્ધ નથી",
+    "emptyMessage": "તમારો વિસ્તાર સેટ થયા પછી વોર્ડ અહીં દેખાશે."
+  },
+  "notifications": {
+    "title": "સૂચનાઓ",
+    "dayEarlier": "પહેલાં",
+    "dayToday": "આજે",
+    "dayYesterday": "ગઈકાલે",
+    "clearAllTitle": "બધી સૂચનાઓ કાઢી નાખીએ?",
+    "clearAllMessage": "તે આ ફોન અને તમારા એકાઉન્ટમાંથી કાઢી નાખવામાં આવશે. આ પાછું લાવી શકાશે નહીં.",
+    "clearAllConfirm": "બધી કાઢો",
+    "clearAllLabel": "બધી સૂચનાઓ કાઢી નાખો",
+    "deleteOneTitle": "આ સૂચના કાઢી નાખીએ?",
+    "deleteOneLabel": "સૂચના કાઢી નાખો",
+    "itemLabel": "{title}. {body}",
+    "itemLabelUnread": "વાંચ્યા વગરની. {title}. {body}",
+    "openIssueHint": "સમસ્યા ખોલે છે",
+    "openMessageHint": "આખો સંદેશ ખોલે છે",
+    "hasLocation": "સ્થાન સાથે",
+    "unreadCount_one": "{count} વાંચવાની બાકી",
+    "unreadCount_other": "{count} વાંચવાની બાકી",
+    "allCaughtUp": "બધું વંચાઈ ગયું",
+    "markAllRead": "બધી વાંચેલી કરો ({count})",
+    "emptyTitle": "કોઈ નવી સૂચના નથી",
+    "emptyMessage": "તમારી ફરિયાદોના અપડેટ અને તમારા વોર્ડના સમાચાર અહીં દેખાશે.",
+    "viewOnMap": "નકશા પર જુઓ",
+    "sheetKind": "જાહેરાત"
+  }
+}
