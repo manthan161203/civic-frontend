@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getImageUrl, getIssueTypeLabel } from '@civic/domain';
+import { getImageUrl, getIssueTypeLabel, getRoleLabel } from '@civic/domain';
 import { workersApi } from '../../src/features/workers/workers.api';
 import WorkerLocationNotice from '../../src/features/workers/components/WorkerLocationNotice';
 import {
@@ -30,13 +30,14 @@ import { BASE_URL } from '../../src/api/client';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
 import { notify, notifyError } from '../../src/lib/notify';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 const UP_NEXT_COUNT = 3;
 
 
 export default function WorkerDashboard() {
   const language = useLanguage();
+  const t = useT();
   const router = useRouter();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
@@ -89,7 +90,7 @@ export default function WorkerDashboard() {
       await workersApi.setOnline(val);
       setIsOnline(val);
       updateUser({ is_online: val });
-      notify.success(val ? 'You are online — tasks can be assigned to you.' : 'You are offline.');
+      notify.success(t(val ? 'worker.today.wentOnline' : 'worker.today.wentOffline'));
     } catch (err) {
       /*
        * This one mattered more than most. The switch is how a worker says "I am
@@ -98,7 +99,7 @@ export default function WorkerDashboard() {
        * dispatch for the rest of their shift.
        */
       logger.error('Failed to set worker status', err);
-      notifyError(err, val ? 'Could not put you online. Try again.' : 'Could not take you offline. Try again.');
+      notifyError(err, t(val ? 'worker.today.goOnlineFailed' : 'worker.today.goOfflineFailed'));
     }
     setToggling(false);
   };
@@ -123,9 +124,9 @@ export default function WorkerDashboard() {
               numberOfLines={2}
               accessibilityRole="header"
             >
-              {user?.name || 'Your day'}
+              {user?.name || t('worker.today.nameFallback')}
             </Text>
-            <Pill label="Worker" tone="success" />
+            <Pill label={getRoleLabel('worker', language)} tone="success" />
           </View>
           {area ? (
             <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={1}>
@@ -135,7 +136,7 @@ export default function WorkerDashboard() {
         </View>
         <IconButton
           icon="bell"
-          accessibilityLabel="Notifications"
+          accessibilityLabel={t('worker.today.notificationsAccessibility')}
           badgeCount={unreadCount}
           variant="soft"
           onPress={() => router.push('/(worker)/notifications')}
@@ -156,13 +157,13 @@ export default function WorkerDashboard() {
         <Text
           style={[theme.type.label, theme.fonts.bold, styles.flex, { color: isOnline ? colors['success-strong'] : colors['ink-muted'] }]}
         >
-          {isOnline ? 'On duty · accepting tasks' : 'Off duty'}
+          {t(isOnline ? 'worker.today.onDuty' : 'worker.today.offDuty')}
         </Text>
         <Switch
           value={isOnline}
           onValueChange={toggleOnline}
           disabled={toggling}
-          accessibilityLabel="On duty"
+          accessibilityLabel={t('worker.today.dutySwitchAccessibility')}
           trackColor={{ false: colors['border-strong'], true: colors.success }}
           thumbColor={colors.surface}
           ios_backgroundColor={colors['border-strong']}
@@ -208,7 +209,7 @@ export default function WorkerDashboard() {
             <View
               style={styles.progressRow}
               accessible
-              accessibilityLabel={`Today's progress: ${doneToday} done, ${pending} left.`}
+              accessibilityLabel={t('worker.today.progressAccessibility', { done: doneToday, left: pending })}
             >
               <ProgressRing
                 progress={dayTotal > 0 ? doneToday / dayTotal : 0}
@@ -221,18 +222,18 @@ export default function WorkerDashboard() {
                 </Text>
               </ProgressRing>
               <View style={styles.flex}>
-                <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]}>{"Today's progress"}</Text>
+                <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]}>{t('worker.today.progressTitle')}</Text>
                 <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-                  {pending > 0 ? `${pending} left to do` : 'Nothing left to do'}
+                  {pending > 0 ? t('worker.today.leftToDo', { count: pending }) : t('worker.today.nothingLeft')}
                 </Text>
               </View>
             </View>
             <View style={styles.stats}>
-              <StatCard value={stats.tasks_assigned_today} label="Assigned today" tone="primary" />
-              <StatCard value={stats.tasks_completed_today} label="Resolved today" tone="success" />
+              <StatCard value={stats.tasks_assigned_today} label={t('worker.today.assignedToday')} tone="primary" />
+              <StatCard value={stats.tasks_completed_today} label={t('worker.today.resolvedToday')} tone="success" />
               <StatCard
                 value={stats.avg_rating ? stats.avg_rating.toFixed(1) : null}
-                label="Avg rating"
+                label={t('worker.today.averageRating')}
                 tone="saffron"
               />
             </View>
@@ -241,10 +242,10 @@ export default function WorkerDashboard() {
 
         <View style={styles.sectionHeader}>
           <Text style={[theme.type.caption, theme.fonts.bold, styles.eyebrow, { color: colors['ink-subtle'] }]}>
-            NEXT TASK
+            {t('worker.today.nextTaskHeading')}
           </Text>
-          <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/tasks')} accessibilityLabel="See all tasks">
-            See all
+          <Button variant="ghost" size="sm" onPress={() => router.push('/(worker)/tasks')} accessibilityLabel={t('worker.today.seeAllTasksAccessibility')}>
+            {t('worker.shared.seeAll')}
           </Button>
         </View>
 
@@ -256,13 +257,13 @@ export default function WorkerDashboard() {
             <View style={styles.nextBody}>
               <View style={styles.pills}>
                 {nextTask.priority ? <PriorityPill priority={nextTask.priority} /> : null}
-                {nextTask.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={nextTask.status} />}
+                {nextTask.is_blocked ? <Pill label={t('worker.shared.blocked')} tone="danger" /> : <StatusPill status={nextTask.status} />}
               </View>
               <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} numberOfLines={2}>
                 {nextTask.description || getIssueTypeLabel(nextTask.issue_type, language)}
               </Text>
               <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]} numberOfLines={2}>
-                {[nextTask.address || 'Location unknown', formatTaskAge(nextTask.created_at)].filter(Boolean).join(' · ')}
+                {[nextTask.address || t('worker.shared.locationUnknown'), formatTaskAge(nextTask.created_at)].filter(Boolean).join(' · ')}
               </Text>
               <View style={styles.nextActions}>
                 {hasTaskCoordinates(nextTask) ? (
@@ -271,13 +272,13 @@ export default function WorkerDashboard() {
                     icon="navigation"
                     style={styles.flex}
                     onPress={() => openTaskDirections(nextTask)}
-                    accessibilityLabel="Navigate to the task"
+                    accessibilityLabel={t('worker.today.navigateAccessibility')}
                   >
-                    Navigate
+                    {t('worker.shared.navigate')}
                   </Button>
                 ) : null}
                 <Button style={styles.grow} onPress={() => router.push(`/task/${nextTask.id}`)} trailingIcon="arrow-right">
-                  Open task
+                  {t('worker.today.openTask')}
                 </Button>
               </View>
             </View>
@@ -286,8 +287,8 @@ export default function WorkerDashboard() {
           <Card>
             <EmptyState
               icon="check-circle"
-              title="No tasks today"
-              message={isOnline ? 'New assignments will show up here.' : 'Go on duty to start receiving tasks.'}
+              title={t('worker.today.emptyTitle')}
+              message={t(isOnline ? 'worker.today.emptyOnDuty' : 'worker.today.emptyOffDuty')}
               isCompact
             />
           </Card>
@@ -298,7 +299,7 @@ export default function WorkerDashboard() {
             <Text
               style={[theme.type.caption, theme.fonts.bold, styles.eyebrow, styles.upNextTitle, { color: colors['ink-subtle'] }]}
             >
-              UP NEXT
+              {t('worker.today.upNextHeading')}
             </Text>
             <Card padding={0}>
               {upNext.map((task, index) => (
@@ -309,7 +310,7 @@ export default function WorkerDashboard() {
                     <View style={[styles.dot, { backgroundColor: colors[getPriorityTone(task.priority)] }]} />
                   }
                   title={task.description || getIssueTypeLabel(task.issue_type, language)}
-                  subtitle={[getIssueTypeLabel(task.issue_type, language), task.address || 'Location unknown'].join(' · ')}
+                  subtitle={[getIssueTypeLabel(task.issue_type, language), task.address || t('worker.shared.locationUnknown')].join(' · ')}
                   onPress={() => router.push(`/task/${task.id}`)}
                 />
               ))}

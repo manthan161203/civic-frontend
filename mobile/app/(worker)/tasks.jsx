@@ -6,6 +6,7 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useUiStore } from '../../src/store/uiStore';
 import { getErrorMessage } from '@civic/api-client';
+import { getIssuePriorityLabel, getIssueStatusLabel } from '@civic/domain';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { getPriorityTone } from '../../src/components/ui/Pill';
 import WorkerTaskCard from '../../src/features/workers/components/WorkerTaskCard';
@@ -22,6 +23,7 @@ import Sheet from '../../src/components/ui/Sheet';
 import TextField from '../../src/components/ui/TextField';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
+import { useLanguage, useT } from '@/i18n';
 
 /*
  * The backend enum is exactly: urgent | high | medium | low.
@@ -39,13 +41,15 @@ function SummaryRow({ tasks, history }) {
   const assigned   = tasks.filter((t) => !t.is_blocked && t.status === 'assigned').length;
   const inProgress = tasks.filter((t) => !t.is_blocked && t.status === 'in_progress').length;
   const done       = history.filter((t) => ['resolved', 'closed'].includes(t.status)).length;
+  const translate = useT();
+  const language = useLanguage();
 
   return (
     <View style={styles.summary}>
-      <StatCard value={assigned} label="Assigned" tone="primary" style={styles.summaryTile} />
-      <StatCard value={inProgress} label="In progress" tone="warning" style={styles.summaryTile} />
-      <StatCard value={blocked} label="Blocked" tone="danger" style={styles.summaryTile} />
-      <StatCard value={done} label="Done" tone="success" style={styles.summaryTile} />
+      <StatCard value={assigned} label={getIssueStatusLabel('assigned', language)} tone="primary" style={styles.summaryTile} />
+      <StatCard value={inProgress} label={getIssueStatusLabel('in_progress', language)} tone="warning" style={styles.summaryTile} />
+      <StatCard value={blocked} label={translate('worker.shared.blocked')} tone="danger" style={styles.summaryTile} />
+      <StatCard value={done} label={translate('worker.shared.done')} tone="success" style={styles.summaryTile} />
     </View>
   );
 }
@@ -79,29 +83,21 @@ function SectionHeader({ title, count, tone }) {
  * underlying status, so without an explicit order it would appear twice.
  */
 const ACTIVE_SECTIONS = [
-  { key: 'blocked',     title: 'Blocked',     tone: 'danger',  match: (t) => t.is_blocked },
-  { key: 'in_progress', title: 'In Progress', tone: 'warning', match: (t) => !t.is_blocked && t.status === 'in_progress' },
-  { key: 'assigned',    title: 'Assigned',    tone: 'info',    match: (t) => !t.is_blocked && t.status === 'assigned' },
+  { key: 'blocked',     tone: 'danger',  match: (t) => t.is_blocked },
+  { key: 'in_progress', tone: 'warning', match: (t) => !t.is_blocked && t.status === 'in_progress' },
+  { key: 'assigned',    tone: 'info',    match: (t) => !t.is_blocked && t.status === 'assigned' },
 ];
 
-const PRIORITY_FILTERS = [
-  { key: 'all',      label: 'All' },
-  { key: 'urgent',   label: 'Urgent' },
-  { key: 'high',     label: 'High' },
-  { key: 'medium',   label: 'Medium' },
-  { key: 'low',      label: 'Low' },
-];
+// Filter labels are read in the current language when drawn: priorities and statuses from
+// @civic/domain, "All" from the dictionary.
+const PRIORITY_FILTER_KEYS = ['all', 'urgent', 'high', 'medium', 'low'];
 
-const HISTORY_STATUS_FILTERS = [
-  { key: 'all',      label: 'All' },
-  { key: 'resolved', label: 'Resolved' },
-  { key: 'closed',   label: 'Closed' },
-];
+const HISTORY_STATUS_FILTER_KEYS = ['all', 'resolved', 'closed'];
 
 const SORT_OPTIONS = [
-  { key: 'newest',   label: 'Newest',   icon: 'calendar' },
-  { key: 'oldest',   label: 'Oldest',   icon: 'history' },
-  { key: 'priority', label: 'Priority', icon: 'flag' },
+  { key: 'newest',   labelKey: 'worker.tasks.sortNewest',   icon: 'calendar' },
+  { key: 'oldest',   labelKey: 'worker.tasks.sortOldest',   icon: 'history' },
+  { key: 'priority', labelKey: 'worker.tasks.sortPriority', icon: 'flag' },
 ];
 
 const PRIORITY_ORDER = { urgent: 0, high: 1, medium: 2, low: 3 };
@@ -130,18 +126,21 @@ function FilterChips({ options, selected, onSelect, hasPriorityDots = false }) {
 
 function SortChips({ sort, onSort }) {
   const theme = useTheme();
+  const translate = useT();
   return (
     <View style={styles.sortRow}>
-      <Text style={[theme.type.caption, theme.fonts.semibold, { color: theme.colors['ink-subtle'] }]}>Sort</Text>
-      {SORT_OPTIONS.map(({ key, label, icon }) => (
+      <Text style={[theme.type.caption, theme.fonts.semibold, { color: theme.colors['ink-subtle'] }]}>
+        {translate('worker.tasks.sortLabel')}
+      </Text>
+      {SORT_OPTIONS.map(({ key, labelKey, icon }) => (
         <Chip
           key={key}
-          label={label}
+          label={translate(labelKey)}
           icon={icon}
           variant="choice"
           isSelected={sort === key}
           onPress={() => onSort(key)}
-          accessibilityLabel={`Sort by ${label}`}
+          accessibilityLabel={translate('worker.tasks.sortByAccessibility', { option: translate(labelKey) })}
         />
       ))}
     </View>
@@ -150,6 +149,8 @@ function SortChips({ sort, onSort }) {
 
 export default function TasksScreen() {
   const router = useRouter();
+  const translate = useT();
+  const language = useLanguage();
   const theme = useTheme();
   const { addToast } = useUiStore();
   const [tab, setTab]                   = useState('active');
@@ -198,9 +199,9 @@ export default function TasksScreen() {
     try {
       await workersApi.acceptTask(taskId);
       setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: 'in_progress' } : t));
-      addToast('Task accepted!', 'success');
+      addToast(translate('worker.tasks.accepted'), 'success');
     } catch (err) {
-      const errorMsg = getErrorMessage(err, 'Failed to accept task');
+      const errorMsg = getErrorMessage(err, translate('worker.tasks.acceptFailed'));
       addToast(errorMsg, 'error');
     }
     setActionLoading(null);
@@ -219,9 +220,9 @@ export default function TasksScreen() {
     try {
       await workersApi.rejectTask(taskId, rejectReason.trim());
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
-      addToast('Task rejected successfully', 'success');
+      addToast(translate('worker.tasks.rejected'), 'success');
     } catch (err) {
-      const errorMsg = getErrorMessage(err, 'Failed to reject task');
+      const errorMsg = getErrorMessage(err, translate('worker.tasks.rejectFailed'));
       addToast(errorMsg, 'error');
     }
     setActionLoading(null);
@@ -233,8 +234,10 @@ export default function TasksScreen() {
     : tasks.filter((t) => t.priority === priorityFilter);
 
   const sections = ACTIVE_SECTIONS
-    .map(({ key, title, tone, match }) => ({
-      key, title, tone,
+    .map(({ key, tone, match }) => ({
+      key,
+      title: key === 'blocked' ? translate('worker.shared.blocked') : getIssueStatusLabel(key, language),
+      tone,
       data: filteredTasks.filter(match),
     }))
     .filter((s) => s.data.length > 0);
@@ -251,7 +254,16 @@ export default function TasksScreen() {
     return 0;
   });
 
-  const header = <ScreenHeader title="My tasks" subtitle="Accept, work and resolve what is assigned to you" />;
+  const header = <ScreenHeader title={translate('worker.tasks.title')} subtitle={translate('worker.tasks.subtitle')} />;
+
+  const priorityFilters = PRIORITY_FILTER_KEYS.map((key) => ({
+    key,
+    label: key === 'all' ? translate('worker.shared.filterAll') : getIssuePriorityLabel(key, language),
+  }));
+  const historyStatusFilters = HISTORY_STATUS_FILTER_KEYS.map((key) => ({
+    key,
+    label: key === 'all' ? translate('worker.shared.filterAll') : getIssueStatusLabel(key, language),
+  }));
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -284,26 +296,32 @@ export default function TasksScreen() {
 
       <SegmentedControl
         style={styles.segments}
-        accessibilityLabel="Task lists"
+        accessibilityLabel={translate('worker.tasks.listsAccessibility')}
         value={tab}
         onChange={setTab}
         segments={[
-          { key: 'active', label: `Active (${tasks.length})` },
-          { key: 'history', label: `History (${history.length})` },
+          { key: 'active', label: translate('worker.tasks.activeTab', { count: tasks.length }) },
+          { key: 'history', label: translate('worker.tasks.historyTab', { count: history.length }) },
         ]}
       />
 
       {tab === 'active' ? (
         <>
-          <FilterChips options={PRIORITY_FILTERS} selected={priorityFilter} onSelect={setPriority} hasPriorityDots />
+          <FilterChips options={priorityFilters} selected={priorityFilter} onSelect={setPriority} hasPriorityDots />
           {sections.length === 0 ? (
             <EmptyState
               icon="clipboard"
-              title={priorityFilter === 'all' ? 'Nothing assigned' : `No ${priorityFilter} priority tasks`}
+              title={
+                priorityFilter === 'all'
+                  ? translate('worker.tasks.emptyTitle')
+                  : translate('worker.tasks.emptyPriorityTitle', {
+                      priority: getIssuePriorityLabel(priorityFilter, language).toLowerCase(),
+                    })
+              }
               message={
                 priorityFilter === 'all'
-                  ? 'Go online on Today to start receiving task assignments.'
-                  : 'Try a different priority filter.'
+                  ? translate('worker.shared.goOnlineHint')
+                  : translate('worker.tasks.emptyPriorityMessage')
               }
             />
           ) : (
@@ -322,11 +340,11 @@ export default function TasksScreen() {
                         icon="check"
                         style={styles.flex}
                         isLoading={actionLoading === item.id}
-                        loadingText="Accepting…"
+                        loadingText={translate('worker.tasks.accepting')}
                         onPress={() => handleAccept(item.id)}
-                        accessibilityLabel="Accept task"
+                        accessibilityLabel={translate('worker.tasks.acceptAccessibility')}
                       >
-                        Accept
+                        {translate('worker.shared.accept')}
                       </Button>
                       <Button
                         size="sm"
@@ -335,9 +353,9 @@ export default function TasksScreen() {
                         style={styles.flex}
                         disabled={actionLoading === item.id}
                         onPress={() => handleReject(item.id)}
-                        accessibilityLabel="Reject task"
+                        accessibilityLabel={translate('worker.shared.rejectTask')}
                       >
-                        Reject
+                        {translate('worker.shared.reject')}
                       </Button>
                     </View>
                   )}
@@ -352,7 +370,7 @@ export default function TasksScreen() {
         </>
       ) : (
         <>
-          <FilterChips options={HISTORY_STATUS_FILTERS} selected={historyStatus} onSelect={setHistStatus} />
+          <FilterChips options={historyStatusFilters} selected={historyStatus} onSelect={setHistStatus} />
           <SortChips sort={sort} onSort={setSort} />
           <FlatList
             data={filteredHistory}
@@ -362,7 +380,11 @@ export default function TasksScreen() {
             )}
             refreshControl={refreshControl}
             ListEmptyComponent={
-              <EmptyState icon="check-circle" title="No completed tasks" message="Resolved tasks will appear here." />
+              <EmptyState
+                icon="check-circle"
+                title={translate('worker.tasks.historyEmptyTitle')}
+                message={translate('worker.tasks.historyEmptyMessage')}
+              />
             }
             contentContainerStyle={styles.list}
             ItemSeparatorComponent={Separator}
@@ -374,8 +396,8 @@ export default function TasksScreen() {
       <Sheet
         isVisible={!!rejectModal}
         onClose={() => setRejectModal(null)}
-        title="Reject task"
-        subtitle="Tell the ward office why, so it can be reassigned."
+        title={translate('worker.shared.rejectTask')}
+        subtitle={translate('worker.tasks.rejectSubtitle')}
         footer={
           <Button
             variant="danger"
@@ -383,15 +405,15 @@ export default function TasksScreen() {
             onPress={submitReject}
             disabled={!rejectReason.trim()}
           >
-            Reject task
+            {translate('worker.shared.rejectTask')}
           </Button>
         }
       >
         <TextField
-          label="Reason for rejection"
+          label={translate('worker.shared.rejectReasonLabel')}
           value={rejectReason}
           onChangeText={setRejectReason}
-          placeholder="Enter reason..."
+          placeholder={translate('worker.shared.reasonPlaceholder')}
           multiline
           autoFocus
         />

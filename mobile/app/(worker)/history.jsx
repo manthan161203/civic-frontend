@@ -5,7 +5,7 @@ import {
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
 import WorkerTaskCard from '../../src/features/workers/components/WorkerTaskCard';
-import { formatDate } from '@civic/domain';
+import { formatDate, getIssueStatusLabel } from '@civic/domain';
 import { notifyError } from '../../src/lib/notify';
 import { logger } from '../../src/utils/logger';
 import ErrorState from '../../src/components/ErrorState';
@@ -13,25 +13,22 @@ import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import Chip from '../../src/components/ui/Chip';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { useTheme } from '../../src/theme';
+import { t as translateNow, useLanguage, useLocaleTag, useT } from '@/i18n';
 
 /** When a finished task was closed, or last touched. */
-function describeFinished(task) {
+function describeFinished(task, localeTag) {
   const date = task.resolved_at || task.updated_at;
-  return date ? formatDate(date) : null;
+  return date ? formatDate(date, localeTag) : null;
 }
-
-const FILTER_LABELS = {
-  all: 'All',
-  assigned: 'Assigned',
-  in_progress: 'In Progress',
-  resolved: 'Resolved',
-  closed: 'Closed',
-};
 
 const FILTERS = ['all', 'assigned', 'in_progress', 'resolved', 'closed'];
 
 export default function TaskHistoryScreen() {
   const router = useRouter();
+  const t = useT();
+  const language = useLanguage();
+  const localeTag = useLocaleTag();
+  const filterLabel = (key) => (key === 'all' ? t('worker.shared.filterAll') : getIssueStatusLabel(key, language));
   const theme = useTheme();
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -65,7 +62,7 @@ export default function TaskHistoryScreen() {
       // Only blank the screen when there is nothing to blank. Failing to load
       // page 3 should not throw away pages 1 and 2 the worker is reading.
       if (reset) setLoadError(err);
-      else notifyError(err, 'Could not load any more history.');
+      else notifyError(err, translateNow('worker.history.loadMoreFailed'));
     }
   }, [filter]);
 
@@ -91,10 +88,10 @@ export default function TaskHistoryScreen() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Task history" subtitle="Everything you have worked on" onBack={() => router.back()} />
+      <ScreenHeader title={t('worker.history.title')} subtitle={t('worker.history.subtitle')} onBack={() => router.back()} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filtersScroll} contentContainerStyle={styles.filters}>
         {FILTERS.map((f) => (
-          <Chip key={f} label={FILTER_LABELS[f]} isSelected={filter === f} onPress={() => setFilter(f)} />
+          <Chip key={f} label={filterLabel(f)} isSelected={filter === f} onPress={() => setFilter(f)} />
         ))}
       </ScrollView>
 
@@ -107,7 +104,7 @@ export default function TaskHistoryScreen() {
           renderItem={({ item }) => (
             <WorkerTaskCard
               task={item}
-              dateLabel={describeFinished(item)}
+              dateLabel={describeFinished(item, localeTag)}
               onPress={() => router.push(`/task/${item.id}`)}
             />
           )}
@@ -123,7 +120,11 @@ export default function TaskHistoryScreen() {
             ) : (
               <EmptyState
                 icon="history"
-                title={filter === 'all' ? 'No finished tasks yet' : `No ${FILTER_LABELS[filter].toLowerCase()} tasks in your history`}
+                title={
+                  filter === 'all'
+                    ? t('worker.history.emptyTitle')
+                    : t('worker.history.emptyFilteredTitle', { status: filterLabel(filter).toLowerCase() })
+                }
               />
             )
           }

@@ -35,7 +35,7 @@ import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme } from '../../src/theme';
-import { getLanguage, useLanguage } from '@/i18n';
+import { getLanguage, t, useLanguage, useLocaleTag } from '@/i18n';
 
 /** The server refuses a shorter block reason (422); checked here so the sheet can say so. */
 const MIN_BLOCK_REASON_LENGTH = 3;
@@ -64,6 +64,7 @@ export default function TaskRoute() {
 
 function TaskDetailScreen() {
   const language = useLanguage();
+  const localeTag = useLocaleTag();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams();
@@ -91,7 +92,7 @@ function TaskDetailScreen() {
       setIssue(loadedIssue);
       setNotes(flattenComments(comments).filter((comment) => comment.is_internal));
       setLoadError(null);
-      navigation.setOptions({ title: describeTaskType(loadedIssue) || 'Task' });
+      navigation.setOptions({ title: describeTaskType(loadedIssue) || t('worker.task.fallbackTitle') });
     } catch (err) {
       // Kept in state rather than announced and forgotten: a worker standing at
       // the site needs the retry button, not a dismissed alert.
@@ -138,10 +139,10 @@ function TaskDetailScreen() {
         issueId: id,
       });
       setIssue((prev) => ({ ...prev, status: 'in_progress' }));
-      if (queued) notify.warn('Saved offline — this is sent automatically when you reconnect.', 5000);
-      else notify.success('Task accepted. It is now in progress.');
+      if (queued) notify.warn(t('worker.task.savedOffline'), 5000);
+      else notify.success(t('worker.task.accepted'));
     } catch (err) {
-      notifyError(err, 'Could not accept this task.');
+      notifyError(err, t('worker.task.acceptFailed'));
     }
     setActionLoading(false);
   };
@@ -158,7 +159,7 @@ function TaskDetailScreen() {
     try {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
-        notify.warn('Camera access is off. Enable it in Settings to photograph the finished work.', 6000);
+        notify.warn(t('worker.task.cameraOff'), 6000);
         return;
       }
       const result = await ImagePicker.launchCameraAsync({
@@ -173,9 +174,9 @@ function TaskDetailScreen() {
       await appendPhoto(form, 'after_photo', { uri: compressedUri, name: 'after.jpg', type: 'image/jpeg' });
       await workersApi.resolveTask(id, form);
       setIssue((prev) => ({ ...prev, status: 'resolved' }));
-      notify.success('Marked resolved. Nice work.');
+      notify.success(t('worker.task.resolved'));
     } catch (err) {
-      notify.error(describeActionError(err, 'Could not mark this resolved. The photo may not have uploaded.'));
+      notify.error(describeActionError(err, t('worker.task.resolveFailed')));
     }
     setActionLoading(false);
   };
@@ -198,13 +199,13 @@ function TaskDetailScreen() {
       );
       setNoteInput('');
       if (queued) {
-        notify.warn('Saved offline — this note is posted when you reconnect.', 5000);
+        notify.warn(t('worker.task.noteSavedOffline'), 5000);
       } else {
         await loadNotes();
         haptics.success();
       }
     } catch (err) {
-      notifyError(err, 'Could not add that note.');
+      notifyError(err, t('worker.task.noteFailed'));
     }
     setNotesLoading(false);
   };
@@ -214,7 +215,7 @@ function TaskDetailScreen() {
     const reason = reasonText.trim();
     if (!reason || isSubmittingReason) return;
     if (reasonModal === 'block' && reason.length < MIN_BLOCK_REASON_LENGTH) {
-      setReasonError(`Write at least ${MIN_BLOCK_REASON_LENGTH} characters, so the admin knows what is in the way.`);
+      setReasonError(t('worker.task.blockReasonTooShort', { min: MIN_BLOCK_REASON_LENGTH }));
       return;
     }
     setReasonError(null);
@@ -225,7 +226,7 @@ function TaskDetailScreen() {
         setReasonModal(null);
         // Leaving immediately is right — the task is no longer theirs, so the
         // screen behind the old "OK" button showed stale work.
-        notify.success('Task rejected and sent back for reassignment.');
+        notify.success(t('worker.task.rejected'));
         router.back();
       } else {
         await workersApi.blockTask(id, reason);
@@ -237,11 +238,11 @@ function TaskDetailScreen() {
          * back, and the screen reverted the moment it refocused and refetched.
          */
         setIssue((prev) => ({ ...prev, is_blocked: true, blocked_reason: reason }));
-        notify.success('Reported as blocked. An admin has been notified.');
+        notify.success(t('worker.task.blockReported'));
       }
     } catch (err) {
       setReasonError(
-        describeActionError(err, reasonModal === 'reject' ? 'Could not reject this task.' : 'Could not report this block.'),
+        describeActionError(err, t(reasonModal === 'reject' ? 'worker.task.rejectFailed' : 'worker.task.blockFailed')),
       );
     }
     setIsSubmittingReason(false);
@@ -264,8 +265,8 @@ function TaskDetailScreen() {
     return (
       <EmptyState
         icon="clipboard"
-        title="This task is gone"
-        message="It may have been reassigned or withdrawn. Pull down on your task list to refresh it."
+        title={t('worker.task.goneTitle')}
+        message={t('worker.task.goneMessage')}
       />
     );
   }
@@ -295,31 +296,31 @@ function TaskDetailScreen() {
           <AppImage
             source={{ uri: photoUri }}
             style={[styles.photo, { borderRadius: theme.radius.lg }]}
-            accessibilityLabel={`Photo of the issue: ${issue.description || typeLabel}`}
+            accessibilityLabel={t('worker.task.photoAccessibility', { description: issue.description || typeLabel })}
           />
         )}
 
         <Card style={styles.card}>
           <View style={styles.pills}>
             {issue.priority ? <PriorityPill priority={issue.priority} /> : null}
-            {issue.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={issue.status} />}
+            {issue.is_blocked ? <Pill label={t('worker.shared.blocked')} tone="danger" /> : <StatusPill status={issue.status} />}
           </View>
           <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors['ink-subtle'] }]}>{typeLabel}</Text>
           <Text style={[theme.type.title, theme.fonts.extrabold, styles.title, { color: colors.ink }]}>
             {issue.description || typeLabel}
           </Text>
-          {metaRow('pin', issue.address || 'Location unknown')}
-          {metaRow('calendar', formatDateTime(issue.created_at, 'en-IN'))}
-          {issue.reporter_name ? metaRow('user', `Reported by ${issue.reporter_name}`) : null}
-          {issue.is_blocked && issue.blocked_reason ? metaRow('ban', `Blocked: ${issue.blocked_reason}`) : null}
+          {metaRow('pin', issue.address || t('worker.shared.locationUnknown'))}
+          {metaRow('calendar', formatDateTime(issue.created_at, localeTag))}
+          {issue.reporter_name ? metaRow('user', t('worker.task.reportedBy', { name: issue.reporter_name })) : null}
+          {issue.is_blocked && issue.blocked_reason ? metaRow('ban', t('worker.task.blockedReason', { reason: issue.blocked_reason })) : null}
           {issue.admin_unblock_note ? (
             <View
               style={[styles.adminNote, { backgroundColor: colors['info-soft'], borderRadius: theme.radius.md }]}
               accessible
-              accessibilityLabel={`Admin's note when the block was cleared: ${issue.admin_unblock_note}`}
+              accessibilityLabel={t('worker.task.unblockNoteAccessibility', { note: issue.admin_unblock_note })}
             >
               <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['info-strong'] }]}>
-                Admin&apos;s note when the block was cleared
+                {t('worker.task.unblockNoteTitle')}
               </Text>
               <Text style={[theme.type.body, { color: colors.ink }]}>{issue.admin_unblock_note}</Text>
             </View>
@@ -336,7 +337,7 @@ function TaskDetailScreen() {
           >
             <Icon name="check-circle" size={22} color={colors.success} />
             <Text style={[theme.type.body, theme.fonts.semibold, { color: colors['success-strong'] }]}>
-              This task has been resolved
+              {t('worker.task.resolvedBanner')}
             </Text>
           </View>
         )}
@@ -345,9 +346,9 @@ function TaskDetailScreen() {
         <Card style={styles.card}>
           <View style={styles.notesTitleRow}>
             <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]}>
-              Task notes and admin replies
+              {t('worker.task.notesTitle')}
             </Text>
-            <Pill label="Internal" tone="warning" accessibilityLabel="Internal: only workers and admins see these" />
+            <Pill label={t('worker.task.internal')} tone="warning" accessibilityLabel={t('worker.task.internalAccessibility')} />
           </View>
 
           {notes.length > 0 ? (
@@ -358,25 +359,25 @@ function TaskDetailScreen() {
               >
                 <View style={styles.noteHeader}>
                   <View style={styles.noteAuthor}>
-                    <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || 'Unknown'}</Text>
+                    <Text style={[theme.type.label, { color: colors.ink }]}>{note.author?.name || t('worker.task.unknownAuthor')}</Text>
                     {ADMIN_ROLES.includes(note.author?.role) ? (
                       <Pill label={getRoleLabel(note.author.role, language)} tone="info" />
                     ) : null}
                   </View>
                   <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-                    {formatDateTime(note.created_at, 'en-IN')}
+                    {formatDateTime(note.created_at, localeTag)}
                   </Text>
                 </View>
                 <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{note.body}</Text>
               </View>
             ))
           ) : (
-            <Text style={[theme.type.body, { color: colors['ink-subtle'] }]}>No notes yet</Text>
+            <Text style={[theme.type.body, { color: colors['ink-subtle'] }]}>{t('worker.task.noNotes')}</Text>
           )}
 
           <TextField
-            label="Add a note"
-            placeholder="What did you find, what is left to do?"
+            label={t('worker.task.addNoteLabel')}
+            placeholder={t('worker.task.addNotePlaceholder')}
             value={noteInput}
             onChangeText={setNoteInput}
             multiline
@@ -388,9 +389,9 @@ function TaskDetailScreen() {
             onPress={addNote}
             disabled={!noteInput.trim()}
             isLoading={notesLoading}
-            loadingText="Adding..."
+            loadingText={t('worker.task.addingNote')}
           >
-            Add note
+            {t('worker.task.addNote')}
           </Button>
         </Card>
       </ScrollView>
@@ -417,30 +418,30 @@ function TaskDetailScreen() {
                     icon="navigation"
                     style={styles.flex}
                     onPress={() => openTaskDirections(issue)}
-                    accessibilityLabel="Navigate to Location"
+                    accessibilityLabel={t('worker.task.navigateAccessibility')}
                   >
-                    Navigate
+                    {t('worker.shared.navigate')}
                   </Button>
                 )}
                 {issue.status === 'assigned' && (
-                  <Button icon="check" style={styles.grow} onPress={accept} accessibilityLabel="Accept Task">
-                    Accept task
+                  <Button icon="check" style={styles.grow} onPress={accept} accessibilityLabel={t('worker.task.acceptTask')}>
+                    {t('worker.task.acceptTask')}
                   </Button>
                 )}
                 {issue.status === 'in_progress' && (
                   // A short label that fits a phone; the camera icon and the camera opening say "photo".
-                  <Button icon="camera" style={styles.grow} onPress={resolve} accessibilityLabel="Resolve with a photo">
-                    Resolve
+                  <Button icon="camera" style={styles.grow} onPress={resolve} accessibilityLabel={t('worker.task.resolveAccessibility')}>
+                    {t('worker.task.resolve')}
                   </Button>
                 )}
               </View>
               {isActive && (
                 <View style={styles.actionRow}>
                   <Button variant="danger-soft" size="sm" style={styles.flex} onPress={reject}>
-                    Reject
+                    {t('worker.shared.reject')}
                   </Button>
                   <Button variant="secondary" size="sm" icon="ban" style={styles.flex} onPress={block}>
-                    Block
+                    {t('worker.task.block')}
                   </Button>
                 </View>
               )}
@@ -453,7 +454,7 @@ function TaskDetailScreen() {
       <Sheet
         isVisible={!!reasonModal}
         onClose={() => setReasonModal(null)}
-        title={reasonModal === 'reject' ? 'Reject task' : 'Block task'}
+        title={t(reasonModal === 'reject' ? 'worker.shared.rejectTask' : 'worker.task.blockTitle')}
         footer={
           <Button
             variant={reasonModal === 'reject' ? 'danger' : 'primary'}
@@ -461,21 +462,21 @@ function TaskDetailScreen() {
             onPress={submitReason}
             disabled={!reasonText.trim()}
             isLoading={isSubmittingReason}
-            loadingText="Sending…"
+            loadingText={t('worker.task.sending')}
           >
-            Submit
+            {t('common.actions.submit')}
           </Button>
         }
       >
         <TextField
-          label={reasonModal === 'reject' ? 'Reason for rejection' : 'Why you cannot go on'}
-          hint={reasonModal === 'block' ? `At least ${MIN_BLOCK_REASON_LENGTH} characters.` : undefined}
+          label={t(reasonModal === 'reject' ? 'worker.shared.rejectReasonLabel' : 'worker.task.blockReasonLabel')}
+          hint={reasonModal === 'block' ? t('worker.task.blockReasonHint', { min: MIN_BLOCK_REASON_LENGTH }) : undefined}
           value={reasonText}
           onChangeText={(text) => {
             setReasonText(text);
             if (reasonError) setReasonError(null);
           }}
-          placeholder="Enter reason..."
+          placeholder={t('worker.shared.reasonPlaceholder')}
           multiline
           autoFocus
           error={reasonError}
