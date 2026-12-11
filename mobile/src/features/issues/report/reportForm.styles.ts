@@ -36,16 +36,18 @@ function buildReportStyles(theme: Theme) {
   });
 }
 
-const stylesByScheme = new Map<string, ReturnType<typeof buildReportStyles>>();
+// Keyed by the theme itself: each colour scheme has a theme per font face, and the face follows
+// the language, so a scheme alone would keep the old language's weights.
+const stylesByTheme = new WeakMap<Theme, ReturnType<typeof buildReportStyles>>();
 
 /** The card, question, hint, label and field styles every report step shares. */
 export function useReportStyles() {
   const theme = useTheme();
   return useMemo(() => {
-    const cached = stylesByScheme.get(theme.scheme);
+    const cached = stylesByTheme.get(theme);
     if (cached) return cached;
     const built = buildReportStyles(theme);
-    stylesByScheme.set(theme.scheme, built);
+    stylesByTheme.set(theme, built);
     return built;
   }, [theme]);
 }

@@ -11,6 +11,8 @@ import { useState, type Ref } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from 'react-native';
 import type { UserResponse } from '@civic/api-types';
 
+import { useT } from '@/i18n';
+
 import { SkeletonBlock } from '../../../components/Skeleton';
 import Icon from '../../../components/ui/Icon';
 import IconTile from '../../../components/ui/IconTile';
@@ -44,8 +46,9 @@ function countComments(threads: readonly CommentThread[]): number {
 }
 
 function CommentsSkeleton() {
+  const t = useT();
   return (
-    <View accessibilityLabel="Loading comments" accessibilityRole="progressbar">
+    <View accessibilityLabel={t('issue.comments.loading')} accessibilityRole="progressbar">
       {Array.from({ length: SKELETON_ROWS }, (_, index) => (
         <View key={index} style={styles.skeletonRow}>
           <SkeletonBlock width={36} height={36} radius={18} />
@@ -70,6 +73,7 @@ export default function CommentsSection({
   inputRef,
 }: CommentsSectionProps) {
   const theme = useTheme();
+  const t = useT();
   const [draft, setDraft] = useState('');
   const [replyTarget, setReplyTarget] = useState<ReplyTarget | null>(null);
   const [isPosting, setIsPosting] = useState(false);
@@ -93,7 +97,7 @@ export default function CommentsSection({
       comment={comment}
       user={user}
       isReply={isReply}
-      onReply={isReply ? undefined : () => setReplyTarget({ commentId: comment.id, authorName: comment.author?.name || 'Resident' })}
+      onReply={isReply ? undefined : () => setReplyTarget({ commentId: comment.id, authorName: comment.author?.name || t('issue.comments.anonymousAuthor') })}
       onReport={() => onReport(comment.id)}
       onDelete={() => onDelete(comment.id)}
     />
@@ -115,7 +119,7 @@ export default function CommentsSection({
       <View style={[styles.header, { gap: theme.space[2] }]}>
         <Icon name="messages" size={18} color={theme.colors['ink-muted']} />
         <Text style={[theme.type.heading, theme.fonts.bold, { color: theme.colors.ink }]} accessibilityRole="header">
-          Comments
+          {t('issue.comments.title')}
         </Text>
         {!loadError && !isLoading && commentCount > 0 && (
           <View style={[styles.countPill, { backgroundColor: theme.colors['neutral-soft'], borderRadius: theme.radius.full }]}>
@@ -131,15 +135,15 @@ export default function CommentsSection({
           <IconTile icon="lock" tone="neutral" size={48} />
           <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
             {loadError === 'forbidden'
-              ? 'Comments on this issue are visible only to the people working on it.'
-              : 'Could not load comments. Pull down to try again.'}
+              ? t('issue.comments.forbidden')
+              : t('issue.comments.loadFailed')}
           </Text>
         </View>
       ) : threads.length === 0 ? (
         <View style={styles.empty}>
           <IconTile icon="message" tone="primary" size={48} />
           <Text style={[theme.type.body, styles.emptyText, { color: theme.colors['ink-muted'] }]}>
-            No comments yet. Ask a question, or add something the crew should know.
+            {t('issue.comments.empty')}
           </Text>
         </View>
       ) : (
@@ -168,13 +172,13 @@ export default function CommentsSection({
         >
           <Icon name="message" size={14} color={theme.colors.primary} />
           <Text style={[theme.type.label, styles.replyingText, { color: theme.colors.primary }]} numberOfLines={1}>
-            Replying to {replyTarget.authorName}
+            {t('issue.comments.replyingTo', { name: replyTarget.authorName })}
           </Text>
           <Pressable
             onPress={() => setReplyTarget(null)}
             hitSlop={14}
             accessibilityRole="button"
-            accessibilityLabel="Cancel reply"
+            accessibilityLabel={t('issue.comments.cancelReply')}
           >
             <Icon name="x-circle" size={20} color={theme.colors['ink-subtle']} />
           </Pressable>
@@ -192,9 +196,15 @@ export default function CommentsSection({
             <TextInput
               ref={inputRef}
               style={[theme.type.body, styles.input, { color: theme.colors.ink }]}
-              placeholder={replyTarget ? `Reply to ${replyTarget.authorName}…` : 'Add a comment…'}
+              placeholder={
+                replyTarget
+                  ? t('issue.comments.replyPlaceholder', { name: replyTarget.authorName })
+                  : t('issue.comments.placeholder')
+              }
               placeholderTextColor={theme.colors['ink-subtle']}
-              accessibilityLabel={replyTarget ? `Reply to ${replyTarget.authorName}` : 'Add a comment'}
+              accessibilityLabel={
+                replyTarget ? t('issue.comments.replyTo', { name: replyTarget.authorName }) : t('issue.comments.add')
+              }
               value={draft}
               onChangeText={setDraft}
               maxLength={2000}
@@ -206,7 +216,7 @@ export default function CommentsSection({
             onPress={post}
             disabled={!canPost}
             accessibilityRole="button"
-            accessibilityLabel={replyTarget ? 'Send reply' : 'Send comment'}
+            accessibilityLabel={replyTarget ? t('issue.comments.sendReply') : t('issue.comments.send')}
             accessibilityState={{ disabled: !canPost, busy: isPosting }}
           >
             {isPosting ? (

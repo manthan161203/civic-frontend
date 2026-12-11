@@ -1,7 +1,7 @@
 import { toApiError } from '@civic/api-client';
 import type { IssueResponse } from '@civic/api-types';
 import { getIssueTypeLabel } from '@civic/domain';
-import { getLanguage } from '@/i18n';
+import { getLanguage, t } from '@/i18n';
 
 export const MAX_MESSAGE_CHARACTERS = 2000;
 /** The character count shows once a message gets this close to the limit. */
@@ -12,20 +12,23 @@ export interface Suggestion {
   prompt: string;
 }
 
-export const GENERAL_SUGGESTIONS: readonly Suggestion[] = [
-  { label: 'My reports', prompt: 'Summarise the issues I have reported and where each one stands.' },
-  { label: 'Ward health', prompt: 'How is my ward doing on civic issues?' },
-  { label: 'What the statuses mean', prompt: 'Explain what each issue status means.' },
-  { label: 'How to report', prompt: 'How do I report a civic issue well?' },
-  { label: 'My points', prompt: 'How many reward points and badges do I have?' },
-];
+/** The prompt is sent as the user's own question, so it is in the language they read the app in. */
+export function buildGeneralSuggestions(): Suggestion[] {
+  return [
+    { label: t('issue.chat.suggestMyReports'), prompt: t('issue.chat.promptMyReports') },
+    { label: t('issue.chat.suggestWardHealth'), prompt: t('issue.chat.promptWardHealth') },
+    { label: t('issue.chat.suggestStatuses'), prompt: t('issue.chat.promptStatuses') },
+    { label: t('issue.chat.suggestHowToReport'), prompt: t('issue.chat.promptHowToReport') },
+    { label: t('issue.chat.suggestMyPoints'), prompt: t('issue.chat.promptMyPoints') },
+  ];
+}
 
 export function buildIssueSuggestions(issue: IssueResponse): Suggestion[] {
   const type = getIssueTypeLabel(issue.issue_type, getLanguage()).toLowerCase();
   return [
-    { label: 'Where it stands', prompt: 'Where does this issue stand, and what happens next?' },
-    { label: 'How long it takes', prompt: `How long does a ${type} issue usually take to resolve?` },
-    { label: 'If it is not fixed', prompt: 'What can I do if this is not fixed soon?' },
+    { label: t('issue.chat.suggestWhereItStands'), prompt: t('issue.chat.promptWhereItStands') },
+    { label: t('issue.chat.suggestHowLong'), prompt: t('issue.chat.promptHowLong', { type }) },
+    { label: t('issue.chat.suggestNotFixed'), prompt: t('issue.chat.promptNotFixed') },
   ];
 }
 
@@ -73,13 +76,13 @@ export function parseReply(reply: string): ReplyBlock[] {
 export function describeChatError(error: unknown): string {
   const apiError = toApiError(error);
   if (apiError.kind === 'rateLimited') {
-    return "You've asked as many questions as you can today. Try again tomorrow.";
+    return t('issue.chat.errorRateLimited');
   }
   if (apiError.kind === 'network' || apiError.kind === 'timeout') {
-    return 'No connection. Check your internet and send it again.';
+    return t('issue.chat.errorOffline');
   }
   if (apiError.status === 503) {
-    return 'The assistant is unavailable right now. Please try again in a little while.';
+    return t('issue.chat.errorUnavailable');
   }
-  return 'Something went wrong with that question. Please try again.';
+  return t('issue.chat.errorGeneric');
 }

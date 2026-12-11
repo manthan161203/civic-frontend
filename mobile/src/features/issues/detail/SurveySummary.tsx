@@ -3,18 +3,26 @@
 import { StyleSheet, Text } from 'react-native';
 import type { SurveyResponse } from '@civic/api-types';
 
+import { useT } from '@/i18n';
+
 import { useTheme } from '../../../theme';
 import DetailSection from './DetailSection';
-import { SPEED_LABELS } from './SurveyModal';
+import { SPEED_LABEL_KEYS } from './SurveyModal';
 
 export default function SurveySummary({ survey }: { survey: SurveyResponse }) {
   const theme = useTheme();
-  const speed = SPEED_LABELS[survey.speed_rating - 1] ?? '—';
+  const t = useT();
+  const speedKey = SPEED_LABEL_KEYS[survey.speed_rating - 1];
+  const yes = t('common.words.yes');
+  const no = t('common.words.no');
   return (
-    <DetailSection title="Your survey answers">
+    <DetailSection title={t('issue.survey.summaryTitle')}>
       <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-        Fixed: {survey.fully_resolved ? 'Yes' : 'No'} · Speed: {speed} · Would report again:{' '}
-        {survey.would_report_again ? 'Yes' : 'No'}
+        {t('issue.survey.summary', {
+          fixed: survey.fully_resolved ? yes : no,
+          speed: speedKey ? t(speedKey) : '—',
+          again: survey.would_report_again ? yes : no,
+        })}
       </Text>
       {survey.feedback ? (
         <Text style={[theme.type.body, styles.feedback, { color: theme.colors.ink }]}>{survey.feedback}</Text>

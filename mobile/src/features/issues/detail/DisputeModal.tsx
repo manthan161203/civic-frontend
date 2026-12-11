@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { Text, TextInput } from 'react-native';
 
+import { useT } from '@/i18n';
+
 import { haptics } from '../../../lib/haptics';
 import ActionSheet, { describeShortfall, FieldError, useSheetStyles } from './ActionSheet';
 
@@ -17,6 +19,7 @@ interface DisputeModalProps {
 
 export default function DisputeModal({ isVisible, onClose, onSubmit }: DisputeModalProps) {
   const sheetStyles = useSheetStyles();
+  const t = useT();
   const [reason, setReason] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -39,17 +42,14 @@ export default function DisputeModal({ isVisible, onClose, onSubmit }: DisputeMo
 
   return (
     <ActionSheet
-      title="Dispute Resolution"
+      title={t('issue.dispute.title')}
       isVisible={isVisible}
       isSubmitting={isSubmitting}
-      submitLabel="Submit Dispute"
+      submitLabel={t('issue.dispute.submit')}
       onClose={onClose}
       onSubmit={submit}
     >
-      <Text style={sheetStyles.hint}>
-        If you believe this issue was not properly resolved, explain why below. The issue will be
-        reopened for review.
-      </Text>
+      <Text style={sheetStyles.hint}>{t('issue.dispute.hint')}</Text>
       <TextInput
         style={[sheetStyles.textArea, error ? sheetStyles.textAreaInvalid : null]}
         value={reason}
@@ -57,7 +57,7 @@ export default function DisputeModal({ isVisible, onClose, onSubmit }: DisputeMo
           setReason(text);
           if (error) setError('');
         }}
-        placeholder={`Why was this not properly resolved? (min ${MIN_REASON_LENGTH} chars)`}
+        placeholder={t('issue.dispute.placeholder', { count: MIN_REASON_LENGTH })}
         multiline
         numberOfLines={4}
       />

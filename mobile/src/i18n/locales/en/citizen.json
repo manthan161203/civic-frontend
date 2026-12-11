@@ -200,28 +200,6 @@
     "showOnMapHint": "Shows it on the map",
     "locate": "Go to my location"
   },
-  "report": {
-    "stepPhoto": "Photo",
-    "stepPlace": "Place",
-    "stepDetails": "Details",
-    "stepCheck": "Check",
-    "placeRequired": "Place the pin: use your location, search an address, or tap the map.",
-    "descriptionRequired": "Say what is wrong before going on.",
-    "customLabelRequired": "Name the kind of problem, or pick one above.",
-    "reviewPlace": "Place",
-    "reviewPinOnly": "The pin on the map",
-    "reviewWard": "Ward",
-    "reviewWardMissing": "Not chosen",
-    "reviewType": "Kind of problem",
-    "reviewPriority": "How urgent",
-    "reviewDescription": "What is wrong",
-    "send": "Send report",
-    "skipPhoto": "Skip photo",
-    "closeLabel": "Close the report and go home",
-    "offlineNotice": "You are offline. The report is kept on your phone and sent when you reconnect.",
-    "backToStep": "Back to {step}",
-    "sending": "Sending…"
-  },
   "profile": {
     "fallbackName": "Civic Seva user",
     "signOutTitle": "Sign out?",

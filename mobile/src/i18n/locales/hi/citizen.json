@@ -200,28 +200,6 @@
     "showOnMapHint": "इसे नक्शे पर दिखाता है",
     "locate": "मेरे स्थान पर जाएँ"
   },
-  "report": {
-    "stepPhoto": "फ़ोटो",
-    "stepPlace": "जगह",
-    "stepDetails": "विवरण",
-    "stepCheck": "जाँचें",
-    "placeRequired": "पिन लगाएँ: अपना स्थान इस्तेमाल करें, पता खोजें, या नक्शे पर टैप करें।",
-    "descriptionRequired": "आगे बढ़ने से पहले बताएँ कि क्या खराबी है।",
-    "customLabelRequired": "समस्या का प्रकार लिखें, या ऊपर से एक चुनें।",
-    "reviewPlace": "जगह",
-    "reviewPinOnly": "नक्शे पर लगी पिन",
-    "reviewWard": "वार्ड",
-    "reviewWardMissing": "चुना नहीं गया",
-    "reviewType": "समस्या का प्रकार",
-    "reviewPriority": "कितनी ज़रूरी",
-    "reviewDescription": "क्या खराबी है",
-    "send": "शिकायत भेजें",
-    "skipPhoto": "फ़ोटो छोड़ें",
-    "closeLabel": "शिकायत बंद करके होम पर जाएँ",
-    "offlineNotice": "आप ऑफ़लाइन हैं। शिकायत आपके फ़ोन में रखी जाएगी और कनेक्शन मिलते ही भेजी जाएगी।",
-    "backToStep": "वापस: {step}",
-    "sending": "भेजा जा रहा है…"
-  },
   "profile": {
     "fallbackName": "Civic Seva उपयोगकर्ता",
     "signOutTitle": "साइन आउट करें?",

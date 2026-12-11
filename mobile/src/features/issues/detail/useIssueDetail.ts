@@ -25,6 +25,8 @@ import type {
   WorkerComplaintCreateRequest,
 } from '@civic/api-types';
 
+import { t } from '@/i18n';
+
 import { workerComplaintsApi } from '../../workers/workerComplaints.api';
 import { haptics } from '../../../lib/haptics';
 import { confirm, notify, notifyError } from '../../../lib/notify';
@@ -131,7 +133,7 @@ export function useIssueDetail(issueId: string) {
     haptics.tap();
     upvote.mutate(shouldUpvote, {
       onError: (error) =>
-        notifyError(error, shouldUpvote ? 'Could not add your upvote.' : 'Could not remove your upvote.'),
+        notifyError(error, shouldUpvote ? t('issue.detail.toasts.upvoteAddFailed') : t('issue.detail.toasts.upvoteRemoveFailed')),
     });
   };
 
@@ -141,7 +143,7 @@ export function useIssueDetail(issueId: string) {
     haptics.tap();
     bookmark.mutate(shouldBookmark, {
       onError: (error) =>
-        notifyError(error, shouldBookmark ? 'Could not save this.' : 'Could not remove it from saved.'),
+        notifyError(error, shouldBookmark ? t('issue.detail.toasts.saveFailed') : t('issue.detail.toasts.unsaveFailed')),
     });
   };
 
@@ -151,7 +153,7 @@ export function useIssueDetail(issueId: string) {
       haptics.success();
       return true;
     } catch (error) {
-      notifyError(error, 'Your comment was not posted. Tap send to try again.');
+      notifyError(error, t('issue.detail.toasts.commentPostFailed'));
       return false;
     }
   };
@@ -159,17 +161,17 @@ export function useIssueDetail(issueId: string) {
   /* Still a blocking dialog: it destroys something the user wrote, and there is no undo. */
   const deleteComment = async (commentId: string) => {
     const isConfirmed = await confirm({
-      title: 'Delete this comment?',
-      message: 'It is removed for everyone, and cannot be restored.',
-      confirmLabel: 'Delete',
+      title: t('issue.detail.toasts.deleteCommentTitle'),
+      message: t('issue.detail.toasts.deleteCommentMessage'),
+      confirmLabel: t('common.actions.delete'),
       destructive: true,
     });
     if (!isConfirmed) return;
     try {
       await deleteCommentMutation.mutateAsync(commentId);
-      notify.success('Comment deleted.');
+      notify.success(t('issue.detail.toasts.commentDeleted'));
     } catch (error) {
-      notifyError(error, 'Could not delete that comment.');
+      notifyError(error, t('issue.detail.toasts.commentDeleteFailed'));
     }
   };
 
@@ -180,14 +182,14 @@ export function useIssueDetail(issueId: string) {
         details: details || null,
         comment_id: target.kind === 'comment' ? target.commentId : null,
       });
-      notify.success('Reported. Our team will review it.');
+      notify.success(t('issue.detail.toasts.reported'));
       return true;
     } catch (error) {
       if (toApiError(error).status === 409) {
-        notify.info('You have already reported this. Our team will review it.');
+        notify.info(t('issue.detail.toasts.alreadyReported'));
         return true;
       }
-      notifyError(error, 'Could not submit that report.');
+      notifyError(error, t('issue.detail.toasts.reportFailed'));
       return false;
     }
   };
@@ -195,10 +197,9 @@ export function useIssueDetail(issueId: string) {
   /* Reopening takes back the points paid for the fix, so it is asked first. */
   const confirmReopen = () =>
     confirm({
-      title: 'Reopen this issue?',
-      message:
-        'It goes back to open and waits for a worker again. The points given for this fix are taken back.',
-      confirmLabel: 'Reopen',
+      title: t('issue.detail.toasts.reopenTitle'),
+      message: t('issue.detail.toasts.reopenMessage'),
+      confirmLabel: t('issue.detail.toasts.reopenConfirm'),
       destructive: true,
     });
 
@@ -208,9 +209,9 @@ export function useIssueDetail(issueId: string) {
     try {
       await issuesApi.reopen(issueId);
       await refetchAll();
-      notify.success('Reopened. It is back in the queue.');
+      notify.success(t('issue.detail.toasts.reopened'));
     } catch (error) {
-      notifyError(error, 'Could not reopen this issue.');
+      notifyError(error, t('issue.detail.toasts.reopenFailed'));
     }
     setIsReopening(false);
   };
@@ -218,11 +219,11 @@ export function useIssueDetail(issueId: string) {
   const dispute = async (reason: string): Promise<boolean> => {
     try {
       await issueFeedbackApi.createDispute(issueId, { reason });
-      notify.success('Dispute filed. The issue is reopened for review.', 5000);
+      notify.success(t('issue.detail.toasts.disputeFiled'), 5000);
       await refetchAll();
       return true;
     } catch (error) {
-      notifyError(error, 'Could not file that dispute.');
+      notifyError(error, t('issue.detail.toasts.disputeFailed'));
       return false;
     }
   };
@@ -231,10 +232,10 @@ export function useIssueDetail(issueId: string) {
     try {
       const survey = await issueFeedbackApi.submitSurvey(issueId, answers);
       queryClient.setQueryData(surveyKey, survey);
-      notify.success('Thanks — your feedback helps.');
+      notify.success(t('issue.detail.toasts.surveyThanks'));
       return true;
     } catch (error) {
-      notifyError(error, 'Could not submit your feedback.');
+      notifyError(error, t('issue.detail.toasts.surveyFailed'));
       return false;
     }
   };
@@ -242,10 +243,10 @@ export function useIssueDetail(issueId: string) {
   const fileComplaint = async (complaint: WorkerComplaintCreateRequest): Promise<boolean> => {
     try {
       await workerComplaintsApi.file(complaint);
-      notify.success('Complaint filed for admin review.');
+      notify.success(t('issue.detail.toasts.complaintFiled'));
       return true;
     } catch (error) {
-      notifyError(error, 'Could not file that complaint.');
+      notifyError(error, t('issue.detail.toasts.complaintFailed'));
       return false;
     }
   };
@@ -263,12 +264,12 @@ export function useIssueDetail(issueId: string) {
       if (rating === REOPENING_RATING) {
         await issuesApi.reopen(issueId);
         await refetchAll();
-        notify.info('Thanks — a one-star rating reopens the issue for review.', 5000);
+        notify.info(t('issue.detail.toasts.oneStarReopened'), 5000);
       } else {
         haptics.success();
       }
     } catch (error) {
-      notifyError(error, 'Could not save your rating.');
+      notifyError(error, t('issue.detail.toasts.ratingFailed'));
     }
     setIsRating(false);
   };

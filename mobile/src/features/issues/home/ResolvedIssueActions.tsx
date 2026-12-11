@@ -3,6 +3,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { IssueResponse } from '@civic/api-types';
 
+import { useT } from '@/i18n';
+
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/ui/Icon';
 import { useTheme } from '../../../theme';
@@ -17,17 +19,18 @@ interface ResolvedIssueActionsProps {
 
 export default function ResolvedIssueActions({ issue, onRate, onClose }: ResolvedIssueActionsProps) {
   const theme = useTheme();
+  const t = useT();
   return (
     <View style={styles.row}>
       {!issue.citizen_rating ? (
-        <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel="Rate the fix">
+        <View style={styles.stars} accessibilityRole="radiogroup" accessibilityLabel={t('issue.rating.title')}>
           {STARS.map((star) => (
             <Pressable
               key={star}
               onPress={() => onRate(issue, star)}
               style={styles.star}
               accessibilityRole="radio"
-              accessibilityLabel={`${star} of 5 stars`}
+              accessibilityLabel={t('issue.homeCard.starA11y', { star, total: STARS.length })}
             >
               <Icon name="star" size={22} color={theme.colors['saffron-strong']} />
             </Pressable>
@@ -41,9 +44,9 @@ export default function ResolvedIssueActions({ issue, onRate, onClose }: Resolve
         size="sm"
         icon="check-circle"
         onPress={() => onClose(issue)}
-        accessibilityLabel="Close this issue, it is fixed"
+        accessibilityLabel={t('issue.homeCard.closeA11y')}
       >
-        It is fixed
+        {t('issue.homeCard.close')}
       </Button>
     </View>
   );

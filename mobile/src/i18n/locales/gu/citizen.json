@@ -200,28 +200,6 @@
     "showOnMapHint": "તેને નકશા પર બતાવે છે",
     "locate": "મારા સ્થાન પર જાઓ"
   },
-  "report": {
-    "stepPhoto": "ફોટો",
-    "stepPlace": "સ્થળ",
-    "stepDetails": "વિગતો",
-    "stepCheck": "ચકાસો",
-    "placeRequired": "પિન મૂકો: તમારું સ્થાન વાપરો, સરનામું શોધો, અથવા નકશા પર ટૅપ કરો.",
-    "descriptionRequired": "આગળ વધતાં પહેલાં શું તકલીફ છે તે લખો.",
-    "customLabelRequired": "સમસ્યાનો પ્રકાર લખો, અથવા ઉપરથી એક પસંદ કરો.",
-    "reviewPlace": "સ્થળ",
-    "reviewPinOnly": "નકશા પરની પિન",
-    "reviewWard": "વોર્ડ",
-    "reviewWardMissing": "પસંદ નથી કર્યો",
-    "reviewType": "સમસ્યાનો પ્રકાર",
-    "reviewPriority": "કેટલી તાકીદની",
-    "reviewDescription": "શું તકલીફ છે",
-    "send": "ફરિયાદ મોકલો",
-    "skipPhoto": "ફોટો વગર આગળ",
-    "closeLabel": "ફરિયાદ બંધ કરીને હોમ પર જાઓ",
-    "offlineNotice": "તમે ઑફલાઇન છો. ફરિયાદ તમારા ફોનમાં સચવાશે અને કનેક્શન મળતાં મોકલાશે.",
-    "backToStep": "પાછા: {step}",
-    "sending": "મોકલી રહ્યા છીએ…"
-  },
   "profile": {
     "fallbackName": "Civic Seva વપરાશકર્તા",
     "signOutTitle": "સાઇન આઉટ કરીએ?",

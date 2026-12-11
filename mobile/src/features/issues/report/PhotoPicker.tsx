@@ -6,6 +6,7 @@ import Icon, { type IconName } from '../../../components/ui/Icon';
 import IconButton from '../../../components/ui/IconButton';
 import Pill from '../../../components/ui/Pill';
 import * as ImagePicker from 'expo-image-picker';
+import { useT } from '@/i18n';
 
 import { notify, notifyError } from '../../../lib/notify';
 import { compressImage } from '../../../utils/imageUtils';
@@ -27,6 +28,7 @@ const PICKER_OPTIONS = { quality: 0.7, allowsEditing: true, aspect: [4, 3] as [n
 
 export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
   const theme = useTheme();
+  const t = useT();
   const reportStyles = useReportStyles();
   const add = async (result: ImagePicker.ImagePickerResult) => {
     if (result.canceled) return;
@@ -36,7 +38,7 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   const isFull = () => {
     if (photos.length < MAX_REPORT_PHOTOS) return false;
-    notify.info('Three photos is the limit. Remove one to add another.');
+    notify.info(t('issue.photoPicker.limit', { count: MAX_REPORT_PHOTOS }));
     return true;
   };
 
@@ -45,12 +47,12 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
     try {
       const { status } = await ImagePicker.requestCameraPermissionsAsync();
       if (status !== 'granted') {
-        notify.warn('Camera access is off. Enable it in Settings to take a photo.', 6000);
+        notify.warn(t('issue.photoPicker.cameraDenied'), 6000);
         return;
       }
       await add(await ImagePicker.launchCameraAsync(PICKER_OPTIONS));
     } catch (error) {
-      notifyError(error, 'Could not open the camera.');
+      notifyError(error, t('issue.photoPicker.cameraFailed'));
     }
   };
 
@@ -59,12 +61,12 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
     try {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
-        notify.warn('Photo access is off. Enable it in Settings to attach pictures.', 6000);
+        notify.warn(t('issue.photoPicker.libraryDenied'), 6000);
         return;
       }
       await add(await ImagePicker.launchImageLibraryAsync({ ...PICKER_OPTIONS, mediaTypes: ['images'] }));
     } catch (error) {
-      notifyError(error, 'Could not open your photo library.');
+      notifyError(error, t('issue.photoPicker.libraryFailed'));
     }
   };
 
@@ -93,9 +95,9 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
 
   return (
     <View style={reportStyles.section}>
-      <Text style={reportStyles.question}>Add a photo</Text>
+      <Text style={reportStyles.question}>{t('issue.photoPicker.question')}</Text>
       <Text style={reportStyles.hint}>
-        Optional, up to {MAX_REPORT_PHOTOS}. A photo helps the crew find the problem and bring the right tools.
+        {t('issue.photoPicker.hint', { count: MAX_REPORT_PHOTOS })}
       </Text>
       {hero ? (
         <View style={[styles.hero, { borderRadius: theme.radius.lg + 2 }]}>
@@ -108,9 +110,9 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
           />
           <View style={styles.heroCount}>
             <Pill
-              label={`${photos.length} / ${MAX_REPORT_PHOTOS} photos`}
+              label={t('issue.photoPicker.counter', { count: photos.length, max: MAX_REPORT_PHOTOS })}
               isOnPhoto
-              accessibilityLabel={`${photos.length} of ${MAX_REPORT_PHOTOS} photos added`}
+              accessibilityLabel={t('issue.photoPicker.counterA11y', { count: photos.length, max: MAX_REPORT_PHOTOS })}
             />
           </View>
         </View>
@@ -121,7 +123,7 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
             <AppImage
               source={{ uri: photo.uri }}
               style={[styles.thumbImage, { borderRadius: theme.radius.sm }]}
-              accessibilityLabel={`Photo ${index + 1}`}
+              accessibilityLabel={t('issue.report.photoNumber', { number: index + 1 })}
             />
             <IconButton
               icon="close"
@@ -130,14 +132,14 @@ export default function PhotoPicker({ photos, onChange }: PhotoPickerProps) {
               iconSize={16}
               style={styles.remove}
               onPress={() => onChange(photos.filter((_, photoIndex) => photoIndex !== index))}
-              accessibilityLabel={`Remove photo ${index + 1}`}
+              accessibilityLabel={t('issue.photoPicker.remove', { number: index + 1 })}
             />
           </View>
         ))}
         {canAdd && (
           <>
-            {addTile('camera', 'Camera', 'Take a photo', takePhoto, photos.length === 0)}
-            {addTile('image-plus', 'Gallery', 'Choose a photo from the gallery', pickPhoto, photos.length === 0)}
+            {addTile('camera', t('issue.photoPicker.camera'), t('issue.photoPicker.cameraA11y'), takePhoto, photos.length === 0)}
+            {addTile('image-plus', t('issue.photoPicker.gallery'), t('issue.photoPicker.galleryA11y'), pickPhoto, photos.length === 0)}
           </>
         )}
       </View>

@@ -11,6 +11,8 @@ import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring } from 'react-native-reanimated';
 
+import { useT } from '@/i18n';
+
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/ui/Icon';
 import { springConfig } from '../../../lib/motion';
@@ -49,7 +51,7 @@ export default function ActionBar({
 }: ActionBarProps) {
   const theme = useTheme();
   const { colors } = theme;
-  const upvoteWord = upvoteCount === 1 ? 'upvote' : 'upvotes';
+  const t = useT();
   const iconScale = useSharedValue(1);
   const wasBookmarked = useRef(isBookmarked);
 
@@ -75,7 +77,7 @@ export default function ActionBar({
       <Pressable
         onPress={onBookmark}
         accessibilityRole="button"
-        accessibilityLabel={isBookmarked ? 'Remove from saved' : 'Save this issue'}
+        accessibilityLabel={isBookmarked ? t('issue.actionBar.unsave') : t('issue.actionBar.save')}
         accessibilityState={{ selected: isBookmarked }}
         style={({ pressed }) => [
           styles.save,
@@ -96,17 +98,17 @@ export default function ActionBar({
           />
         </Animated.View>
       </Pressable>
-      <Button variant="secondary" onPress={onComment} style={styles.comment} accessibilityLabel="Comment">
-        Comment
+      <Button variant="secondary" onPress={onComment} style={styles.comment} accessibilityLabel={t('issue.actionBar.comment')}>
+        {t('issue.actionBar.comment')}
       </Button>
       <Button
         variant={isUpvoted || isFinished ? 'secondary' : 'primary'}
         icon="upvote"
         onPress={onUpvote}
         style={styles.upvote}
-        accessibilityLabel={`${isUpvoted ? 'Remove your upvote' : 'Upvote'}, ${upvoteCount} ${upvoteWord}`}
+        accessibilityLabel={t(isUpvoted ? 'issue.actionBar.removeUpvoteHint' : 'issue.actionBar.upvoteHint', { count: upvoteCount })}
       >
-        {isUpvoted ? `Upvoted · ${upvoteCount}` : `Upvote · ${upvoteCount}`}
+        {t(isUpvoted ? 'issue.actionBar.upvoted' : 'issue.actionBar.upvote', { count: upvoteCount })}
       </Button>
     </View>
   );

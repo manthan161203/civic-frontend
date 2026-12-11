@@ -18,7 +18,7 @@ import Button from '../../../components/ui/Button';
 import { notify } from '../../../lib/notify';
 import { haptics } from '../../../lib/haptics';
 import { APP_LANGUAGES } from '@civic/domain';
-import { useLanguage } from '../../../i18n';
+import { useLanguage, useT } from '../../../i18n';
 import type { SpokenLanguage } from '../../ai/transcription.api';
 import { MAX_VOICE_NOTE_SECONDS, useVoiceNote } from '../../ai/useVoiceNote';
 import { useTheme, type Theme } from '../../../theme';
@@ -33,6 +33,7 @@ interface DescriptionFieldProps {
 
 export default function DescriptionField({ description, onChange, error }: DescriptionFieldProps) {
   const theme = useTheme();
+  const t = useT();
   const reportStyles = useReportStyles();
   const styles = useMemo(() => createStyles(theme), [theme]);
   // Most people speak the language they read the app in.
@@ -61,7 +62,7 @@ export default function DescriptionField({ description, onChange, error }: Descr
   return (
     <View style={reportStyles.section}>
       <Text style={reportStyles.question} nativeID="description-label">
-        What is wrong?
+        {t('issue.report.descriptionQuestion')}
       </Text>
 
       <View style={styles.voiceRow}>
@@ -71,12 +72,14 @@ export default function DescriptionField({ description, onChange, error }: Descr
           icon={isRecording ? 'square' : 'mic'}
           onPress={toggle}
           isLoading={isTranscribing}
-          loadingText="Transcribing…"
-          accessibilityLabel={isRecording ? 'Stop and transcribe the voice note' : 'Record a voice note'}
+          loadingText={t('issue.report.transcribing')}
+          accessibilityLabel={isRecording ? t('issue.report.voiceStopA11y') : t('issue.report.voiceRecordA11y')}
         >
-          {isRecording ? `Stop · ${voiceNote.elapsedSeconds}s / ${MAX_VOICE_NOTE_SECONDS}s` : 'Voice note'}
+          {isRecording
+            ? t('issue.report.voiceStop', { elapsed: voiceNote.elapsedSeconds, max: MAX_VOICE_NOTE_SECONDS })
+            : t('issue.report.voiceNote')}
         </Button>
-        <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel="Language you will speak">
+        <View style={styles.languages} accessibilityRole="radiogroup" accessibilityLabel={t('issue.report.voiceLanguageA11y')}>
           {APP_LANGUAGES.map(({ code, nativeName: label }) => {
             const isChosen = code === language;
             return (
@@ -101,9 +104,9 @@ export default function DescriptionField({ description, onChange, error }: Descr
 
       <TextInput
         style={[styles.textArea, error ? reportStyles.inputInvalid : null]}
-        placeholder="Say what you see and how long it has been like this, or record a voice note above…"
+        placeholder={t('issue.report.descriptionPlaceholder')}
         placeholderTextColor={theme.colors['ink-subtle']}
-        accessibilityLabel="What is wrong"
+        accessibilityLabel={t('issue.report.reviewDescription')}
         accessibilityLabelledBy="description-label"
         multiline
         numberOfLines={3}

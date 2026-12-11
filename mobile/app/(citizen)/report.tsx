@@ -46,12 +46,11 @@ import { useTheme, withAlpha } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
 import { useLanguage, useT } from '@/i18n';
 
-/** The steps in order, as keys: the stepper shows them in the app's language. */
 const STEP_KEYS = [
-  'citizen.report.stepPhoto',
-  'citizen.report.stepPlace',
-  'citizen.report.stepDetails',
-  'citizen.report.stepCheck',
+  'issue.report.stepPhoto',
+  'issue.report.stepPlace',
+  'issue.report.stepDetails',
+  'issue.report.stepCheck',
 ] as const;
 const PHOTO_STEP = 0;
 const PLACE_STEP = 1;
@@ -71,8 +70,8 @@ interface StepErrors {
 const KEYBOARD_GAP = 24;
 
 export default function ReportScreen() {
-  const language = useLanguage();
   const t = useT();
+  const language = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const theme = useTheme();
@@ -117,13 +116,13 @@ export default function ReportScreen() {
   /** What is missing on the step, so "Next" can stop there and say so. */
   const findStepErrors = (index: number): StepErrors => {
     if (index === PLACE_STEP && !location.point) {
-      return { place: t('citizen.report.placeRequired') };
+      return { place: t('issue.report.placeMissing') };
     }
     if (index === DETAILS_STEP) {
       const found: StepErrors = {};
-      if (!description.trim()) found.description = t('citizen.report.descriptionRequired');
+      if (!description.trim()) found.description = t('issue.report.descriptionMissing');
       if (typeChoice.issueType === 'other' && !typeChoice.customLabel.trim()) {
-        found.customLabel = t('citizen.report.customLabelRequired');
+        found.customLabel = t('issue.report.customLabelMissing');
       }
       return found;
     }
@@ -221,28 +220,23 @@ export default function ReportScreen() {
     );
   }
 
-  const steps = STEP_KEYS.map((key) => t(key));
   const reviewRows: ReviewRow[] = [
     {
-      label: t('citizen.report.reviewPlace'),
-      value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || t('citizen.report.reviewPinOnly'),
+      label: t('issue.report.reviewPlace'),
+      value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || t('issue.report.reviewPinOnly'),
       stepIndex: PLACE_STEP,
     },
-    {
-      label: t('citizen.report.reviewWard'),
-      value: location.selection.ward?.name ?? t('citizen.report.reviewWardMissing'),
-      stepIndex: PLACE_STEP,
-    },
-    { label: t('citizen.report.reviewType'), value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
-    { label: t('citizen.report.reviewPriority'), value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
-    { label: t('citizen.report.reviewDescription'), value: description.trim(), stepIndex: DETAILS_STEP },
+    { label: t('issue.report.reviewWard'), value: location.selection.ward?.name ?? t('issue.report.reviewNoWard'), stepIndex: PLACE_STEP },
+    { label: t('issue.report.reviewType'), value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
+    { label: t('issue.report.reviewPriority'), value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
+    { label: t('issue.report.reviewDescription'), value: description.trim(), stepIndex: DETAILS_STEP },
   ];
   const isLastStep = stepIndex === CHECK_STEP;
 
   const forwardLabel = isLastStep
-    ? t('citizen.report.send')
+    ? t('issue.report.send')
     : stepIndex === PHOTO_STEP && photos.length === 0
-      ? t('citizen.report.skipPhoto')
+      ? t('issue.report.skipPhoto')
       : t('common.actions.next');
 
   return (
@@ -254,9 +248,9 @@ export default function ReportScreen() {
         title={t('nav.citizenTabs.reportAccessibility')}
         onBack={() => router.push('/(citizen)/')}
         backIcon="close"
-        backLabel={t('citizen.report.closeLabel')}
+        backLabel={t('issue.report.closeA11y')}
       >
-        <ReportStepper steps={steps} currentIndex={stepIndex} />
+        <ReportStepper steps={STEP_KEYS.map((stepKey) => t(stepKey))} currentIndex={stepIndex} />
       </ScreenHeader>
       <KeyboardAwareScrollView
         ref={scrollRef}
@@ -299,7 +293,7 @@ export default function ReportScreen() {
           <View style={[styles.offline, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
             <Icon name="cloud-off" size={18} color={theme.colors['warning-strong']} />
             <Text style={[theme.type.body, styles.fill, { color: theme.colors['warning-strong'] }]}>
-              {t('citizen.report.offlineNotice')}
+              {t('issue.report.offlineNote')}
             </Text>
           </View>
         )}
@@ -321,7 +315,7 @@ export default function ReportScreen() {
             size="lg"
             onPress={() => goToStep(stepIndex - 1)}
             style={styles.back}
-            accessibilityLabel={t('citizen.report.backToStep', { step: steps[stepIndex - 1] })}
+            accessibilityLabel={t('issue.report.backTo', { step: t(STEP_KEYS[stepIndex - 1]) })}
           >
             {t('common.actions.back')}
           </Button>
@@ -330,7 +324,7 @@ export default function ReportScreen() {
           size="lg"
           onPress={isLastStep ? send : next}
           isLoading={submission.isSubmitting}
-          loadingText={t('citizen.report.sending')}
+          loadingText={t('issue.sheet.sending')}
           trailingIcon={isLastStep ? 'send' : 'arrow-right'}
           style={styles.forward}
         >

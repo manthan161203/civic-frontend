@@ -8,6 +8,8 @@
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
+
 import IconButton from '../../../components/ui/IconButton';
 import ScreenHeader from '../../../components/ui/ScreenHeader';
 
@@ -26,14 +28,15 @@ interface IssueTopBarProps {
 
 export default function IssueTopBar({ title, onBack, onFlag, onShare, onHeightChange }: IssueTopBarProps) {
   const insets = useSafeAreaInsets();
+  const t = useT();
   const actions =
     onFlag || onShare ? (
       <>
         {onFlag ? (
-          <IconButton icon="flag" accessibilityLabel="Report this issue" onPress={onFlag} variant="soft" size={BUTTON_SIZE} />
+          <IconButton icon="flag" accessibilityLabel={t('issue.topBar.report')} onPress={onFlag} variant="soft" size={BUTTON_SIZE} />
         ) : null}
         {onShare ? (
-          <IconButton icon="share" accessibilityLabel="Share this issue" onPress={onShare} variant="soft" size={BUTTON_SIZE} />
+          <IconButton icon="share" accessibilityLabel={t('issue.topBar.share')} onPress={onShare} variant="soft" size={BUTTON_SIZE} />
         ) : null}
       </>
     ) : undefined;

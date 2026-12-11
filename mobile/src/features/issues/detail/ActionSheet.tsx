@@ -7,6 +7,8 @@
 import { useMemo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { t, useT } from '@/i18n';
+
 import Button from '../../../components/ui/Button';
 import Icon from '../../../components/ui/Icon';
 import Sheet from '../../../components/ui/Sheet';
@@ -36,6 +38,7 @@ export default function ActionSheet({
   onSubmit,
   children,
 }: ActionSheetProps) {
+  const translate = useT();
   return (
     <Sheet
       isVisible={isVisible}
@@ -47,7 +50,7 @@ export default function ActionSheet({
           size="lg"
           isFullWidth
           isLoading={isSubmitting}
-          loadingText="Sending…"
+          loadingText={translate('issue.sheet.sending')}
           onPress={onSubmit}
         >
           {submitLabel}
@@ -100,7 +103,7 @@ export function Choice({ label, isSelected, onPress, isWide = false }: ChoicePro
 export function describeShortfall(text: string, minimumLength: number): string {
   const missing = minimumLength - text.trim().length;
   if (missing <= 0) return '';
-  return `Add a little more — ${missing} more character${missing === 1 ? '' : 's'} needed.`;
+  return t('issue.sheet.shortfall', { count: missing });
 }
 
 function buildSheetStyles(theme: Theme) {
@@ -140,16 +143,18 @@ function buildSheetStyles(theme: Theme) {
   });
 }
 
-const sheetStylesByScheme = new Map<string, ReturnType<typeof buildSheetStyles>>();
+// Keyed by the theme itself: each colour scheme has a theme per font face, and the face follows
+// the language, so a scheme alone would keep the old language's weights.
+const sheetStylesByTheme = new WeakMap<Theme, ReturnType<typeof buildSheetStyles>>();
 
 /** The field styles every action sheet shares, for the current colour scheme. */
 export function useSheetStyles() {
   const theme = useTheme();
   return useMemo(() => {
-    const cached = sheetStylesByScheme.get(theme.scheme);
+    const cached = sheetStylesByTheme.get(theme);
     if (cached) return cached;
     const built = buildSheetStyles(theme);
-    sheetStylesByScheme.set(theme.scheme, built);
+    sheetStylesByTheme.set(theme, built);
     return built;
   }, [theme]);
 }

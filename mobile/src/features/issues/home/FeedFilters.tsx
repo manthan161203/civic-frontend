@@ -7,6 +7,8 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { IssuePriority, IssueStatus } from '@civic/api-types';
+import { getIssuePriorityLabel, getIssueStatusLabel } from '@civic/domain';
+import { useLanguage, useT } from '@/i18n';
 
 import Button from '../../../components/ui/Button';
 import Chip from '../../../components/ui/Chip';
@@ -15,26 +17,13 @@ import { useTheme } from '../../../theme';
 import type { IssueSort } from '../issues.api';
 import { DEFAULT_FEED_FILTERS, type FeedFilters as Filters } from './useHomeFeed';
 
-const STATUS_OPTIONS: { value: IssueStatus | null; label: string }[] = [
-  { value: null, label: 'Any status' },
-  { value: 'open', label: 'Open' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-];
+const STATUSES: readonly IssueStatus[] = ['open', 'in_progress', 'resolved', 'closed'];
+const PRIORITIES: readonly IssuePriority[] = ['urgent', 'high', 'medium', 'low'];
 
-const PRIORITY_OPTIONS: { value: IssuePriority | null; label: string }[] = [
-  { value: null, label: 'Any priority' },
-  { value: 'urgent', label: 'Urgent' },
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-];
-
-const SORT_OPTIONS: { value: IssueSort; label: string }[] = [
-  { value: 'newest', label: 'Newest first' },
-  { value: 'oldest', label: 'Oldest first' },
-  { value: 'most_upvoted', label: 'Most voted' },
+const SORT_OPTIONS: { value: IssueSort; labelKey: string }[] = [
+  { value: 'newest', labelKey: 'issue.filters.sortNewest' },
+  { value: 'oldest', labelKey: 'issue.filters.sortOldest' },
+  { value: 'most_upvoted', labelKey: 'issue.filters.sortMostVoted' },
 ];
 
 interface FeedFiltersProps {
@@ -57,7 +46,7 @@ function ChoiceRow<T>({ title, options, chosen, onChoose }: ChoiceRowProps<T>) {
       <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel={title}>
         {options.map((option) => (
           <Chip
-            key={option.label}
+            key={String(option.value)}
             label={option.label}
             variant="choice"
             isSelected={option.value === chosen}
@@ -71,19 +60,30 @@ function ChoiceRow<T>({ title, options, chosen, onChoose }: ChoiceRowProps<T>) {
 
 export default function FeedFilters({ filters, onChange }: FeedFiltersProps) {
   const theme = useTheme();
+  const t = useT();
+  const language = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const activeCount = [filters.status, filters.priority].filter(Boolean).length + (filters.sort !== DEFAULT_FEED_FILTERS.sort ? 1 : 0);
-  const sortLabel = SORT_OPTIONS.find((option) => option.value === filters.sort)?.label ?? 'Newest first';
+  const statusOptions: { value: IssueStatus | null; label: string }[] = [
+    { value: null, label: t('issue.filters.anyStatus') },
+    ...STATUSES.map((status) => ({ value: status, label: getIssueStatusLabel(status, language) })),
+  ];
+  const priorityOptions: { value: IssuePriority | null; label: string }[] = [
+    { value: null, label: t('issue.filters.anyPriority') },
+    ...PRIORITIES.map((priority) => ({ value: priority, label: getIssuePriorityLabel(priority, language) })),
+  ];
+  const sortOptions = SORT_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) }));
+  const sortLabel = sortOptions.find((option) => option.value === filters.sort)?.label ?? t('issue.filters.sortNewest');
 
   return (
     <>
       <View style={styles.bar}>
         <Chip
-          label={`Filters${activeCount ? ` · ${activeCount}` : ''}`}
+          label={activeCount ? t('issue.filters.buttonWithCount', { count: activeCount }) : t('issue.filters.button')}
           icon="sliders"
           isSelected={activeCount > 0}
           onPress={() => setIsOpen(true)}
-          accessibilityLabel={activeCount ? `Filters, ${activeCount} on` : 'Filters'}
+          accessibilityLabel={activeCount ? t('issue.filters.buttonA11y', { count: activeCount }) : t('issue.filters.button')}
         />
         <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>{sortLabel}</Text>
       </View>
@@ -91,7 +91,7 @@ export default function FeedFilters({ filters, onChange }: FeedFiltersProps) {
       <Sheet
         isVisible={isOpen}
         onClose={() => setIsOpen(false)}
-        title="Filter your issues"
+        title={t('issue.filters.title')}
         footer={
           <View style={styles.actions}>
             <Button
@@ -100,22 +100,24 @@ export default function FeedFilters({ filters, onChange }: FeedFiltersProps) {
               disabled={activeCount === 0}
               style={styles.clear}
             >
-              Clear
+              {t('issue.filters.clear')}
             </Button>
             <Button onPress={() => setIsOpen(false)} style={styles.show}>
-              Show issues
+              {t('issue.filters.show')}
             </Button>
           </View>
         }
       >
-        <ChoiceRow title="Status" options={STATUS_OPTIONS} chosen={filters.status} onChoose={(status) => onChange({ status })} />
         <ChoiceRow
-          title="Priority"
-          options={PRIORITY_OPTIONS}
+          title={t('issue.filters.status')}
+          options={statusOptions} chosen={filters.status} onChoose={(status) => onChange({ status })} />
+        <ChoiceRow
+          title={t('issue.filters.priority')}
+          options={priorityOptions}
           chosen={filters.priority}
           onChoose={(priority) => onChange({ priority })}
         />
-        <ChoiceRow title="Sort" options={SORT_OPTIONS} chosen={filters.sort} onChoose={(sort) => onChange({ sort })} />
+        <ChoiceRow title={t('issue.filters.sort')} options={sortOptions} chosen={filters.sort} onChoose={(sort) => onChange({ sort })} />
       </Sheet>
     </>
   );
