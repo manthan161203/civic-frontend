@@ -6,15 +6,15 @@ import { getIssuePriorityLabel } from '@civic/domain';
 
 import { useTheme } from '../../../theme';
 import { useReportStyles } from './reportForm.styles';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 const PRIORITIES: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
 
-const PRIORITY_HINTS: Readonly<Record<IssuePriority, string>> = {
-  low: 'An annoyance; it can wait a few days.',
-  medium: 'Needs fixing this week.',
-  high: 'Getting worse, or affecting many people.',
-  urgent: 'Someone could get hurt.',
+const PRIORITY_HINT_KEYS: Readonly<Record<IssuePriority, string>> = {
+  low: 'issue.report.priorityHintLow',
+  medium: 'issue.report.priorityHintMedium',
+  high: 'issue.report.priorityHintHigh',
+  urgent: 'issue.report.priorityHintUrgent',
 };
 
 interface PriorityPickerProps {
@@ -24,12 +24,13 @@ interface PriorityPickerProps {
 
 export default function PriorityPicker({ priority, onChange }: PriorityPickerProps) {
   const language = useLanguage();
+  const t = useT();
   const theme = useTheme();
   const reportStyles = useReportStyles();
   return (
     <View style={reportStyles.section}>
-      <Text style={reportStyles.question}>How urgent is it?</Text>
-      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel="How urgent it is">
+      <Text style={reportStyles.question}>{t('issue.report.priorityQuestion')}</Text>
+      <View style={styles.row} accessibilityRole="radiogroup" accessibilityLabel={t('issue.report.reviewPriority')}>
         {PRIORITIES.map((option) => {
           const isSelected = priority === option;
           return (
@@ -48,7 +49,7 @@ export default function PriorityPicker({ priority, onChange }: PriorityPickerPro
               onPress={() => onChange(option)}
               accessibilityRole="radio"
               accessibilityState={{ selected: isSelected }}
-              accessibilityHint={PRIORITY_HINTS[option]}
+              accessibilityHint={t(PRIORITY_HINT_KEYS[option])}
             >
               <Text style={[theme.type.label, { color: isSelected ? theme.colors.primary : theme.colors['ink-muted'] }]}>
                 {getIssuePriorityLabel(option, language)}
@@ -58,7 +59,7 @@ export default function PriorityPicker({ priority, onChange }: PriorityPickerPro
         })}
       </View>
       <Text style={[theme.type.caption, styles.hint, { color: theme.colors['ink-muted'] }]}>
-        {PRIORITY_HINTS[priority]}
+        {t(PRIORITY_HINT_KEYS[priority])}
       </Text>
     </View>
   );

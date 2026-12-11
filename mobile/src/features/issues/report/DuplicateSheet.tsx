@@ -13,7 +13,7 @@ import IconTile from '../../../components/ui/IconTile';
 import { StatusPill } from '../../../components/ui/Pill';
 import Sheet from '../../../components/ui/Sheet';
 import { useTheme } from '../../../theme';
-import { useLanguage } from '@/i18n';
+import { useLanguage, useT } from '@/i18n';
 
 const SHOWN_DUPLICATES = 5;
 
@@ -27,6 +27,7 @@ interface DuplicateSheetProps {
 
 export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReportAnyway, onCancel }: DuplicateSheetProps) {
   const language = useLanguage();
+  const t = useT();
   const theme = useTheme();
   const { colors } = theme;
   const count = duplicates.length;
@@ -34,14 +35,14 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
     <Sheet
       isVisible={count > 0}
       onClose={onCancel}
-      title="Someone may have reported this"
+      title={t('issue.duplicates.title')}
       footer={
         <View style={styles.actions}>
           <Button variant="secondary" onPress={onReportAnyway}>
-            It is a different problem: report it
+            {t('issue.duplicates.reportAnyway')}
           </Button>
           <Button variant="ghost" onPress={onCancel}>
-            Cancel
+            {t('common.actions.cancel')}
           </Button>
         </View>
       }
@@ -50,9 +51,9 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
         <IconTile icon="users" tone="primary" size={36} />
         <Text style={[theme.type.caption, styles.flex, { color: colors['primary-strong'] }]}>
           <Text style={theme.fonts.bold}>
-            {count} {typeLabel.toLowerCase()} report{count > 1 ? 's are' : ' is'} already open within 300 m.
+            {t('issue.duplicates.alreadyOpen', { count, type: typeLabel.toLowerCase() })}
           </Text>{' '}
-          Following one adds your voice to it, and the crew is not sent twice.
+          {t('issue.duplicates.followHint')}
         </Text>
       </View>
       {duplicates.slice(0, SHOWN_DUPLICATES).map((issue) => (
@@ -60,8 +61,11 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
           key={issue.id}
           padding={14}
           onPress={() => onOpen(issue)}
-          accessibilityLabel={`${issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language)}. ${issue.description ?? ''}`}
-          accessibilityHint="Follows this report and opens it"
+          accessibilityLabel={t('issue.duplicates.itemA11y', {
+            type: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language),
+            description: issue.description ?? '',
+          })}
+          accessibilityHint={t('issue.duplicates.followA11yHint')}
         >
           <View style={styles.itemRow}>
             <Text style={[theme.type.label, theme.fonts.bold, styles.flex, { color: colors.ink }]}>
@@ -72,7 +76,7 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
           <Text style={[theme.type.body, styles.description, { color: colors['ink-muted'] }]} numberOfLines={2}>
             {issue.description}
           </Text>
-          <Text style={[theme.type.label, theme.fonts.bold, { color: colors.primary }]}>Follow this one</Text>
+          <Text style={[theme.type.label, theme.fonts.bold, { color: colors.primary }]}>{t('issue.duplicates.follow')}</Text>
         </Card>
       ))}
     </Sheet>

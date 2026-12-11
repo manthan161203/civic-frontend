@@ -5,6 +5,8 @@
 
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { useT } from '@/i18n';
+
 import Icon from '../../../components/ui/Icon';
 import TextField from '../../../components/ui/TextField';
 
@@ -24,25 +26,26 @@ interface ReportLocationProps {
 
 export default function ReportLocation({ location, landmark, onLandmarkChange, error }: ReportLocationProps) {
   const theme = useTheme();
+  const t = useT();
   const reportStyles = useReportStyles();
   return (
     <>
       <View style={reportStyles.section}>
-        <Text style={reportStyles.question}>Where is it?</Text>
-        <Text style={reportStyles.hint}>Use your location, search an address, or tap the map to move the pin.</Text>
+        <Text style={reportStyles.question}>{t('issue.location.question')}</Text>
+        <Text style={reportStyles.hint}>{t('issue.location.hint')}</Text>
         {location.isLocationDenied && (
           <View style={[styles.notice, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
             <Icon name="alert-triangle" size={16} color={theme.colors['warning-strong']} />
             <Text style={[theme.type.caption, styles.flex, { color: theme.colors['warning-strong'] }]}>
-              Location access is off, so the pin is not on you. Search an address or tap the map.
+              {t('issue.location.denied')}
             </Text>
           </View>
         )}
         {/* The map reads its starting point once, so it waits for the first GPS attempt. */}
         {location.isLocating ? (
-          <View style={styles.locating} accessibilityRole="progressbar" accessibilityLabel="Finding your location">
+          <View style={styles.locating} accessibilityRole="progressbar" accessibilityLabel={t('issue.location.finding')}>
             <ActivityIndicator color={theme.colors.primary} />
-            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>Finding your location…</Text>
+            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>{t('issue.location.findingProgress')}</Text>
           </View>
         ) : (
           <AddressPicker
@@ -59,22 +62,22 @@ export default function ReportLocation({ location, landmark, onLandmarkChange, e
         ) : null}
         <View style={styles.landmark}>
           <TextField
-            label="Landmark or details (optional)"
+            label={t('issue.location.landmarkLabel')}
             value={landmark}
             onChangeText={onLandmarkChange}
-            placeholder="Near the school gate, opposite the temple…"
-            accessibilityLabel="Landmark or details"
+            placeholder={t('issue.location.landmarkPlaceholder')}
+            accessibilityLabel={t('issue.location.landmarkA11y')}
           />
         </View>
       </View>
 
       <View style={reportStyles.section}>
-        <Text style={reportStyles.question}>Ward (optional)</Text>
+        <Text style={reportStyles.question}>{t('issue.location.wardQuestion')}</Text>
         {location.isWardFromPoint && (
           <View style={[styles.wardHint, { backgroundColor: theme.colors['success-soft'], borderRadius: theme.radius.md }]}>
             <Icon name="pin" size={14} color={theme.colors['success-strong']} />
             <Text style={[theme.type.caption, theme.fonts.semibold, { color: theme.colors['success-strong'] }]}>
-              The ward nearest the pin
+              {t('issue.location.wardFromPin')}
             </Text>
           </View>
         )}
