@@ -14,6 +14,7 @@ import Button from '../../src/components/ui/Button';
 import TextField from '../../src/components/ui/TextField';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
+import { splitAtPlaceholder, useT, type Translate } from '../../src/i18n';
 import { notify } from '../../src/lib/notify';
 import { useTheme } from '../../src/theme';
 
@@ -30,19 +31,22 @@ interface RegisterForm {
 
 type FormErrors = Partial<Record<keyof RegisterForm, string>>;
 
-function findErrors(form: RegisterForm): FormErrors {
+function findErrors(form: RegisterForm, t: Translate): FormErrors {
   const errors: FormErrors = {};
-  if (form.phone.length !== PHONE_DIGITS) errors.phone = 'Enter your 10-digit mobile number.';
-  if (!form.name.trim()) errors.name = 'Enter your name.';
-  if (!isValidEmail(form.email.trim())) errors.email = 'Enter an email address like name@example.com.';
-  if (form.password.length < MIN_PASSWORD_LENGTH) errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
-  if (form.confirmPassword !== form.password) errors.confirmPassword = 'The two passwords do not match.';
+  if (form.phone.length !== PHONE_DIGITS) errors.phone = t('auth.common.phoneInvalid');
+  if (!form.name.trim()) errors.name = t('auth.register.nameRequired');
+  if (!isValidEmail(form.email.trim())) errors.email = t('auth.register.emailInvalid');
+  if (form.password.length < MIN_PASSWORD_LENGTH) {
+    errors.password = t('auth.common.passwordTooShort', { min: MIN_PASSWORD_LENGTH });
+  }
+  if (form.confirmPassword !== form.password) errors.confirmPassword = t('auth.common.passwordsDiffer');
   return errors;
 }
 
 export default function RegisterScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const [form, setForm] = useState<RegisterForm>({ phone: '', name: '', email: '', password: '', confirmPassword: '' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSending, setIsSending] = useState(false);
@@ -53,7 +57,7 @@ export default function RegisterScreen() {
   };
 
   const register = async () => {
-    const found = findErrors(form);
+    const found = findErrors(form, t);
     setErrors(found);
     if (Object.keys(found).length) return;
     setIsSending(true);
@@ -65,10 +69,10 @@ export default function RegisterScreen() {
         password: form.password,
         confirm_password: form.confirmPassword,
       });
-      notify.success('Account created. Sign in with your password.');
+      notify.success(t('auth.register.created'));
       router.replace('/(auth)/login');
     } catch (error) {
-      const message = getErrorMessage(error, 'The account could not be created. Try again.');
+      const message = getErrorMessage(error, t('auth.register.failed'));
       const lower = message.toLowerCase();
       if (lower.includes('phone')) setErrors({ phone: message });
       else if (lower.includes('email')) setErrors({ email: message });
@@ -78,23 +82,27 @@ export default function RegisterScreen() {
     }
   };
 
+  const [beforeLink, afterLink] = splitAtPlaceholder(t('auth.register.alreadyRegistered'), 'link');
+
   return (
     <AuthLayout
-      title="Create an account"
-      subtitle="Sign in later with your mobile number or email and this password. Sign-in codes come to your email."
+      title={t('auth.register.title')}
+      subtitle={t('auth.register.subtitle')}
       onBack={() => router.back()}
       footer={
         <Pressable onPress={() => router.replace('/(auth)/login')} style={styles.link} accessibilityRole="link">
           <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-            Already registered? <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>Sign in</Text>
+            {beforeLink}
+            <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>{t('auth.login.signIn')}</Text>
+            {afterLink}
           </Text>
         </Pressable>
       }
     >
       <TextField
-        label="Mobile number"
+        label={t('auth.common.mobileNumber')}
         prefix="+91"
-        placeholder="10-digit number"
+        placeholder={t('auth.common.phonePlaceholder')}
         keyboardType="phone-pad"
         autoComplete="tel"
         maxLength={PHONE_DIGITS}
@@ -103,7 +111,7 @@ export default function RegisterScreen() {
         error={errors.phone}
       />
       <TextField
-        label="Full name"
+        label={t('auth.register.nameLabel')}
         autoComplete="name"
         textContentType="name"
         value={form.name}
@@ -111,8 +119,8 @@ export default function RegisterScreen() {
         error={errors.name}
       />
       <TextField
-        label="Email"
-        placeholder="name@example.com"
+        label={t('auth.register.emailLabel')}
+        placeholder={t('auth.register.emailPlaceholder')}
         keyboardType="email-address"
         autoCapitalize="none"
         autoComplete="email"
@@ -122,8 +130,8 @@ export default function RegisterScreen() {
         error={errors.email}
       />
       <TextField
-        label="Password"
-        hint={`At least ${MIN_PASSWORD_LENGTH} characters.`}
+        label={t('auth.common.password')}
+        hint={t('auth.common.passwordHint', { min: MIN_PASSWORD_LENGTH })}
         isSecret
         autoComplete="new-password"
         textContentType="newPassword"
@@ -132,7 +140,7 @@ export default function RegisterScreen() {
         error={errors.password}
       />
       <TextField
-        label="Password again"
+        label={t('auth.register.passwordAgain')}
         isSecret
         autoComplete="new-password"
         textContentType="newPassword"
@@ -142,8 +150,8 @@ export default function RegisterScreen() {
         returnKeyType="go"
         error={errors.confirmPassword}
       />
-      <Button isLoading={isSending} onPress={register} size="lg" loadingText="Creating…">
-        Create account
+      <Button isLoading={isSending} onPress={register} size="lg" loadingText={t('auth.register.creating')}>
+        {t('auth.register.submit')}
       </Button>
     </AuthLayout>
   );

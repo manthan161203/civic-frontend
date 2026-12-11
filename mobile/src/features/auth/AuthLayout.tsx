@@ -15,6 +15,7 @@ import { spring } from '@civic/ui-tokens';
 
 import BrandGradient from '../../components/ui/BrandGradient';
 import IconButton from '../../components/ui/IconButton';
+import { useT } from '../../i18n';
 import { enterFadeUp } from '../../lib/motion';
 import { useStatusBarStyle } from '../../lib/useStatusBarStyle';
 import { useTheme, withAlpha } from '../../theme';
@@ -77,13 +78,14 @@ export default function AuthLayout({
   title,
   subtitle,
   onBack,
-  backLabel = 'Back',
+  backLabel,
   isIntro = false,
   tagline,
   children,
   footer,
 }: AuthLayoutProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   useStatusBarStyle('light');
   const heroHeight = (isIntro ? HERO_HEIGHT.large : HERO_HEIGHT.compact) + insets.top;
@@ -102,7 +104,7 @@ export default function AuthLayout({
           <HeroGrid />
           <View style={styles.heroInner}>
             {onBack ? (
-              <IconButton icon="arrow-left" accessibilityLabel={backLabel} onPress={onBack} variant="glass" size={42} />
+              <IconButton icon="arrow-left" accessibilityLabel={backLabel ?? t('common.actions.back')} onPress={onBack} variant="glass" size={42} />
             ) : null}
             <Animated.View entering={IS_ENTERING_ANIMATED && isIntro ? MARK_ENTERING : undefined} style={styles.mark}>
               <BrandMark />

@@ -14,6 +14,7 @@ import TextField from '../../src/components/ui/TextField';
 import { AADHAAR_SIGN_IN_ENABLED } from '../../src/config/env';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
+import { useT } from '../../src/i18n';
 import { notify } from '../../src/lib/notify';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
@@ -42,6 +43,7 @@ export default function AadhaarRoute() {
 function AadhaarScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { setSession } = useAuthStore();
   const [aadhaar, setAadhaar] = useState('');
   const [isCodeSent, setIsCodeSent] = useState(false);
@@ -62,7 +64,7 @@ function AadhaarScreen() {
 
   const sendCode = async () => {
     if (aadhaarDigits.length !== AADHAAR_DIGITS) {
-      setError('Enter all 12 digits of your Aadhaar number.');
+      setError(t('auth.aadhaar.numberInvalid'));
       return;
     }
     setError(null);
@@ -73,7 +75,7 @@ function AadhaarScreen() {
       setIsCodeSent(true);
       setSecondsLeft(RESEND_COOLDOWN_SECONDS);
     } catch (failure) {
-      setError(getErrorMessage(failure, 'The code could not be sent. Try again.'));
+      setError(getErrorMessage(failure, t('auth.common.codeNotSent')));
     } finally {
       setIsBusy(false);
     }
@@ -85,9 +87,9 @@ function AadhaarScreen() {
     try {
       const tokens = await authApi.signInWithAadhaar(aadhaarDigits, code, transactionId);
       await setSession(tokens.access_token, tokens.refresh_token);
-      notify.success('Signed in.');
+      notify.success(t('auth.common.signedIn'));
     } catch (failure) {
-      setError(getErrorMessage(failure, 'That code is not right. Check it and try again.'));
+      setError(getErrorMessage(failure, t('auth.common.codeWrong')));
       setDigits(emptyOtp());
     } finally {
       setIsBusy(false);
@@ -97,12 +99,12 @@ function AadhaarScreen() {
   if (!isCodeSent) {
     return (
       <AuthLayout
-        title="Sign in with Aadhaar"
-        subtitle="We send a code to the mobile number registered with your Aadhaar."
+        title={t('auth.aadhaar.title')}
+        subtitle={t('auth.aadhaar.subtitle')}
         onBack={() => router.back()}
       >
         <TextField
-          label="Aadhaar number"
+          label={t('auth.aadhaar.numberLabel')}
           placeholder="1234 5678 9012"
           keyboardType="number-pad"
           maxLength={AADHAAR_DIGITS + 2}
@@ -114,8 +116,8 @@ function AadhaarScreen() {
           onSubmitEditing={sendCode}
           error={error}
         />
-        <Button isLoading={isBusy} onPress={sendCode} size="lg" loadingText="Sending…">
-          Send code
+        <Button isLoading={isBusy} onPress={sendCode} size="lg" loadingText={t('auth.common.sending')}>
+          {t('auth.common.sendCode')}
         </Button>
       </AuthLayout>
     );
@@ -123,14 +125,14 @@ function AadhaarScreen() {
 
   return (
     <AuthLayout
-      title="Enter the code"
-      subtitle={`Sent to the mobile registered with Aadhaar ending ${aadhaarDigits.slice(-4)}.`}
+      title={t('auth.common.enterCodeTitle')}
+      subtitle={t('auth.aadhaar.codeSentTo', { lastDigits: aadhaarDigits.slice(-4) })}
       onBack={() => {
         setIsCodeSent(false);
         setDigits(emptyOtp());
         setError(null);
       }}
-      backLabel="Change Aadhaar number"
+      backLabel={t('auth.aadhaar.changeNumber')}
     >
       <OtpInput
         digits={digits}
@@ -150,11 +152,11 @@ function AadhaarScreen() {
       <View style={styles.resend}>
         {secondsLeft > 0 ? (
           <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-            You can ask for a new code in {secondsLeft}s
+            {t('auth.common.resendCountdown', { seconds: secondsLeft })}
           </Text>
         ) : (
           <Pressable onPress={sendCode} style={styles.resendButton} accessibilityRole="button">
-            <Text style={[theme.type.label, { color: theme.colors.primary }]}>Send a new code</Text>
+            <Text style={[theme.type.label, { color: theme.colors.primary }]}>{t('auth.common.sendNewCode')}</Text>
           </Pressable>
         )}
       </View>

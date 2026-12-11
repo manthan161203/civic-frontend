@@ -12,6 +12,7 @@ import { getErrorMessage } from '@civic/api-client';
 import OtpInput, { emptyOtp } from '../../src/components/ui/OtpInput';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
+import { splitAtPlaceholder, useT } from '../../src/i18n';
 import { notify } from '../../src/lib/notify';
 import { useAuthStore } from '../../src/store/authStore';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
@@ -27,6 +28,7 @@ function maskPhone(phone: string): string {
 export default function OtpScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { phone, devOtp, deliveryMessage, clear: clearHandoff } = useOtpHandoffStore();
   // The backend emails the code while SMS sender registration is pending (OTP_DELIVERY); its
   // message then names the masked address, which is where the user has to look.
@@ -58,10 +60,10 @@ export default function OtpScreen() {
       const tokens = await authApi.signInWithCode(phone, code);
       await setSession(tokens.access_token, tokens.refresh_token);
       clearHandoff();
-      notify.success('Signed in.');
+      notify.success(t('auth.common.signedIn'));
       // The root layout routes on to the right home for the role.
     } catch (failure) {
-      setError(getErrorMessage(failure, 'That code is not right. Check it and try again.'));
+      setError(getErrorMessage(failure, t('auth.common.codeWrong')));
       setDigits(emptyOtp());
     } finally {
       setIsChecking(false);
@@ -77,28 +79,30 @@ export default function OtpScreen() {
       setError(null);
       notify.success(
         /email/i.test(sent?.message ?? '')
-          ? 'A new code is on its way to your email.'
-          : `A new code is on its way to ${maskPhone(phone)}.`,
+          ? t('auth.otp.resentToEmail')
+          : t('auth.otp.resentToPhone', { phone: maskPhone(phone) }),
       );
     } catch (failure) {
-      setError(getErrorMessage(failure, 'A new code could not be sent. Try again in a minute.'));
+      setError(getErrorMessage(failure, t('auth.otp.resendFailed')));
     }
   };
 
-  const subtitle = wasEmailed
-    ? `${deliveryMessage}. Check your inbox, and the spam folder if it is not there.`
-    : undefined;
+  // The server's own words name the masked address (and the backend may localise them).
+  const subtitle = wasEmailed ? t('auth.otp.emailedSubtitle', { message: deliveryMessage }) : undefined;
+  const [beforePhone, afterPhone] = splitAtPlaceholder(t('auth.otp.sentTo'), 'phone');
 
   return (
     <AuthLayout
-      title="Enter the code"
+      title={t('auth.common.enterCodeTitle')}
       subtitle={subtitle}
       onBack={() => router.back()}
-      backLabel="Change number"
+      backLabel={t('auth.otp.changeNumber')}
     >
       {wasEmailed ? null : (
         <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-          We sent a 6-digit code to <Text style={[theme.fonts.bold, { color: theme.colors.ink }]}>{maskPhone(phone)}</Text>.
+          {beforePhone}
+          <Text style={[theme.fonts.bold, { color: theme.colors.ink }]}>{maskPhone(phone)}</Text>
+          {afterPhone}
         </Text>
       )}
 
@@ -110,7 +114,7 @@ export default function OtpScreen() {
             { backgroundColor: theme.colors['warning-soft'], color: theme.colors['warning-strong'], borderRadius: theme.radius.md },
           ]}
         >
-          [DEV] OTP: {devOtp}
+          {t('auth.otp.devCode', { code: devOtp })}
         </Text>
       ) : null}
 
@@ -131,18 +135,18 @@ export default function OtpScreen() {
       ) : null}
       {isChecking ? (
         <Text style={[theme.type.body, styles.center, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
-          Checking…
+          {t('auth.common.checking')}
         </Text>
       ) : null}
 
       <View style={styles.resend}>
         {secondsLeft > 0 ? (
           <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]} accessibilityLiveRegion="polite">
-            You can ask for a new code in {secondsLeft}s
+            {t('auth.common.resendCountdown', { seconds: secondsLeft })}
           </Text>
         ) : (
           <Pressable onPress={resend} style={styles.resendButton} accessibilityRole="button">
-            <Text style={[theme.type.label, { color: theme.colors.primary }]}>Send a new code</Text>
+            <Text style={[theme.type.label, { color: theme.colors.primary }]}>{t('auth.common.sendNewCode')}</Text>
           </Pressable>
         )}
       </View>
