@@ -53,9 +53,17 @@ export const qk = {
     all: ['locations'],
   },
 
+  /** The signed-in admin's own alerts (`/api/v1/me/notifications`). */
+  notifications: {
+    all: ['me', 'notifications'],
+    list: (params) => ['me', 'notifications', 'list', params],
+    count: () => ['me', 'notifications', 'count'],
+  },
+
   messages: {
     all: ['admin', 'messages'],
     unreadCount: () => ['admin', 'messages', 'unread-count'],
+    recipients: () => ['admin', 'messages', 'recipients'],
   },
 
   announcements: {

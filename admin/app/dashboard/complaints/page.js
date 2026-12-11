@@ -9,6 +9,7 @@ import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
 import { formatDate } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
+import { usePagedList } from '@/hooks/usePagedList';
 
 import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
@@ -51,12 +52,16 @@ export default function ComplaintsPage() {
   const [notes, setNotes] = useState('');
   const [noteError, setNoteError] = useState('');
 
+  // The server pages complaints; asking for the status alone stopped at its first page.
+  const paged = usePagedList({ resetOn: [status] });
+  const listParams = useMemo(() => ({ status, ...paged.params }), [status, paged.params]);
   const complaintsQuery = useQuery({
-    queryKey: qk.moderation.complaints({ status }),
-    queryFn: ({ signal }) => adminWorkersApi.listComplaints({ status }, { signal }),
+    queryKey: qk.moderation.complaints(listParams),
+    queryFn: ({ signal }) => adminWorkersApi.listComplaints(listParams, { signal }),
   });
 
   const rows = complaintsQuery.data?.items ?? [];
+  const total = complaintsQuery.data?.total ?? 0;
 
   const resolve = useMutation({
     mutationFn: () =>
@@ -154,7 +159,7 @@ export default function ComplaintsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Worker complaints"
-        count={complaintsQuery.isPending ? undefined : rows.length}
+        count={complaintsQuery.isPending ? undefined : total}
         subtitle="Conduct reports raised by citizens"
       />
 
@@ -171,6 +176,7 @@ export default function ComplaintsPage() {
           onRetry={complaintsQuery.refetch}
           skeletonRows={6}
           sortMode="none"
+          pagination={paged.paginationProps(total)}
           empty={
             <EmptyState
               size="sm"

@@ -1,12 +1,14 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminOversightApi } from '@/features/adminOversight/adminOversight.api';
 import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
+import { parseScopeLevel, toPlainOverrideError } from '@/features/adminOversight/overrides.utils';
 import { getErrorMessage } from '@civic/api-client';
+import { qk } from '@/api/queryKeys';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
@@ -24,7 +26,11 @@ import Avatar from '@/components/ui/Avatar';
 import EmptyState from '@/components/ui/EmptyState';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
 import { useConfirm } from '@/components/ui/ConfirmDialog';
-import { TextField, SelectField, TextAreaField, FormError } from '@/components/ui/form';
+import { TextField, TextAreaField, FormError } from '@/components/ui/form';
+import PlacePicker from '@/components/ui/PlacePicker';
+import SearchPicker from '@/components/ui/SearchPicker';
+import SegmentedControl from '@/components/ui/SegmentedControl';
+import { EMPTY_PLACE, findPlaceId } from '@/components/ui/placePicker.utils';
 
 /**
  * Cross-scope access overrides.
@@ -46,43 +52,64 @@ import { TextField, SelectField, TextAreaField, FormError } from '@/components/u
  */
 
 const SCOPE_LEVELS = [
-  { value: 'ward', label: 'Ward' },
-  { value: 'taluka', label: 'Taluka' },
   { value: 'district', label: 'District' },
+  { value: 'taluka', label: 'Taluka' },
+  { value: 'ward', label: 'Ward' },
 ];
+
+const ADMIN_ROLE_FILTERS = [
+  { value: '', label: 'All' },
+  { value: 'district_admin', label: 'District' },
+  { value: 'taluka_admin', label: 'Taluka' },
+  { value: 'ward_admin', label: 'Ward' },
+];
+
+// The admin list has no text search on the server, so the picker filters a page of this size,
+// narrowed first by role.
+const ADMIN_PICKER_PAGE_SIZE = 100;
 
 const TABS = [
   { id: 'active', label: 'Active grants' },
   { id: 'audit', label: 'Audit log' },
 ];
 
-/** `ward:0f3c…` → a readable pair. */
-function ScopeCell({ scope }) {
-  const [level, id] = String(scope ?? '').split(':');
-  if (!id) return <span className="text-ink-subtle">—</span>;
+/** The level and the place's name; the id only when the place has since been deleted. */
+function ScopeCell({ level, name }) {
+  if (!level) return <span className="text-ink-subtle">—</span>;
   return (
     <span className="flex items-center gap-1.5">
       <Badge tone="primary">{level}</Badge>
-      <code className="tabular text-xs text-ink-muted">{id.slice(0, 8)}</code>
+      <span className="text-sm text-ink">{name || 'A place that no longer exists'}</span>
     </span>
   );
 }
 
 function GrantOverrideModal({ open, onClose }) {
+  const user = useAuthStore((state) => state.user);
   const addToast = useUiStore((s) => s.addToast);
   const queryClient = useQueryClient();
 
-  // Capped at 100 deliberately: this is a picker, not a list. If an install
-  // ever has more than 100 admins this becomes a search field.
+  const [adminRole, setAdminRole] = useState('');
+  const [adminQuery, setAdminQuery] = useState('');
   const adminsQuery = useQuery({
-    queryKey: ['admin', 'admins', 'picker'],
+    queryKey: qk.admins.list({ role: adminRole, page: 1, size: ADMIN_PICKER_PAGE_SIZE, purpose: 'picker' }),
     queryFn: ({ signal }) =>
-      adminPeopleApi.listAdmins({ page: 1, size: 100 }, { signal }),
+      adminPeopleApi.listAdmins(
+        { role: adminRole || undefined, page: 1, size: ADMIN_PICKER_PAGE_SIZE },
+        { signal },
+      ),
     enabled: open,
     staleTime: 60_000,
   });
-
   const admins = adminsQuery.data?.items ?? [];
+  const adminOptions = admins
+    .filter((admin) => {
+      const needle = adminQuery.trim().toLowerCase();
+      return !needle || `${admin.name ?? ''} ${getRoleLabel(admin.role)}`.toLowerCase().includes(needle);
+    })
+    .map((admin) => ({ value: admin.id, label: `${admin.name || 'Unnamed admin'} · ${getRoleLabel(admin.role)}` }));
+
+  const [place, setPlace] = useState(EMPTY_PLACE);
 
   const form = useApiForm({
     defaultValues: {
@@ -92,20 +119,42 @@ function GrantOverrideModal({ open, onClose }) {
       reason: '',
       duration_minutes: '',
     },
-    onSubmit: (values) =>
-      adminOversightApi.grantOverride({
-        ...values,
-        // An empty string is not "no limit" to the backend, it is a validation
-        // error. Null is the documented way to say permanent.
-        duration_minutes: values.duration_minutes ? Number(values.duration_minutes) : null,
-      }),
+    onSubmit: async (values) => {
+      try {
+        return await adminOversightApi.grantOverride({
+          ...values,
+          // An empty string is not "no limit" to the backend, it is a validation
+          // error. Null is the documented way to say permanent.
+          duration_minutes: values.duration_minutes ? Number(values.duration_minutes) : null,
+        });
+      } catch (error) {
+        // The server's validator wording ("Input should be a valid UUID…") becomes plain words.
+        throw toPlainOverrideError(error);
+      }
+    },
     onSuccess: () => {
       addToast('Override granted', 'success');
       queryClient.invalidateQueries({ queryKey: ['admin', 'overrides'] });
       form.reset();
+      setPlace(EMPTY_PLACE);
+      setAdminQuery('');
       onClose();
     },
   });
+
+  // The admin and the place come from pickers, so their form values are set by hand.
+  const { register, setValue, formState } = form;
+  useEffect(() => {
+    register('target_admin_id', { required: 'Pick the admin from the list.' });
+    register('target_scope_id', { required: 'Pick the place to open up from the lists.' });
+  }, [register]);
+  const scopeLevel = form.watch('scope_level');
+  const targetAdminId = form.watch('target_admin_id');
+
+  const choosePlace = (nextPlace, level = scopeLevel) => {
+    setPlace(nextPlace);
+    setValue('target_scope_id', findPlaceId(nextPlace, level), { shouldValidate: formState.isSubmitted });
+  };
 
   const reason = form.watch('reason') ?? '';
 
@@ -138,32 +187,63 @@ function GrantOverrideModal({ open, onClose }) {
         <form id="grant-override-form" onSubmit={form.submit} className="space-y-4" noValidate>
           <FormError message={form.serverError} />
 
-          <SelectField
-            name="target_admin_id"
-            label="Admin"
-            options={admins.map((a) => ({ value: a.id, label: `${a.name} · ${getRoleLabel(a.role)}` }))}
-            placeholder="Select an admin"
-            // These describe the *options* request. Without them a failed admin
-            // fetch rendered as an empty dropdown with no explanation.
-            loading={adminsQuery.isPending}
-            error={adminsQuery.error}
-            rules={{ required: 'Choose which admin receives access' }}
-          />
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <SelectField
-              name="scope_level"
-              label="Scope level"
-              options={SCOPE_LEVELS}
-              rules={{ required: 'Choose a scope level' }}
+          <div className="space-y-2">
+            <SegmentedControl
+              label="Admin's level"
+              size="sm"
+              options={ADMIN_ROLE_FILTERS}
+              value={adminRole}
+              onChange={setAdminRole}
             />
-            <TextField
-              name="target_scope_id"
-              label="Scope ID"
-              hint="The ward, taluka or district UUID."
-              rules={{ required: 'Enter the ID of the area to open up' }}
+            <SearchPicker
+              label="Admin"
+              query={adminQuery}
+              onQueryChange={setAdminQuery}
+              options={adminOptions}
+              value={targetAdminId}
+              onChange={(adminId) =>
+                setValue('target_admin_id', adminId, { shouldValidate: formState.isSubmitted })
+              }
+              isLoading={adminsQuery.isPending}
+              searchPlaceholder="Type part of a name"
+              placeholder="Select an admin"
+              hint={
+                (adminsQuery.data?.total ?? 0) > ADMIN_PICKER_PAGE_SIZE
+                  ? `Showing the first ${ADMIN_PICKER_PAGE_SIZE}; pick a level above to narrow the list.`
+                  : undefined
+              }
+              error={
+                formState.errors.target_admin_id?.message ??
+                (adminsQuery.error ? getErrorMessage(adminsQuery.error, 'Could not load the admins.') : undefined)
+              }
+              required
             />
           </div>
+
+          <fieldset className="space-y-3 rounded-card border border-border p-4">
+            <legend className="px-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink-subtle">
+              Place to open up
+            </legend>
+            <SegmentedControl
+              label="Scope level"
+              size="sm"
+              options={SCOPE_LEVELS}
+              value={scopeLevel}
+              onChange={(level) => {
+                setValue('scope_level', level);
+                // The place keeps its upper levels; the id sent is the one at the new level.
+                choosePlace(place, level);
+              }}
+            />
+            <PlacePicker
+              level={scopeLevel}
+              scope={user}
+              value={place}
+              onChange={(nextPlace) => choosePlace(nextPlace)}
+              required
+              errors={{ [scopeLevel]: formState.errors.target_scope_id?.message }}
+            />
+          </fieldset>
 
           <TextAreaField
             name="reason"
@@ -246,7 +326,7 @@ export default function AdminOverridesPage() {
       {
         key: 'target_scope',
         header: 'Scope',
-        render: (o) => <ScopeCell scope={`${o.scope_level}:${o.target_scope_id}`} />,
+        render: (o) => <ScopeCell level={o.scope_level} name={o.target_scope_name} />,
       },
       {
         key: 'reason',
@@ -310,9 +390,14 @@ export default function AdminOverridesPage() {
   const auditColumns = useMemo(
     () => [
       {
-        key: 'admin_id',
+        key: 'admin_name',
         header: 'Admin',
-        render: (e) => <code className="tabular text-xs text-ink">{e.admin_id?.slice(0, 8)}</code>,
+        render: (e) => (
+          <span className="flex items-center gap-2.5">
+            <Avatar name={e.admin_name || 'Unknown'} size="xs" />
+            <span className="font-semibold text-ink">{e.admin_name || 'Unknown admin'}</span>
+          </span>
+        ),
       },
       {
         key: 'admin_role',
@@ -320,7 +405,11 @@ export default function AdminOverridesPage() {
         width: '9rem',
         render: (e) => <StatusBadge kind="adminRole" value={e.admin_role} />,
       },
-      { key: 'target_scope', header: 'Scope', render: (e) => <ScopeCell scope={e.target_scope} /> },
+      {
+        key: 'target_scope',
+        header: 'Scope',
+        render: (e) => <ScopeCell level={parseScopeLevel(e.target_scope)} name={e.target_scope_name} />,
+      },
       {
         key: 'accessed_resource_type',
         header: 'Resource',

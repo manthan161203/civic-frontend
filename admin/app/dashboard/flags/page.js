@@ -10,6 +10,7 @@ import { getErrorMessage } from '@civic/api-client';
 import { useUiStore } from '@/store/uiStore';
 import { formatDate, humanise } from '@civic/domain';
 import { elapsed } from '@/lib/relativeTime';
+import { usePagedList } from '@/hooks/usePagedList';
 
 import PageHeader from '@/components/ui/PageHeader';
 import Card from '@/components/ui/Card';
@@ -37,12 +38,16 @@ export default function FlagsPage() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState('pending');
 
+  // The server pages the queue; asking for the status alone stopped at its first page.
+  const paged = usePagedList({ resetOn: [status] });
+  const listParams = useMemo(() => ({ status, ...paged.params }), [status, paged.params]);
   const flagsQuery = useQuery({
-    queryKey: qk.moderation.flags({ status }),
-    queryFn: ({ signal }) => adminCommsApi.listFlags({ status }, { signal }),
+    queryKey: qk.moderation.flags(listParams),
+    queryFn: ({ signal }) => adminCommsApi.listFlags(listParams, { signal }),
   });
 
   const rows = flagsQuery.data?.items ?? [];
+  const total = flagsQuery.data?.total ?? 0;
 
   const resolve = useMutation({
     mutationFn: ({ id, nextStatus }) => adminCommsApi.reviewFlag(id, nextStatus),
@@ -134,7 +139,7 @@ export default function FlagsPage() {
     <div className="space-y-5">
       <PageHeader
         title="Flags"
-        count={flagsQuery.isPending ? undefined : rows.length}
+        count={flagsQuery.isPending ? undefined : total}
         subtitle="Content reported by citizens for review"
       />
 
@@ -151,6 +156,7 @@ export default function FlagsPage() {
           onRetry={flagsQuery.refetch}
           skeletonRows={6}
           sortMode="none"
+          pagination={paged.paginationProps(total)}
           empty={
             <EmptyState
               size="sm"

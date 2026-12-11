@@ -102,7 +102,7 @@ server first.
   `mobile/src/api/secureStorage.js` (expo-secure-store on devices, `sessionStorage` on web).
 - **Domain API modules:** every admin call is on `/api/v1`, in `admin/src/features/<domain>/`
   (admin domains: `adminIssues`, `adminWorkers`, `adminPeople`, `adminComms`, `adminOversight`,
-  `insights`, `map`); `admin/src/api/index.js` only re-exports errors, permissions and session
+  `insights`, `map`, `notifications`); `admin/src/api/index.js` only re-exports errors, permissions and session
   helpers. Write paths as string literals there: `derive-endpoint-access.py` finds calls by
   pattern. Mobile calls live in `mobile/src/features/<domain>/` the same way; `mobile/src/api/` keeps only the client, storage, network status and the offline queue. Admin query keys
   live in `admin/src/api/queryKeys.js`. Modules on `/api/v1` return payloads (no `{ data }`):
