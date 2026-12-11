@@ -10,7 +10,10 @@ import { useUiStore } from '../../src/store/uiStore';
 import { useAuthStore } from '../../src/store/authStore';
 import { authApi } from '../../src/features/auth/auth.api';
 import { notify } from '../../src/lib/notify';
+import { t as translateNow, useT } from '../../src/i18n';
 import { getErrorMessage } from '@civic/api-client';
+
+const MIN_PASSWORD_LENGTH = 8;
 
 export default function ChangePasswordScreen() {
   const [form, setForm] = useState({
@@ -24,6 +27,7 @@ export default function ChangePasswordScreen() {
   const { addToast } = useUiStore();
   const { mustChangePassword, setSession, user } = useAuthStore();
   const theme = useTheme();
+  const t = useT();
   // A forced first change, or an account made with a code or Google, has no current password to type.
   const hasPassword = user?.has_password !== false;
   const needsCurrentPassword = !mustChangePassword && hasPassword;
@@ -35,7 +39,7 @@ export default function ChangePasswordScreen() {
     if (!mustChangePassword || Platform.OS !== 'android') return undefined;
 
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      notify.info('Set a new password to continue.');
+      notify.info(translateNow('auth.changePassword.backBlocked'));
       return true;
     });
 
@@ -46,17 +50,17 @@ export default function ChangePasswordScreen() {
     const newErrors = {};
 
     if (needsCurrentPassword && !form.currentPassword) {
-      newErrors.currentPassword = 'Current password is required';
+      newErrors.currentPassword = t('auth.changePassword.currentRequired');
     }
 
     // New password
-    if (form.newPassword.length < 8) {
-      newErrors.newPassword = 'Password must be at least 8 characters';
+    if (form.newPassword.length < MIN_PASSWORD_LENGTH) {
+      newErrors.newPassword = t('auth.common.passwordTooShort', { min: MIN_PASSWORD_LENGTH });
     }
 
     // Confirm password
     if (form.newPassword !== form.confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = t('auth.common.passwordsDiffer');
     }
 
     setErrors(newErrors);
@@ -80,15 +84,18 @@ export default function ChangePasswordScreen() {
        * sign-in screen), reloads the profile and registers the push token again.
        */
       await setSession(tokens.access_token, tokens.refresh_token);
-      addToast(isSettingFirstPassword ? 'Password set.' : 'Password changed.', 'success');
+      addToast(
+        isSettingFirstPassword ? t('auth.changePassword.doneSet') : t('auth.changePassword.doneChanged'),
+        'success',
+      );
       // The root layout leaves this screen alone, so it moves on itself.
       if (!mustChangePassword && router.canGoBack()) router.back();
       else router.replace(user?.role === 'worker' ? '/(worker)/' : '/(citizen)/');
     } catch (err) {
-      const message = getErrorMessage(err, 'Failed to change password. Please try again.');
+      const message = getErrorMessage(err, t('auth.changePassword.failed'));
       addToast(message, 'error');
       if (message.includes('Current password')) {
-        setErrors({ currentPassword: 'Current password is incorrect' });
+        setErrors({ currentPassword: t('auth.changePassword.currentWrong') });
       }
     } finally {
       setLoading(false);
@@ -97,13 +104,19 @@ export default function ChangePasswordScreen() {
 
   return (
     <AuthLayout
-      title={mustChangePassword ? 'Set Your Password' : hasPassword ? 'Change password' : 'Set a password'}
+      title={
+        mustChangePassword
+          ? t('auth.changePassword.titleForced')
+          : hasPassword
+            ? t('auth.changePassword.titleChange')
+            : t('auth.changePassword.titleFirst')
+      }
       subtitle={
         mustChangePassword
-          ? 'Welcome! Please set a secure password to activate your account.'
+          ? t('auth.changePassword.subtitleForced')
           : hasPassword
-            ? 'You stay signed in here. Other devices are signed out.'
-            : 'Then you can also sign in with your mobile number or email and this password.'
+            ? t('auth.changePassword.subtitleChange')
+            : t('auth.changePassword.subtitleFirst')
       }
       // A forced change has no way back: the account is not usable until it is done.
       onBack={!mustChangePassword && router.canGoBack() ? () => router.back() : undefined}
@@ -115,15 +128,15 @@ export default function ChangePasswordScreen() {
         >
           <Icon name="alert-triangle" size={20} color={theme.colors['warning-strong']} />
           <Text style={[theme.type.label, styles.noticeText, { color: theme.colors['warning-strong'] }]}>
-            You must set a password before you can access your account.
+            {t('auth.changePassword.forcedNotice')}
           </Text>
         </View>
       )}
 
       {needsCurrentPassword && (
         <TextField
-          label="Current password"
-          placeholder="Enter current password"
+          label={t('auth.changePassword.currentLabel')}
+          placeholder={t('auth.changePassword.currentPlaceholder')}
           isSecret
           autoComplete="current-password"
           textContentType="password"
@@ -133,9 +146,9 @@ export default function ChangePasswordScreen() {
         />
       )}
       <TextField
-        label="New password"
-        hint="At least 8 characters."
-        placeholder="Min. 8 characters"
+        label={t('auth.common.newPassword')}
+        hint={t('auth.common.passwordHint', { min: MIN_PASSWORD_LENGTH })}
+        placeholder={t('auth.common.passwordPlaceholder', { min: MIN_PASSWORD_LENGTH })}
         isSecret
         autoComplete="new-password"
         textContentType="newPassword"
@@ -144,8 +157,8 @@ export default function ChangePasswordScreen() {
         error={errors.newPassword}
       />
       <TextField
-        label="Confirm password"
-        placeholder="Re-enter password"
+        label={t('auth.common.confirmPassword')}
+        placeholder={t('auth.common.confirmPasswordPlaceholder')}
         isSecret
         autoComplete="new-password"
         textContentType="newPassword"
@@ -156,8 +169,12 @@ export default function ChangePasswordScreen() {
         error={errors.confirmPassword}
       />
 
-      <Button onPress={handleChangePassword} isLoading={loading} size="lg" loadingText="Saving…">
-        {mustChangePassword ? 'Activate Account' : hasPassword ? 'Change password' : 'Set password'}
+      <Button onPress={handleChangePassword} isLoading={loading} size="lg" loadingText={t('common.words.saving')}>
+        {mustChangePassword
+          ? t('auth.changePassword.submitForced')
+          : hasPassword
+            ? t('auth.changePassword.titleChange')
+            : t('auth.changePassword.submitFirst')}
       </Button>
     </AuthLayout>
   );

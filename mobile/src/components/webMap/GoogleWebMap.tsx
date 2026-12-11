@@ -21,6 +21,7 @@ import {
 
 import Icon from '@/components/ui/Icon';
 import { GOOGLE_MAPS_MAP_ID, GOOGLE_MAPS_WEB_API_KEY } from '@/config/env';
+import { useT } from '@/i18n';
 import { useTheme } from '@/theme';
 import { logger } from '@/utils/logger';
 
@@ -73,6 +74,7 @@ function CameraHandle({ handleRef }: { handleRef?: Ref<MapViewHandle> }) {
 function UserLocationControl({ topOffset }: { topOffset: number }) {
   const map = useMap();
   const theme = useTheme();
+  const t = useT();
   const [userPosition, setUserPosition] = useState<{ lat: number; lng: number } | null>(null);
 
   const showUserLocation = () => {
@@ -98,7 +100,7 @@ function UserLocationControl({ topOffset }: { topOffset: number }) {
       <MapControl position={ControlPosition.RIGHT_TOP}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Show my location"
+          accessibilityLabel={t('components.map.showMyLocation')}
           onPress={showUserLocation}
           style={{
             margin: theme.space[2],
@@ -121,7 +123,7 @@ function UserLocationControl({ topOffset }: { topOffset: number }) {
         <AdvancedMarker
           position={userPosition}
           anchorPoint={AdvancedMarkerAnchorPoint.CENTER}
-          title="You are here"
+          title={t('components.map.youAreHere')}
         >
           <View
             style={{
@@ -201,6 +203,7 @@ export function GoogleMarker({
   children,
 }: MarkerProps) {
   const theme = useTheme();
+  const t = useT();
   const [isCalloutOpen, setIsCalloutOpen] = useState(false);
   const callout = findCallout(children);
   const hasCallout = Boolean(callout || title || description);
@@ -257,7 +260,7 @@ export function GoogleMarker({
           >
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Close"
+              accessibilityLabel={t('common.actions.close')}
               onPress={() => setIsCalloutOpen(false)}
               hitSlop={theme.space[2]}
               style={{ position: 'absolute', top: theme.space[1], right: theme.space[1], padding: theme.space[1] }}

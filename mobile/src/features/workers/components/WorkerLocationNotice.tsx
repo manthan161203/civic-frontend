@@ -10,11 +10,13 @@ import { Linking, StyleSheet, Text, View } from 'react-native';
 import Button from '../../../components/ui/Button';
 import IconButton from '../../../components/ui/IconButton';
 import IconTile from '../../../components/ui/IconTile';
+import { useT } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { shareWorkerLocation, useWorkerLocationStore } from '../workerLocation';
 
 export default function WorkerLocationNotice() {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const { status, canAskAgain, isNoticeDismissed, dismissNotice } = useWorkerLocationStore();
 
@@ -22,8 +24,8 @@ export default function WorkerLocationNotice() {
 
   const isServicesOff = status === 'servicesOff';
   const message = isServicesOff
-    ? "Your phone's location is turned off, so tasks near you cannot be matched to you."
-    : 'Civic Seva cannot see your location, so tasks near you cannot be matched to you.';
+    ? t('components.workerLocation.servicesOff')
+    : t('components.workerLocation.permissionDenied');
   // Once Android stops showing the prompt, only the app's settings page can change it.
   const opensSettings = !isServicesOff && !canAskAgain;
 
@@ -43,10 +45,14 @@ export default function WorkerLocationNotice() {
             else shareWorkerLocation({ isUserInitiated: true });
           }}
         >
-          {isServicesOff ? 'Turn on location' : opensSettings ? 'Open settings' : 'Allow location'}
+          {isServicesOff
+            ? t('components.workerLocation.turnOn')
+            : opensSettings
+              ? t('components.workerLocation.openSettings')
+              : t('components.workerLocation.allow')}
         </Button>
       </View>
-      <IconButton icon="close" accessibilityLabel="Hide this note" variant="plain" size={36} onPress={dismissNotice} />
+      <IconButton icon="close" accessibilityLabel={t('components.workerLocation.hide')} variant="plain" size={36} onPress={dismissNotice} />
     </View>
   );
 }

@@ -8,6 +8,7 @@ import TextField from '../../src/components/ui/TextField';
 import { useUiStore } from '../../src/store/uiStore';
 import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
+import { useT } from '../../src/i18n';
 import { useTheme } from '../../src/theme';
 import { toE164IndianPhone } from '@civic/domain';
 
@@ -32,6 +33,7 @@ export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { addToast } = useUiStore();
   const theme = useTheme();
+  const t = useT();
 
   useEffect(() => {
     if (countdown <= 0) return undefined;
@@ -42,7 +44,7 @@ export default function ForgotPasswordScreen() {
   const sendCode = async ({ isResend }) => {
     const normalizedPhone = toE164IndianPhone(phone);
     if (!normalizedPhone) {
-      setErrors({ phone: 'Enter a valid 10-digit mobile number' });
+      setErrors({ phone: t('auth.common.phoneInvalid') });
       return;
     }
     if (isBusyRef.current) return;
@@ -51,13 +53,13 @@ export default function ForgotPasswordScreen() {
     setErrors({});
     try {
       await authApi.requestPasswordReset(normalizedPhone);
-      addToast(isResend ? 'A new code is on its way.' : 'Code sent. Check your email.', 'success');
+      addToast(isResend ? t('auth.forgot.codeResent') : t('auth.forgot.codeSent'), 'success');
       setStep('otp');
       setOtp(emptyOtp());
       setCountdown(RESEND_WAIT_SECONDS);
     } catch (error) {
       // The server says why (no account, no email on it, too many tries); show that, where it stays.
-      const message = getErrorMessage(error, 'The code could not be sent. Try again.');
+      const message = getErrorMessage(error, t('auth.common.codeNotSent'));
       setErrors(isResend ? { otp: message } : { phone: message });
     } finally {
       isBusyRef.current = false;
@@ -69,7 +71,7 @@ export default function ForgotPasswordScreen() {
   const verifyCode = async (completedCode) => {
     const code = typeof completedCode === 'string' ? completedCode : otp.join('');
     if (code.length !== CODE_DIGITS) {
-      setErrors({ otp: 'Enter all 6 digits' });
+      setErrors({ otp: t('auth.forgot.codeIncomplete') });
       return;
     }
     if (isBusyRef.current) return;
@@ -84,7 +86,7 @@ export default function ForgotPasswordScreen() {
         params: { phone: normalizedPhone, code },
       });
     } catch (error) {
-      setErrors({ otp: getErrorMessage(error, 'That code is wrong or has expired. Check it, or send a new one.') });
+      setErrors({ otp: getErrorMessage(error, t('auth.forgot.codeRejected')) });
     } finally {
       isBusyRef.current = false;
       setIsVerifying(false);
@@ -95,21 +97,17 @@ export default function ForgotPasswordScreen() {
 
   return (
     <AuthLayout
-      title="Reset your password"
-      subtitle={
-        step === 'input'
-          ? 'Enter your registered mobile number. We email a 6-digit code to the address on your account.'
-          : 'Enter the 6-digit code we emailed you.'
-      }
+      title={t('auth.forgot.title')}
+      subtitle={step === 'input' ? t('auth.forgot.subtitlePhone') : t('auth.forgot.subtitleCode')}
       onBack={() => router.back()}
-      backLabel="Back to Login"
+      backLabel={t('auth.common.backToSignIn')}
     >
       {step === 'input' ? (
         <>
           <TextField
-            label="Mobile number"
+            label={t('auth.common.mobileNumber')}
             prefix="+91"
-            placeholder="10-digit number"
+            placeholder={t('auth.common.phonePlaceholder')}
             value={phone}
             onChangeText={(text) => {
               setPhone(text.replace(/\D/g, '').slice(0, 10));
@@ -127,15 +125,15 @@ export default function ForgotPasswordScreen() {
             onPress={() => sendCode({ isResend: false })}
             isLoading={isSending}
             size="lg"
-            loadingText="Sending code…"
+            loadingText={t('auth.forgot.sendingCode')}
           >
-            Send code
+            {t('auth.common.sendCode')}
           </Button>
           {isSending ? (
             <View style={styles.progress} accessibilityLiveRegion="polite">
               <ActivityIndicator size="small" color={theme.colors.primary} />
               <Text style={[theme.type.caption, styles.progressText, { color: theme.colors['ink-muted'] }]}>
-                Sending the code to your email. This can take a few seconds, so wait here.
+                {t('auth.forgot.sendingNote')}
               </Text>
             </View>
           ) : null}
@@ -158,19 +156,21 @@ export default function ForgotPasswordScreen() {
             </Text>
           )}
 
-          <Button onPress={verifyCode} isLoading={isVerifying} disabled={isSending} size="lg" loadingText="Checking…">
-            Verify code
+          <Button onPress={verifyCode} isLoading={isVerifying} disabled={isSending} size="lg" loadingText={t('auth.common.checking')}>
+            {t('auth.forgot.verify')}
           </Button>
 
           <View style={styles.resend}>
-            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>Didn&apos;t receive the code? </Text>
+            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
+              {`${t('auth.forgot.notReceived')} `}
+            </Text>
             {isSending ? (
               <Text style={[theme.type.body, theme.fonts.semibold, { color: theme.colors['ink-subtle'] }]}>
-                Sending…
+                {t('auth.common.sending')}
               </Text>
             ) : countdown > 0 ? (
               <Text style={[theme.type.body, theme.fonts.semibold, { color: theme.colors['ink-subtle'] }]}>
-                Resend in {countdown}s
+                {t('auth.forgot.resendIn', { seconds: countdown })}
               </Text>
             ) : (
               <Pressable
@@ -179,7 +179,7 @@ export default function ForgotPasswordScreen() {
                 style={[styles.resendButton, isBusy && styles.dimmed]}
                 accessibilityRole="button"
               >
-                <Text style={[theme.type.label, { color: theme.colors.primary }]}>Resend code</Text>
+                <Text style={[theme.type.label, { color: theme.colors.primary }]}>{t('auth.forgot.resend')}</Text>
               </Pressable>
             )}
           </View>
