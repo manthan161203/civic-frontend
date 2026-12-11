@@ -6,7 +6,7 @@
  * @jest-environment jsdom
  */
 
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -102,6 +102,7 @@ it('edits a zone with PATCH', async () => {
   renderPage();
 
   await userEvent.click(await screen.findByRole('button', { name: 'Edit TEST zone 1' }));
+  await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement));
   const radius = screen.getByLabelText(/^Radius/);
   await userEvent.clear(radius);
   await userEvent.type(radius, '1');
@@ -115,8 +116,6 @@ it('edits a zone with PATCH', async () => {
       radius_km: 1,
     }),
   );
-  // Let the dialog close before the next test opens one.
-  await waitFor(() => expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument());
 });
 
 it('sends an alert to the zone only after confirming', async () => {
@@ -127,10 +126,11 @@ it('sends an alert to the zone only after confirming', async () => {
   renderPage();
 
   await userEvent.click(await screen.findByRole('button', { name: 'Send alert to this zone' }));
-  // Set directly: in jsdom, userEvent.type closed this dialog when the edit test ran first,
-  // though not when this test ran alone. The send and its confirm are what is under test.
-  fireEvent.change(await screen.findByLabelText(/^Title/), { target: { value: 'Water cut' } });
-  fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: 'No water after 6 pm.' } });
+  // The dialog moves focus into itself a frame after opening; typing before that lands on the
+  // focused close button, where the space in "Water cut" closes the dialog.
+  await waitFor(() => expect(screen.getByRole('dialog')).toContainElement(document.activeElement));
+  await userEvent.type(screen.getByLabelText(/^Title/), 'Water cut');
+  await userEvent.type(screen.getByLabelText(/^Message/), 'No water after 6 pm.');
   await userEvent.click(screen.getByRole('button', { name: 'Send alert' }));
 
   expect(await screen.findByText('Send to everyone inside TEST zone 1?')).toBeInTheDocument();
