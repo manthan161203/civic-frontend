@@ -21,14 +21,16 @@ import * as Location from 'expo-location';
 import type { UserResponse } from '@civic/api-types';
 
 import { haptics } from '../../../lib/haptics';
+import { t } from '@/i18n';
+
 import { confirm, notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
 import { issuesApi } from '../issues.api';
 
+// Stored on the issue for staff, so it stays in English whatever the reporter reads the app in.
 const SOS_DESCRIPTION = 'EMERGENCY SOS — Citizen reported an immediate hazard at this location.';
 const POSITION_TIMEOUT_MS = 15000;
 const MESSAGE_DURATION_MS = 6000;
-const NO_POSITION_MESSAGE = 'Turn on Location or set your home location in Profile to send an SOS.';
 
 interface Point {
   latitude: number;
@@ -104,8 +106,8 @@ export function useSosReport(user: UserResponse | null, onSent: () => void) {
     haptics.success();
     notify.success(
       source === 'home'
-        ? 'Emergency reported, sent from your home location. Nearby citizens and admins have been alerted.'
-        : 'Emergency reported. Nearby citizens and admins have been alerted.',
+        ? t('issue.sos.sentFromHome')
+        : t('issue.sos.sent'),
       MESSAGE_DURATION_MS,
     );
     onSent();
@@ -123,12 +125,12 @@ export function useSosReport(user: UserResponse | null, onSent: () => void) {
         await report(homePoint, 'home');
       } else {
         haptics.error();
-        notify.error(NO_POSITION_MESSAGE, MESSAGE_DURATION_MS);
+        notify.error(t('issue.sos.noPosition'), MESSAGE_DURATION_MS);
       }
     } catch (error) {
       logger.error('SOS', 'Failed to send SOS', error);
       haptics.error();
-      notifyError(error, 'Could not send the SOS. Try again, or call the emergency services.');
+      notifyError(error, t('issue.sos.failed'));
     } finally {
       setIsSending(false);
     }
@@ -139,15 +141,15 @@ export function useSosReport(user: UserResponse | null, onSent: () => void) {
     const hasHome = findHomePoint(user) !== null;
     if (!isDeviceExpected && !hasHome) {
       haptics.error();
-      notify.error(NO_POSITION_MESSAGE, MESSAGE_DURATION_MS);
+      notify.error(t('issue.sos.noPosition'), MESSAGE_DURATION_MS);
       return;
     }
     const isConfirmed = await confirm({
-      title: 'Send emergency SOS?',
+      title: t('issue.sos.confirmTitle'),
       message: isDeviceExpected
-        ? 'This reports an immediate hazard at your current location and alerts nearby citizens and every admin.'
-        : "Your phone's location is off, so this is sent from your home location. It reports an immediate hazard there and alerts nearby citizens and every admin.",
-      confirmLabel: 'Send SOS',
+        ? t('issue.sos.confirmMessage')
+        : t('issue.sos.confirmMessageHome'),
+      confirmLabel: t('issue.sos.confirm'),
       destructive: true,
     });
     if (isConfirmed) await send(isDeviceExpected);

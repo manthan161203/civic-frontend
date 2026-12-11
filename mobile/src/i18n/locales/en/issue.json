@@ -326,5 +326,54 @@
     "photosFailed_other": "Reported, but the {count} photos did not upload.",
     "reported": "Reported. Thank you.",
     "failed": "Could not send the report."
+  },
+  "filters": {
+    "anyStatus": "Any status",
+    "anyPriority": "Any priority",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortMostVoted": "Most voted",
+    "button": "Filters",
+    "buttonWithCount": "Filters · {count}",
+    "buttonA11y": "Filters, {count} on",
+    "title": "Filter your issues",
+    "clear": "Clear",
+    "show": "Show issues",
+    "status": "Status",
+    "priority": "Priority",
+    "sort": "Sort"
+  },
+  "homeCard": {
+    "starA11y": "{star} of {total} stars",
+    "closeA11y": "Close this issue, it is fixed",
+    "close": "It is fixed"
+  },
+  "wardHealth": {
+    "counts": "{open} open · {resolved} resolved",
+    "countsWithOverdue": "{open} open ({overdue} overdue) · {resolved} resolved",
+    "good": "Good",
+    "fair": "Fair",
+    "needsAttention": "Needs attention",
+    "yourWard": "Your ward",
+    "a11y": "Ward health for {ward}: {score} out of {max}, {label}. {counts}.",
+    "eyebrow": "WARD HEALTH",
+    "title": "{label} · {ward}"
+  },
+  "sos": {
+    "sentFromHome": "Emergency reported, sent from your home location. Nearby citizens and admins have been alerted.",
+    "sent": "Emergency reported. Nearby citizens and admins have been alerted.",
+    "noPosition": "Turn on Location or set your home location in Profile to send an SOS.",
+    "failed": "Could not send the SOS. Try again, or call the emergency services.",
+    "confirmTitle": "Send emergency SOS?",
+    "confirmMessage": "This reports an immediate hazard at your current location and alerts nearby citizens and every admin.",
+    "confirmMessageHome": "Your phone's location is off, so this is sent from your home location. It reports an immediate hazard there and alerts nearby citizens and every admin.",
+    "confirm": "Send SOS"
+  },
+  "homeFeed": {
+    "loadMoreFailed": "Could not load more issues.",
+    "searchTooShort": "Type at least two characters to search.",
+    "searchFailed": "Search failed.",
+    "closed": "Issue closed",
+    "closeFailed": "Could not close the issue."
   }
 }
