@@ -14,6 +14,7 @@ import MapView, { Marker, PROVIDER_GOOGLE } from '../../components/PlatformMap';
 import Button from '../../components/ui/Button';
 import Icon from '../../components/ui/Icon';
 import IconButton from '../../components/ui/IconButton';
+import { useT } from '@/i18n';
 import { haptics } from '../../lib/haptics';
 import { useTheme, withAlpha } from '../../theme';
 import { notify, notifyError } from '../../lib/notify';
@@ -54,6 +55,7 @@ export default function AddressPicker({
   onSearchFailed,
 }: AddressPickerProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const mapRef = useRef<ComponentRef<typeof MapView> | null>(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -76,7 +78,7 @@ export default function AddressPicker({
 
   const searchAddress = async () => {
     if (!address.trim()) {
-      notify.info('Type an address or place to search.');
+      notify.info(t('citizen.addressPicker.searchEmpty'));
       return;
     }
     setIsSearching(true);
@@ -87,10 +89,10 @@ export default function AddressPicker({
         onAddressChange(match.display_name);
         haptics.success();
       } else {
-        notify.info('No match for that address. Try adding a landmark or the area name.', 4000);
+        notify.info(t('citizen.addressPicker.noMatch'), 4000);
       }
     } catch (error) {
-      notifyError(error, 'Address search failed. Try again, or drag the pin.');
+      notifyError(error, t('citizen.addressPicker.searchFailed'));
       onSearchFailed?.();
     } finally {
       setIsSearching(false);
@@ -102,7 +104,7 @@ export default function AddressPicker({
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== 'granted') {
-        notify.warn('Location access is off. Enable it in Settings, or set your home on the map.', 6000);
+        notify.warn(t('citizen.addressPicker.permissionOff'), 6000);
         return;
       }
       const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
@@ -110,7 +112,7 @@ export default function AddressPicker({
       haptics.success();
       await describePoint(position.coords.latitude, position.coords.longitude);
     } catch {
-      notify.error('Could not get your location. Try the map instead.');
+      notify.error(t('citizen.addressPicker.locateFailed'));
     } finally {
       setIsLocating(false);
     }
@@ -131,7 +133,7 @@ export default function AddressPicker({
             styles.input,
             { color: colors.ink, backgroundColor: colors['surface-alt'], borderColor: colors.border, borderRadius: theme.radius.md },
           ]}
-          placeholder="Search address…"
+          placeholder={t('citizen.addressPicker.searchPlaceholder')}
           placeholderTextColor={colors['ink-subtle']}
           value={address}
           onChangeText={onAddressChange}
@@ -140,14 +142,14 @@ export default function AddressPicker({
           onBlur={() => setIsEditingAddress(false)}
           selection={Platform.OS === 'android' && !isEditingAddress ? START_OF_TEXT : undefined}
           returnKeyType="search"
-          accessibilityLabel="Address"
+          accessibilityLabel={t('citizen.addressPicker.addressLabel')}
         />
         {isSearching ? (
           <View style={[styles.searching, { borderRadius: theme.radius.md, backgroundColor: colors['primary-soft'] }]}>
             <ActivityIndicator size="small" color={colors.primary} />
           </View>
         ) : (
-          <IconButton icon="search" accessibilityLabel="Search address" onPress={searchAddress} size={54} />
+          <IconButton icon="search" accessibilityLabel={t('citizen.addressPicker.searchLabel')} onPress={searchAddress} size={54} />
         )}
       </View>
 
@@ -156,10 +158,10 @@ export default function AddressPicker({
         icon="locate"
         onPress={useCurrentLocation}
         isLoading={isLocating}
-        loadingText="Getting location…"
+        loadingText={t('citizen.addressPicker.locating')}
         isFullWidth
       >
-        Use my current location
+        {t('citizen.addressPicker.useCurrentLocation')}
       </Button>
 
       <View style={[styles.mapContainer, { borderRadius: theme.radius.lg, backgroundColor: colors['neutral-soft'] }]}>
@@ -192,8 +194,8 @@ export default function AddressPicker({
           <Icon name="pin" size={13} color={colors['on-primary']} />
           <Text style={[theme.type.caption, { color: colors['on-primary'] }]}>
             {point
-              ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}  ·  Drag pin or tap to adjust`
-              : 'Tap map to pin your location'}
+              ? `${point.latitude.toFixed(5)}, ${point.longitude.toFixed(5)}  ·  ${t('citizen.addressPicker.adjustHint')}`
+              : t('citizen.addressPicker.placeHint')}
           </Text>
         </View>
       </View>

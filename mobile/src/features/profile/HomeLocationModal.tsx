@@ -8,6 +8,7 @@ import { Text, View } from 'react-native';
 import type { LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
+import { useT } from '@/i18n';
 import { notify, notifyError } from '../../lib/notify';
 import AddressPicker, { type PickedPoint } from '../locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
@@ -29,6 +30,7 @@ function savedPoint(user: UserResponse): PickedPoint | null {
 }
 
 export default function HomeLocationModal({ user, isVisible, onClose, onSaved }: HomeLocationModalProps) {
+  const t = useT();
   const fieldStyles = useFieldStyles();
   const savedSelection = useSavedLocationSelection(
     { district_id: user.district_id, taluka_id: user.taluka_id, ward_id: user.ward_id, ward_name: user.ward },
@@ -59,7 +61,7 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
 
   const save = async () => {
     if (!point) {
-      notify.error('Set your home first — use GPS, search, or drag the pin.');
+      notify.error(t('citizen.homeLocation.pointRequired'));
       return;
     }
     setIsSaving(true);
@@ -71,9 +73,9 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
       });
       onSaved(saved);
       onClose();
-      notify.success('Home location updated.');
+      notify.success(t('citizen.homeLocation.saved'));
     } catch (error) {
-      notifyError(error, 'Could not save your home location.');
+      notifyError(error, t('citizen.homeLocation.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -81,15 +83,15 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
 
   return (
     <ProfileSheet
-      title="Edit Home Location"
+      title={t('citizen.homeLocation.title')}
       isVisible={isVisible}
       isSaving={isSaving}
-      saveLabel="Save Location"
+      saveLabel={t('citizen.homeLocation.saveLabel')}
       onClose={onClose}
       onSave={save}
     >
       <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Location</Text>
+        <Text style={fieldStyles.label}>{t('citizen.homeLocation.locationLabel')}</Text>
         {isPrepared && (
           <AddressPicker point={point} address={address} onPointChange={setPoint} onAddressChange={setAddress} />
         )}

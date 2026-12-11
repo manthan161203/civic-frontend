@@ -10,6 +10,7 @@ import { getErrorMessage, toApiError } from '@civic/api-client';
 
 import TextField from '../../components/ui/TextField';
 import { notify, notifyError } from '../../lib/notify';
+import { useT } from '@/i18n';
 import { useTheme } from '../../theme';
 import { profileApi } from './profile.api';
 import ProfileSheet from './ProfileSheet';
@@ -32,6 +33,7 @@ interface ChangePhoneModalProps {
 
 export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onChanged }: ChangePhoneModalProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const [digits, setDigits] = useState('');
   const [code, setCode] = useState('');
@@ -52,11 +54,11 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
   const sendCode = async () => {
     const newPhone = toE164IndianPhone(digits);
     if (!newPhone) {
-      notify.error(`Enter the ${PHONE_DIGITS}-digit mobile number.`);
+      notify.error(t('citizen.changePhone.phoneInvalid', { digits: PHONE_DIGITS }));
       return;
     }
     if (newPhone === currentPhone) {
-      notify.error('That is already your number.');
+      notify.error(t('citizen.changePhone.sameNumber'));
       return;
     }
     setIsBusy(true);
@@ -64,13 +66,13 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
       const sent = await profileApi.sendPhoneChangeCode(newPhone);
       setSentTo(newPhone);
       setDevelopmentCode(sent.dev_otp ?? null);
-      notify.success('Code sent to your new number.');
+      notify.success(t('citizen.changePhone.codeSent'));
     } catch (error) {
       // Not a hiccup to retry: the server says why, and that stays on the sheet.
       if (toApiError(error).code === PHONE_CHANGE_UNAVAILABLE) {
         setUnavailableMessage(getErrorMessage(error));
       } else {
-        notifyError(error, 'Could not send the code. Try again.');
+        notifyError(error, t('citizen.changePhone.sendFailed'));
       }
     } finally {
       setIsBusy(false);
@@ -80,17 +82,17 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
   const verifyCode = async () => {
     if (!sentTo) return;
     if (code.length !== CODE_DIGITS) {
-      notify.error(`Enter the ${CODE_DIGITS}-digit code.`);
+      notify.error(t('citizen.changePhone.codeInvalid', { digits: CODE_DIGITS }));
       return;
     }
     setIsBusy(true);
     try {
       await profileApi.changeMyPhone(sentTo, code);
-      notify.success('Number changed. Sign in again with your new number.', 6000);
+      notify.success(t('citizen.changePhone.changed'), 6000);
       onClose();
       onChanged();
     } catch (error) {
-      notifyError(error, 'That code was not right. Try again.');
+      notifyError(error, t('citizen.changePhone.wrongCode'));
     } finally {
       setIsBusy(false);
     }
@@ -98,14 +100,16 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
 
   return (
     <ProfileSheet
-      title="Change Phone Number"
+      title={t('citizen.changePhone.title')}
       isVisible={isVisible}
       isSaving={isBusy}
-      saveLabel={sentTo ? 'Verify and Change' : 'Send Code'}
+      saveLabel={sentTo ? t('citizen.changePhone.verify') : t('citizen.changePhone.sendCode')}
       onClose={onClose}
       onSave={sentTo ? verifyCode : sendCode}
     >
-      <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>Current number: {currentPhone || 'none'}</Text>
+      <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>
+        {t('citizen.changePhone.currentNumber', { phone: currentPhone || t('citizen.changePhone.noCurrentNumber') })}
+      </Text>
 
       {unavailableMessage ? (
         <Text
@@ -121,11 +125,11 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
       ) : null}
 
       <TextField
-        label="New mobile number"
+        label={t('citizen.changePhone.newNumberLabel')}
         prefix={INDIA_PREFIX}
         value={digits}
         onChangeText={(text) => setDigits(text.replace(/\D/g, '').slice(0, PHONE_DIGITS))}
-        placeholder="10-digit number"
+        placeholder={t('citizen.changePhone.newNumberPlaceholder', { digits: PHONE_DIGITS })}
         keyboardType="phone-pad"
         editable={!sentTo}
       />
@@ -140,24 +144,24 @@ export default function ChangePhoneModal({ currentPhone, isVisible, onClose, onC
                 { color: colors['warning-strong'], backgroundColor: colors['warning-soft'], borderRadius: theme.radius.xs },
               ]}
             >
-              [DEV] code: {developmentCode}
+              {t('citizen.changePhone.developmentCode', { code: developmentCode })}
             </Text>
           )}
           <TextField
-            label={`Code sent to ${sentTo}`}
+            label={t('citizen.changePhone.codeLabel', { phone: sentTo })}
             value={code}
             onChangeText={(text) => setCode(text.replace(/\D/g, '').slice(0, CODE_DIGITS))}
-            placeholder="6-digit code"
+            placeholder={t('citizen.changePhone.codePlaceholder', { digits: CODE_DIGITS })}
             keyboardType="number-pad"
             autoComplete="one-time-code"
             textContentType="oneTimeCode"
-            accessibilityLabel="Code"
+            accessibilityLabel={t('citizen.changePhone.codeFieldLabel')}
           />
         </View>
       )}
 
       <Text style={[theme.type.caption, { color: colors['ink-muted'] }]}>
-        Changing your number signs you out on every device. Sign in again with the new number.
+        {t('citizen.changePhone.signOutNotice')}
       </Text>
     </ProfileSheet>
   );

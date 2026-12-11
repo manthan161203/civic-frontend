@@ -19,10 +19,12 @@ import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
 import { notifyError } from '../../src/lib/notify';
+import { t as translateNow, useT } from '@/i18n';
 
 export default function SubscriptionsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const districts = useDistricts();
   const [subscriptions, setSubscriptions] = useState([]);
@@ -71,7 +73,7 @@ export default function SubscriptionsScreen() {
         setSubscriptions((prev) => [...prev, wardId]);
       }
     } catch (err) {
-      notifyError(err, 'Could not update that subscription.');
+      notifyError(err, translateNow('citizen.subscriptions.toggleFailed'));
     }
     setToggling((prev) => ({ ...prev, [wardId]: false }));
   };
@@ -79,7 +81,7 @@ export default function SubscriptionsScreen() {
   const toggleExpand = (key) =>
     setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
 
-  const header = <ScreenHeader title="Ward Subscriptions" onBack={() => router.navigate('/(citizen)/profile')} />;
+  const header = <ScreenHeader title={t('citizen.subscriptions.title')} onBack={() => router.navigate('/(citizen)/profile')} />;
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -109,7 +111,7 @@ export default function SubscriptionsScreen() {
           <View style={[styles.intro, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.md }]}>
             <IconTile icon="bell" tone="primary" size={36} />
             <Text style={[theme.type.label, theme.fonts.medium, styles.flex, { color: colors['primary-strong'] }]}>
-              Subscribe to wards to get notified about new issues and updates.
+              {t('citizen.subscriptions.intro')}
             </Text>
           </View>
         }
@@ -147,7 +149,7 @@ export default function SubscriptionsScreen() {
                         <View style={styles.flex}>
                           <Text style={[theme.type.label, theme.fonts.medium, { color: colors.ink }]}>{ward.name}</Text>
                           {ward.ward_number && (
-                            <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>Ward #{ward.ward_number}</Text>
+                            <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('citizen.subscriptions.wardNumber', { number: ward.ward_number })}</Text>
                           )}
                         </View>
                         <Switch
@@ -156,7 +158,7 @@ export default function SubscriptionsScreen() {
                           disabled={isToggling}
                           trackColor={{ false: colors.border, true: colors.primary }}
                           thumbColor={colors.surface}
-                          accessibilityLabel={`Alerts for ${ward.name}`}
+                          accessibilityLabel={t('citizen.subscriptions.switchLabel', { ward: ward.name })}
                         />
                       </View>
                     );
@@ -167,7 +169,11 @@ export default function SubscriptionsScreen() {
           );
         }}
         ListEmptyComponent={
-          <EmptyState icon="pin" title="No locations available" message="Wards appear here once your area is set up." />
+          <EmptyState
+            icon="pin"
+            title={t('citizen.subscriptions.emptyTitle')}
+            message={t('citizen.subscriptions.emptyMessage')}
+          />
         }
         contentContainerStyle={styles.listContent}
       />

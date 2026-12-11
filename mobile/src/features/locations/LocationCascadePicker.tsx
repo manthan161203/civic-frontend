@@ -18,6 +18,7 @@ import type { LocationNode, LocationSelection, WardNode } from '@civic/domain';
 import ErrorState from '../../components/ErrorState';
 import Icon from '../../components/ui/Icon';
 import Sheet from '../../components/ui/Sheet';
+import { useT } from '@/i18n';
 import { useTheme } from '../../theme';
 import { useDistricts, useTalukas, useWards } from './locations.queries';
 
@@ -33,10 +34,44 @@ interface LocationCascadePickerProps {
   isRequired?: boolean;
 }
 
+/** Every text one level shows, as keys: "Choose a ward" and its kin are whole sentences per level. */
+interface LevelKeys {
+  labelKey: string;
+  placeholderKey: string;
+  openHintKey: string;
+  chooseKey: string;
+  searchKey: string;
+  loadingKey: string;
+}
+
+const DISTRICT_KEYS: LevelKeys = {
+  labelKey: 'citizen.locationPicker.districtLabel',
+  placeholderKey: 'citizen.locationPicker.districtPlaceholder',
+  openHintKey: 'citizen.locationPicker.districtOpenHint',
+  chooseKey: 'citizen.locationPicker.districtChoose',
+  searchKey: 'citizen.locationPicker.districtSearch',
+  loadingKey: 'citizen.locationPicker.districtLoading',
+};
+const TALUKA_KEYS: LevelKeys = {
+  labelKey: 'citizen.locationPicker.talukaLabel',
+  placeholderKey: 'citizen.locationPicker.talukaPlaceholder',
+  openHintKey: 'citizen.locationPicker.talukaOpenHint',
+  chooseKey: 'citizen.locationPicker.talukaChoose',
+  searchKey: 'citizen.locationPicker.talukaSearch',
+  loadingKey: 'citizen.locationPicker.talukaLoading',
+};
+const WARD_KEYS: LevelKeys = {
+  labelKey: 'citizen.locationPicker.wardLabel',
+  placeholderKey: 'citizen.locationPicker.wardPlaceholder',
+  openHintKey: 'citizen.locationPicker.wardOpenHint',
+  chooseKey: 'citizen.locationPicker.wardChoose',
+  searchKey: 'citizen.locationPicker.wardSearch',
+  loadingKey: 'citizen.locationPicker.wardLoading',
+};
+
 interface LevelFieldProps<T extends LocationNode> {
   label: string;
-  /** The level's name in lower case, for "Search wards" and "Choose a ward". */
-  noun: string;
+  keys: LevelKeys;
   placeholder: string;
   options: readonly T[] | undefined;
   selected: T | null;
@@ -50,7 +85,7 @@ interface LevelFieldProps<T extends LocationNode> {
 
 function LevelField<T extends LocationNode>({
   label,
-  noun,
+  keys,
   placeholder,
   options,
   selected,
@@ -62,6 +97,7 @@ function LevelField<T extends LocationNode>({
   onPick,
 }: LevelFieldProps<T>) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const [isOpen, setIsOpen] = useState(false);
   // Cleared whenever the sheet opens or a choice is made, so it never outlives its list.
@@ -94,7 +130,7 @@ function LevelField<T extends LocationNode>({
         disabled={!isEnabled}
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint={`Opens the list of ${noun}s`}
+        accessibilityHint={t(keys.openHintKey)}
         accessibilityState={{ expanded: isOpen, disabled: !isEnabled }}
       >
         <Text
@@ -114,7 +150,7 @@ function LevelField<T extends LocationNode>({
       <Sheet
         isVisible={isOpen}
         onClose={() => setIsOpen(false)}
-        title={`Choose a ${noun}`}
+        title={t(keys.chooseKey)}
         isScrollable={false}
         isFullHeight
       >
@@ -129,19 +165,19 @@ function LevelField<T extends LocationNode>({
             <TextInput
               value={query}
               onChangeText={setQuery}
-              placeholder={`Search ${noun}s`}
+              placeholder={t(keys.searchKey)}
               placeholderTextColor={colors['ink-subtle']}
               style={[theme.type.body, styles.flex, styles.searchInput, { color: colors.ink }]}
               autoCorrect={false}
               autoCapitalize="none"
               autoFocus
               returnKeyType="search"
-              accessibilityLabel={`Search ${noun}s`}
+              accessibilityLabel={t(keys.searchKey)}
             />
           </View>
         ) : null}
         {isLoading && !options ? (
-          <ActivityIndicator style={styles.loading} color={colors.primary} accessibilityLabel={`Loading ${noun}s`} />
+          <ActivityIndicator style={styles.loading} color={colors.primary} accessibilityLabel={t(keys.loadingKey)} />
         ) : error && !options ? (
           <ErrorState error={error} onRetry={onRetry} compact />
         ) : (
@@ -152,7 +188,7 @@ function LevelField<T extends LocationNode>({
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
             ListEmptyComponent={
-              <Text style={[theme.type.body, styles.noMatch, { color: colors['ink-muted'] }]}>No match</Text>
+              <Text style={[theme.type.body, styles.noMatch, { color: colors['ink-muted'] }]}>{t('citizen.locationPicker.noMatch')}</Text>
             }
             renderItem={({ item: option, index }) => {
               const isSelected = selected?.id === option.id;
@@ -197,14 +233,15 @@ export default function LocationCascadePicker({ selection, onChange, isRequired 
   const districts = useDistricts();
   const talukas = useTalukas(selection.district?.id);
   const wards = useWards(selection.taluka?.id);
+  const t = useT();
   const requiredMark = isRequired ? ' *' : '';
 
   return (
     <View>
       <LevelField<LocationNode>
-        label={`District${requiredMark}`}
-        noun="district"
-        placeholder={districts.isPending ? 'Loading…' : '-- Select District --'}
+        label={`${t(DISTRICT_KEYS.labelKey)}${requiredMark}`}
+        keys={DISTRICT_KEYS}
+        placeholder={districts.isPending ? t('common.words.loading') : t(DISTRICT_KEYS.placeholderKey)}
         options={districts.data}
         selected={selection.district}
         isEnabled={!districts.isPending || Boolean(districts.error)}
@@ -215,9 +252,9 @@ export default function LocationCascadePicker({ selection, onChange, isRequired 
         onPick={(district) => onChange({ district, taluka: null, ward: null })}
       />
       <LevelField<LocationNode>
-        label={`Taluka${requiredMark}`}
-        noun="taluka"
-        placeholder="-- Select Taluka --"
+        label={`${t(TALUKA_KEYS.labelKey)}${requiredMark}`}
+        keys={TALUKA_KEYS}
+        placeholder={t(TALUKA_KEYS.placeholderKey)}
         options={talukas.data}
         selected={selection.taluka}
         isEnabled={Boolean(selection.district)}
@@ -228,9 +265,9 @@ export default function LocationCascadePicker({ selection, onChange, isRequired 
         onPick={(taluka) => onChange({ district: selection.district, taluka, ward: null })}
       />
       <LevelField<WardNode>
-        label={`Ward${requiredMark}`}
-        noun="ward"
-        placeholder="-- Select Ward --"
+        label={`${t(WARD_KEYS.labelKey)}${requiredMark}`}
+        keys={WARD_KEYS}
+        placeholder={t(WARD_KEYS.placeholderKey)}
         options={wards.data}
         selected={selection.ward}
         isEnabled={Boolean(selection.taluka)}

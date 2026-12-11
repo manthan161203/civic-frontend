@@ -5,6 +5,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import Card from '../../components/ui/Card';
 import EmptyState from '../../components/ui/EmptyState';
 import Pill from '../../components/ui/Pill';
+import { useLocaleTag, useT } from '@/i18n';
 import { useTheme } from '../../theme';
 import { formatDate, type Tone } from './profileTab.utils';
 
@@ -17,12 +18,18 @@ export interface Complaint {
   created_at?: string | null;
 }
 
-const REASON_LABELS: Record<string, string> = {
-  rude_behavior: 'Rude Behavior',
-  poor_work: 'Poor Work',
-  delayed: 'Delayed',
-  no_show: 'No Show',
-  other: 'Other',
+const REASON_LABEL_KEYS: Record<string, string> = {
+  rude_behavior: 'citizen.complaints.reasonRudeBehavior',
+  poor_work: 'citizen.complaints.reasonPoorWork',
+  delayed: 'citizen.complaints.reasonDelayed',
+  no_show: 'citizen.complaints.reasonNoShow',
+  other: 'citizen.complaints.reasonOther',
+};
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  pending: 'citizen.complaints.statusPending',
+  investigating: 'citizen.complaints.statusInvestigating',
+  resolved: 'citizen.complaints.statusResolved',
+  dismissed: 'citizen.complaints.statusDismissed',
 };
 const REASON_TONES: Record<string, Tone> = {
   rude_behavior: 'danger',
@@ -40,21 +47,27 @@ const STATUS_TONES: Record<string, Tone> = {
 
 export default function ComplaintsTab({ complaints, isLoading }: { complaints: Complaint[]; isLoading: boolean }) {
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
   if (isLoading) return <ActivityIndicator color={colors.primary} style={styles.spinner} />;
   if (complaints.length === 0) {
-    return <EmptyState icon="shield-check" title="No complaints filed yet" isCompact />;
+    return <EmptyState icon="shield-check" title={t('citizen.complaints.emptyTitle')} isCompact />;
   }
+  // A reason or status this version does not know yet is shown as the server sent it.
+  const reasonLabel = (reason: string) => (REASON_LABEL_KEYS[reason] ? t(REASON_LABEL_KEYS[reason]) : reason);
+  const statusLabel = (status: string) =>
+    STATUS_LABEL_KEYS[status] ? t(STATUS_LABEL_KEYS[status]) : status.charAt(0).toUpperCase() + status.slice(1);
   return (
     <View style={styles.list}>
       {complaints.map((complaint) => (
         <Card key={complaint.id} style={styles.card}>
           <View style={styles.cardHeader}>
-            <Pill label={REASON_LABELS[complaint.reason] ?? complaint.reason} tone={REASON_TONES[complaint.reason] ?? 'neutral'} />
+            <Pill label={reasonLabel(complaint.reason)} tone={REASON_TONES[complaint.reason] ?? 'neutral'} />
             <Pill
-              label={complaint.status.charAt(0).toUpperCase() + complaint.status.slice(1)}
+              label={statusLabel(complaint.status)}
               tone={STATUS_TONES[complaint.status] ?? 'neutral'}
-              accessibilityLabel={`Status: ${complaint.status}`}
+              accessibilityLabel={t('citizen.complaints.statusLabel', { status: statusLabel(complaint.status) })}
             />
           </View>
           {complaint.description ? (
@@ -64,11 +77,11 @@ export default function ComplaintsTab({ complaints, isLoading }: { complaints: C
           ) : null}
           {complaint.admin_notes ? (
             <View style={[styles.adminNote, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.sm }]}>
-              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['primary-strong'] }]}>Admin note</Text>
+              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['primary-strong'] }]}>{t('citizen.complaints.adminNote')}</Text>
               <Text style={[theme.type.caption, { color: colors['primary-strong'] }]}>{complaint.admin_notes}</Text>
             </View>
           ) : null}
-          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDate(complaint.created_at)}</Text>
+          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDate(complaint.created_at, localeTag)}</Text>
         </Card>
       ))}
     </View>
