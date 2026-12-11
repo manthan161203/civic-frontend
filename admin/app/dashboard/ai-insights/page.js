@@ -21,7 +21,8 @@ import Tabs from '@/components/ui/Tabs';
 import SegmentedControl from '@/components/ui/SegmentedControl';
 import AsyncBoundary from '@/components/ui/AsyncBoundary';
 import Badge, { StatusBadge } from '@/components/ui/Badge';
-import { SkeletonCards } from '@/components/ui/Skeleton';
+import Button from '@/components/ui/Button';
+import { SkeletonCards, SkeletonText } from '@/components/ui/Skeleton';
 
 /**
  * Insights.
@@ -48,16 +49,68 @@ const PERIODS = [
   { value: '90', label: '90 days' },
 ];
 
+/**
+ * The written summary, best-effort: absent when no AI provider is configured or it is down,
+ * and the figures stand on their own either way.
+ */
+function NarrativeCard({ query }) {
+  const insights = query.data;
+  if (query.isSuccess && !insights?.narrative) return null;
+
+  return (
+    <section
+      aria-busy={query.isPending}
+      className="flex gap-4 rounded-card border border-primary/20 bg-primary-soft p-5"
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-gradient-brand text-on-brand">
+        <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-base font-bold text-ink">Summary</h2>
+        {query.isPending ? (
+          <div role="status" aria-label="Writing the summary" className="mt-2 space-y-2">
+            <p className="text-caption text-ink-subtle">Writing the summary from the figures above…</p>
+            <SkeletonText lines={3} />
+          </div>
+        ) : query.isError ? (
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-muted">
+            The summary could not be written just now.
+            <Button size="sm" variant="secondary" onClick={() => query.refetch()}>
+              Try again
+            </Button>
+          </p>
+        ) : (
+          <>
+            {insights.narrative_generated_at && (
+              <p className="text-caption text-ink-subtle">
+                Written {elapsed(insights.narrative_generated_at)} ago from the figures above
+              </p>
+            )}
+            <p className="mt-2 text-sm leading-relaxed text-ink">{insights.narrative}</p>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function AIInsightsPage() {
   const [days, setDays] = useState('30');
   const [tab, setTab] = useState('low_confidence');
 
   const paged = usePagedList({ initialPageSize: 20, resetOn: [tab] });
 
+  // The figures come back at once; the written summary waits on the AI model, often for
+  // seconds, so it is a second request that fills its own card and never holds up the page.
   const insightsQuery = useQuery({
-    queryKey: qk.insights.summary({ days }),
-    queryFn: ({ signal }) =>
-      insightsApi.getInsights(Number(days), true, { signal }),
+    queryKey: qk.insights.summary({ days, narrative: false }),
+    queryFn: ({ signal }) => insightsApi.getInsights(Number(days), false, { signal }),
+  });
+  const narrativeQuery = useQuery({
+    queryKey: qk.insights.summary({ days, narrative: true }),
+    queryFn: ({ signal }) => insightsApi.getInsights(Number(days), true, { signal }),
+    // A slow model call is not worth repeating on its own; the Retry button is there.
+    retry: false,
   });
 
   const listParams = useMemo(
@@ -194,24 +247,7 @@ export default function AIInsightsPage() {
               />
             </div>
 
-            {/* Best-effort. Absent when no provider is configured, or when the
-                provider is down — the numbers above stand on their own. */}
-            {insights.narrative && (
-              <section className="flex gap-4 rounded-card border border-primary/20 bg-primary-soft p-5">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-gradient-brand text-on-brand">
-                  <Sparkles size={20} strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-base font-bold text-ink">Summary</h2>
-                  {insights.narrative_generated_at && (
-                    <p className="text-caption text-ink-subtle">
-                      Written {elapsed(insights.narrative_generated_at)} ago from the figures above
-                    </p>
-                  )}
-                  <p className="mt-2 text-sm leading-relaxed text-ink">{insights.narrative}</p>
-                </div>
-              </section>
-            )}
+            <NarrativeCard query={narrativeQuery} />
 
             <div className="grid gap-4 lg:grid-cols-2">
               <Card title="Category movement" subtitle={`This ${days}-day period against the one before`}>
