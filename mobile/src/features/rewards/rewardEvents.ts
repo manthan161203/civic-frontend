@@ -6,6 +6,7 @@
 
 import type { IconName } from '../../components/ui/Icon';
 import type { TileTone } from '../../components/ui/IconTile';
+import { t as translateNow, type Translate } from '@/i18n';
 
 export interface RewardEventMeta {
   icon: IconName;
@@ -13,29 +14,38 @@ export interface RewardEventMeta {
   label: string;
 }
 
-export const REWARD_EVENT_META: Readonly<Record<string, RewardEventMeta>> = {
-  report_issue: { icon: 'file-text', tone: 'primary', label: 'Reported an issue' },
-  first_report: { icon: 'gift', tone: 'accent', label: 'First report bonus' },
-  issue_resolved: { icon: 'check-circle', tone: 'success', label: 'Your report was fixed' },
-  vote_received: { icon: 'thumbs-up', tone: 'saffron', label: 'Upvote on your report' },
-  rate_issue: { icon: 'star', tone: 'saffron', label: 'Rated a fix' },
-  aadhar_verified: { icon: 'shield-check', tone: 'success', label: 'Aadhaar verified' },
-  resolve_issue: { icon: 'check-circle', tone: 'success', label: 'Fixed an issue' },
-  first_resolution: { icon: 'gift', tone: 'accent', label: 'First fix bonus' },
-  five_star_rating: { icon: 'star', tone: 'saffron', label: 'Five-star rating' },
-  fast_resolve: { icon: 'zap', tone: 'info', label: 'Fast fix bonus' },
-  weekly_streak: { icon: 'flame', tone: 'danger', label: 'Weekly streak' },
-  resolution_reversed: { icon: 'undo', tone: 'neutral', label: 'Fix reopened, points taken back' },
+interface RewardEventEntry {
+  icon: IconName;
+  tone: TileTone;
+  labelKey: string;
+}
+
+export const REWARD_EVENT_META: Readonly<Record<string, RewardEventEntry>> = {
+  report_issue: { icon: 'file-text', tone: 'primary', labelKey: 'citizen.rewardEvents.reportIssue' },
+  first_report: { icon: 'gift', tone: 'accent', labelKey: 'citizen.rewardEvents.firstReport' },
+  issue_resolved: { icon: 'check-circle', tone: 'success', labelKey: 'citizen.rewardEvents.issueResolved' },
+  vote_received: { icon: 'thumbs-up', tone: 'saffron', labelKey: 'citizen.rewardEvents.voteReceived' },
+  rate_issue: { icon: 'star', tone: 'saffron', labelKey: 'citizen.rewardEvents.rateIssue' },
+  aadhar_verified: { icon: 'shield-check', tone: 'success', labelKey: 'citizen.rewardEvents.aadhaarVerified' },
+  resolve_issue: { icon: 'check-circle', tone: 'success', labelKey: 'citizen.rewardEvents.resolveIssue' },
+  first_resolution: { icon: 'gift', tone: 'accent', labelKey: 'citizen.rewardEvents.firstResolution' },
+  five_star_rating: { icon: 'star', tone: 'saffron', labelKey: 'citizen.rewardEvents.fiveStarRating' },
+  fast_resolve: { icon: 'zap', tone: 'info', labelKey: 'citizen.rewardEvents.fastResolve' },
+  weekly_streak: { icon: 'flame', tone: 'danger', labelKey: 'citizen.rewardEvents.weeklyStreak' },
+  resolution_reversed: { icon: 'undo', tone: 'neutral', labelKey: 'citizen.rewardEvents.resolutionReversed' },
 };
 
-/** The entry for `eventType`; an event the app does not know yet reads in plain words. */
-export function getRewardEventMeta(eventType: string | null | undefined): RewardEventMeta {
+/**
+ * The entry for `eventType`, its label in the app's language; an event the app does not know
+ * yet reads in plain words. A component passes its own `t` from `useT()`.
+ */
+export function getRewardEventMeta(eventType: string | null | undefined, t: Translate = translateNow): RewardEventMeta {
   const known = eventType ? REWARD_EVENT_META[eventType] : undefined;
-  if (known) return known;
+  if (known) return { icon: known.icon, tone: known.tone, label: t(known.labelKey) };
   const words = (eventType ?? '').replace(/_/g, ' ').trim();
   return {
     icon: 'circle-dot',
     tone: 'neutral',
-    label: words ? words.charAt(0).toUpperCase() + words.slice(1) : 'Points',
+    label: words ? words.charAt(0).toUpperCase() + words.slice(1) : t('citizen.rewardEvents.fallback'),
   };
 }

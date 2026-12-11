@@ -23,6 +23,7 @@ import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import StatCard from '../../src/components/ui/StatCard';
 import { logger } from '../../src/utils/logger';
 import { useTheme, withAlpha } from '../../src/theme';
+import { useLocaleTag, useT } from '@/i18n';
 
 // ── Level system ──────────────────────────────────────────────────────────────
 const LEVEL_THRESHOLDS = [0, 100, 250, 500, 1000];
@@ -42,41 +43,45 @@ function getLevelProgress(total_points, level, next_level_points) {
 // ── Transaction row ───────────────────────────────────────────────────────────
 // Labels for every reward event, shared with the worker screens (features/rewards/rewardEvents.ts).
 
-function formatBadgeCount(count) {
-  return `${count} ${count === 1 ? 'badge' : 'badges'}`;
-}
-
-function formatEarnedAt(dateStr) {
+/** "Today", "Yesterday", "3 days ago" or the date, in the app's language. */
+function formatEarnedAt(dateStr, t, localeTag) {
   if (!dateStr) return '';
   const d = new Date(dateStr);
   const diff = Math.floor((Date.now() - d.getTime()) / 86400000);
-  if (diff === 0) return 'Today';
-  if (diff === 1) return 'Yesterday';
-  if (diff < 7) return `${diff}d ago`;
-  return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  if (diff === 0) return t('citizen.rewards.earnedToday');
+  if (diff === 1) return t('citizen.rewards.earnedYesterday');
+  if (diff < 7) return t('citizen.rewards.earnedDaysAgo', { count: diff });
+  return d.toLocaleDateString(localeTag, { day: 'numeric', month: 'short' });
 }
 
 function TxRow({ tx, hasDivider }) {
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
-  const meta = getRewardEventMeta(tx.event_type);
+  const meta = getRewardEventMeta(tx.event_type, t);
   const isPos = tx.points >= 0;
   // Use mapped label if note looks like a raw system string (contains underscores or starts with "+N for")
   const looksRaw = !tx.note || /^[+\-]?\d+ for /.test(tx.note) || tx.note.includes('_');
   const displayLabel = looksRaw ? meta.label : tx.note;
+  const earnedAt = formatEarnedAt(tx.earned_at, t, localeTag);
   return (
     <View
       style={[styles.txRow, hasDivider && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider }]}
       accessible
-      accessibilityLabel={`${displayLabel}, ${formatEarnedAt(tx.earned_at)}, ${isPos ? 'plus' : 'minus'} ${Math.abs(tx.points)} points`}
+      accessibilityLabel={t(isPos ? 'citizen.rewards.txGainLabel' : 'citizen.rewards.txLossLabel', {
+        label: displayLabel,
+        when: earnedAt,
+        count: Math.abs(tx.points),
+      })}
     >
       <IconTile icon={meta.icon} tone={meta.tone} size={38} />
       <View style={styles.flex}>
         <Text style={[theme.type.label, theme.fonts.semibold, { color: colors.ink }]}>{displayLabel}</Text>
-        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatEarnedAt(tx.earned_at)}</Text>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{earnedAt}</Text>
       </View>
       <Text style={[theme.type.label, theme.fonts.extrabold, { color: isPos ? colors.success : colors.danger }]}>
-        {isPos ? '+' : ''}{tx.points} pts
+        {t('citizen.rewards.signedPoints', { points: `${isPos ? '+' : ''}${tx.points}` })}
       </Text>
     </View>
   );
@@ -85,7 +90,9 @@ function TxRow({ tx, hasDivider }) {
 // ── Leaderboard row ───────────────────────────────────────────────────────────
 function LbRow({ item, index, isMe, hasDivider }) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
+  const name = item.name || t('citizen.leaderboard.citizenFallbackName');
   const rank = index + 1;
   const rankColor = isMe ? colors.primary : rank === 1 ? colors['saffron-strong'] : colors['ink-muted'];
   return (
@@ -96,16 +103,21 @@ function LbRow({ item, index, isMe, hasDivider }) {
         isMe && { backgroundColor: colors['primary-soft'] },
       ]}
       accessible
-      accessibilityLabel={`Rank ${rank}, ${item.name || 'Citizen'}${isMe ? ', you' : ''}, ${item.total_points ?? 0} points`}
+      accessibilityLabel={t(isMe ? 'citizen.leaderboard.rowLabelMe' : 'citizen.leaderboard.rowLabel', {
+        rank,
+        name,
+        count: item.total_points ?? 0,
+      })}
     >
       <Text style={[theme.type.label, theme.fonts.extrabold, styles.lbRank, { color: rankColor }]}>{rank}</Text>
-      <Avatar name={item.name || 'Citizen'} size={36} tone={isMe ? 'brand' : rank === 1 ? 'saffron' : 'neutral'} />
+      <Avatar name={name} size={36} tone={isMe ? 'brand' : rank === 1 ? 'saffron' : 'neutral'} />
       <View style={styles.flex}>
         <Text style={[theme.type.label, theme.fonts.semibold, { color: isMe ? colors.primary : colors.ink }]} numberOfLines={1}>
-          {isMe ? `You · ${item.name || 'Citizen'}` : item.name || 'Citizen'}
+          {isMe ? t('citizen.rewards.youAndName', { name }) : name}
         </Text>
         <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-          {formatBadgeCount(item.badge_count ?? 0)} · Lv.{item.level ?? 1} {item.level_name || ''}
+          {t('citizen.rewards.badgeCount', { count: item.badge_count ?? 0 })} ·{' '}
+          {t('citizen.rewards.level', { level: item.level ?? 1 })} {item.level_name || ''}
         </Text>
       </View>
       <Text style={[theme.type.label, theme.fonts.extrabold, { color: isMe ? colors.primary : colors.ink }]}>
@@ -119,6 +131,7 @@ function LbRow({ item, index, isMe, hasDivider }) {
 export default function CitizenPerformanceScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const { user } = useAuthStore();
   const [rewards, setRewards] = useState(null);
@@ -163,7 +176,7 @@ export default function CitizenPerformanceScreen() {
     setRefreshing(false);
   };
 
-  const header = <ScreenHeader title="Rewards" />;
+  const header = <ScreenHeader title={t('nav.screens.rewards')} />;
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -205,10 +218,14 @@ export default function CitizenPerformanceScreen() {
             <View
               style={styles.heroTop}
               accessible
-              accessibilityLabel={`${rewards.total_points ?? 0} civic points, level ${rewards.level ?? 1}${rewards.level_name ? `, ${rewards.level_name}` : ''}`}
+              accessibilityLabel={t(rewards.level_name ? 'citizen.rewards.heroLabelWithName' : 'citizen.rewards.heroLabel', {
+                count: rewards.total_points ?? 0,
+                level: rewards.level ?? 1,
+                levelName: rewards.level_name ?? '',
+              })}
             >
               <View style={styles.flex}>
-                <Text style={[theme.type.label, { color: onSaffron }]}>Your civic points</Text>
+                <Text style={[theme.type.label, { color: onSaffron }]}>{t('citizen.rewards.heroTitle')}</Text>
                 <Text style={[theme.type.display, theme.fonts.extrabold, styles.heroPoints, { color: onSaffron }]}>
                   {rewards.total_points ?? 0}
                 </Text>
@@ -225,7 +242,7 @@ export default function CitizenPerformanceScreen() {
                   ]}
                 >
                   <Text style={[theme.type.caption, theme.fonts.bold, { color: onSaffron }]}>
-                    Lv.{rewards.level ?? 1} · {rewards.level_name}
+                    {t('citizen.rewards.level', { level: rewards.level ?? 1 })} · {rewards.level_name}
                   </Text>
                 </View>
               ) : null}
@@ -245,20 +262,20 @@ export default function CitizenPerformanceScreen() {
                   />
                 </View>
                 <Text style={[theme.type.caption, theme.fonts.semibold, { color: onSaffron }]}>
-                  {pointsToNext} points to the next level
+                  {t('citizen.rewards.pointsToNext', { count: pointsToNext })}
                 </Text>
               </>
             ) : (
-              <Text style={[theme.type.caption, theme.fonts.semibold, { color: onSaffron }]}>Top level reached</Text>
+              <Text style={[theme.type.caption, theme.fonts.semibold, { color: onSaffron }]}>{t('citizen.rewards.topLevel')}</Text>
             )}
           </BrandGradient>
         )}
 
         {/* ── Stats row ───────────────────────────────────── */}
         <View style={styles.statsRow}>
-          <StatCard value={issueStats.total} label="Reports" />
-          <StatCard value={issueStats.resolved} label="Got fixed" tone="success" />
-          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label="Your rank" tone="saffron" />
+          <StatCard value={issueStats.total} label={t('citizen.rewards.reportsStat')} />
+          <StatCard value={issueStats.resolved} label={t('citizen.rewards.fixedStat')} tone="success" />
+          <StatCard value={rewards?.rank ? `#${rewards.rank}` : null} label={t('citizen.rewards.rankStat')} tone="saffron" />
         </View>
 
         {/* ── Earned Badges ───────────────────────────────── */}
@@ -266,9 +283,11 @@ export default function CitizenPerformanceScreen() {
           <View>
             <View style={styles.sectionRow}>
               <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
-                Badges
+                {t('citizen.rewards.badgesTitle')}
               </Text>
-              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{badges.length} earned</Text>
+              <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
+                {t('citizen.rewards.badgesEarned', { count: badges.length })}
+              </Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.badgeRow}>
               {badges.map((badge) => (
@@ -276,7 +295,7 @@ export default function CitizenPerformanceScreen() {
                   key={badge.key}
                   style={[styles.badge, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: theme.radius.md + 2 }]}
                   accessible
-                  accessibilityLabel={`Badge: ${badge.name}`}
+                  accessibilityLabel={t('citizen.rewards.badgeLabel', { name: badge.name })}
                 >
                   <IconTile icon="award" tone="saffron" size={44} />
                   <Text style={[theme.type.caption, theme.fonts.semibold, styles.badgeName, { color: colors.ink }]} numberOfLines={2}>
@@ -292,14 +311,14 @@ export default function CitizenPerformanceScreen() {
         <Card padding={0}>
           <View style={styles.cardHeader}>
             <Text style={[theme.type.heading, theme.fonts.bold, styles.flex, { color: colors.ink }]} accessibilityRole="header">
-              Citizen leaderboard
+              {t('citizen.rewards.leaderboardTitle')}
             </Text>
             <Button size="sm" variant="ghost" trailingIcon="chevron-right" onPress={() => router.push('/(citizen)/leaderboard')}>
-              See all
+              {t('citizen.rewards.seeAll')}
             </Button>
           </View>
           {displayRows.length === 0 ? (
-            <Text style={[theme.type.body, styles.emptyText, { color: colors['ink-subtle'] }]}>No leaderboard data yet</Text>
+            <Text style={[theme.type.body, styles.emptyText, { color: colors['ink-subtle'] }]}>{t('citizen.rewards.leaderboardEmpty')}</Text>
           ) : (
             displayRows.map((item) => {
               const actualIndex = leaderboard.findIndex((c) => c.user_id === item.user_id);
@@ -321,7 +340,7 @@ export default function CitizenPerformanceScreen() {
           <Card padding={0}>
             <View style={styles.cardHeader}>
               <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
-                Recent activity
+                {t('citizen.rewards.recentTitle')}
               </Text>
             </View>
             {rewards.recent_transactions.slice(0, 8).map((tx) => (
