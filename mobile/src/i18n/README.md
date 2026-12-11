@@ -106,8 +106,8 @@ npm run i18n-check --workspace mobile -- --area=worker  # one area: shell, auth,
 It also lists the user-facing text still written in the code: text in JSX, string literals in
 `title`, `label`, `placeholder`, `accessibilityLabel` and the other text props (in JSX or in
 object literals), and strings passed to `notify.*`, `notifyError`, `addToast`, `confirm()` and
-`Alert.alert`. For now that list is a report (exit 0); once every screen is converted the npm
-script gets `--fail-on-literals` and any new literal fails CI. It is a safety net: text kept in a
+`Alert.alert`. Every screen is converted, so the npm script runs with `--fail-on-literals`: a new
+literal fails the check and CI. It is a safety net: text kept in a
 variable first (a validation message) is not seen, so convert those by reading the screen.
 
 Text that must stay as it is (the brand, a unit) goes in `mobile/scripts/i18n-allowlist.json`
