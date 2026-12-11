@@ -142,12 +142,18 @@ export default function AuthLayout({
           </View>
         </Animated.View>
       </ScrollView>
+      {/* The hero scrolls with the form (by hand, or when the keyboard opens), and Android draws
+          edge to edge, so without this strip the logo slid under a see-through status bar. */}
+      <View style={[styles.statusBarStrip, { height: insets.top }]} pointerEvents="none">
+        <BrandGradient hasGlow={false} style={styles.fill} />
+      </View>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  statusBarStrip: { position: 'absolute', top: 0, left: 0, right: 0 },
   scroll: { flexGrow: 1 },
   hero: { paddingHorizontal: 24, paddingBottom: SHEET_OVERLAP + 20, overflow: 'hidden' },
   heroInner: { gap: 20, width: '100%', maxWidth: FORM_MAX_WIDTH, alignSelf: 'center' },

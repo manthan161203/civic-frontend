@@ -53,7 +53,40 @@ const RELATIVE_UNITS: readonly [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 const JUST_NOW_SECONDS = 45;
 
-/** `3 hours ago`, `in 2 days`, `just now` (under 45 seconds), in the reader's locale. */
+type RelativeFormatter = { format: (value: number, unit: Intl.RelativeTimeFormatUnit) => string };
+
+// What Intl.RelativeTimeFormat says for -1 and +1 with numeric: 'auto', in English.
+const ADJACENT_WORDS: Partial<Record<Intl.RelativeTimeFormatUnit, [string, string]>> = {
+  day: ['yesterday', 'tomorrow'],
+  week: ['last week', 'next week'],
+  month: ['last month', 'next month'],
+  year: ['last year', 'next year'],
+};
+
+/**
+ * English wording matching Intl.RelativeTimeFormat(numeric: 'auto'), for engines without it.
+ * Hermes, the JavaScript engine of the Android app, has no Intl.RelativeTimeFormat, so every
+ * "3 hours ago" threw and the issue lists fell into the error screen.
+ */
+const englishRelativeFormatter: RelativeFormatter = {
+  format(value, unit) {
+    if (value === 0 && unit === 'second') return 'now';
+    const adjacent = ADJACENT_WORDS[unit];
+    if (adjacent && (value === -1 || value === 1)) return adjacent[value === -1 ? 0 : 1];
+    const count = Math.abs(value);
+    const label = `${count} ${unit}${count === 1 ? '' : 's'}`;
+    return value < 0 ? `${label} ago` : `in ${label}`;
+  },
+};
+
+function relativeFormatter(locale: string): RelativeFormatter {
+  if (typeof Intl !== 'undefined' && typeof Intl.RelativeTimeFormat === 'function') {
+    return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  }
+  return englishRelativeFormatter;
+}
+
+/** `3 hours ago`, `in 2 days`, `now` (under 45 seconds), in the reader's locale. */
 export function formatRelativeTime(
   value: DateInput,
   now: Date = new Date(),
@@ -62,7 +95,7 @@ export function formatRelativeTime(
   const date = toDate(value);
   if (!date) return NO_DATE;
   const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const format = relativeFormatter(locale);
   if (Math.abs(seconds) < JUST_NOW_SECONDS) return format.format(0, 'second');
   for (const [unit, unitSeconds] of RELATIVE_UNITS) {
     if (Math.abs(seconds) >= unitSeconds) {

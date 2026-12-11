@@ -13,7 +13,8 @@ import { locationsApi } from './locations.api';
 let cachedTree: DistrictNode[] | null = null;
 let treeRequest: Promise<DistrictNode[]> | null = null;
 
-function loadTree(): Promise<DistrictNode[]> {
+/** The cached tree, fetched on first use; for screens that load it inside their own effect. */
+export function loadLocationTree(): Promise<DistrictNode[]> {
   if (cachedTree) return Promise.resolve(cachedTree);
   if (!treeRequest) {
     treeRequest = locationsApi
@@ -39,7 +40,7 @@ export function useLocationTree({ enabled = true }: { enabled?: boolean } = {}) 
     if (!enabled) return undefined;
     let isCurrent = true;
     setIsLoading(!cachedTree);
-    loadTree()
+    loadLocationTree()
       .then((loadedTree) => {
         if (!isCurrent) return;
         setTree(loadedTree);
