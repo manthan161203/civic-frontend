@@ -54,6 +54,18 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/account_routes"
   },
+  "POST /api/v1/admin/admins/{admin_id}/reactivate": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/account_routes"
+  },
   "GET /api/v1/admin/analytics": {
     "roles": [
       "admin",
@@ -174,7 +186,43 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/custom_issue_type_routes"
   },
+  "DELETE /api/v1/admin/custom-issue-types/{type_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "PATCH /api/v1/admin/custom-issue-types/{type_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/custom_issue_type_routes"
+  },
   "POST /api/v1/admin/custom-issue-types/{type_id}/approve": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/custom_issue_type_routes"
+  },
+  "POST /api/v1/admin/custom-issue-types/{type_id}/unapprove": {
     "roles": [
       "admin",
       "district_admin",
@@ -301,7 +349,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/geofence_routes"
   },
   "GET /api/v1/admin/geofences/{geofence_id}/alerts": {
@@ -311,7 +361,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/geofence_routes"
   },
   "GET /api/v1/admin/geofences/{geofence_id}/workers": {
@@ -321,7 +373,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/geofence_routes"
   },
   "GET /api/v1/admin/heatmap": {
@@ -464,6 +518,18 @@ export const ENDPOINT_ACCESS = {
     ],
     "router": "v1/issue_routes"
   },
+  "GET /api/v1/admin/issues/{issue_id}": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/issue_routes"
+  },
   "POST /api/v1/admin/issues/{issue_id}/assign": {
     "roles": [
       "admin",
@@ -543,7 +609,9 @@ export const ENDPOINT_ACCESS = {
       "taluka_admin",
       "ward_admin"
     ],
-    "surfaces": [],
+    "surfaces": [
+      "admin"
+    ],
     "router": "v1/issue_routes"
   },
   "GET /api/v1/admin/me/scope": {
@@ -571,6 +639,18 @@ export const ENDPOINT_ACCESS = {
     "router": "v1/message_routes"
   },
   "GET /api/v1/admin/messages/inbox": {
+    "roles": [
+      "admin",
+      "district_admin",
+      "taluka_admin",
+      "ward_admin"
+    ],
+    "surfaces": [
+      "admin"
+    ],
+    "router": "v1/message_routes"
+  },
+  "GET /api/v1/admin/messages/recipients": {
     "roles": [
       "admin",
       "district_admin",
@@ -1013,6 +1093,13 @@ export const ENDPOINT_ACCESS = {
     "roles": null,
     "surfaces": [
       "admin",
+      "mobile"
+    ],
+    "router": "v1/auth_routes"
+  },
+  "POST /api/v1/auth/verify-reset-code": {
+    "roles": null,
+    "surfaces": [
       "mobile"
     ],
     "router": "v1/auth_routes"
@@ -1481,7 +1568,8 @@ export const ENDPOINT_ACCESS = {
   "GET /api/v1/locations/suggest": {
     "roles": null,
     "surfaces": [
-      "admin"
+      "admin",
+      "mobile"
     ],
     "router": "v1/location_routes"
   },
@@ -1645,6 +1733,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
+      "admin",
       "mobile"
     ],
     "router": "v1/notification_routes"
@@ -1659,6 +1748,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
+      "admin",
       "mobile"
     ],
     "router": "v1/notification_routes"
@@ -1673,6 +1763,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
+      "admin",
       "mobile"
     ],
     "router": "v1/notification_routes"
@@ -1687,6 +1778,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
+      "admin",
       "mobile"
     ],
     "router": "v1/notification_routes"
@@ -1701,6 +1793,7 @@ export const ENDPOINT_ACCESS = {
       "ward_admin"
     ],
     "surfaces": [
+      "admin",
       "mobile"
     ],
     "router": "v1/notification_routes"

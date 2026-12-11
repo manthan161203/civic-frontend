@@ -1,0 +1,120 @@
+{
+  "aiInsight": {
+    "classificationTitle": "AI classification",
+    "predictedType": "Predicted type",
+    "severity": "Severity",
+    "severityLevels": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "confidence": "Confidence",
+    "confidenceAccessibility": "Confidence {percent} percent",
+    "summary": "AI summary",
+    "photoCheckTitle": "Photo check",
+    "photoCheckClear": "Photo check: the after-photo shows the fix.",
+    "photoCheckUnclear": "Photo check: the after-photo may not show the fix clearly.",
+    "photoCheckUnclearReporter": "Photo check: the after-photo may not show the fix clearly. You can rate the fix or reopen it.",
+    "resolutionTitle": "Resolution check",
+    "afterPhoto": "After-photo",
+    "showsFix": "Shows the fix",
+    "noFix": "Does not show the fix",
+    "quality": "Quality",
+    "qualityLevels": {
+      "good": "Good",
+      "partial": "Partial",
+      "poor": "Poor"
+    },
+    "assessment": "AI assessment"
+  },
+  "citizenProfile": {
+    "title": "Complete your profile",
+    "subtitle": "Every field is needed to route your reports to the right ward.",
+    "submit": "Complete",
+    "nameLabel": "Full name",
+    "namePlaceholder": "Your name",
+    "emailLabel": "Email",
+    "emailPlaceholder": "your@email.com",
+    "errors": {
+      "placesLoadFailed": "Could not load the list of places.",
+      "nameRequired": "Please enter your full name.",
+      "emailRequired": "Please enter your email.",
+      "emailInvalid": "Please enter a valid email address.",
+      "districtRequired": "Please select a district.",
+      "talukaRequired": "Please select a taluka.",
+      "wardRequired": "Please select a ward.",
+      "saveFailed": "Failed to save profile. Please try again."
+    }
+  },
+  "issueCard": {
+    "withWorker": "With {worker}",
+    "fixedBy": "Fixed by {worker}",
+    "waitingForWorker": "Waiting for a worker",
+    "placeMissing": "Place not given",
+    "upvotes_one": "{count} upvote",
+    "upvotes_other": "{count} upvotes",
+    "comments_one": "{count} comment",
+    "comments_other": "{count} comments",
+    "accessibilitySummary": "{type}, {status}. {title}. {place}.",
+    "reportedAgo": "Reported {age}.",
+    "counts": "{upvotes}, {comments}."
+  },
+  "issueTrack": {
+    "steps": {
+      "reported": "Reported",
+      "assigned": "Assigned",
+      "inProgress": "In progress",
+      "resolved": "Resolved"
+    },
+    "progress": "Progress: step {step} of {total}, {name}"
+  },
+  "otpInput": {
+    "groupLabel": "One-time code, {digits} digits",
+    "digitLabel": "Digit {position} of {total}"
+  },
+  "pill": {
+    "status": "Status: {label}",
+    "priority": "Priority: {label}"
+  },
+  "textField": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "map": {
+    "showMyLocation": "Show my location",
+    "youAreHere": "You are here"
+  },
+  "skeleton": {
+    "loadingIssues": "Loading issues"
+  },
+  "avatar": {
+    "noName": "No name"
+  },
+  "workerLocation": {
+    "servicesOff": "Your phone's location is turned off, so tasks near you cannot be matched to you.",
+    "permissionDenied": "Civic Seva cannot see your location, so tasks near you cannot be matched to you.",
+    "turnOn": "Turn on location",
+    "openSettings": "Open settings",
+    "allow": "Allow location",
+    "hide": "Hide this note"
+  },
+  "workerLeaderboard": {
+    "tasks_one": "{count} task",
+    "tasks_other": "{count} tasks",
+    "rating": "Rating {rating}",
+    "fallbackName": "Worker",
+    "nameWithYou": "{name} (You)",
+    "accessibility": "Rank {rank}. {name}. {details}. {points} points."
+  },
+  "pointsActivity": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "daysAgo": "{days}d ago",
+    "points": "{points} pts"
+  },
+  "workerTaskCard": {
+    "blocked": "Blocked",
+    "noAddress": "No address",
+    "priority": "{priority} priority"
+  }
+}

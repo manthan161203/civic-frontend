@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import {
   AdvancedMarker,
   AdvancedMarkerAnchorPoint,
@@ -12,17 +12,19 @@ import {
 } from '@vis.gl/react-google-maps';
 
 import IconButton from '@/components/ui/IconButton';
-import type { ResolvedTheme } from '@/lib/theme';
 
 import { FIT_MAX_ZOOM, GOOGLE_MAPS_API_KEY, GOOGLE_MAPS_MAP_ID } from './civicMap.constants';
+import { getCircleStyle, isDrawableCircle } from './civicMap.geometry';
 import type {
   CivicMapCamera,
   CivicMapProps,
   LatLng,
+  MapCircleProps,
   MapControlsPosition,
   MapMarkerProps,
   MapPopupProps,
 } from './civicMap.types';
+import { useDocumentTheme } from './useDocumentTheme';
 
 /**
  * The console's maps on Google Maps, used when the browser key and Map ID are both set
@@ -42,27 +44,13 @@ const CONTROL_POSITIONS: Record<MapControlsPosition, google.maps.ControlPosition
 // Popups sit above every marker, whatever order React mounted them in.
 const POPUP_Z_INDEX = 1000;
 
-function subscribeToDocumentTheme(onThemeChange: () => void): () => void {
-  const observer = new MutationObserver(onThemeChange);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  return () => observer.disconnect();
-}
-
-function readDocumentTheme(): ResolvedTheme {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-}
-
-/** The theme the console is showing, which the boot script and the theme switch keep on <html>. */
-function useDocumentTheme(): ResolvedTheme {
-  return useSyncExternalStore(subscribeToDocumentTheme, readDocumentTheme, () => 'light');
-}
-
 export function GoogleCivicMap({
   defaultCenter,
   defaultZoom,
   onClick,
   showControls = true,
   controlsPosition = 'top-right',
+  scrollZoom = true,
   className,
   style,
   children,
@@ -81,8 +69,9 @@ export function GoogleCivicMap({
         zoomControl={showControls}
         zoomControlOptions={{ position: CONTROL_POSITIONS[controlsPosition] }}
         clickableIcons={false}
-        // Scroll zooms the map, as it did on MapLibre, instead of asking for Ctrl + scroll.
-        gestureHandling="greedy"
+        // Scroll zooms the map, as it does on MapLibre, instead of asking for Ctrl + scroll; a map
+        // inside a scrolling panel turns that off and lets the scroll reach the panel.
+        gestureHandling={scrollZoom ? 'greedy' : 'cooperative'}
         draggableCursor={onClick ? 'crosshair' : undefined}
         onClick={
           onClick
@@ -152,6 +141,44 @@ export function GoogleMapPopup({ position, onClose, children }: MapPopupProps) {
       </div>
     </AdvancedMarker>
   );
+}
+
+/**
+ * A circle on the map. vis.gl has no circle component, so this keeps one `google.maps.Circle`
+ * for the map it sits in, moved and resized as the props change and removed on unmount.
+ */
+export function GoogleMapCircle({ center, radiusKm }: MapCircleProps) {
+  const map = useMap();
+  const theme = useDocumentTheme();
+  const circleRef = useRef<google.maps.Circle | null>(null);
+  const isDrawable = isDrawableCircle(center, radiusKm);
+
+  useEffect(() => {
+    if (!map) return undefined;
+    const circle = new google.maps.Circle({ map, clickable: false });
+    circleRef.current = circle;
+    return () => {
+      circle.setMap(null);
+      circleRef.current = null;
+    };
+  }, [map]);
+
+  useEffect(() => {
+    const circle = circleRef.current;
+    if (!circle) return;
+    const style = getCircleStyle(theme);
+    circle.setOptions({
+      center,
+      radius: radiusKm * 1000,
+      visible: isDrawable,
+      strokeColor: style.color,
+      strokeWeight: style.strokeWidth,
+      fillColor: style.color,
+      fillOpacity: style.fillOpacity,
+    });
+  }, [map, center, radiusKm, isDrawable, theme]);
+
+  return null;
 }
 
 /** Camera moves for the map these components sit inside; the same object until the map changes. */

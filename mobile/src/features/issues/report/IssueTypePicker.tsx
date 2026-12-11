@@ -14,6 +14,7 @@ import Icon, { type IconName } from '../../../components/ui/Icon';
 import TextField from '../../../components/ui/TextField';
 import { useTheme } from '../../../theme';
 import { useReportStyles } from './reportForm.styles';
+import { getLanguage, useLanguage, useT } from '@/i18n';
 
 export interface IssueTypeChoice {
   issueType: IssueType;
@@ -43,7 +44,7 @@ export function findChosenCustomType(
 /** The label a reader sees for the choice: the custom label, or the type's own. */
 export function describeIssueTypeChoice(choice: IssueTypeChoice): string {
   if (choice.issueType === 'other' && choice.customLabel.trim()) return choice.customLabel.trim();
-  return getIssueTypeLabel(choice.issueType);
+  return getIssueTypeLabel(choice.issueType, getLanguage());
 }
 
 /** The icon each built-in type is drawn with; custom types share one. */
@@ -96,17 +97,19 @@ function TypeTile({ label, icon, isSelected, onPress }: TypeTileProps) {
 }
 
 export default function IssueTypePicker({ choice, customTypes, onChange, error }: IssueTypePickerProps) {
+  const language = useLanguage();
+  const t = useT();
   const reportStyles = useReportStyles();
   const chosenCustomType = findChosenCustomType(choice, customTypes);
 
   return (
     <View style={reportStyles.section}>
-      <Text style={reportStyles.question}>What kind of problem is it?</Text>
-      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Kind of problem">
+      <Text style={reportStyles.question}>{t('issue.report.typeQuestion')}</Text>
+      <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel={t('issue.report.reviewType')}>
         {ISSUE_TYPES.map((issueType) => (
           <TypeTile
             key={issueType}
-            label={getIssueTypeLabel(issueType)}
+            label={getIssueTypeLabel(issueType, language)}
             icon={TYPE_ICONS[issueType]}
             isSelected={choice.issueType === issueType && !chosenCustomType}
             onPress={() => onChange({ issueType, customLabel: '' })}
@@ -125,8 +128,8 @@ export default function IssueTypePicker({ choice, customTypes, onChange, error }
       {choice.issueType === 'other' && !chosenCustomType && (
         <View style={styles.customField}>
           <TextField
-            label="Name the kind of problem"
-            placeholder="For example: broken bench"
+            label={t('issue.report.customLabel')}
+            placeholder={t('issue.report.customLabelPlaceholder')}
             value={choice.customLabel}
             onChangeText={(customLabel) => onChange({ issueType: 'other', customLabel })}
             maxLength={CUSTOM_LABEL_MAX_LENGTH}

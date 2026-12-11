@@ -9,6 +9,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { IssueCommentResponse, UserResponse } from '@civic/api-types';
 import { formatDate } from '@civic/domain';
 
+import { useLocaleTag, useT, type Translate } from '@/i18n';
+
 import Icon, { type IconName } from '../../../components/ui/Icon';
 import { useTheme, type Theme } from '../../../theme';
 
@@ -27,9 +29,9 @@ function isAdminRole(role: string | null | undefined): boolean {
   return Boolean(role?.includes('admin'));
 }
 
-function roleLabel(role: string | null | undefined): string | null {
-  if (role === 'worker') return 'Worker';
-  if (isAdminRole(role)) return 'Official';
+function roleLabel(role: string | null | undefined, t: Translate): string | null {
+  if (role === 'worker') return t('issue.comments.badgeWorker');
+  if (isAdminRole(role)) return t('issue.comments.badgeOfficial');
   return null;
 }
 
@@ -65,10 +67,12 @@ function CommentAction({ icon, label, accessibilityLabel, color, onPress, theme 
 
 export default function CommentBubble({ comment, user, onReply, onReport, onDelete, isReply = false }: CommentBubbleProps) {
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const role = comment.author?.role;
   const colors = avatarColors(role, theme);
-  const badge = roleLabel(role);
-  const authorName = comment.author?.name || 'Resident';
+  const badge = roleLabel(role, t);
+  const authorName = comment.author?.name || t('issue.comments.anonymousAuthor');
   const isOwn = !!user && comment.author_id === user.id;
   const canDelete = isOwn || isAdminRole(user?.role);
   const avatarSize = isReply ? 28 : 36;
@@ -102,7 +106,7 @@ export default function CommentBubble({ comment, user, onReply, onReport, onDele
         >
           <View style={[styles.bubbleHeader, { gap: theme.space[2] }]}>
             <Text style={[theme.type.label, theme.fonts.bold, { color: theme.colors.ink }]} numberOfLines={1}>
-              {isOwn ? 'You' : authorName}
+              {isOwn ? t('issue.comments.you') : authorName}
             </Text>
             {badge && (
               <View style={[styles.pill, { backgroundColor: colors.background, borderRadius: theme.radius.xs }]}>
@@ -111,7 +115,7 @@ export default function CommentBubble({ comment, user, onReply, onReport, onDele
             )}
             {comment.is_internal && (
               <View style={[styles.pill, { backgroundColor: theme.colors.surface, borderRadius: theme.radius.xs }]}>
-                <Text style={[theme.type.caption, theme.fonts.bold, { color: theme.colors.warning }]}>Internal note</Text>
+                <Text style={[theme.type.caption, theme.fonts.bold, { color: theme.colors.warning }]}>{t('issue.comments.internalNote')}</Text>
               </View>
             )}
           </View>
@@ -120,13 +124,13 @@ export default function CommentBubble({ comment, user, onReply, onReport, onDele
 
         <View style={[styles.footer, { gap: theme.space[4] }]}>
           <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>
-            {formatDate(comment.created_at, 'en-IN')}
+            {formatDate(comment.created_at, localeTag)}
           </Text>
           {!isReply && onReply && (
             <CommentAction
               icon="message"
-              label="Reply"
-              accessibilityLabel={`Reply to ${authorName}`}
+              label={t('issue.comments.reply')}
+              accessibilityLabel={t('issue.comments.replyTo', { name: authorName })}
               color={theme.colors.primary}
               onPress={onReply}
               theme={theme}
@@ -135,8 +139,8 @@ export default function CommentBubble({ comment, user, onReply, onReport, onDele
           {!isOwn && (
             <CommentAction
               icon="flag"
-              label="Report"
-              accessibilityLabel={`Report the comment by ${authorName}`}
+              label={t('issue.comments.report')}
+              accessibilityLabel={t('issue.comments.reportBy', { name: authorName })}
               color={theme.colors['ink-subtle']}
               onPress={onReport}
               theme={theme}
@@ -145,8 +149,8 @@ export default function CommentBubble({ comment, user, onReply, onReport, onDele
           {canDelete && (
             <CommentAction
               icon="trash"
-              label="Delete"
-              accessibilityLabel={isOwn ? 'Delete your comment' : `Delete the comment by ${authorName}`}
+              label={t('common.actions.delete')}
+              accessibilityLabel={isOwn ? t('issue.comments.deleteOwn') : t('issue.comments.deleteBy', { name: authorName })}
               color={theme.colors.danger}
               onPress={onDelete}
               theme={theme}

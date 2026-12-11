@@ -3,6 +3,7 @@ import { Alert, Platform } from 'react-native';
 import { useUiStore } from '../store/uiStore';
 import { getErrorMessage } from '@civic/api-client';
 import haptics from './haptics';
+import { t } from '../i18n';
 
 /**
  * Telling the user something happened.
@@ -92,8 +93,9 @@ export function notifyError(error, fallback) {
 export function confirm({
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  // Read when called, so the buttons are in the language the app speaks now.
+  confirmLabel = t('common.actions.confirm'),
+  cancelLabel = t('common.actions.cancel'),
   destructive = false,
 }) {
   return new Promise((resolve) => {

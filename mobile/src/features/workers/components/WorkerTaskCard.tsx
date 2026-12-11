@@ -14,6 +14,7 @@ import Icon from '../../../components/ui/Icon';
 import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
 import { formatTaskAge } from '../workerTask.utils';
+import { useLanguage, useT } from '@/i18n';
 
 interface WorkerTaskCardProps {
   task: IssueResponse;
@@ -24,15 +25,17 @@ interface WorkerTaskCardProps {
 }
 
 export default function WorkerTaskCard({ task, onPress, dateLabel, children }: WorkerTaskCardProps) {
+  const language = useLanguage();
+  const t = useT();
   const theme = useTheme();
   const { colors } = theme;
-  const typeLabel = task.custom_issue_type_label || getIssueTypeLabel(task.issue_type);
+  const typeLabel = task.custom_issue_type_label || getIssueTypeLabel(task.issue_type, language);
   const when = dateLabel ?? formatTaskAge(task.created_at);
-  const place = task.address || 'No address';
+  const place = task.address || t('components.workerTaskCard.noAddress');
   const label = [
     typeLabel,
-    task.priority ? `${getIssuePriorityLabel(task.priority)} priority` : null,
-    task.is_blocked ? 'Blocked' : getIssueStatusLabel(task.status),
+    task.priority ? t('components.workerTaskCard.priority', { priority: getIssuePriorityLabel(task.priority, language) }) : null,
+    task.is_blocked ? t('components.workerTaskCard.blocked') : getIssueStatusLabel(task.status, language),
     task.description,
     place,
     when,
@@ -45,7 +48,7 @@ export default function WorkerTaskCard({ task, onPress, dateLabel, children }: W
       <View style={styles.top}>
         <View style={styles.pills}>
           {task.priority ? <PriorityPill priority={task.priority} /> : null}
-          {task.is_blocked ? <Pill label="Blocked" tone="danger" /> : <StatusPill status={task.status} />}
+          {task.is_blocked ? <Pill label={t('components.workerTaskCard.blocked')} tone="danger" /> : <StatusPill status={task.status} />}
         </View>
         {when ? <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{when}</Text> : null}
       </View>

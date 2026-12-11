@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useSyncExternalStore } from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { duration, easing } from '@civic/ui-tokens';
@@ -9,6 +9,7 @@ import { useTheme } from '../theme';
 import { haptics } from '../lib/haptics';
 import Icon from './ui/Icon';
 import IconTile from './ui/IconTile';
+import { useT } from '../i18n';
 
 /**
  * Transient messages.
@@ -26,6 +27,32 @@ import IconTile from './ui/IconTile';
  *     validation on four fields stacked four overlapping banners.
  */
 
+/*
+ * Toast hosts. The root layout mounts one; every sheet (a React Native Modal, drawn in its own
+ * window above the whole app) mounts another inside itself, because a toast drawn by the root
+ * sits underneath an open sheet: an error raised while a sheet was open was never seen. Only the
+ * newest mounted host draws, so a toast appears once, above whatever is on top.
+ */
+const hostStack = [];
+const hostListeners = new Set();
+
+function subscribeToHosts(listener) {
+  hostListeners.add(listener);
+  return () => hostListeners.delete(listener);
+}
+
+const getTopHost = () => hostStack[hostStack.length - 1] ?? null;
+
+function setHostMounted(hostId, isMounted) {
+  const index = hostStack.indexOf(hostId);
+  if (index !== -1) hostStack.splice(index, 1);
+  if (isMounted) hostStack.push(hostId);
+  for (const listener of hostListeners) listener();
+}
+
+/** Toasts whose haptic has played, so moving to another host does not buzz twice. */
+const announcedToastIds = new Set();
+
 /** Above this many, the oldest are dropped rather than stacked. */
 const MAX_VISIBLE = 3;
 
@@ -42,12 +69,19 @@ const VARIANTS = {
 export default function Toast() {
   const { toasts, removeToast } = useUiStore();
   const insets = useSafeAreaInsets();
+  const hostId = useId();
+  const topHost = useSyncExternalStore(subscribeToHosts, getTopHost, getTopHost);
+
+  useEffect(() => {
+    setHostMounted(hostId, true);
+    return () => setHostMounted(hostId, false);
+  }, [hostId]);
 
   // Newest first, capped. Older ones are dropped rather than allowed to stack
   // off the top of the screen.
   const visible = toasts.slice(-MAX_VISIBLE);
 
-  if (visible.length === 0) return null;
+  if (visible.length === 0 || topHost !== hostId) return null;
 
   return (
     <View
@@ -76,6 +110,7 @@ const toastEntering = FadeInDown.duration(duration.short4)
 
 function ToastItem({ toast, onDismiss }) {
   const theme = useTheme();
+  const t = useT();
   const variant = VARIANTS[toast.type] ?? VARIANTS.info;
 
   useEffect(() => {
@@ -89,12 +124,18 @@ function ToastItem({ toast, onDismiss }) {
     //
     // `info` stays silent on purpose: neutral news is not worth interrupting a
     // thumb for, and haptics people do not want are haptics people switch off.
-    if (toast.type === 'error') haptics.error();
-    else if (toast.type === 'success') haptics.success();
-    else if (toast.type === 'warning') haptics.warning();
+    if (!announcedToastIds.has(toast.id)) {
+      announcedToastIds.add(toast.id);
+      if (toast.type === 'error') haptics.error();
+      else if (toast.type === 'success') haptics.success();
+      else if (toast.type === 'warning') haptics.warning();
+    }
 
     const timer = setTimeout(
-      onDismiss,
+      () => {
+        announcedToastIds.delete(toast.id);
+        onDismiss();
+      },
       Math.max(MIN_TOAST_DURATION_MS, toast.duration || TOAST_DURATION_MS),
     );
     return () => clearTimeout(timer);
@@ -124,7 +165,7 @@ function ToastItem({ toast, onDismiss }) {
         hitSlop={12}
         style={styles.dismiss}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss"
+        accessibilityLabel={t('common.actions.dismiss')}
       >
         <Icon name="close" size={16} color={theme.colors['ink-subtle']} />
       </Pressable>

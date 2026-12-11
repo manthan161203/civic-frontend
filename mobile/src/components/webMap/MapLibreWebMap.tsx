@@ -25,8 +25,10 @@ import { findCallout } from './Callout';
 import type { MapViewProps, MarkerProps, PolylineProps } from './webMap.types';
 import {
   ANIMATE_DEFAULT_MS,
+  boundsOf,
   DEFAULT_CENTER,
   DEFAULT_POLYLINE_WIDTH,
+  NO_PADDING,
   regionToZoom,
   toPressEvent,
 } from './webMap.utils';
@@ -67,6 +69,17 @@ export function MapLibreMapView({
           zoom: regionToZoom(region.latitudeDelta),
           duration: durationMs,
         });
+      },
+      fitToCoordinates(coordinates, options) {
+        const bounds = boundsOf(coordinates);
+        if (!bounds) return;
+        mapRef.current?.fitBounds(
+          [
+            [bounds.west, bounds.south],
+            [bounds.east, bounds.north],
+          ],
+          { padding: options?.edgePadding ?? NO_PADDING, duration: options?.animated === false ? 0 : ANIMATE_DEFAULT_MS },
+        );
       },
     }),
     [],

@@ -3,7 +3,7 @@ import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-nat
 import { useRouter } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
-import { profileApi } from '../../src/features/profile/profile.api';
+import { useAuthStore } from '../../src/store/authStore';
 import WorkerLeaderboardRow from '../../src/features/workers/components/WorkerLeaderboardRow';
 import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import BrandGradient from '../../src/components/ui/BrandGradient';
@@ -14,26 +14,19 @@ import IconTile from '../../src/components/ui/IconTile';
 import EmptyState from '../../src/components/ui/EmptyState';
 import { logger } from '../../src/utils/logger';
 import { useTheme, withAlpha } from '../../src/theme';
+import { useT } from '@/i18n';
 
-/** An icon for each badge the backend awards workers; anything new gets the medal. */
-const BADGE_ICONS = {
-  super_active: 'star',
-  issue_solver: 'trophy',
-  team_player: 'users',
-  prompt_responder: 'zap',
-  perfect_attendance: 'calendar',
-};
-
+// Dictionary keys, read in the current language when drawn.
 const PERIODS = [
-  { key: 'weekly', label: 'Weekly' },
-  { key: 'monthly', label: 'Monthly' },
-  { key: 'alltime', label: 'All time' },
+  { key: 'weekly', labelKey: 'worker.rewards.periodWeekly' },
+  { key: 'monthly', labelKey: 'worker.rewards.periodMonthly' },
+  { key: 'alltime', labelKey: 'worker.rewards.periodAllTime' },
 ];
 
-const LEADERBOARD_TITLES = {
-  weekly: 'Weekly leaderboard',
-  monthly: 'Monthly leaderboard',
-  alltime: 'All-time leaderboard',
+const LEADERBOARD_TITLE_KEYS = {
+  weekly: 'worker.rewards.leaderboardWeekly',
+  monthly: 'worker.rewards.leaderboardMonthly',
+  alltime: 'worker.rewards.leaderboardAllTime',
 };
 
 const PILL_ALPHA = 0.35;
@@ -43,12 +36,15 @@ const PERIOD_DAYS = { weekly: 7, monthly: 30, alltime: undefined };
 
 export default function RewardsPage() {
   const router = useRouter();
+  const t = useT();
   const theme = useTheme();
-  const [profile, setProfile] = useState(null);
+  const { user } = useAuthStore();
+  // The badges come from /rewards/me, like the Stats screen; the profile has never carried them.
+  const [rewards, setRewards] = useState(null);
   const [leaderboard, setLeaderboard] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
   const [timePeriod, setTimePeriod] = useState('weekly'); // 'weekly', 'monthly', 'alltime'
 
   useEffect(() => {
@@ -57,21 +53,22 @@ export default function RewardsPage() {
 
   const loadData = async () => {
     setLoading(true);
-    setError('');
+    setHasLoadFailed(false);
     try {
-      const [meRes, leaderRes, statsRes] = await Promise.all([
-        profileApi.getMyProfile(),
+      const [rewardsRes, leaderRes, statsRes] = await Promise.all([
+        rewardsApi.getMine(),
         rewardsApi.listLeaderboard('worker', { page: 1, size: 50, days: PERIOD_DAYS[timePeriod] }),
         workersApi.getStats(),
       ]);
 
-      setProfile(meRes || {});
+      setRewards(rewardsRes);
       // `is_me` was added by the legacy path; the v1 rows carry `user_id`.
-      setLeaderboard(leaderRes.items.map((entry) => ({ ...entry, is_me: entry.user_id === meRes?.id })));
+      setLeaderboard(leaderRes.items.map((entry) => ({ ...entry, is_me: entry.user_id === user?.id })));
       setStats(statsRes);
     } catch (err) {
       logger.error('WorkerRewards', 'Failed to load rewards', err);
-      setError('Failed to load rewards data: ' + err.message);
+      // A fixed, translated line: the raw error text was English and meant nothing to a worker.
+      setHasLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -81,11 +78,12 @@ export default function RewardsPage() {
   // Work figures, not points: tasks done today, tasks still open, and the citizens' average rating
   // (hidden by StatCard until someone has rated a fix).
   const workStats = [
-    { label: 'Done today', value: stats?.tasks_completed_today ?? 0, tone: 'success', icon: 'check-circle' },
-    { label: 'Open tasks', value: stats?.tasks_pending ?? 0, tone: 'ink', icon: 'clock' },
+    { key: 'done', label: t('worker.rewards.doneToday'), value: stats?.tasks_completed_today ?? 0, tone: 'success', icon: 'check-circle' },
+    { key: 'open', label: t('worker.rewards.openTasks'), value: stats?.tasks_pending ?? 0, tone: 'ink', icon: 'clock' },
     {
-      label: 'Citizen rating',
-      value: stats?.avg_rating ? `${stats.avg_rating.toFixed(1)} / 5` : null,
+      key: 'rating',
+      label: t('worker.rewards.citizenRating'),
+      value: stats?.avg_rating ? t('worker.rewards.ratingOutOfFive', { rating: stats.avg_rating.toFixed(1) }) : null,
       tone: 'ink',
       icon: 'star',
     },
@@ -98,19 +96,19 @@ export default function RewardsPage() {
 
   return (
     <View style={styles.container}>
-      <ScreenHeader title="Rewards" subtitle="Your points and where you stand" onBack={() => router.back()} />
+      <ScreenHeader title={t('nav.screens.rewards')} subtitle={t('worker.rewards.subtitle')} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <SegmentedControl
-          segments={PERIODS}
+          segments={PERIODS.map(({ key, labelKey }) => ({ key, label: t(labelKey) }))}
           value={timePeriod}
           onChange={setTimePeriod}
-          accessibilityLabel="Points period"
+          accessibilityLabel={t('worker.rewards.periodAccessibility')}
         />
 
         {loading ? (
           <View style={styles.loading}>
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>Loading rewards...</Text>
+            <Text style={[theme.type.body, { color: colors['ink-muted'] }]}>{t('worker.rewards.loading')}</Text>
           </View>
         ) : (
           <>
@@ -122,10 +120,10 @@ export default function RewardsPage() {
               <View
                 style={styles.pointsRow}
                 accessible
-                accessibilityLabel={`Your points: ${userPoints}. Rank ${userRank}.`}
+                accessibilityLabel={t('worker.rewards.pointsAccessibility', { points: userPoints, rank: userRank })}
               >
                 <View style={styles.flex}>
-                  <Text style={[theme.type.label, { color: colors['on-saffron'] }]}>Your points</Text>
+                  <Text style={[theme.type.label, { color: colors['on-saffron'] }]}>{t('worker.rewards.yourPoints')}</Text>
                   <Text style={[theme.type.display, styles.tabular, { color: colors['on-saffron'] }]}>{userPoints}</Text>
                 </View>
                 <View
@@ -134,42 +132,39 @@ export default function RewardsPage() {
                     { backgroundColor: withAlpha(colors.surface, PILL_ALPHA), borderRadius: theme.radius.full },
                   ]}
                 >
-                  <Text style={[theme.type.label, theme.fonts.bold, { color: colors['on-saffron'] }]}>{`Rank #${userRank}`}</Text>
+                  <Text style={[theme.type.label, theme.fonts.bold, { color: colors['on-saffron'] }]}>{t('worker.rewards.rankValue', { rank: userRank })}</Text>
                 </View>
               </View>
             </BrandGradient>
 
             {/* Work figures, kept apart from points */}
-            <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>Your work</Text>
+            <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>{t('worker.rewards.yourWork')}</Text>
             <View style={styles.breakdown}>
               {workStats.map((item) => (
-                <StatCard key={item.label} value={item.value} label={item.label} tone={item.tone} icon={item.icon} />
+                <StatCard key={item.key} value={item.value} label={item.label} tone={item.tone} icon={item.icon} />
               ))}
             </View>
 
             {/* Badges */}
-            {profile?.badges && profile.badges.length > 0 && (
+            {rewards?.badges?.length > 0 && (
               <>
                 <Text style={[theme.type.heading, theme.fonts.bold, styles.sectionTitle, { color: colors.ink }]}>
-                  Earned badges
+                  {t('worker.shared.earnedBadges')}
                 </Text>
                 <View style={styles.badges}>
-                  {profile.badges.map((badge, idx) => {
-                    const name = badge.replace(/_/g, ' ');
-                    return (
-                      <Card key={idx} padding={10} style={styles.badge}>
-                        <View style={styles.badgeInner} accessible accessibilityLabel={`Badge: ${name}`}>
-                          <IconTile icon={BADGE_ICONS[badge] || 'medal'} tone="saffron" size={44} />
-                          <Text
-                            style={[theme.type.caption, theme.fonts.semibold, styles.badgeLabel, { color: colors.ink }]}
-                            numberOfLines={2}
-                          >
-                            {name}
-                          </Text>
-                        </View>
-                      </Card>
-                    );
-                  })}
+                  {rewards.badges.map((badge) => (
+                    <Card key={badge.key} padding={10} style={styles.badge}>
+                      <View style={styles.badgeInner} accessible accessibilityLabel={t('worker.shared.badgeAccessibility', { name: badge.name })}>
+                        <IconTile icon="award" tone="saffron" size={44} />
+                        <Text
+                          style={[theme.type.caption, theme.fonts.semibold, styles.badgeLabel, { color: colors.ink }]}
+                          numberOfLines={2}
+                        >
+                          {badge.name}
+                        </Text>
+                      </View>
+                    </Card>
+                  ))}
                 </View>
               </>
             )}
@@ -177,10 +172,10 @@ export default function RewardsPage() {
             {/* Leaderboard */}
             <Card padding={0} style={styles.leaderboard}>
               <Text style={[theme.type.heading, theme.fonts.bold, styles.cardTitle, { color: colors.ink }]}>
-                {LEADERBOARD_TITLES[timePeriod]}
+                {t(LEADERBOARD_TITLE_KEYS[timePeriod])}
               </Text>
               {leaderboard.length === 0 ? (
-                <EmptyState icon="trophy" title="No points yet" message="Resolve a task to start." isCompact />
+                <EmptyState icon="trophy" title={t('worker.shared.noPointsTitle')} message={t('worker.shared.noPointsMessage')} isCompact />
               ) : (
                 leaderboard.slice(0, 10).map((entry, idx) => (
                   <WorkerLeaderboardRow
@@ -194,13 +189,13 @@ export default function RewardsPage() {
               )}
             </Card>
 
-            {/* A ternary, not `error && …`: an empty error string rendered as a bare text node in a View. */}
-            {error ? (
+            {/* A ternary, not `&&`: a falsy value rendered as a bare text node in a View. */}
+            {hasLoadFailed ? (
               <View
                 style={[styles.errorBox, { backgroundColor: colors['danger-soft'], borderRadius: theme.radius.md }]}
                 accessibilityRole="alert"
               >
-                <Text style={[theme.type.body, { color: colors['danger-strong'] }]}>{error}</Text>
+                <Text style={[theme.type.body, { color: colors['danger-strong'] }]}>{t('worker.rewards.loadFailed')}</Text>
               </View>
             ) : null}
           </>

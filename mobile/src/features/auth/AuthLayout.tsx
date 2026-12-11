@@ -6,7 +6,8 @@
  */
 
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
@@ -14,6 +15,7 @@ import { spring } from '@civic/ui-tokens';
 
 import BrandGradient from '../../components/ui/BrandGradient';
 import IconButton from '../../components/ui/IconButton';
+import { useT } from '../../i18n';
 import { enterFadeUp } from '../../lib/motion';
 import { useStatusBarStyle } from '../../lib/useStatusBarStyle';
 import { useTheme, withAlpha } from '../../theme';
@@ -29,6 +31,9 @@ const SHEET_ENTERING = enterFadeUp.delay(150);
 // Native only: on web Reanimated left the animated views absolutely positioned, so the logo
 // vanished and the footer slid under the form.
 const IS_ENTERING_ANIMATED = Platform.OS !== 'web';
+
+/** Space kept between the focused field and the keyboard. */
+const KEYBOARD_GAP = 24;
 
 const HERO_HEIGHT = { large: 300, compact: 190 } as const;
 const SHEET_OVERLAP = 32;
@@ -73,23 +78,23 @@ export default function AuthLayout({
   title,
   subtitle,
   onBack,
-  backLabel = 'Back',
+  backLabel,
   isIntro = false,
   tagline,
   children,
   footer,
 }: AuthLayoutProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   useStatusBarStyle('light');
   const heroHeight = (isIntro ? HERO_HEIGHT.large : HERO_HEIGHT.compact) + insets.top;
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.fill, { backgroundColor: theme.colors.surface }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
+    <View style={[styles.fill, { backgroundColor: theme.colors.surface }]}>
+      {/* The focused field scrolls above the keyboard on Android too (keyboard-controller). */}
+      <KeyboardAwareScrollView
+        bottomOffset={KEYBOARD_GAP}
         style={{ backgroundColor: theme.colors.surface }}
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -99,7 +104,7 @@ export default function AuthLayout({
           <HeroGrid />
           <View style={styles.heroInner}>
             {onBack ? (
-              <IconButton icon="arrow-left" accessibilityLabel={backLabel} onPress={onBack} variant="glass" size={42} />
+              <IconButton icon="arrow-left" accessibilityLabel={backLabel ?? t('common.actions.back')} onPress={onBack} variant="glass" size={42} />
             ) : null}
             <Animated.View entering={IS_ENTERING_ANIMATED && isIntro ? MARK_ENTERING : undefined} style={styles.mark}>
               <BrandMark />
@@ -141,13 +146,13 @@ export default function AuthLayout({
             {footer}
           </View>
         </Animated.View>
-      </ScrollView>
+      </KeyboardAwareScrollView>
       {/* The hero scrolls with the form (by hand, or when the keyboard opens), and Android draws
           edge to edge, so without this strip the logo slid under a see-through status bar. */}
       <View style={[styles.statusBarStrip, { height: insets.top }]} pointerEvents="none">
         <BrandGradient hasGlow={false} style={styles.fill} />
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

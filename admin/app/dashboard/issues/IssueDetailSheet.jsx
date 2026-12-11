@@ -240,6 +240,8 @@ export default function IssueDetailSheet({ open, issue, workerName, onClose, onA
               defaultCenter={{ lat: issue.latitude, lng: issue.longitude }}
               defaultZoom={15}
               showControls={false}
+              // Scrolling over this small map scrolls the panel instead of zooming the map.
+              scrollZoom={false}
             >
               <MapMarker position={{ lat: issue.latitude, lng: issue.longitude }} />
             </CivicMap>

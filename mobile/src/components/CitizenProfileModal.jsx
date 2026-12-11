@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator } from 'react-native';
-import { findLocationSelection, isValidEmail } from '@civic/domain';
+import { APP_LANGUAGES, isValidEmail } from '@civic/domain';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../features/locations/LocationCascadePicker';
-import { useLocationTree } from '../features/locations/useLocationTree';
+import { useSavedLocationSelection } from '../features/locations/locations.queries';
 import { profileApi } from '../features/profile/profile.api';
 import { getErrorMessage } from '@civic/api-client';
+import { setLanguage as setAppLanguage, useT } from '../i18n';
 import { useTheme } from '../theme';
 import Button from './ui/Button';
 import Chip from './ui/Chip';
@@ -12,23 +13,31 @@ import Icon from './ui/Icon';
 import Sheet from './ui/Sheet';
 import TextField from './ui/TextField';
 
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'हिंदी' },
-  { code: 'gu', label: 'ગુજરાતી' },
-];
-
 export default function CitizenProfileModal({ visible, onComplete, onCancel, user }) {
   const theme = useTheme();
+  const t = useT();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [language, setLanguage] = useState('en');
   const [location, setLocation] = useState(EMPTY_LOCATION_SELECTION);
   const { district, taluka, ward } = location;
-  const { tree: districts, isLoading: loading, error: treeError } = useLocationTree({ enabled: visible });
+  const savedSelection = useSavedLocationSelection(
+    {
+      district_id: user?.district_id,
+      taluka_id: user?.taluka_id,
+      ward_id: user?.ward_id,
+      ward_name: user?.ward,
+    },
+    { enabled: visible },
+  );
+  const loading = savedSelection.isLoading;
+  const savedLocation = savedSelection.data;
+  const treeError = savedSelection.error;
 
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  // A check of our own is kept as its translation key, so a language tapped here redraws it;
+  // the server's own words are kept as they came.
+  const [error, setError] = useState(null);
 
 
   // Pre-populate form with existing user data
@@ -40,14 +49,13 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
     if (user.language) setLanguage(user.language);
   }, [visible, user?.id]);
 
-  // Pre-select the user's saved district, taluka and ward once the tree is in.
+  // Pre-select the user's saved district, taluka and ward once their levels are in.
   useEffect(() => {
-    if (!visible || !(user?.ward_id || user?.district_id) || !districts.length) return;
-    setLocation(findLocationSelection(districts, user));
-  }, [visible, user?.id, districts]);
+    if (visible && savedLocation) setLocation(savedLocation);
+  }, [visible, savedLocation]);
 
   useEffect(() => {
-    if (treeError) setError('Failed to load location data');
+    if (treeError) setError({ key: 'components.citizenProfile.errors.placesLoadFailed' });
   }, [treeError]);
 
   const validateEmail = (email) => {
@@ -57,38 +65,39 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
   const handleSave = async () => {
     // Validation
     if (!fullName.trim()) {
-      setError('Please enter your full name');
+      setError({ key: 'components.citizenProfile.errors.nameRequired' });
       return;
     }
     if (!email.trim()) {
-      setError('Please enter your email');
+      setError({ key: 'components.citizenProfile.errors.emailRequired' });
       return;
     }
     if (!validateEmail(email)) {
-      setError('Please enter a valid email address');
+      setError({ key: 'components.citizenProfile.errors.emailInvalid' });
       return;
     }
     if (!district) {
-      setError('Please select a district');
+      setError({ key: 'components.citizenProfile.errors.districtRequired' });
       return;
     }
     if (!taluka) {
-      setError('Please select a taluka');
+      setError({ key: 'components.citizenProfile.errors.talukaRequired' });
       return;
     }
     if (!ward) {
-      setError('Please select a ward');
+      setError({ key: 'components.citizenProfile.errors.wardRequired' });
       return;
     }
 
     setSaving(true);
-    setError('');
+    setError(null);
     try {
       await profileApi.updateMyProfile({
         name: fullName.trim(),
         email: email.trim(),
         language,
         ward_id: ward.id,
+        ward: ward.name,
       });
       // Small delay to ensure backend fully processes the update
       await new Promise(resolve => setTimeout(resolve, 500));
@@ -96,8 +105,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       onComplete?.();
     } catch (err) {
       setSaving(false);
-      const msg = getErrorMessage(err, 'Failed to save profile. Please try again.');
-      setError(msg);
+      setError({ message: getErrorMessage(err, t('components.citizenProfile.errors.saveFailed')) });
     }
   };
 
@@ -108,20 +116,23 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       isVisible={visible}
       // The sheet cannot be closed mid-save, as before.
       onClose={() => {
-        if (!saving) onCancel?.();
+        if (saving) return;
+        // Chosen but not saved: back to the saved language.
+        setAppLanguage(user?.language);
+        onCancel?.();
       }}
-      title="Complete your profile"
-      subtitle="Every field is needed to route your reports to the right ward."
+      title={t('components.citizenProfile.title')}
+      subtitle={t('components.citizenProfile.subtitle')}
       footer={
         <Button
           isLoading={saving}
           onPress={handleSave}
           disabled={loading}
           size="lg"
-          loadingText="Saving..."
+          loadingText={t('common.words.saving')}
           isFullWidth
         >
-          Complete
+          {t('components.citizenProfile.submit')}
         </Button>
       }
     >
@@ -132,16 +143,16 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
       ) : (
         <>
           <TextField
-            label="Full name"
-            placeholder="Your name"
+            label={t('components.citizenProfile.nameLabel')}
+            placeholder={t('components.citizenProfile.namePlaceholder')}
             value={fullName}
             onChangeText={setFullName}
             editable={!saving}
             autoComplete="name"
           />
           <TextField
-            label="Email"
-            placeholder="your@email.com"
+            label={t('components.citizenProfile.emailLabel')}
+            placeholder={t('components.citizenProfile.emailPlaceholder')}
             value={email}
             onChangeText={setEmail}
             keyboardType="email-address"
@@ -151,16 +162,19 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
           />
 
           <View style={styles.field}>
-            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>Language</Text>
+            <Text style={[theme.type.label, { color: theme.colors['ink-muted'] }]}>{t('common.words.language')}</Text>
             <View style={styles.languageButtons}>
-              {LANGUAGES.map((lang) => (
+              {APP_LANGUAGES.map((lang) => (
                 <Chip
                   key={lang.code}
-                  label={lang.label}
+                  label={lang.nativeName}
                   variant="choice"
                   isSelected={language === lang.code}
                   onPress={() => {
-                    if (!saving) setLanguage(lang.code);
+                    if (saving) return;
+                    setLanguage(lang.code);
+                    // The app switches at once, so the reader sees the language they chose.
+                    setAppLanguage(lang.code);
                   }}
                 />
               ))}
@@ -176,7 +190,7 @@ export default function CitizenProfileModal({ visible, onComplete, onCancel, use
             >
               <Icon name="alert-circle" size={16} color={theme.colors.danger} />
               <Text style={[theme.type.label, theme.fonts.medium, styles.errorText, { color: theme.colors['danger-strong'] }]}>
-                {error}
+                {error.key ? t(error.key) : error.message}
               </Text>
             </View>
           ) : null}

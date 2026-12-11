@@ -7,6 +7,8 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
+import { splitAtPlaceholder, useT } from '@/i18n';
+
 import { useTheme } from '../../../theme';
 
 const GRADIENT_START = { x: 0, y: 0 };
@@ -19,6 +21,11 @@ interface ReportStepperProps {
 
 export default function ReportStepper({ steps, currentIndex }: ReportStepperProps) {
   const theme = useTheme();
+  const t = useT();
+  const [beforeName, afterName] = splitAtPlaceholder(
+    t('issue.report.stepOf', { step: currentIndex + 1, total: steps.length }),
+    'name',
+  );
   const [, middle, ...rest] = theme.brandGradient;
   const end = rest[rest.length - 1] ?? middle;
   return (
@@ -28,8 +35,9 @@ export default function ReportStepper({ steps, currentIndex }: ReportStepperProp
         accessibilityRole="header"
         accessibilityLiveRegion="polite"
       >
-        Step {currentIndex + 1} of {steps.length} ·{' '}
+        {beforeName}
         <Text style={[theme.fonts.semibold, { color: theme.colors.ink }]}>{steps[currentIndex]}</Text>
+        {afterName}
       </Text>
       <View style={styles.segments} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         {steps.map((step, index) =>

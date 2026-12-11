@@ -116,7 +116,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** API version */
+        /** API version, and whether a phone-number change can be offered */
         get: operations["get_api_meta_api_v1_meta_get"];
         put?: never;
         post?: never;
@@ -262,6 +262,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/verify-reset-code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a password-reset code without using it; a wrong code counts as a guess */
+        post: operations["verify_reset_code_api_v1_auth_verify_reset_code_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/reset-password": {
         parameters: {
             query?: never;
@@ -288,7 +305,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change the password; every session ends, this one included */
+        /** Change the password, or set a first one; other sessions end and this one gets new tokens */
         post: operations["change_password_api_v1_auth_change_password_post"];
         delete?: never;
         options?: never;
@@ -1795,6 +1812,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/issues/{issue_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One live issue in your area, in the shape the issue list uses */
+        get: operations["get_issue_api_v1_admin_issues__issue_id__get"];
+        put?: never;
+        post?: never;
+        /** Hide the issue everywhere; the record stays for the audit trail */
+        delete: operations["delete_issue_api_v1_admin_issues__issue_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/issues/{issue_id}/assign": {
         parameters: {
             query?: never;
@@ -1872,26 +1907,9 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Reply to the worker about the block; the issue stays blocked */
+        /** Reply to the worker about the block (staff only); can_proceed clears it */
         post: operations["respond_to_block_api_v1_admin_issues__issue_id__block_responses_post"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/issues/{issue_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Hide the issue everywhere; the record stays for the audit trail */
-        delete: operations["delete_issue_api_v1_admin_issues__issue_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2034,6 +2052,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/custom-issue-types/{type_id}/unapprove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop offering a custom issue type to citizens (state admin only) */
+        post: operations["unapprove_custom_type_api_v1_admin_custom_issue_types__type_id__unapprove_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/custom-issue-types/{type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a custom issue type; typed again, it starts over unapproved (state admin) */
+        delete: operations["delete_custom_type_api_v1_admin_custom_issue_types__type_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename a custom issue type; its slug follows the label (state admin only) */
+        patch: operations["rename_custom_type_api_v1_admin_custom_issue_types__type_id__patch"];
+        trace?: never;
+    };
     "/api/v1/admin/worker-complaints": {
         parameters: {
             query?: never;
@@ -2109,7 +2162,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Workers in your area; active ones unless is_active says otherwise */
+        /** Workers in your area: active ones by default, or the invited ones with pending_invite */
         get: operations["list_workers_api_v1_admin_workers_get"];
         put?: never;
         /** Invite a worker into your area; the temporary password is returned if the email fails */
@@ -2315,7 +2368,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Admin accounts below you, in your area */
+        /** Admin accounts below you, in your area; removed ones have is_active false */
         get: operations["list_sub_admins_api_v1_admin_admins_get"];
         put?: never;
         /** Create an admin below you, placed inside your area */
@@ -2339,8 +2392,25 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Change an admin below you: name, phone, role or place */
+        /** Change an admin below you: name, phone, email, role or place */
         patch: operations["update_sub_admin_api_v1_admin_admins__admin_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/admins/{admin_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Undo removing an admin: they may sign in again */
+        post: operations["reactivate_sub_admin_api_v1_admin_admins__admin_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/users/{user_id}/role": {
@@ -2440,6 +2510,23 @@ export interface paths {
         put?: never;
         /** Send a message to another admin */
         post: operations["send_message_api_v1_admin_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/messages/recipients": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admins you may write to: your taluka and district admins, the super admins, and every admin below you in your area */
+        get: operations["list_recipients_api_v1_admin_messages_recipients_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3261,6 +3348,16 @@ export interface components {
             /** Location Lng */
             location_lng?: number | null;
         };
+        /** ApiMetaResponse */
+        ApiMetaResponse: {
+            /** Version */
+            version: string;
+            /**
+             * Phone Change Enabled
+             * @description False while one-time codes go by email only: a new phone number is proven by a text message, so the apps hide Change phone number
+             */
+            phone_change_enabled: boolean;
+        };
         /** ApiResponse[AadharSendOTPResponse] */
         ApiResponse_AadharSendOTPResponse_: {
             /**
@@ -3431,6 +3528,24 @@ export interface components {
              */
             success: boolean;
             data?: components["schemas"]["AdminWorkerLocationResponse"] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
+        /** ApiResponse[ApiMetaResponse] */
+        ApiResponse_ApiMetaResponse_: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            data?: components["schemas"]["ApiMetaResponse"] | null;
             /**
              * Message
              * @default
@@ -4828,27 +4943,6 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
-        /** ApiResponse[dict] */
-        ApiResponse_dict_: {
-            /**
-             * Success
-             * @default true
-             */
-            success: boolean;
-            /** Data */
-            data?: {
-                [key: string]: unknown;
-            } | null;
-            /**
-             * Message
-             * @default
-             */
-            message: string;
-            /** Errors */
-            errors?: components["schemas"]["ErrorDetail"][] | null;
-            /** Request Id */
-            request_id?: string;
-        };
         /** ApiResponse[list[AdminWorkerLocationResponse]] */
         ApiResponse_list_AdminWorkerLocationResponse__: {
             /**
@@ -5058,6 +5152,25 @@ export interface components {
             /** Request Id */
             request_id?: string;
         };
+        /** ApiResponse[list[MessageRecipientResponse]] */
+        ApiResponse_list_MessageRecipientResponse__: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Data */
+            data?: components["schemas"]["MessageRecipientResponse"][] | null;
+            /**
+             * Message
+             * @default
+             */
+            message: string;
+            /** Errors */
+            errors?: components["schemas"]["ErrorDetail"][] | null;
+            /** Request Id */
+            request_id?: string;
+        };
         /** ApiResponse[list[PublicIssueMarker]] */
         ApiResponse_list_PublicIssueMarker__: {
             /**
@@ -5249,7 +5362,9 @@ export interface components {
         };
         /**
          * BlockResponseRequest
-         * @description A reply to the worker that leaves the task blocked.
+         * @description A reply to the worker about a blocked task, kept as an internal comment.
+         *
+         *     ``can_proceed`` true clears the block, as unblocking does; false leaves it blocked.
          */
         BlockResponseRequest: {
             /** Message */
@@ -5403,24 +5518,23 @@ export interface components {
          * ChangePasswordRequest
          * @description Request body for ``POST /auth/change-password`` (authenticated).
          *
-         *     Changes the password for the currently authenticated user.
+         *     ``current_password`` is required only when the account already has a password of the
+         *     user's own. It is left out by a worker on their first sign-in (``must_change_password``)
+         *     and by an account that has no password yet (``has_password`` false on ``/me``: it signs
+         *     in with a code or Google), which sets its first one here.
          *
-         *     When ``must_change_password`` is True (worker's first login):
-         *         - ``current_password`` should be None or empty (the temp password was already verified).
-         *         - The endpoint will not ask for the current password.
-         *
-         *     When ``must_change_password`` is False (voluntary password change):
-         *         - ``current_password`` is required for security verification.
+         *     The answer is a ``TokenResponse``: every other session ends and this one gets new tokens
+         *     (in cookies for ``X-Auth-Mode: cookie``).
          *
          *     Attributes:
-         *         current_password: Current password (required for voluntary changes, optional for forced).
+         *         current_password: Current password (only when the account has one of the user's own).
          *         new_password: The new password (minimum 8 characters).
          *         confirm_password: Must match new_password.
          */
         ChangePasswordRequest: {
             /**
              * Current Password
-             * @description Current password (skip for first-time workers)
+             * @description Current password; leave out on a worker's first sign-in or when has_password is false
              */
             current_password?: string | null;
             /**
@@ -5625,6 +5739,14 @@ export interface components {
             key: string;
             /** Count */
             count: number;
+        };
+        /**
+         * CustomIssueTypeRenameRequest
+         * @description A new label for a custom issue type; its slug follows the label.
+         */
+        CustomIssueTypeRenameRequest: {
+            /** Label */
+            label: string;
         };
         /** CustomIssueTypeResponse */
         CustomIssueTypeResponse: {
@@ -6375,6 +6497,10 @@ export interface components {
              * @default 0
              */
             escalation_level: number;
+            /** Assigned At */
+            assigned_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
             /** Is Blocked */
             is_blocked: boolean;
             /** Blocked Reason */
@@ -6423,6 +6549,7 @@ export interface components {
             /** Resolved At */
             resolved_at?: string | null;
             reporter?: components["schemas"]["IssueReporterAdminInfo"] | null;
+            latest_dispute?: components["schemas"]["IssueLatestDispute"] | null;
             /**
              * Comment Count
              * @default 0
@@ -6574,13 +6701,8 @@ export interface components {
              */
             address?: string | null;
             /**
-             * Ward
-             * @description Ward name, kept only when no ward is picked or near the pin
-             */
-            ward?: string | null;
-            /**
              * Ward Id
-             * @description Structured ward UUID (from /locations/talukas/{id}/wards)
+             * @description Structured ward UUID (from /locations/talukas/{id}/wards). Without it the report goes to the ward nearest the pin; with no ward near the pin it is refused (422)
              */
             ward_id?: string | null;
             /**
@@ -6601,6 +6723,44 @@ export interface components {
              * @default false
              */
             is_sos: boolean;
+            /**
+             * Confirmed Not Duplicate
+             * @description The citizen was warned of a similar report nearby and chose 'It is a different problem': the report is filed as its own issue, never linked as a duplicate
+             * @default false
+             */
+            confirmed_not_duplicate: boolean;
+        };
+        /**
+         * IssueLatestDispute
+         * @description The newest dispute on an issue and the admin's decision, as the issue shows it.
+         *
+         *     Shown to the citizen who filed it and to staff; null for every other citizen, since the
+         *     reason and the admin's note are between the disputer and the admins (B67).
+         *
+         *     Attributes:
+         *         id:          Dispute UUID.
+         *         status:      open | under_review | accepted | rejected.
+         *         admin_notes: The admin's note to the citizen, if any.
+         *         created_at:  When the citizen disputed the resolution.
+         *         reviewed_at: When an admin accepted or rejected it; null while it is undecided.
+         */
+        IssueLatestDispute: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Status */
+            status: string;
+            /** Admin Notes */
+            admin_notes?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reviewed At */
+            reviewed_at?: string | null;
         };
         /**
          * IssuePriority
@@ -6709,6 +6869,10 @@ export interface components {
          *         updated_at:              Last modification timestamp.
          *         resolved_at:             When the issue was resolved (null if not resolved).
          *         reporter:                Embedded reporter info (id, name, phone).
+         *         admin_unblock_note:      The admin's note when a block was cleared; staff only
+         *                                  (null for citizens).
+         *         latest_dispute:          The newest dispute and its decision; for the citizen who
+         *                                  filed it and for staff, null for everyone else.
          */
         IssueResponse: {
             /**
@@ -6800,6 +6964,10 @@ export interface components {
              * @default 0
              */
             escalation_level: number;
+            /** Assigned At */
+            assigned_at?: string | null;
+            /** Started At */
+            started_at?: string | null;
             /** Is Blocked */
             is_blocked: boolean;
             /** Blocked Reason */
@@ -6848,6 +7016,7 @@ export interface components {
             /** Resolved At */
             resolved_at?: string | null;
             reporter?: components["schemas"]["IssueReporterInfo"] | null;
+            latest_dispute?: components["schemas"]["IssueLatestDispute"] | null;
             /**
              * Comment Count
              * @default 0
@@ -7086,6 +7255,26 @@ export interface components {
             role?: string | null;
         };
         /**
+         * MessageRecipientResponse
+         * @description An admin the caller may write to. No phone number or email: a name, a role and a place.
+         */
+        MessageRecipientResponse: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role: string;
+            /**
+             * Place Name
+             * @description The ward, taluka or district they run; null for a super admin
+             */
+            place_name?: string | null;
+        };
+        /**
          * MyDataExport
          * @description Everything the platform holds about one user (the right of access).
          */
@@ -7214,10 +7403,23 @@ export interface components {
              * Format: uuid
              */
             admin_id: string;
+            /**
+             * Admin Name
+             * @description "Unknown" when the account is gone
+             */
+            admin_name: string;
             /** Admin Role */
             admin_role: string;
-            /** Target Scope */
+            /**
+             * Target Scope
+             * @description <level>:<id>, as stored
+             */
             target_scope: string;
+            /**
+             * Target Scope Name
+             * @description The ward, taluka or district's name; null if it is gone
+             */
+            target_scope_name?: string | null;
             /** Accessed Resource Type */
             accessed_resource_type: string;
             /** Reason */
@@ -7256,6 +7458,11 @@ export interface components {
              * Format: uuid
              */
             target_scope_id: string;
+            /**
+             * Target Scope Name
+             * @description The granted ward, taluka or district's name; null if it is gone
+             */
+            target_scope_name?: string | null;
             /** Reason */
             reason: string;
             /** Override Until */
@@ -7763,7 +7970,11 @@ export interface components {
              */
             setup_required: boolean;
         };
-        /** SlaCompliance */
+        /**
+         * SlaCompliance
+         * @description Issues of one priority resolved in the compliance window: ``total`` resolved,
+         *     ``compliant`` within their SLA, ``violated`` after it.
+         */
         SlaCompliance: {
             /** Total */
             total: number;
@@ -7776,7 +7987,9 @@ export interface components {
         };
         /**
          * SlaDashboardResponse
-         * @description Open issues past or near their SLA, within the admin's scope.
+         * @description Open issues past or near their SLA, and how many recent resolutions met it, within
+         *     the admin's scope. Open issues never count towards compliance: they are reported as
+         *     ``open_on_track`` (still inside their deadline) and ``open_overdue`` (past it).
          */
         SlaDashboardResponse: {
             /** Escalated Count */
@@ -7791,6 +8004,12 @@ export interface components {
             compliance_by_priority: {
                 [key: string]: components["schemas"]["SlaCompliance"];
             };
+            /** Compliance Period Days */
+            compliance_period_days: number;
+            /** Open On Track */
+            open_on_track: number;
+            /** Open Overdue */
+            open_overdue: number;
             /**
              * Updated At
              * Format: date-time
@@ -7972,6 +8191,11 @@ export interface components {
             /** Name */
             name: string;
             /**
+             * Email
+             * @description Where sign-in codes go while OTP_DELIVERY is email (then required on create); unique. The admin entering it vouches for it, so it counts as verified.
+             */
+            email?: string | null;
+            /**
              * Role
              * @enum {string}
              */
@@ -7994,6 +8218,11 @@ export interface components {
             name?: string | null;
             /** Phone */
             phone?: string | null;
+            /**
+             * Email
+             * @description Where sign-in codes go while OTP_DELIVERY is email (then required on create); unique. The admin entering it vouches for it, so it counts as verified.
+             */
+            email?: string | null;
             /** Role */
             role?: ("ward_admin" | "taluka_admin" | "district_admin") | null;
             /** Ward Id */
@@ -8432,6 +8661,7 @@ export interface components {
          *         aadhar_verified: Whether the user has completed Aadhaar verification.
          *         profile_photo_url: URL to the user's profile photo (null if not set).
          *         must_change_password: True if user must change password before using the app (workers on first login).
+         *         has_password:    True if the account has a password (never the hash itself).
          *         created_at:      Timestamp when the user account was created.
          */
         UserResponse: {
@@ -8486,6 +8716,12 @@ export interface components {
              * @default false
              */
             must_change_password: boolean;
+            /**
+             * Has Password
+             * @description Whether the account has a password; false for code-only and Google accounts, which set a first one with change-password and no current password
+             * @default false
+             */
+            has_password: boolean;
             /** Latitude */
             latitude?: number | null;
             /** Longitude */
@@ -8534,6 +8770,25 @@ export interface components {
             /**
              * Phone
              * @description Phone number used in send-otp
+             * @example +919876543210
+             */
+            phone: string;
+            /**
+             * Code
+             * @description 6-digit OTP code
+             * @example 123456
+             */
+            code: string;
+        };
+        /**
+         * VerifyResetCodeRequest
+         * @description Request body for ``POST /auth/verify-reset-code``: the phone the reset code was sent for
+         *     and the code. The code is checked, not used; ``/auth/reset-password`` uses it.
+         */
+        VerifyResetCodeRequest: {
+            /**
+             * Phone
+             * @description Phone number that received the OTP
              * @example +919876543210
              */
             phone: string;
@@ -8624,6 +8879,8 @@ export interface components {
             window_days: number;
             /** Score */
             score: number;
+            /** Handling Score */
+            handling_score: number;
             /** Resolution Rate */
             resolution_rate: number;
             /** Speed Score */
@@ -8634,6 +8891,8 @@ export interface components {
             total_issues: number;
             /** Open Issues */
             open_issues: number;
+            /** Open Overdue Issues */
+            open_overdue_issues: number;
             /** Resolved Issues */
             resolved_issues: number;
             /** Avg Resolution Hours */
@@ -8652,6 +8911,8 @@ export interface components {
             ward: string;
             /** Score */
             score: number;
+            /** Handling Score */
+            handling_score: number;
             /** Total Issues */
             total_issues: number;
             /** Resolved Issues */
@@ -8967,6 +9228,12 @@ export interface components {
              * @default false
              */
             must_change_password: boolean;
+            /**
+             * Has Password
+             * @description Whether the account has a password; false for code-only and Google accounts, which set a first one with change-password and no current password
+             * @default false
+             */
+            has_password: boolean;
             /** Latitude */
             latitude?: number | null;
             /** Longitude */
@@ -9338,7 +9605,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_dict_"];
+                    "application/json": components["schemas"]["ApiResponse_ApiMetaResponse_"];
                 };
             };
         };
@@ -9686,6 +9953,51 @@ export interface operations {
             };
         };
     };
+    verify_reset_code_api_v1_auth_verify_reset_code_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyResetCodeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Wrong or expired code */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description A code was sent less than a minute ago, or too many requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     reset_password_api_v1_auth_reset_password_post: {
         parameters: {
             query?: never;
@@ -9750,10 +10062,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                    "application/json": components["schemas"]["ApiResponse_TokenResponse_"];
                 };
             };
-            /** @description Wrong current password */
+            /** @description Wrong or missing current password */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -12339,7 +12651,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The assistant is unavailable */
+            /** @description The assistant is unavailable or busy */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -14806,10 +15118,19 @@ export interface operations {
     export_issues_api_v1_admin_issues_export_get: {
         parameters: {
             query?: {
+                days?: number;
                 status?: components["schemas"]["IssueStatus"] | null;
                 issue_type?: string | null;
                 ward?: string | null;
-                days?: number;
+                severity?: components["schemas"]["IssueSeverity"] | null;
+                priority?: components["schemas"]["IssuePriority"] | null;
+                department?: string | null;
+                is_escalated?: boolean | null;
+                is_blocked?: boolean | null;
+                /** @description The insights screen's drill-down */
+                ai_flag?: ("low_confidence" | "poor_resolution") | null;
+                /** @description Description, address or ward */
+                search?: string | null;
             };
             header?: never;
             path?: never;
@@ -14840,12 +15161,121 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description An unknown status, or days outside 1-365 */
+            /** @description An unknown status, severity, priority or AI flag, or days outside 1-365 */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    get_issue_api_v1_admin_issues__issue_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_IssueAdminResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_issue_api_v1_admin_issues__issue_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No live issue with this id in your area */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Someone else is changing this issue right now */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -15143,63 +15573,6 @@ export interface operations {
             };
             /** @description The issue is not blocked */
             400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not signed in */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Not an admin */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description No live issue with this id in your area */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Someone else is changing this issue right now */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_issue_api_v1_admin_issues__issue_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                issue_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -15705,6 +16078,169 @@ export interface operations {
             };
         };
     };
+    unapprove_custom_type_api_v1_admin_custom_issue_types__type_id__unapprove_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CustomIssueTypeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the state admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such custom issue type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_custom_type_api_v1_admin_custom_issue_types__type_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the state admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such custom issue type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_custom_type_api_v1_admin_custom_issue_types__type_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomIssueTypeRenameRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CustomIssueTypeResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not the state admin */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such custom issue type */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Another issue type already has this name */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description An empty label, or one with no letter or digit */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     list_complaints_api_v1_admin_worker_complaints_get: {
         parameters: {
             query?: {
@@ -15921,9 +16457,9 @@ export interface operations {
         parameters: {
             query?: {
                 is_online?: boolean | null;
-                /** @description Omit for active workers only */
+                /** @description Omit for active workers only; false for deactivated ones. Ignored with pending_invite=true */
                 is_active?: boolean | null;
-                /** @description Invited, never signed in */
+                /** @description true: invited and never signed in (these are inactive until then) */
                 pending_invite?: boolean | null;
                 ward?: string | null;
                 department?: string | null;
@@ -16759,14 +17295,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The phone is already registered */
+            /** @description The phone or the email is already in use */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description The place that matches the role is missing */
+            /** @description The place that matches the role is missing, or the email while sign-in codes go by email */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -16820,14 +17356,71 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description The phone is already registered */
+            /** @description The phone or the email is already in use */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description The place that matches the role is missing */
+            /** @description The place that matches the role is missing, or the email while sign-in codes go by email */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    reactivate_sub_admin_api_v1_admin_admins__admin_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserResponse_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description You may not remove this admin, so you may not reactivate them */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No such admin */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The admin is already active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Your own account */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -17177,7 +17770,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Not an admin */
+            /** @description Not an admin, or the receiver is outside your chain and area (see GET /admin/messages/recipients) */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -17193,6 +17786,40 @@ export interface operations {
             };
             /** @description Yourself, or a type, urgency or resource outside the listed values */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    list_recipients_api_v1_admin_messages_recipients_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_MessageRecipientResponse__"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not an admin */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

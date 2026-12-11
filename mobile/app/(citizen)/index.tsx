@@ -42,6 +42,7 @@ import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
 import { useTheme, withAlpha } from '../../src/theme';
+import { useLocaleTag, useT, type Translate } from '@/i18n';
 
 type FeedTab = 'mine' | 'following';
 
@@ -55,11 +56,11 @@ const MAX_BADGE = 99;
 const GRADIENT_START = { x: 0, y: 0 };
 const GRADIENT_END = { x: 1, y: 1 };
 
-function greetingFor(date: Date): string {
+function greetingFor(date: Date, t: Translate): string {
   const hour = date.getHours();
-  if (hour < MORNING_ENDS_HOUR) return 'Good morning';
-  if (hour < AFTERNOON_ENDS_HOUR) return 'Good afternoon';
-  return 'Good evening';
+  if (hour < MORNING_ENDS_HOUR) return t('citizen.home.greetingMorning');
+  if (hour < AFTERNOON_ENDS_HOUR) return t('citizen.home.greetingAfternoon');
+  return t('citizen.home.greetingEvening');
 }
 
 interface QuickAction {
@@ -77,6 +78,8 @@ export default function HomeScreen() {
   const { user, updateUser } = useAuthStore();
   const { unreadCount, announcementBadge } = useNotificationStore();
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
   const { isOffline } = useNetworkStatus();
   const feed = useHomeFeed(user?.ward);
@@ -88,6 +91,14 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<FeedTab>('mine');
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  // The search belongs to the person who typed it: signing out (or in as someone else) while
+  // this screen stays mounted closes it and empties it (B86).
+  const [searchOwnerId, setSearchOwnerId] = useState(user?.id);
+  if (searchOwnerId !== user?.id) {
+    setSearchOwnerId(user?.id);
+    setSearchText('');
+    setIsSearchOpen(false);
+  }
   const [isProfileModalVisible, setIsProfileModalVisible] = useState(false);
 
   // A citizen with no name or home ward is asked for them before anything else.
@@ -126,7 +137,11 @@ export default function HomeScreen() {
     return feed.refresh();
   };
 
-  const isMine = tab === 'mine';
+  // Search results are the list itself, whichever tab was chosen before.
+  const isMine = tab === 'mine' || feed.isSearchResult;
+  // While searching, the results sit straight under the search box: the ward card, quick
+  // actions, announcement and Trending step aside until the search is cleared.
+  const isSearching = isSearchOpen && (searchText.trim().length > 0 || feed.isSearchResult);
   // A filtered empty list is not "nothing reported": it says so and offers to clear.
   // Sort is left out: it never empties the list.
   const hasFilters = Boolean(feed.filters.status || feed.filters.priority);
@@ -134,19 +149,26 @@ export default function HomeScreen() {
   const trendingIssues = trending.data ?? [];
 
   const quickActions: QuickAction[] = [
-    { key: 'report', label: 'Report', accessibilityLabel: 'Report an issue', icon: 'camera', tone: 'report', onPress: openReport },
+    {
+      key: 'report',
+      label: t('nav.citizenTabs.report'),
+      accessibilityLabel: t('nav.citizenTabs.reportAccessibility'),
+      icon: 'camera',
+      tone: 'report',
+      onPress: openReport,
+    },
     {
       key: 'map',
-      label: 'Nearby',
-      accessibilityLabel: 'Issues near you on the map',
+      label: t('citizen.home.nearbyAction'),
+      accessibilityLabel: t('citizen.home.nearbyActionLabel'),
       icon: 'map',
       tone: 'primary',
       onPress: () => router.push('/(citizen)/map'),
     },
     {
       key: 'announcements',
-      label: 'News',
-      accessibilityLabel: 'Announcements',
+      label: t('citizen.home.newsAction'),
+      accessibilityLabel: t('nav.screens.announcements'),
       icon: 'megaphone',
       tone: 'saffron',
       badgeCount: announcementBadge,
@@ -154,8 +176,8 @@ export default function HomeScreen() {
     },
     {
       key: 'chat',
-      label: 'Ask',
-      accessibilityLabel: 'Ask the AI assistant',
+      label: t('citizen.home.askAction'),
+      accessibilityLabel: t('citizen.home.askActionLabel'),
       icon: 'bot',
       tone: 'accent',
       onPress: () => router.push('/(citizen)/chat'),
@@ -175,9 +197,9 @@ export default function HomeScreen() {
     <View>
       <ScreenHeader
         variant="brand"
-        eyebrow={greetingFor(new Date())}
-        title={user?.name || 'Welcome'}
-        overlap={feed.wardHealth ? RING_CARD_OVERLAP : 0}
+        eyebrow={greetingFor(new Date(), t)}
+        title={user?.name || t('citizen.home.welcome')}
+        overlap={feed.wardHealth && !isSearching ? RING_CARD_OVERLAP : 0}
         leading={
           <View
             style={[styles.initials, { backgroundColor: withAlpha(colors['on-primary'], GLASS_ALPHA), borderRadius: theme.radius.sm + 2 }]}
@@ -193,14 +215,14 @@ export default function HomeScreen() {
               icon={isSearchOpen ? 'close' : 'search'}
               variant="glass"
               size={42}
-              accessibilityLabel={isSearchOpen ? 'Close search' : 'Search'}
+              accessibilityLabel={isSearchOpen ? t('citizen.home.closeSearch') : t('common.actions.search')}
               onPress={toggleSearch}
             />
             <IconButton
               icon="bell"
               variant="glass"
               size={42}
-              accessibilityLabel="Notifications"
+              accessibilityLabel={t('citizen.notifications.title')}
               badgeCount={unreadCount}
               onPress={() => router.push('/(citizen)/notifications')}
             />
@@ -211,7 +233,7 @@ export default function HomeScreen() {
           <View
             style={[styles.wardChip, { backgroundColor: withAlpha(colors['on-primary'], CHIP_ALPHA), borderRadius: theme.radius.full }]}
             accessible
-            accessibilityLabel={`Your ward: ${user.ward}`}
+            accessibilityLabel={t('citizen.home.wardChipLabel', { ward: user.ward })}
           >
             <Icon name="pin" size={14} color={colors['on-primary']} />
             <Text style={[theme.type.caption, theme.fonts.semibold, { color: colors['on-primary'] }]} numberOfLines={1}>
@@ -224,17 +246,17 @@ export default function HomeScreen() {
             <Icon name="search" size={18} color={colors['ink-muted']} />
             <TextInput
               style={[theme.type.body, styles.searchInput, { color: colors.ink }]}
-              placeholder="Search issues…"
+              placeholder={t('citizen.home.searchPlaceholder')}
               placeholderTextColor={colors['ink-subtle']}
               value={searchText}
               onChangeText={setSearchText}
               onSubmitEditing={() => feed.search(searchText)}
               returnKeyType="search"
-              accessibilityLabel="Search issues"
+              accessibilityLabel={t('citizen.home.searchLabel')}
               autoFocus
             />
             {searchText.length > 0 && (
-              <Pressable onPress={clearSearch} hitSlop={12} accessibilityRole="button" accessibilityLabel="Clear search">
+              <Pressable onPress={clearSearch} hitSlop={12} accessibilityRole="button" accessibilityLabel={t('citizen.home.clearSearch')}>
                 <Icon name="x-circle" size={20} color={colors['ink-muted']} />
               </Pressable>
             )}
@@ -242,16 +264,20 @@ export default function HomeScreen() {
         ) : null}
       </ScreenHeader>
 
-      {feed.wardHealth ? <WardHealthCard health={feed.wardHealth} style={styles.ringCard} /> : null}
+      {feed.wardHealth && !isSearching ? <WardHealthCard health={feed.wardHealth} style={styles.ringCard} /> : null}
 
-      <View style={styles.quickActions}>
+      <View style={[styles.quickActions, isSearching && styles.hidden]}>
         {quickActions.map((action) => (
           <Pressable
             key={action.key}
             onPress={action.onPress}
             style={({ pressed }) => [styles.quickAction, pressed && styles.pressed]}
             accessibilityRole="button"
-            accessibilityLabel={action.badgeCount ? `${action.accessibilityLabel}, ${action.badgeCount} new` : action.accessibilityLabel}
+            accessibilityLabel={
+              action.badgeCount
+                ? t('nav.tabBar.newCount', { label: action.accessibilityLabel, count: action.badgeCount })
+                : action.accessibilityLabel
+            }
           >
             <View>
               {action.tone === 'report' ? (
@@ -275,13 +301,13 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      {announcement ? (
+      {announcement && !isSearching ? (
         <Pressable
           onPress={() => router.push('/(citizen)/announcements')}
           style={({ pressed }) => [styles.announcement, { backgroundColor: colors.ink, borderRadius: theme.radius.md + 2 }, pressed && styles.pressed]}
           accessibilityRole="button"
-          accessibilityLabel={`Announcement: ${announcement.title}. ${announcement.body}`}
-          accessibilityHint="Opens all announcements"
+          accessibilityLabel={t('citizen.home.announcementLabel', { title: announcement.title, body: announcement.body })}
+          accessibilityHint={t('citizen.home.announcementHint')}
         >
           <View style={[styles.announcementIcon, { backgroundColor: withAlpha(colors.saffron, 0.2), borderRadius: theme.radius.sm }]}>
             <Icon name="megaphone" size={18} color={colors.saffron} />
@@ -291,12 +317,12 @@ export default function HomeScreen() {
               {announcement.title}
             </Text>
             <Text style={[theme.type.caption, { color: withAlpha(colors.surface, 0.75) }]} numberOfLines={1}>
-              {formatDate(announcement.created_at)} · {announcement.body}
+              {formatDate(announcement.created_at, localeTag)} · {announcement.body}
             </Text>
           </View>
           {announcementBadge > 0 ? (
             <View style={[styles.newPill, { backgroundColor: colors.saffron, borderRadius: theme.radius.full }]}>
-              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['on-saffron'] }]}>New</Text>
+              <Text style={[theme.type.caption, theme.fonts.bold, { color: colors['on-saffron'] }]}>{t('citizen.home.newBadge')}</Text>
             </View>
           ) : (
             <Icon name="chevron-right" size={18} color={withAlpha(colors.surface, 0.75)} />
@@ -304,19 +330,19 @@ export default function HomeScreen() {
         </Pressable>
       ) : null}
 
-      {trendingIssues.length > 0 ? (
+      {trendingIssues.length > 0 && !isSearching ? (
         <>
           <View style={styles.sectionHeader}>
             <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
-              Trending near you
+              {t('citizen.home.trendingTitle')}
             </Text>
             <Pressable
               onPress={() => router.push('/(citizen)/map')}
               style={styles.link}
               accessibilityRole="link"
-              accessibilityLabel="See nearby issues on the map"
+              accessibilityLabel={t('citizen.home.seeMapLabel')}
             >
-              <Text style={[theme.type.label, { color: colors.primary }]}>See map</Text>
+              <Text style={[theme.type.label, { color: colors.primary }]}>{t('citizen.home.seeMap')}</Text>
             </Pressable>
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.trending}>
@@ -329,27 +355,34 @@ export default function HomeScreen() {
 
       <View style={styles.sectionHeader}>
         <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
-          Your reports
+          {feed.isSearchResult ? t('citizen.home.searchResultsTitle') : t('citizen.home.yourReportsTitle')}
         </Text>
       </View>
-      <SegmentedControl
-        segments={[
-          { key: 'mine', label: 'My issues' },
-          { key: 'following', label: `Following${feed.following.length ? ` (${feed.following.length})` : ''}` },
-        ]}
-        value={tab}
-        onChange={setTab}
-        style={styles.segments}
-        accessibilityLabel="Which issues to show"
-      />
-      {isMine && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
+      {feed.isSearchResult ? null : (
+        <SegmentedControl
+          segments={[
+            { key: 'mine', label: t('citizen.home.mineTab') },
+            {
+              key: 'following',
+              label: feed.following.length
+                ? t('citizen.home.followingTabCount', { count: feed.following.length })
+                : t('citizen.home.followingTab'),
+            },
+          ]}
+          value={tab}
+          onChange={setTab}
+          style={styles.segments}
+          accessibilityLabel={t('citizen.home.tabsLabel')}
+        />
+      )}
+      {isMine && !feed.isSearchResult && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
     </View>
   );
 
   const renderIssue = ({ item }: { item: IssueResponse }) => (
     <View>
       <IssueCard issue={item} onPress={() => router.push(`/issue/${item.id}`)} />
-      {isMine && item.status === 'resolved' && (
+      {isMine && !feed.isSearchResult && item.status === 'resolved' && (
         <ResolvedIssueActions issue={item} onRate={feed.rate} onClose={feed.close} />
       )}
     </View>
@@ -362,8 +395,8 @@ export default function HomeScreen() {
       return (
         <EmptyState
           icon="bookmark"
-          title="Not following anything"
-          message="When you report something that already exists, you can follow the original instead of filing a duplicate."
+          title={t('citizen.home.followingEmptyTitle')}
+          message={t('citizen.home.followingEmptyMessage')}
           isCompact
         />
       );
@@ -372,9 +405,9 @@ export default function HomeScreen() {
       return (
         <EmptyState
           icon="sliders"
-          title="No issues match these filters"
-          message="Try another status or priority."
-          action={{ label: 'Clear filters', onPress: () => feed.changeFilters(DEFAULT_FEED_FILTERS) }}
+          title={t('citizen.home.filteredEmptyTitle')}
+          message={t('citizen.home.filteredEmptyMessage')}
+          action={{ label: t('citizen.home.clearFilters'), onPress: () => feed.changeFilters(DEFAULT_FEED_FILTERS) }}
           isCompact
         />
       );
@@ -382,13 +415,9 @@ export default function HomeScreen() {
     return (
       <EmptyState
         icon={feed.isSearchResult ? 'search' : 'file-text'}
-        title={feed.isSearchResult ? 'No matches' : 'Nothing reported yet'}
-        message={
-          feed.isSearchResult
-            ? 'Try a different word, or clear the search.'
-            : 'Spotted a pothole, a broken light, uncollected waste? Report it and track what happens.'
-        }
-        action={{ label: 'Report an issue', onPress: openReport }}
+        title={feed.isSearchResult ? t('citizen.home.searchEmptyTitle') : t('citizen.home.mineEmptyTitle')}
+        message={feed.isSearchResult ? t('citizen.home.searchEmptyMessage') : t('citizen.home.mineEmptyMessage')}
+        action={{ label: t('nav.citizenTabs.reportAccessibility'), onPress: openReport }}
         isCompact
       />
     );
@@ -425,14 +454,14 @@ export default function HomeScreen() {
         onPress={sos.confirmAndSend}
         disabled={sos.isSending || isOffline}
         accessibilityRole="button"
-        accessibilityLabel="Send emergency SOS"
+        accessibilityLabel={t('citizen.home.sosLabel')}
         // An SOS that silently fails is the worst outcome, so the control says when it cannot work.
-        accessibilityHint={isOffline ? 'Unavailable while offline' : undefined}
+        accessibilityHint={isOffline ? t('citizen.home.sosOfflineHint') : undefined}
       >
         {sos.isSending ? (
           <ActivityIndicator color={colors['on-solid']} size="small" />
         ) : (
-          <Text style={[theme.type.label, theme.fonts.extrabold, styles.sosText, { color: colors['on-solid'] }]}>SOS</Text>
+          <Text style={[theme.type.label, theme.fonts.extrabold, styles.sosText, { color: colors['on-solid'] }]}>{t('citizen.home.sosButton')}</Text>
         )}
       </Pressable>
 
@@ -466,6 +495,7 @@ const styles = StyleSheet.create({
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14, marginTop: 14 },
   searchInput: { flex: 1 },
   ringCard: { marginTop: -RING_CARD_OVERLAP, marginHorizontal: 16 },
+  hidden: { display: 'none' },
   quickActions: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16 },
   quickAction: { flex: 1, alignItems: 'center', gap: 6, minHeight: 48 },
   reportTile: { width: QUICK_TILE_SIZE, height: QUICK_TILE_SIZE, alignItems: 'center', justifyContent: 'center' },

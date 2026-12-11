@@ -1,0 +1,120 @@
+{
+  "aiInsight": {
+    "classificationTitle": "AI વર્ગીકરણ",
+    "predictedType": "અનુમાનિત પ્રકાર",
+    "severity": "ગંભીરતા",
+    "severityLevels": {
+      "high": "ઊંચી",
+      "medium": "મધ્યમ",
+      "low": "ઓછી"
+    },
+    "confidence": "ભરોસો",
+    "confidenceAccessibility": "ભરોસો {percent} ટકા",
+    "summary": "AI સારાંશ",
+    "photoCheckTitle": "ફોટો તપાસ",
+    "photoCheckClear": "ફોટો તપાસ: પછીના ફોટામાં સમારકામ દેખાય છે.",
+    "photoCheckUnclear": "ફોટો તપાસ: પછીના ફોટામાં સમારકામ કદાચ સ્પષ્ટ દેખાતું નથી.",
+    "photoCheckUnclearReporter": "ફોટો તપાસ: પછીના ફોટામાં સમારકામ કદાચ સ્પષ્ટ દેખાતું નથી. તમે કામને રેટિંગ આપી શકો છો અથવા ફરિયાદ ફરી ખોલી શકો છો.",
+    "resolutionTitle": "ઉકેલની તપાસ",
+    "afterPhoto": "પછીનો ફોટો",
+    "showsFix": "સમારકામ દેખાય છે",
+    "noFix": "સમારકામ દેખાતું નથી",
+    "quality": "ગુણવત્તા",
+    "qualityLevels": {
+      "good": "સારી",
+      "partial": "અધૂરી",
+      "poor": "નબળી"
+    },
+    "assessment": "AI મૂલ્યાંકન"
+  },
+  "citizenProfile": {
+    "title": "તમારી પ્રોફાઇલ પૂરી કરો",
+    "subtitle": "તમારી ફરિયાદ સાચા વોર્ડ સુધી પહોંચાડવા દરેક ખાનું જરૂરી છે.",
+    "submit": "પૂર્ણ કરો",
+    "nameLabel": "પૂરું નામ",
+    "namePlaceholder": "તમારું નામ",
+    "emailLabel": "ઇમેઇલ",
+    "emailPlaceholder": "your@email.com",
+    "errors": {
+      "placesLoadFailed": "સ્થળોની યાદી લોડ થઈ શકી નહીં.",
+      "nameRequired": "કૃપા કરીને તમારું પૂરું નામ લખો.",
+      "emailRequired": "કૃપા કરીને તમારો ઇમેઇલ લખો.",
+      "emailInvalid": "કૃપા કરીને સાચું ઇમેઇલ સરનામું લખો.",
+      "districtRequired": "કૃપા કરીને જિલ્લો પસંદ કરો.",
+      "talukaRequired": "કૃપા કરીને તાલુકો પસંદ કરો.",
+      "wardRequired": "કૃપા કરીને વોર્ડ પસંદ કરો.",
+      "saveFailed": "પ્રોફાઇલ સાચવી શકાઈ નહીં. ફરી પ્રયાસ કરો."
+    }
+  },
+  "issueCard": {
+    "withWorker": "{worker} પાસે",
+    "fixedBy": "{worker} એ ઉકેલી",
+    "waitingForWorker": "કર્મચારીની રાહ",
+    "placeMissing": "સ્થળ આપેલ નથી",
+    "upvotes_one": "{count} સમર્થન",
+    "upvotes_other": "{count} સમર્થન",
+    "comments_one": "{count} ટિપ્પણી",
+    "comments_other": "{count} ટિપ્પણીઓ",
+    "accessibilitySummary": "{type}, {status}. {title}. {place}.",
+    "reportedAgo": "{age} નોંધાઈ.",
+    "counts": "{upvotes}, {comments}."
+  },
+  "issueTrack": {
+    "steps": {
+      "reported": "નોંધાઈ",
+      "assigned": "સોંપાઈ",
+      "inProgress": "કામ ચાલુ",
+      "resolved": "ઉકેલાઈ"
+    },
+    "progress": "પ્રગતિ: {total} માંથી પગલું {step}, {name}"
+  },
+  "otpInput": {
+    "groupLabel": "એક વખતનો કોડ, {digits} અંક",
+    "digitLabel": "{total} માંથી અંક {position}"
+  },
+  "pill": {
+    "status": "સ્થિતિ: {label}",
+    "priority": "પ્રાથમિકતા: {label}"
+  },
+  "textField": {
+    "showPassword": "પાસવર્ડ બતાવો",
+    "hidePassword": "પાસવર્ડ છુપાવો"
+  },
+  "map": {
+    "showMyLocation": "મારું સ્થાન બતાવો",
+    "youAreHere": "તમે અહીં છો"
+  },
+  "skeleton": {
+    "loadingIssues": "સમસ્યાઓ લોડ થઈ રહી છે"
+  },
+  "avatar": {
+    "noName": "નામ નથી"
+  },
+  "workerLocation": {
+    "servicesOff": "તમારા ફોનનું લોકેશન બંધ છે, તેથી તમારી નજીકનાં કામ તમને સોંપી શકાતાં નથી.",
+    "permissionDenied": "Civic Seva તમારું સ્થાન જોઈ શકતું નથી, તેથી તમારી નજીકનાં કામ તમને સોંપી શકાતાં નથી.",
+    "turnOn": "લોકેશન ચાલુ કરો",
+    "openSettings": "સેટિંગ્સ ખોલો",
+    "allow": "લોકેશનની મંજૂરી આપો",
+    "hide": "આ સૂચના છુપાવો"
+  },
+  "workerLeaderboard": {
+    "tasks_one": "{count} કામ",
+    "tasks_other": "{count} કામ",
+    "rating": "રેટિંગ {rating}",
+    "fallbackName": "કર્મચારી",
+    "nameWithYou": "{name} (તમે)",
+    "accessibility": "ક્રમ {rank}. {name}. {details}. {points} પોઇન્ટ."
+  },
+  "pointsActivity": {
+    "today": "આજે",
+    "yesterday": "ગઈકાલે",
+    "daysAgo": "{days} દિવસ પહેલાં",
+    "points": "{points} પોઇન્ટ"
+  },
+  "workerTaskCard": {
+    "blocked": "અટકેલું",
+    "noAddress": "સરનામું નથી",
+    "priority": "{priority} પ્રાથમિકતા"
+  }
+}

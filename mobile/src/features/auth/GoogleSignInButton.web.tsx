@@ -11,6 +11,7 @@ import { type ComponentRef, useEffect, useRef } from 'react';
 import { View } from 'react-native';
 
 import { GOOGLE_CONFIG } from '../../config/env';
+import { t, useLanguage } from '../../i18n';
 import { useTheme } from '../../theme';
 import type { GoogleSignInButtonProps } from './googleSignIn.types';
 
@@ -48,6 +49,8 @@ function loadGoogleIdentity(): Promise<GoogleIdentity> {
 
 export default function GoogleSignInButton({ onIdToken, onError }: GoogleSignInButtonProps) {
   const theme = useTheme();
+  // Google draws the button's own words; it is told the app's language for them.
+  const language = useLanguage();
   const container = useRef<ComponentRef<typeof View>>(null);
   // Google keeps the first callback it was given; this lets it reach the latest props.
   const handlers = useRef({ onIdToken, onError });
@@ -67,7 +70,7 @@ export default function GoogleSignInButton({ onIdToken, onError }: GoogleSignInB
           client_id: clientId,
           callback: ({ credential }) => {
             if (credential) void handlers.current.onIdToken(credential);
-            else handlers.current.onError('Google did not confirm who you are. Try again.');
+            else handlers.current.onError(t('auth.google.notConfirmed'));
           },
         });
         google.accounts.id.renderButton(element, {
@@ -77,13 +80,14 @@ export default function GoogleSignInButton({ onIdToken, onError }: GoogleSignInB
           text: 'continue_with',
           shape: 'pill',
           width: BUTTON_WIDTH_PX,
+          locale: language,
         });
       })
-      .catch(() => handlers.current.onError('Google sign-in could not load. Check your connection.'));
+      .catch(() => handlers.current.onError(t('auth.google.loadFailed')));
     return () => {
       isMounted = false;
     };
-  }, [clientId, theme.scheme]);
+  }, [clientId, theme.scheme, language]);
 
   if (!clientId) return null;
   return <View ref={container} style={{ alignItems: 'center', minHeight: 44 }} />;

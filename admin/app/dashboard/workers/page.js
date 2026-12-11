@@ -49,8 +49,9 @@ import LeaderboardTab from './LeaderboardTab';
  * and the only recovery was to delete and recreate the account.
  *
  * `GET /admin/workers` now takes `pending_invite`, which asks the real question:
- * still holding the temporary password, and still active. Deactivated accounts
- * are reachable through the status filter, where they belong.
+ * invited and never signed in. An invited worker stays inactive until that
+ * first sign-in, so they are in neither the default (active) list nor the
+ * Deactivated filter; this tab is the one place they appear, with Resend.
  *
  * Also fixed here:
  *
@@ -87,6 +88,15 @@ const LAYOUTS = [
   { value: 'cards', label: 'Cards' },
   { value: 'table', label: 'Table' },
 ];
+
+/**
+ * The worker's ward by name: from the location tree, else the name stored on the account
+ * (an invitee's ward is named there too), else null.
+ */
+function wardNameOf(worker, wardNames) {
+  if (!worker.ward_id) return null;
+  return wardNames[worker.ward_id] ?? worker.ward ?? 'Unknown ward';
+}
 
 /**
  * Presence for the avatar dot and the card: online and free, online but busy, or offline.
@@ -332,7 +342,7 @@ function WorkerList({ mode }) {
         hideBelow: 'md',
         render: (w) =>
           w.ward_id ? (
-            <span className="text-xs text-ink-muted">{wardNames[w.ward_id] ?? 'Unknown ward'}</span>
+            <span className="text-xs text-ink-muted">{wardNameOf(w, wardNames)}</span>
           ) : (
             // Not cosmetic: auto-assignment matches on ward, so a blank here
             // means this worker is only ever reachable by manual assignment.
@@ -415,7 +425,8 @@ function WorkerList({ mode }) {
         width: '9rem',
         render: (w) => (
           <span className="flex flex-wrap gap-1">
-            <StatusBadge kind="presence" value={w.is_active ? 'online' : 'offline'} />
+            {/* Whether the account may sign in; presence has its own column. */}
+            <StatusBadge kind="accountStatus" value={w.is_active ? 'active' : 'deactivated'} />
             {/* Surfaced on the main list too, so an outstanding invitation is
                 visible without switching tabs. */}
             {w.must_change_password && w.is_active && <Badge tone="warning">Not signed in</Badge>}
@@ -484,7 +495,9 @@ function WorkerList({ mode }) {
         description={
           isFiltered
             ? 'Try a different search, or clear the filters.'
-            : 'Add a worker and they will get an email invitation to sign in.'
+            : status === 'inactive'
+              ? 'Workers you deactivate appear here. Invitations not yet used are under Awaiting first sign-in.'
+              : 'Workers appear here after their first sign-in. Invitations not yet used are under Awaiting first sign-in.'
         }
         action={
           isFiltered ? (
@@ -577,7 +590,7 @@ function WorkerList({ mode }) {
                 <WorkerCard
                   key={w.id}
                   worker={w}
-                  wardName={w.ward_id ? (wardNames[w.ward_id] ?? 'Unknown ward') : null}
+                  wardName={wardNameOf(w, wardNames)}
                   onOpenReport={setReportWorker}
                   onEdit={setFormWorker}
                   onToggleActive={askToggleActive}

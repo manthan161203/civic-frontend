@@ -8,6 +8,7 @@ import type { RequestOptions } from '@civic/api-client';
 import type {
   AdminMessageResponse,
   AdminMessageSendRequest,
+  MessageRecipientResponse,
   OverrideGrantRequest,
   OverrideResponse,
   PageResponse_AdminMessageResponse_,
@@ -32,6 +33,13 @@ export const adminOversightApi = {
       params: { page, size },
       ...options,
     }),
+
+  /**
+   * Who this admin may write to: the admins above them up to the super admin, and those in their
+   * area below. Sending to anyone else is refused (403), except a reply to someone who wrote.
+   */
+  listMessageRecipients: (options: RequestOptions = {}) =>
+    get<MessageRecipientResponse[]>('/api/v1/admin/messages/recipients', options),
 
   sendMessage: (request: AdminMessageSendRequest) => post<AdminMessageResponse>('/api/v1/admin/messages', request),
 

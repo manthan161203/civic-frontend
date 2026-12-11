@@ -1,0 +1,30 @@
+{
+  "citizenTabs": {
+    "home": "Home",
+    "map": "Map",
+    "report": "Report",
+    "reportAccessibility": "Report an issue",
+    "rewards": "Rewards",
+    "profile": "Profile"
+  },
+  "workerTabs": {
+    "today": "Today",
+    "map": "Map",
+    "tasks": "Tasks",
+    "tasksAccessibility": "My tasks",
+    "stats": "Stats",
+    "profile": "Profile"
+  },
+  "screens": {
+    "alerts": "Alerts",
+    "announcements": "Announcements",
+    "aiChat": "AI Chat",
+    "rewards": "Rewards",
+    "issueDetails": "Issue Details",
+    "taskDetails": "Task Details"
+  },
+  "tabBar": {
+    "newCount_one": "{label}, {count} new",
+    "newCount_other": "{label}, {count} new"
+  }
+}

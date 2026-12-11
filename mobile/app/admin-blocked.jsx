@@ -1,27 +1,23 @@
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import { useAuthStore } from '../src/store/authStore';
 import { useRouter } from 'expo-router';
+import { getRoleLabel } from '@civic/domain';
 import Button from '../src/components/ui/Button';
 import IconTile from '../src/components/ui/IconTile';
 import AuthLayout from '../src/features/auth/AuthLayout';
+import { ADMIN_CONSOLE_URL } from '../src/config/env';
+import { splitAtPlaceholder, useLanguage, useT } from '../src/i18n';
 import { useTheme } from '../src/theme';
-
-const ADMIN_PANEL_URL = process.env.EXPO_PUBLIC_ADMIN_URL || 'http://localhost:3000';
-
-const ROLE_LABELS = {
-  ward_admin: 'Ward Admin',
-  taluka_admin: 'Taluka Admin',
-  district_admin: 'District Admin',
-  admin: 'Super Admin',
-};
 
 export default function AdminBlockedScreen() {
   const { user, logout } = useAuthStore();
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
+  const language = useLanguage();
 
   const openAdminPanel = () => {
-    Linking.openURL(ADMIN_PANEL_URL).catch(() => {});
+    if (ADMIN_CONSOLE_URL) Linking.openURL(ADMIN_CONSOLE_URL).catch(() => {});
   };
 
   const handleLogout = async () => {
@@ -29,32 +25,42 @@ export default function AdminBlockedScreen() {
     router.replace('/(auth)/login');
   };
 
-  const roleLabel = ROLE_LABELS[user?.role] || user?.role || 'Admin';
+  const roleLabel = getRoleLabel(user?.role, language) || t('common.adminBlocked.fallbackRole');
+  // The role and the console name are drawn in bold inside the sentence, wherever each
+  // language's grammar puts them.
+  const [beforeRole, afterRole] = splitAtPlaceholder(t('common.adminBlocked.signedInAsRole'), 'role');
+  const [beforeConsole, afterConsole] = splitAtPlaceholder(t('common.adminBlocked.useConsole'), 'console');
 
   return (
-    <AuthLayout title="Admin Access Detected">
+    <AuthLayout title={t('common.adminBlocked.title')}>
       <View style={styles.intro}>
         <IconTile icon="shield-check" tone="primary" size={56} />
         <Text style={[theme.type.body, styles.flex, { color: theme.colors['ink-muted'] }]}>
-          You&apos;re signed in as <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>{roleLabel}</Text>.
+          {beforeRole}
+          <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>{roleLabel}</Text>
+          {afterRole}
         </Text>
       </View>
       <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-        The mobile app is for citizens and field workers only. Please use the{' '}
-        <Text style={[theme.fonts.semibold, { color: theme.colors.primary }]}>Civic Seva admin console</Text> to manage
-        issues, workers, and analytics.
+        {beforeConsole}
+        <Text style={[theme.fonts.semibold, { color: theme.colors.primary }]}>
+          {t('common.adminBlocked.consoleName')}
+        </Text>
+        {afterConsole}
       </Text>
 
-      <Button icon="external-link" size="lg" onPress={openAdminPanel}>
-        Open Admin Panel
-      </Button>
+      {ADMIN_CONSOLE_URL ? (
+        <Button icon="external-link" size="lg" onPress={openAdminPanel}>
+          {t('common.adminBlocked.openConsole')}
+        </Button>
+      ) : null}
       <Button icon="log-out" variant="secondary" size="lg" onPress={handleLogout}>
-        Sign Out
+        {t('common.actions.signOut')}
       </Button>
 
       {user?.name && (
         <Text style={[theme.type.caption, styles.footer, { color: theme.colors['ink-subtle'] }]}>
-          Signed in as {user.name}
+          {t('common.adminBlocked.signedInAsName', { name: user.name })}
         </Text>
       )}
     </AuthLayout>

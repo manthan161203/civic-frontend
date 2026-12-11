@@ -19,7 +19,7 @@ import {
   FormError,
 } from '@/components/ui/form';
 import { resolveTone } from '@/components/ui/statusTones';
-import { toE164IndianPhone } from '@civic/domain';
+import { isValidEmail, toE164IndianPhone } from '@civic/domain';
 
 /**
  * Create or edit a sub-admin.
@@ -50,6 +50,7 @@ export default function AdminForm({ admin, onDone, onCancel }) {
       // at submit rather than kept in the field, so a 422 on `phone` still
       // highlights the box the user actually typed into.
       phone: admin?.phone ? admin.phone.replace(/^\+91/, '') : '',
+      email: admin?.email ?? '',
       role: admin?.role ?? roles[roles.length - 1] ?? 'ward_admin',
       district_id: admin?.district_id ?? (me?.role !== 'admin' ? me?.district_id ?? '' : ''),
       taluka_id: admin?.taluka_id ?? '',
@@ -58,6 +59,9 @@ export default function AdminForm({ admin, onDone, onCancel }) {
     onSubmit: (values) => {
       const payload = {
         name: values.name.trim(),
+        // Sign-in codes go to this address while SMS is off, so an admin without one could
+        // never sign in (the server refuses a new admin without it).
+        email: values.email.trim(),
         role: values.role,
         district_id: values.district_id || undefined,
         taluka_id: values.taluka_id || undefined,
@@ -67,6 +71,8 @@ export default function AdminForm({ admin, onDone, onCancel }) {
         ? adminPeopleApi.updateAdmin(admin.id, payload)
         : adminPeopleApi.createAdmin({ ...payload, phone: toE164IndianPhone(values.phone), language: 'en' });
     },
+    // A taken address or phone comes back as a 409 with no field; put it on the box it is about.
+    conflictField: (message) => (/email/i.test(message) ? 'email' : /phone/i.test(message) ? 'phone' : undefined),
     onSuccess: (saved) => {
       const label = resolveTone('adminRole', saved?.role ?? 'ward_admin').label;
       addToast(isEdit ? `${saved.name} updated` : `${saved.name} created as ${label}`, 'success');
@@ -155,6 +161,18 @@ export default function AdminForm({ admin, onDone, onCancel }) {
             }
           />
         </div>
+
+        <TextField
+          name="email"
+          label="Email"
+          type="email"
+          autoComplete="off"
+          hint="Their sign-in codes are sent here."
+          rules={{
+            required: 'An email is required: sign-in codes are sent there',
+            validate: (value) => isValidEmail(value.trim()) || 'Enter a valid email address',
+          }}
+        />
 
         <ChoiceField
           name="role"

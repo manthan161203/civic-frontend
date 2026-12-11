@@ -102,14 +102,15 @@ export default function LoginPage() {
     }
     setSession(data.access_token, data.refresh_token, user);
     // The backend returns this when an account was bootstrapped or reset and
-    // the password has not been rotated yet. The admin app has no
-    // change-password screen, so say so rather than dropping the flag.
+    // the password has not been rotated yet. The console's own change-password
+    // screen takes it from here (the guard holds every other page until then).
     if (data.must_change_password) {
-      addToast('Your password must be changed. Use the mobile app to set a new one.', 'warning');
+      addToast('Choose a new password to continue.', 'warning');
+      router.push('/change-password');
     } else {
       addToast('Signed in successfully', 'success');
+      router.push('/dashboard');
     }
-    router.push('/dashboard');
   };
 
   // The art panel describes what the console does in words. It never shows figures: anything

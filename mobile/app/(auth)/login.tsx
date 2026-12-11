@@ -1,10 +1,11 @@
 /**
- * Sign in: a one-time code to a mobile number (new or returning citizens), a password, Aadhaar,
- * or Google. Mistakes are shown under the field they belong to, not in a toast that disappears.
+ * Sign in: a password (the default), a one-time code by email for an account that has an email
+ * address, Aadhaar, or Google. A new user creates an account from either tab. Mistakes are shown
+ * under the field they belong to, not in a toast that disappears.
  */
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 import { toE164IndianPhone } from '@civic/domain';
@@ -17,22 +18,28 @@ import { authApi } from '../../src/features/auth/auth.api';
 import AuthLayout from '../../src/features/auth/AuthLayout';
 import GoogleSignInButton from '../../src/features/auth/GoogleSignInButton';
 import { notify } from '../../src/lib/notify';
+import { splitAtPlaceholder, useT } from '../../src/i18n';
 import { useAuthStore } from '../../src/store/authStore';
 import { useOtpHandoffStore } from '../../src/store/otpHandoffStore';
 import { useTheme } from '../../src/theme';
 
 type Method = 'code' | 'password';
 
-const METHODS: readonly { key: Method; label: string }[] = [
-  { key: 'code', label: 'Mobile code' },
-  { key: 'password', label: 'Password' },
-];
+
+const TERMS_URL = 'https://civicseva.tech/terms';
 
 export default function LoginScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { setSession } = useAuthStore();
-  const [method, setMethod] = useState<Method>('code');
+  const methods: readonly { key: Method; label: string }[] = [
+    { key: 'password', label: t('auth.common.password') },
+    { key: 'code', label: t('auth.login.methodCode') },
+  ];
+  // Codes go by email for now, so a number with no account (or no email on it) cannot use the
+  // code tab; the password tab, with Create account under it, works for everyone.
+  const [method, setMethod] = useState<Method>('password');
   const [phone, setPhone] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -43,7 +50,7 @@ export default function LoginScreen() {
   const sendCode = async () => {
     const e164Phone = toE164IndianPhone(phone);
     if (!e164Phone) {
-      setErrors({ phone: 'Enter your 10-digit mobile number.' });
+      setErrors({ phone: t('auth.common.phoneInvalid') });
       return;
     }
     setErrors({});
@@ -53,7 +60,7 @@ export default function LoginScreen() {
       useOtpHandoffStore.getState().start(e164Phone, sent?.dev_otp, sent?.message);
       router.push('/(auth)/otp');
     } catch (error) {
-      setErrors({ phone: getErrorMessage(error, 'The code could not be sent. Try again.') });
+      setErrors({ phone: getErrorMessage(error, t('auth.common.codeNotSent')) });
     } finally {
       setIsSending(false);
     }
@@ -61,8 +68,8 @@ export default function LoginScreen() {
 
   const signInWithPassword = async () => {
     const found: typeof errors = {};
-    if (!identifier.trim()) found.identifier = 'Enter your email or mobile number.';
-    if (!password) found.password = 'Enter your password.';
+    if (!identifier.trim()) found.identifier = t('auth.login.identifierRequired');
+    if (!password) found.password = t('auth.login.passwordRequired');
     setErrors(found);
     if (Object.keys(found).length) return;
 
@@ -73,10 +80,10 @@ export default function LoginScreen() {
     try {
       const tokens = await authApi.signInWithPassword(e164Phone ?? trimmed, password);
       await setSession(tokens.access_token, tokens.refresh_token);
-      notify.success('Signed in.');
+      notify.success(t('auth.common.signedIn'));
       // The root layout routes on from here (password change, profile completion, role).
     } catch (error) {
-      setErrors({ password: getErrorMessage(error, 'That email or number and password do not match.') });
+      setErrors({ password: getErrorMessage(error, t('auth.login.passwordWrong')) });
     } finally {
       setIsSending(false);
     }
@@ -88,9 +95,9 @@ export default function LoginScreen() {
     try {
       const tokens = await authApi.signInWithGoogle(idToken);
       await setSession(tokens.access_token, tokens.refresh_token);
-      notify.success('Signed in.');
+      notify.success(t('auth.common.signedIn'));
     } catch (error) {
-      setGoogleError(getErrorMessage(error, 'Google sign-in did not work. Try again.'));
+      setGoogleError(getErrorMessage(error, t('auth.login.googleFailed')));
     } finally {
       setIsSending(false);
     }
@@ -101,36 +108,58 @@ export default function LoginScreen() {
     setErrors({});
   };
 
+  // On the web this opens a new tab (react-native-web's default target is _blank).
+  const openTerms = () => {
+    Linking.openURL(TERMS_URL).catch(() => notify.error(t('auth.login.termsOpenFailed')));
+  };
+
+  const [beforeLink, afterLink] = splitAtPlaceholder(t('auth.login.newHere'), 'link');
+  const [beforeTerms, afterTerms] = splitAtPlaceholder(t('auth.login.termsAgreement'), 'terms');
+
+  const createAccountLink = (
+    <Pressable onPress={() => router.push('/(auth)/register')} style={styles.link} accessibilityRole="link">
+      <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
+        {beforeLink}
+        <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>{t('auth.login.createAccount')}</Text>
+        {afterLink}
+      </Text>
+    </Pressable>
+  );
+
   return (
     <AuthLayout
       isIntro
-      tagline="Report. Track. Resolve."
-      title={'Fix your street,\ntogether.'}
-      subtitle={
-        method === 'code'
-          ? "Sign in with your mobile number. We'll send you a 6-digit code."
-          : 'Sign in with your email or mobile number and your password.'
-      }
+      tagline={t('auth.login.tagline')}
+      title={t('auth.login.title')}
+      subtitle={method === 'code' ? t('auth.login.subtitleCode') : t('auth.login.subtitlePassword')}
       footer={
         <Text style={[theme.type.caption, styles.footer, { color: theme.colors['ink-subtle'] }]}>
-          By continuing you agree to the Terms of Service.
+          {beforeTerms}
+          <Text
+            onPress={openTerms}
+            accessibilityRole="link"
+            style={[theme.fonts.semibold, styles.termsLink, { color: theme.colors.primary }]}
+          >
+            {t('auth.login.termsLink')}
+          </Text>
+          {afterTerms}
         </Text>
       }
     >
       <SegmentedControl
-        segments={METHODS}
+        segments={methods}
         value={method}
         onChange={chooseMethod}
-        accessibilityLabel="How to sign in"
+        accessibilityLabel={t('auth.login.methodLabel')}
       />
 
       {method === 'code' ? (
         <View style={styles.form}>
           <TextField
-            label="Mobile number"
-            hint="New here or coming back, we text you a code."
+            label={t('auth.common.mobileNumber')}
+            hint={t('auth.login.phoneHint')}
             prefix="+91"
-            placeholder="10-digit number"
+            placeholder={t('auth.common.phonePlaceholder')}
             keyboardType="phone-pad"
             autoComplete="tel"
             textContentType="telephoneNumber"
@@ -144,15 +173,16 @@ export default function LoginScreen() {
             returnKeyType="send"
             error={errors.phone}
           />
-          <Button isLoading={isSending} onPress={sendCode} size="lg" loadingText="Sending…" trailingIcon="arrow-right">
-            Send code
+          <Button isLoading={isSending} onPress={sendCode} size="lg" loadingText={t('auth.common.sending')} trailingIcon="arrow-right">
+            {t('auth.common.sendCode')}
           </Button>
+          {createAccountLink}
         </View>
       ) : (
         <View style={styles.form}>
           <TextField
-            label="Email or mobile number"
-            placeholder="email@example.com or 10-digit number"
+            label={t('auth.login.identifierLabel')}
+            placeholder={t('auth.login.identifierPlaceholder')}
             autoCapitalize="none"
             autoComplete="username"
             textContentType="username"
@@ -161,7 +191,7 @@ export default function LoginScreen() {
             error={errors.identifier}
           />
           <TextField
-            label="Password"
+            label={t('auth.common.password')}
             isSecret
             autoComplete="current-password"
             textContentType="password"
@@ -176,28 +206,24 @@ export default function LoginScreen() {
             style={styles.link}
             accessibilityRole="link"
           >
-            <Text style={[theme.type.label, { color: theme.colors.primary }]}>Forgot your password?</Text>
+            <Text style={[theme.type.label, { color: theme.colors.primary }]}>{t('auth.login.forgotPassword')}</Text>
           </Pressable>
-          <Button isLoading={isSending} onPress={signInWithPassword} size="lg" loadingText="Signing in…">
-            Sign in
+          <Button isLoading={isSending} onPress={signInWithPassword} size="lg" loadingText={t('auth.login.signingIn')}>
+            {t('auth.login.signIn')}
           </Button>
-          <Pressable onPress={() => router.push('/(auth)/register')} style={styles.link} accessibilityRole="link">
-            <Text style={[theme.type.body, { color: theme.colors['ink-muted'] }]}>
-              New here? <Text style={[theme.fonts.bold, { color: theme.colors.primary }]}>Create a password account</Text>
-            </Text>
-          </Pressable>
+          {createAccountLink}
         </View>
       )}
 
       <View style={styles.divider}>
         <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
-        <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>or</Text>
+        <Text style={[theme.type.caption, { color: theme.colors['ink-subtle'] }]}>{t('auth.login.or')}</Text>
         <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
       </View>
 
       {AADHAAR_SIGN_IN_ENABLED ? (
         <Button variant="secondary" size="lg" icon="id-card" onPress={() => router.push('/(auth)/aadhar')}>
-          Sign in with Aadhaar
+          {t('auth.login.aadhaarButton')}
         </Button>
       ) : null}
 
@@ -217,4 +243,5 @@ const styles = StyleSheet.create({
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   line: { flex: 1, height: StyleSheet.hairlineWidth },
   footer: { textAlign: 'center', marginTop: 4 },
+  termsLink: { textDecorationLine: 'underline' },
 });

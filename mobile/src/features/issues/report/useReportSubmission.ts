@@ -12,6 +12,8 @@ import { useState } from 'react';
 import { toApiError } from '@civic/api-client';
 import type { IssueCreate, IssueResponse } from '@civic/api-types';
 
+import { t } from '@/i18n';
+
 import { ACTIONS, enqueue } from '../../../api/offlineQueue';
 import { notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
@@ -23,10 +25,19 @@ const DUPLICATE_RADIUS_KM = 0.3;
 export type SubmitOutcome =
   | { kind: 'reported'; issueId: string }
   | { kind: 'saved_offline' }
-  | { kind: 'not_sent' };
+  /** `placeError`: the server refused the place (no ward covers it); the screen shows it on the Place step. */
+  | { kind: 'not_sent'; placeError?: string };
 
-function describePhotos(count: number): string {
-  return `${count} photo${count === 1 ? '' : 's'}`;
+/** The fields the server names when it refuses where a report is. */
+const PLACE_FIELDS = ['location', 'ward_id'] as const;
+/** ValidationError prefixes its message with "Invalid <field>: "; the rest is the plain sentence. */
+const FIELD_PREFIX = /^Invalid [\w ]+:\s*/;
+
+/** The server's own words when it refused the place, e.g. a point outside every ward (422). */
+function findPlaceError(error: unknown): string | null {
+  const fieldErrors = toApiError(error).fieldErrors;
+  const message = PLACE_FIELDS.map((field) => fieldErrors?.[field]).find(Boolean);
+  return message ? message.replace(FIELD_PREFIX, '') : null;
 }
 
 async function saveOffline(report: IssueCreate, photos: LocalPhoto[]): Promise<void> {
@@ -61,8 +72,8 @@ export function useReportSubmission({ isOffline }: { isOffline: boolean }) {
         await saveOffline(report, photos);
         notify.warn(
           photos.length
-            ? `Saved offline. Your report and ${describePhotos(photos.length)} go out when you reconnect.`
-            : 'Saved offline. Your report goes out when you reconnect.',
+            ? t('issue.submission.savedOfflineWithPhotos', { count: photos.length })
+            : t('issue.submission.savedOffline'),
           6000,
         );
         return { kind: 'saved_offline' };
@@ -77,7 +88,7 @@ export function useReportSubmission({ isOffline }: { isOffline: boolean }) {
         const apiError = toApiError(error);
         if (apiError.kind === 'network' || apiError.kind === 'timeout') {
           await saveOffline(report, photos);
-          notify.warn('Connection lost — saved. Your report goes out when you reconnect.', 6000);
+          notify.warn(t('issue.submission.connectionLost'), 6000);
           return { kind: 'saved_offline' };
         }
         throw error;
@@ -91,14 +102,19 @@ export function useReportSubmission({ isOffline }: { isOffline: boolean }) {
           await issuesApi.addPhotos(created.id, await buildPhotoForm(photos));
         } catch (error) {
           logger.warn('Report', 'Photo upload failed after the issue was created', error);
-          notify.warn(`Reported, but the ${describePhotos(photos.length)} did not upload.`, 6000);
+          notify.warn(t('issue.submission.photosFailed', { count: photos.length }), 6000);
           return { kind: 'reported', issueId: created.id };
         }
       }
-      notify.success('Reported. Thank you.');
+      notify.success(t('issue.submission.reported'));
       return { kind: 'reported', issueId: created.id };
     } catch (error) {
-      notifyError(error, 'Could not send the report.');
+      const placeError = findPlaceError(error);
+      if (placeError) {
+        notify.error(placeError, 6000);
+        return { kind: 'not_sent', placeError };
+      }
+      notifyError(error, t('issue.submission.failed'));
       return { kind: 'not_sent' };
     } finally {
       setIsSubmitting(false);

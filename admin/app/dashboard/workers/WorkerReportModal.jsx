@@ -106,8 +106,9 @@ export default function WorkerReportModal({ worker, onClose }) {
                 <StatCard label="Assigned" value={report.total_assigned ?? 0} />
                 <StatCard label="Resolved" value={report.resolved ?? 0} tone="success" />
                 <StatCard label="In progress" value={report.in_progress ?? 0} />
+                {/* Tasks the worker sent back (rejected), counted from the issue history. */}
                 <StatCard
-                  label="Rejected"
+                  label="Rejected (sent back)"
                   value={report.rejected_count ?? 0}
                   tone={report.rejected_count > 0 ? 'danger' : 'default'}
                 />

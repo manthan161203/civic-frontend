@@ -2,21 +2,30 @@
  * The issue's progress as a vertical track: Reported → Assigned → In progress → Resolved, the
  * same four steps as the issue card (components/ui/IssueTrack). A step that is done is filled
  * along the brand gradient and carries its time from the server's timeline; the current step is
- * a ring; the rest are grey. Events outside the four steps (escalated, blocked) follow, newest
- * first, with their own labels, which carry details such as why work is blocked.
+ * a ring; the rest are grey. Events outside the four steps (escalated, blocked, unblocked)
+ * follow, newest first, with their own labels, which carry details such as why work is blocked.
  */
 
 import { StyleSheet, Text, View } from 'react-native';
 import type { IssueTimelineEvent } from '@civic/api-types';
 import { formatDateTime } from '@civic/domain';
 
-import Icon from '../../../components/ui/Icon';
-import { getIssueTrackStep, ISSUE_TRACK_STEPS } from '../../../components/ui/IssueTrack';
+import { useLocaleTag, useT } from '@/i18n';
+
+import Icon, { type IconName } from '../../../components/ui/Icon';
+import { getIssueTrackStep, ISSUE_TRACK_STEP_KEYS } from '../../../components/ui/IssueTrack';
 import { useTheme } from '../../../theme';
 
 /** The timeline event that marks each of the four steps, in order. */
 const STEP_EVENTS = ['reported', 'assigned', 'in_progress', 'resolved'] as const;
 const DOT_SIZE = 22;
+
+/** The icon for each event outside the four steps; anything else gets the warning sign. */
+const OTHER_EVENT_ICONS: Readonly<Record<string, IconName>> = {
+  blocked: 'ban',
+  unblocked: 'play',
+  escalated: 'alert-triangle',
+};
 const CONNECTOR_HEIGHT = 26;
 
 /** An event without a time sorts last. */
@@ -34,17 +43,19 @@ interface IssueTimelineProps {
 export default function IssueTimeline({ status, events, workerName }: IssueTimelineProps) {
   const theme = useTheme();
   const { colors } = theme;
+  const t = useT();
+  const localeTag = useLocaleTag();
   const reached = getIssueTrackStep(status);
-  const isFinished = reached === ISSUE_TRACK_STEPS.length;
+  const isFinished = reached === ISSUE_TRACK_STEP_KEYS.length;
   const [first, second, ...others] = theme.brandGradient;
   const last = others[others.length - 1] ?? second;
   const stepColours = [first, second, last, last];
 
   const stepLabels = [
-    'Reported',
-    workerName ? `Assigned to ${workerName}` : 'Assigned',
-    'Work in progress',
-    status === 'closed' ? 'Resolved and closed' : 'Resolved',
+    t('issue.timeline.reported'),
+    workerName ? t('issue.timeline.assignedTo', { name: workerName }) : t('issue.timeline.assigned'),
+    t('issue.timeline.inProgress'),
+    status === 'closed' ? t('issue.timeline.resolvedClosed') : t('issue.timeline.resolved'),
   ];
   const otherEvents = events
     .filter((event) => !(STEP_EVENTS as readonly string[]).includes(event.event))
@@ -52,7 +63,14 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
 
   return (
     <View>
-      <View accessibilityRole="list" accessibilityLabel={`Progress: step ${reached} of 4, ${ISSUE_TRACK_STEPS[reached - 1]}`}>
+      <View
+        accessibilityRole="list"
+        accessibilityLabel={t('components.issueTrack.progress', {
+          step: reached,
+          total: STEP_EVENTS.length,
+          name: t(ISSUE_TRACK_STEP_KEYS[reached - 1]),
+        })}
+      >
         {STEP_EVENTS.map((eventName, index) => {
           // Reporting is instant and the last step ends the track, so neither is ever "current".
           const isLatest = index === reached - 1;
@@ -61,7 +79,7 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
           const isLast = index === STEP_EVENTS.length - 1;
           const event = events.find((candidate) => candidate.event === eventName);
           const colour = stepColours[index];
-          const timeLabel = event?.at ? formatDateTime(event.at, 'en-IN') : null;
+          const timeLabel = event?.at ? formatDateTime(event.at, localeTag) : null;
           return (
             <View key={eventName} style={styles.step} accessible accessibilityRole="text">
               <View style={styles.rail}>
@@ -103,13 +121,13 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
       </View>
 
       {otherEvents.length > 0 ? (
-        <View style={[styles.others, { borderTopColor: colors.divider }]} accessibilityRole="list" accessibilityLabel="Other updates">
+        <View style={[styles.others, { borderTopColor: colors.divider }]} accessibilityRole="list" accessibilityLabel={t('issue.timeline.otherUpdates')}>
           {otherEvents.map((event, index) => (
             <View key={`${event.event}-${event.at}-${index}`} style={styles.other} accessible accessibilityRole="text">
-              <Icon name={event.event === 'blocked' ? 'ban' : 'alert-triangle'} size={16} color={colors['ink-muted']} />
+              <Icon name={OTHER_EVENT_ICONS[event.event] ?? 'alert-triangle'} size={16} color={colors['ink-muted']} />
               <View style={styles.text}>
                 <Text style={[theme.type.label, { color: colors.ink }]}>{event.label || event.event.replace(/_/g, ' ')}</Text>
-                <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDateTime(event.at, 'en-IN')}</Text>
+                <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{formatDateTime(event.at, localeTag)}</Text>
               </View>
             </View>
           ))}

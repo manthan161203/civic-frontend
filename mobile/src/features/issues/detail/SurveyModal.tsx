@@ -1,13 +1,19 @@
-/** The satisfaction survey a reporter answers once their issue is resolved. */
+/**
+ * The satisfaction survey a reporter answers once their issue is resolved. Nothing is chosen
+ * when it opens, so the answers are the reporter's own and not a default they left in place;
+ * Submit waits until the three questions are answered.
+ */
 
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import type { SurveyCreateRequest } from '@civic/api-types';
 
-import ActionSheet, { Choice, useSheetStyles } from './ActionSheet';
+import { useT } from '@/i18n';
 
-/** Labels for `speed_rating` 1, 2 and 3. */
-export const SPEED_LABELS = ['Too Slow', 'Acceptable', 'Fast'] as const;
+import ActionSheet, { Choice, FieldError, useSheetStyles } from './ActionSheet';
+
+/** Label keys for `speed_rating` 1, 2 and 3. */
+export const SPEED_LABEL_KEYS = ['issue.survey.speedSlow', 'issue.survey.speedAcceptable', 'issue.survey.speedFast'] as const;
 
 interface SurveyModalProps {
   isVisible: boolean;
@@ -18,13 +24,21 @@ interface SurveyModalProps {
 
 export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModalProps) {
   const sheetStyles = useSheetStyles();
-  const [isFullyResolved, setIsFullyResolved] = useState(true);
-  const [speedRating, setSpeedRating] = useState(2);
-  const [wouldReportAgain, setWouldReportAgain] = useState(true);
+  const t = useT();
+  const [isFullyResolved, setIsFullyResolved] = useState<boolean | null>(null);
+  const [speedRating, setSpeedRating] = useState<number | null>(null);
+  const [wouldReportAgain, setWouldReportAgain] = useState<boolean | null>(null);
   const [feedback, setFeedback] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasTriedSubmit, setHasTriedSubmit] = useState(false);
+
+  const isAnswered = isFullyResolved !== null && speedRating !== null && wouldReportAgain !== null;
 
   const submit = async () => {
+    if (isFullyResolved === null || speedRating === null || wouldReportAgain === null) {
+      setHasTriedSubmit(true);
+      return;
+    }
     setIsSubmitting(true);
     const isSaved = await onSubmit({
       fully_resolved: isFullyResolved,
@@ -38,25 +52,25 @@ export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModa
 
   return (
     <ActionSheet
-      title="Satisfaction Survey"
+      title={t('issue.survey.title')}
       isVisible={isVisible}
       isSubmitting={isSubmitting}
-      submitLabel="Submit Survey"
+      submitLabel={t('issue.survey.submit')}
       onClose={onClose}
       onSubmit={submit}
     >
-      <Text style={sheetStyles.label}>Was the issue fully resolved?</Text>
+      <Text style={sheetStyles.label}>{t('issue.survey.fullyResolved')}</Text>
       <View style={styles.row}>
-        <Choice label="Yes" isSelected={isFullyResolved} onPress={() => setIsFullyResolved(true)} />
-        <Choice label="No" isSelected={!isFullyResolved} onPress={() => setIsFullyResolved(false)} />
+        <Choice label={t('common.words.yes')} isSelected={isFullyResolved === true} onPress={() => setIsFullyResolved(true)} />
+        <Choice label={t('common.words.no')} isSelected={isFullyResolved === false} onPress={() => setIsFullyResolved(false)} />
       </View>
 
-      <Text style={sheetStyles.label}>Resolution Speed</Text>
+      <Text style={sheetStyles.label}>{t('issue.survey.speed')}</Text>
       <View style={styles.row}>
-        {SPEED_LABELS.map((label, index) => (
+        {SPEED_LABEL_KEYS.map((labelKey, index) => (
           <Choice
-            key={label}
-            label={label}
+            key={labelKey}
+            label={t(labelKey)}
             isWide
             isSelected={speedRating === index + 1}
             onPress={() => setSpeedRating(index + 1)}
@@ -64,21 +78,22 @@ export default function SurveyModal({ isVisible, onClose, onSubmit }: SurveyModa
         ))}
       </View>
 
-      <Text style={sheetStyles.label}>Would you report issues again?</Text>
+      <Text style={sheetStyles.label}>{t('issue.survey.reportAgain')}</Text>
       <View style={styles.row}>
-        <Choice label="Yes" isSelected={wouldReportAgain} onPress={() => setWouldReportAgain(true)} />
-        <Choice label="No" isSelected={!wouldReportAgain} onPress={() => setWouldReportAgain(false)} />
+        <Choice label={t('common.words.yes')} isSelected={wouldReportAgain === true} onPress={() => setWouldReportAgain(true)} />
+        <Choice label={t('common.words.no')} isSelected={wouldReportAgain === false} onPress={() => setWouldReportAgain(false)} />
       </View>
 
-      <Text style={sheetStyles.label}>Additional Feedback (optional)</Text>
+      <Text style={sheetStyles.label}>{t('issue.survey.feedback')}</Text>
       <TextInput
         style={sheetStyles.textArea}
         value={feedback}
         onChangeText={setFeedback}
-        placeholder="Any additional feedback..."
+        placeholder={t('issue.survey.feedbackPlaceholder')}
         multiline
         numberOfLines={3}
       />
+      {hasTriedSubmit && !isAnswered ? <FieldError message={t('issue.survey.unanswered')} /> : null}
     </ActionSheet>
   );
 }

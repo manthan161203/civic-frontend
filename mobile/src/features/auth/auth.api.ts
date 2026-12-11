@@ -38,8 +38,16 @@ export const authApi = {
 
   register: (body: RegisterRequest) => post<null>('/api/v1/auth/register', body),
 
+  /**
+   * Sent once, never retried behind the user's back: the server emails a new code for every
+   * request, so a hidden retry of a slow answer sent duplicate codes.
+   */
   requestPasswordReset: (identifier: string) =>
-    post<null>('/api/v1/auth/forgot-password', { identifier }),
+    post<null>('/api/v1/auth/forgot-password', { identifier }, { maxAttempts: 1 }),
+
+  /** Checks a reset code without using it up; `resetPassword` uses it afterwards. Wrong guesses count. */
+  verifyResetCode: (phone: string, code: string) =>
+    post<null>('/api/v1/auth/verify-reset-code', { phone, code }),
 
   resetPassword: (phone: string, code: string, newPassword: string, confirmPassword: string) =>
     post<TokenResponse>('/api/v1/auth/reset-password', {
@@ -49,9 +57,14 @@ export const authApi = {
       confirm_password: confirmPassword,
     }),
 
+  /**
+   * Every other session ends and the device token is cleared, so the answer carries a fresh pair of
+   * tokens for this device. `currentPassword` is left out on a forced change or for an account with
+   * no password yet (`has_password` false).
+   */
   changePassword: (currentPassword: string | null, newPassword: string, confirmPassword: string) =>
-    post<null>('/api/v1/auth/change-password', {
-      current_password: currentPassword,
+    post<TokenResponse>('/api/v1/auth/change-password', {
+      ...(currentPassword ? { current_password: currentPassword } : {}),
       new_password: newPassword,
       confirm_password: confirmPassword,
     }),

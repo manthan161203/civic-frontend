@@ -8,10 +8,11 @@ import { adminWorkersApi } from '@/features/adminWorkers/adminWorkers.api';
 import { qk } from '@/api/queryKeys';
 import { useUiStore } from '@/store/uiStore';
 import { useApiForm } from '@/hooks/useApiForm';
-import { useWardOptions } from '@/hooks/useWardOptions';
+import { useAuthStore } from '@/store/authStore';
 
 import Modal from '@/components/ui/Modal';
 import Button from '@/components/ui/Button';
+import PlacePicker from '@/components/ui/PlacePicker';
 import { TextField, SelectField, FormError } from '@/components/ui/form';
 import { isValidEmail, toE164IndianPhone, toLocalPhoneDigits } from '@civic/domain';
 
@@ -42,7 +43,7 @@ const DEPARTMENTS = ['water', 'roads', 'electricity', 'sanitation', 'parks', 'ot
 export default function WorkerFormModal({ open, worker, onClose, onInvitationNotSent }) {
   const addToast = useUiStore((s) => s.addToast);
   const queryClient = useQueryClient();
-  const wards = useWardOptions();
+  const user = useAuthStore((state) => state.user);
 
   const editing = Boolean(worker);
 
@@ -51,6 +52,10 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
       name: worker?.name ?? '',
       phone: toLocalPhoneDigits(worker?.phone) ?? '',
       email: worker?.email ?? '',
+      // Only the ward is sent; the district and taluka steer the picker. A saved ward fills
+      // them in from the location tree.
+      district_id: '',
+      taluka_id: '',
       ward_id: worker?.ward_id ?? '',
       department: worker?.department ?? '',
     },
@@ -153,14 +158,25 @@ export default function WorkerFormModal({ open, worker, onClose, onInvitationNot
             </div>
           )}
 
-          <SelectField
-            name="ward_id"
-            label="Ward"
-            options={wards.options}
-            placeholder="No ward assigned"
-            loading={wards.isPending}
-            error={wards.error}
-          />
+          <div className="sm:col-span-2">
+            <PlacePicker
+              level="ward"
+              scope={user}
+              value={{
+                districtId: form.watch('district_id'),
+                talukaId: form.watch('taluka_id'),
+                wardId: form.watch('ward_id'),
+              }}
+              onChange={(place) => {
+                form.setValue('district_id', place.districtId);
+                form.setValue('taluka_id', place.talukaId);
+                form.setValue('ward_id', place.wardId, { shouldDirty: true });
+              }}
+              emptyLabel="No ward assigned"
+              disabled={form.formState.isSubmitting}
+              errors={{ ward: form.formState.errors.ward_id?.message }}
+            />
+          </div>
 
           <SelectField
             name="department"

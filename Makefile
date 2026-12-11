@@ -21,11 +21,11 @@ define export_openapi_spec
 		"import json; from app.main import app; print(json.dumps(app.openapi()))" > $(OPENAPI_SPEC)
 endef
 
-.PHONY: help install lint typecheck tokens tokens-check test build-admin build-mobile-web api-types api-types-check \
+.PHONY: help install lint typecheck i18n-check tokens tokens-check test build-admin build-mobile-web api-types api-types-check \
         check run-admin run-mobile run-mobile-web clean
 
 help: ## Show this list
-	@grep -E '^[a-z-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-18s %s\n", $$1, $$2}'
 
 # Dependencies
 install: ## Install every workspace (admin, mobile, packages/*) from package-lock.json
@@ -45,6 +45,9 @@ typecheck: ## tsc --noEmit in both apps and in every package under packages/
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/domain
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/ui-tokens
 	$(LOW_PRIORITY) npm run typecheck --workspace @civic/api-client
+
+i18n-check: ## Mobile translations: every key in en, gu and hi with the same {params}; lists literal text left in screens
+	npm run i18n-check --workspace mobile
 
 test: ## Admin Jest suite (the live suite needs RUN_LIVE_API_TESTS=1)
 	$(LOW_PRIORITY) npm test --workspace admin -- --maxWorkers=2
@@ -74,7 +77,7 @@ tokens: ## Regenerate admin/app/tokens.css from packages/ui-tokens
 tokens-check: ## Fail if admin/app/tokens.css is stale against packages/ui-tokens
 	npm run tokens-check --workspace @civic/ui-tokens
 
-check: lint typecheck tokens-check test build-admin build-mobile-web api-types-check ## Everything CI runs, one step at a time
+check: lint typecheck i18n-check tokens-check test build-admin build-mobile-web api-types-check ## Everything CI runs, one step at a time
 
 # Run
 run-admin: ## Admin console with hot reload on http://localhost:3000 (needs admin/.env.local)

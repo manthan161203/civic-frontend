@@ -2,23 +2,28 @@
 
 import 'maplibre-gl/dist/maplibre-gl.css';
 
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import MapGL, {
+  Layer,
   Marker,
   NavigationControl,
   Popup,
+  Source,
   useMap,
   type MarkerDragEvent,
 } from 'react-map-gl/maplibre';
 
 import { FIT_MAX_ZOOM, MAP_STYLE_URL } from './civicMap.constants';
+import { buildCircleRing, getCircleStyle, isDrawableCircle } from './civicMap.geometry';
 import type {
   CivicMapCamera,
   CivicMapProps,
   LatLng,
+  MapCircleProps,
   MapMarkerProps,
   MapPopupProps,
 } from './civicMap.types';
+import { useDocumentTheme } from './useDocumentTheme';
 
 /**
  * The console's maps when Google Maps is not configured: MapLibre with OpenFreeMap tiles, which
@@ -49,12 +54,14 @@ export function MapLibreCivicMap({
   onClick,
   showControls = true,
   controlsPosition = 'top-right',
+  scrollZoom = true,
   className,
   style,
   children,
 }: CivicMapProps) {
   return (
     <MapGL
+      scrollZoom={scrollZoom}
       mapLib={loadMapLib()}
       initialViewState={{
         latitude: defaultCenter.lat,
@@ -126,6 +133,37 @@ export function MapLibreMapPopup({ position, onClose, children }: MapPopupProps)
     >
       {children}
     </Popup>
+  );
+}
+
+/** A circle on the map, drawn as a GeoJSON polygon with a faint fill and a solid outline. */
+export function MapLibreMapCircle({ center, radiusKm }: MapCircleProps) {
+  const sourceId = `civic-circle-${useId()}`;
+  const theme = useDocumentTheme();
+  const style = getCircleStyle(theme);
+  const shape = useMemo(
+    () => ({
+      type: 'Feature' as const,
+      properties: {},
+      geometry: { type: 'Polygon' as const, coordinates: [buildCircleRing(center, radiusKm)] },
+    }),
+    [center, radiusKm],
+  );
+
+  if (!isDrawableCircle(center, radiusKm)) return null;
+  return (
+    <Source id={sourceId} type="geojson" data={shape}>
+      <Layer
+        id={`${sourceId}-fill`}
+        type="fill"
+        paint={{ 'fill-color': style.color, 'fill-opacity': style.fillOpacity }}
+      />
+      <Layer
+        id={`${sourceId}-outline`}
+        type="line"
+        paint={{ 'line-color': style.color, 'line-width': style.strokeWidth }}
+      />
+    </Source>
   );
 }
 

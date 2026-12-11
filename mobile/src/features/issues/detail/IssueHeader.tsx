@@ -12,6 +12,7 @@ import { AIClassificationWidget, AIResolutionWidget } from '../../../components/
 import Icon from '../../../components/ui/Icon';
 import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
+import { useLanguage, useT } from '@/i18n';
 
 /** The same short reference the report confirmation gives (ReportConfirmation.tsx). */
 const REFERENCE_LENGTH = 8;
@@ -20,10 +21,19 @@ export function buildIssueReference(issueId: string): string {
   return issueId.slice(0, REFERENCE_LENGTH).toUpperCase();
 }
 
-export default function IssueHeader({ issue }: { issue: IssueResponse }) {
+interface IssueHeaderProps {
+  issue: IssueResponse;
+  /** A worker or an admin: sees the AI's full verdict on the after-photo. */
+  isStaff: boolean;
+  isReporter: boolean;
+}
+
+export default function IssueHeader({ issue, isStaff, isReporter }: IssueHeaderProps) {
+  const language = useLanguage();
+  const t = useT();
   const theme = useTheme();
   const { colors } = theme;
-  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
   const reference = buildIssueReference(issue.id);
   const place = [issue.address, issue.ward].filter(Boolean).join(' · ');
 
@@ -32,10 +42,10 @@ export default function IssueHeader({ issue }: { issue: IssueResponse }) {
       <View style={styles.chips}>
         <StatusPill status={issue.status} />
         {issue.priority ? <PriorityPill priority={issue.priority} /> : null}
-        <Pill label={typeLabel} tone="primary" accessibilityLabel={`Type: ${typeLabel}`} />
+        <Pill label={typeLabel} tone="primary" accessibilityLabel={t('issue.header.typeA11y', { type: typeLabel })} />
         <Text
           style={[theme.type.caption, styles.reference, { color: colors['ink-subtle'] }]}
-          accessibilityLabel={`Reference ${reference.split('').join(' ')}`}
+          accessibilityLabel={t('issue.header.referenceA11y', { reference: reference.split('').join(' ') })}
         >
           #{reference}
         </Text>
@@ -51,7 +61,7 @@ export default function IssueHeader({ issue }: { issue: IssueResponse }) {
       ) : null}
       {/* Both widgets render nothing when the issue has no AI results. */}
       <AIClassificationWidget issue={issue} />
-      <AIResolutionWidget issue={issue} />
+      <AIResolutionWidget issue={issue} isStaff={isStaff} isReporter={isReporter} />
     </View>
   );
 }

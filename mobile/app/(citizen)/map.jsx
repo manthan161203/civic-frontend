@@ -5,13 +5,16 @@
  *
  * The filters only narrow what is already loaded; the counts are the loaded issues, nothing
  * else. Pins take their colour from the status tone every other screen uses.
+ *
+ * The tab stays mounted, so coming back to it reloads the issues around the same point
+ * (quietly, at most once every 30 seconds) instead of showing what was there when it first opened.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 import { formatRelativeTime, getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import { ISSUE_STATUS_TONES } from '@civic/ui-tokens';
@@ -31,11 +34,14 @@ import { issuesApi } from '../../src/features/issues/issues.api';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
+import { useLanguage, useLocaleTag, useT } from '@/i18n';
 
 // How long to wait for a GPS fix before falling back to the saved home
 // location. A permission prompt nobody answers never resolves at all.
 const LOCATION_TIMEOUT_MS = 8000;
 const NEARBY_RADIUS_KM = 5;
+/** Returning to the map reloads the issues, but not more often than this. */
+const REFETCH_INTERVAL_MS = 30000;
 const MAX_LISTED = 3;
 const AREA_DELTA = 0.02;
 const ISSUE_DELTA = 0.01;
@@ -45,10 +51,28 @@ const THUMB_SIZE = 84;
 
 /** The status filters: which statuses each one keeps, and the tone of its dot. */
 const FILTERS = [
-  { key: 'all', label: 'All', statuses: null, tone: null },
-  { key: 'new', label: 'New', statuses: ['open'], tone: ISSUE_STATUS_TONES.open },
-  { key: 'active', label: 'Active', statuses: ['assigned', 'in_progress'], tone: ISSUE_STATUS_TONES.in_progress },
-  { key: 'fixed', label: 'Fixed', statuses: ['resolved', 'closed'], tone: ISSUE_STATUS_TONES.resolved },
+  { key: 'all', labelKey: 'citizen.map.filterAll', emptyKey: 'citizen.map.emptyAll', statuses: null, tone: null },
+  {
+    key: 'new',
+    labelKey: 'citizen.map.filterNew',
+    emptyKey: 'citizen.map.emptyNew',
+    statuses: ['open'],
+    tone: ISSUE_STATUS_TONES.open,
+  },
+  {
+    key: 'active',
+    labelKey: 'citizen.map.filterActive',
+    emptyKey: 'citizen.map.emptyActive',
+    statuses: ['assigned', 'in_progress'],
+    tone: ISSUE_STATUS_TONES.in_progress,
+  },
+  {
+    key: 'fixed',
+    labelKey: 'citizen.map.filterFixed',
+    emptyKey: 'citizen.map.emptyFixed',
+    statuses: ['resolved', 'closed'],
+    tone: ISSUE_STATUS_TONES.resolved,
+  },
 ];
 
 function withTimeout(promise, timeoutMs) {
@@ -58,16 +82,19 @@ function withTimeout(promise, timeoutMs) {
   ]);
 }
 
-function describeOwner(issue) {
+function describeOwner(issue, t) {
   if (issue.assigned_worker_name) {
     return ['resolved', 'closed'].includes(issue.status)
-      ? `Fixed by ${issue.assigned_worker_name}`
-      : `Assigned to ${issue.assigned_worker_name}`;
+      ? t('citizen.map.fixedBy', { name: issue.assigned_worker_name })
+      : t('citizen.map.assignedTo', { name: issue.assigned_worker_name });
   }
-  return issue.status === 'open' ? 'Waiting for a worker' : null;
+  return issue.status === 'open' ? t('citizen.map.waitingForWorker') : null;
 }
 
 export default function MapScreen() {
+  const language = useLanguage();
+  const localeTag = useLocaleTag();
+  const t = useT();
   const router = useRouter();
   const theme = useTheme();
   const { colors } = theme;
@@ -80,6 +107,9 @@ export default function MapScreen() {
   const [error, setError] = useState(null);
   const [filterKey, setFilterKey] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
+  // Read by the focus reload, which must not change identity on every render.
+  const loadedAtRef = useRef(0);
+  const centreRef = useRef(null);
 
   const init = async () => {
     setLoading(true);
@@ -110,11 +140,13 @@ export default function MapScreen() {
         }
       }
       if (!coords) {
-        setError('Turn on location access, or set your home location in Profile, to see nearby issues.');
+        // Kept as a kind, not as text, so the message follows a language change.
+        setError({ kind: 'noLocation' });
         setLoading(false);
         return;
       }
       const loc = { coords };
+      centreRef.current = { latitude: coords.latitude, longitude: coords.longitude };
       setUserLocation(loc.coords);
       setIsLiveLocation(isLive);
       const nearby = await issuesApi.listNearby({
@@ -123,6 +155,7 @@ export default function MapScreen() {
         radiusKm: NEARBY_RADIUS_KM,
       });
       setIssues(nearby);
+      loadedAtRef.current = Date.now();
       // After loading, snap map to user location
       setTimeout(() => {
         mapRef.current?.animateToRegion({
@@ -133,7 +166,7 @@ export default function MapScreen() {
         }, 600);
       }, 300);
     } catch (err) {
-      setError(getErrorMessage(err, 'Failed to load nearby issues. Please try again.'));
+      setError({ kind: 'loadFailed', cause: err });
     }
     setLoading(false);
   };
@@ -151,6 +184,19 @@ export default function MapScreen() {
   useEffect(() => {
     init();
   }, []);
+
+  // The first focus is the mount, which init() covers; later ones reload around the same point.
+  useFocusEffect(
+    useCallback(() => {
+      const centre = centreRef.current;
+      if (!centre || Date.now() - loadedAtRef.current < REFETCH_INTERVAL_MS) return;
+      loadedAtRef.current = Date.now();
+      issuesApi
+        .listNearby({ latitude: centre.latitude, longitude: centre.longitude, radiusKm: NEARBY_RADIUS_KM })
+        .then(setIssues)
+        .catch((refreshError) => logger.warn('CitizenMap', 'Reloading nearby issues failed', refreshError));
+    }, []),
+  );
 
   // A chosen issue, from its pin or from the list, is brought to the middle of the map.
   useEffect(() => {
@@ -170,7 +216,7 @@ export default function MapScreen() {
     return (
       <View style={[styles.center, { backgroundColor: colors.canvas, paddingTop: insets.top }]}>
         <ActivityIndicator color={colors.primary} size="large" />
-        <Text style={[theme.type.body, styles.loadingText, { color: colors['ink-muted'] }]}>Loading nearby issues…</Text>
+        <Text style={[theme.type.body, styles.loadingText, { color: colors['ink-muted'] }]}>{t('citizen.map.loading')}</Text>
       </View>
     );
   }
@@ -180,9 +226,13 @@ export default function MapScreen() {
       <View style={[styles.fill, { backgroundColor: colors.canvas, paddingTop: insets.top }]}>
         <EmptyState
           icon="alert-circle"
-          title="Unable to load the map"
-          message={error}
-          action={{ label: 'Try again', onPress: init }}
+          title={t('citizen.map.errorTitle')}
+          message={
+            error.kind === 'noLocation'
+              ? t('citizen.map.noLocation')
+              : getErrorMessage(error.cause, t('citizen.map.loadFailed'))
+          }
+          action={{ label: t('common.actions.tryAgain'), onPress: init }}
         />
       </View>
     );
@@ -196,8 +246,8 @@ export default function MapScreen() {
 
   const renderSelected = (issue) => {
     const photo = getImageUrl(issue.before_photos?.[0], BASE_URL);
-    const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
-    const owner = describeOwner(issue);
+    const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
+    const owner = describeOwner(issue, t);
     return (
       <>
         <View style={styles.selectedRow}>
@@ -211,7 +261,7 @@ export default function MapScreen() {
           <View style={styles.selectedText}>
             <View style={styles.pills}>
               <StatusPill status={issue.status} />
-              {issue.created_at ? <Pill label={formatRelativeTime(issue.created_at)} /> : null}
+              {issue.created_at ? <Pill label={formatRelativeTime(issue.created_at, undefined, localeTag)} /> : null}
             </View>
             <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]} numberOfLines={2}>
               {issue.description || typeLabel}
@@ -224,7 +274,7 @@ export default function MapScreen() {
           </View>
           <IconButton
             icon="close"
-            accessibilityLabel="Close this issue"
+            accessibilityLabel={t('citizen.map.closeSelected')}
             onPress={() => setSelectedId(null)}
             variant="soft"
             size={36}
@@ -238,7 +288,7 @@ export default function MapScreen() {
           onPress={() => router.push(`/issue/${issue.id}`)}
           style={styles.viewButton}
         >
-          View details
+          {t('citizen.map.viewDetails')}
         </Button>
       </>
     );
@@ -247,12 +297,16 @@ export default function MapScreen() {
   const renderSummary = () => {
     if (issues.length === 0) {
       return (
-        <View style={styles.clear} accessible accessibilityLabel={`All clear. No issues reported within ${NEARBY_RADIUS_KM} km.`}>
+        <View
+          style={styles.clear}
+          accessible
+          accessibilityLabel={`${t('citizen.map.allClear')}. ${t('citizen.map.allClearMessage', { km: NEARBY_RADIUS_KM })}`}
+        >
           <IconTile icon="check-circle" tone="success" size={44} />
           <View style={styles.selectedText}>
-            <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]}>All clear</Text>
+            <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]}>{t('citizen.map.allClear')}</Text>
             <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-              No issues reported within {NEARBY_RADIUS_KM} km
+              {t('citizen.map.allClearMessage', { km: NEARBY_RADIUS_KM })}
             </Text>
           </View>
         </View>
@@ -261,26 +315,29 @@ export default function MapScreen() {
     if (visibleIssues.length === 0) {
       return (
         <Text style={[theme.type.body, styles.filteredEmpty, { color: colors['ink-muted'] }]}>
-          No {filter.label.toLowerCase()} issues within {NEARBY_RADIUS_KM} km.
+          {t(filter.emptyKey, { km: NEARBY_RADIUS_KM })}
         </Text>
       );
     }
     return (
       <>
         <Text style={[theme.type.caption, theme.fonts.bold, styles.overline, { color: colors['ink-subtle'] }]}>
-          {visibleIssues.length} {visibleIssues.length === 1 ? 'ISSUE' : 'ISSUES'} WITHIN {NEARBY_RADIUS_KM} KM
+          {t('citizen.map.listedCount', { count: visibleIssues.length, km: NEARBY_RADIUS_KM }).toUpperCase()}
         </Text>
         {visibleIssues.slice(0, MAX_LISTED).map((issue, index) => (
           <ListRow
             key={issue.id}
-            title={issue.description || getIssueTypeLabel(issue.issue_type)}
-            subtitle={[getIssueStatusLabel(issue.status), issue.created_at ? formatRelativeTime(issue.created_at) : null]
+            title={issue.description || getIssueTypeLabel(issue.issue_type, language)}
+            subtitle={[
+              getIssueStatusLabel(issue.status, language),
+              issue.created_at ? formatRelativeTime(issue.created_at, undefined, localeTag) : null,
+            ]
               .filter(Boolean)
               .join(' · ')}
             leading={<View style={[styles.dot, { backgroundColor: toneColor(issue.status) }]} />}
             hasDivider={index > 0}
             onPress={() => setSelectedId(issue.id)}
-            accessibilityHint="Shows it on the map"
+            accessibilityHint={t('citizen.map.showOnMapHint')}
             style={styles.listRow}
           />
         ))}
@@ -316,7 +373,7 @@ export default function MapScreen() {
               coordinate={{ latitude: issue.latitude, longitude: issue.longitude }}
               pinColor={toneColor(issue.status)}
               onPress={() => setSelectedId(issue.id)}
-              accessibilityLabel={`${issue.description || getIssueTypeLabel(issue.issue_type)}, ${getIssueStatusLabel(issue.status)}`}
+              accessibilityLabel={`${issue.description || getIssueTypeLabel(issue.issue_type, language)}, ${getIssueStatusLabel(issue.status, language)}`}
             />
           ) : null,
         )}
@@ -333,10 +390,10 @@ export default function MapScreen() {
           <IconTile icon="pin" tone="primary" size={36} />
           <View style={styles.selectedText}>
             <Text style={[theme.type.body, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
-              Nearby issues
+              {t('citizen.map.title')}
             </Text>
             <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-              Within {NEARBY_RADIUS_KM} km of {isLiveLocation ? 'you' : 'your home'}
+              {t(isLiveLocation ? 'citizen.map.radiusFromYou' : 'citizen.map.radiusFromHome', { km: NEARBY_RADIUS_KM })}
             </Text>
           </View>
         </View>
@@ -349,11 +406,12 @@ export default function MapScreen() {
           {FILTERS.map((candidate) => {
             const count = countFor(candidate);
             if (candidate.statuses && count === 0) return null;
+            const label = t(candidate.labelKey);
             return (
               <Chip
                 key={candidate.key}
-                label={`${candidate.label} · ${count}`}
-                accessibilityLabel={`${candidate.label}, ${count} ${count === 1 ? 'issue' : 'issues'}`}
+                label={`${label} · ${count}`}
+                accessibilityLabel={t('citizen.map.filterLabel', { label, count })}
                 isSelected={filterKey === candidate.key}
                 dotColor={candidate.tone ? colors[candidate.tone] : undefined}
                 onPress={() => {
@@ -369,7 +427,7 @@ export default function MapScreen() {
       <View style={styles.bottom} pointerEvents="box-none">
         <IconButton
           icon="locate"
-          accessibilityLabel="Go to my location"
+          accessibilityLabel={t('citizen.map.locate')}
           onPress={goToMyLocation}
           disabled={!userLocation}
           variant="surface"

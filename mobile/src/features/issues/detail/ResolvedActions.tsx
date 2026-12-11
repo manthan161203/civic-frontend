@@ -3,13 +3,15 @@
  *
  * One main action here (principle 3): the reporter is asked how it
  * went. Everything for when it is not fixed (dispute, reopen, report the worker) sits behind
- * "Not fixed?" in a sheet, each with one line on what it does. Another citizen may only
- * report the worker.
+ * "Not fixed?" in a sheet, each with one line on what it does. Only the reporter may complain
+ * about the worker (the backend refuses anyone else), so other readers see nothing here.
  */
 
 import { useRef, useState } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useT } from '@/i18n';
 
 import Button from '../../../components/ui/Button';
 import type { IconName } from '../../../components/ui/Icon';
@@ -52,6 +54,7 @@ export default function ResolvedActions({
   onReopen,
 }: ResolvedActionsProps) {
   const theme = useTheme();
+  const t = useT();
   const insets = useSafeAreaInsets();
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   // iOS cannot present the chosen action's sheet while this one is still closing, so there
@@ -74,8 +77,8 @@ export default function ResolvedActions({
     options.push({
       key: 'dispute',
       icon: 'alert-circle',
-      title: 'Dispute the fix',
-      description: 'Tell an official what is still wrong. The issue reopens while they look.',
+      title: t('issue.resolvedActions.disputeTitle'),
+      description: t('issue.resolvedActions.disputeDescription'),
       onPress: onDispute,
     });
   }
@@ -83,8 +86,8 @@ export default function ResolvedActions({
     options.push({
       key: 'reopen',
       icon: 'refresh',
-      title: isReopening ? 'Reopening…' : 'Reopen it',
-      description: 'Send it straight back to the queue for a worker.',
+      title: isReopening ? t('issue.resolvedActions.reopening') : t('issue.resolvedActions.reopenTitle'),
+      description: t('issue.resolvedActions.reopenDescription'),
       onPress: onReopen,
     });
   }
@@ -92,19 +95,19 @@ export default function ResolvedActions({
     options.push({
       key: 'worker',
       icon: 'user-x',
-      title: 'Report the worker',
-      description: 'For conduct, not for the fix itself.',
+      title: t('issue.resolvedActions.reportWorker'),
+      description: t('issue.resolvedActions.reportWorkerDescription'),
       isDanger: true,
       onPress: onReportWorker,
     });
   }
 
   return (
-    <DetailSection title={isReporter ? 'Is it fixed?' : undefined}>
+    <DetailSection title={isReporter ? t('issue.resolvedActions.question') : undefined}>
       <View style={styles.buttons}>
         {isReporter && canAnswerSurvey && (
           <Button onPress={onSurvey} isFullWidth>
-            Tell us how it went
+            {t('issue.resolvedActions.survey')}
           </Button>
         )}
         <Button
@@ -114,9 +117,9 @@ export default function ResolvedActions({
           onPress={() => (options.length === 1 ? options[0].onPress() : setIsSheetOpen(true))}
           disabled={isReopening}
           isLoading={isReopening}
-          loadingText="Reopening…"
+          loadingText={t('issue.resolvedActions.reopening')}
         >
-          {isReporter ? 'Not fixed? See your options' : 'Report the worker'}
+          {isReporter ? t('issue.resolvedActions.notFixedOptions') : t('issue.resolvedActions.reportWorker')}
         </Button>
       </View>
 
@@ -132,7 +135,7 @@ export default function ResolvedActions({
             style={styles.backdrop}
             onPress={() => setIsSheetOpen(false)}
             accessibilityRole="button"
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.actions.close')}
           />
           <View
             style={[
@@ -149,7 +152,7 @@ export default function ResolvedActions({
           >
             <View style={[styles.handle, { backgroundColor: theme.colors.border, borderRadius: theme.radius.full }]} />
             <Text style={[theme.type.title, styles.sheetTitle, { color: theme.colors.ink }]} accessibilityRole="header">
-              {isReporter ? 'Not fixed?' : 'Report the worker'}
+              {isReporter ? t('issue.resolvedActions.notFixed') : t('issue.resolvedActions.reportWorker')}
             </Text>
             <View style={[styles.options, { borderColor: theme.colors.border, borderRadius: theme.radius.lg }]}>
               {options.map((option, index) => (
@@ -162,12 +165,12 @@ export default function ResolvedActions({
                   isDestructive={option.isDanger}
                   hasDivider={index > 0}
                   onPress={() => choose(option)}
-                  accessibilityLabel={`${option.title}. ${option.description}`}
+                  accessibilityLabel={t('issue.resolvedActions.optionA11y', { title: option.title, description: option.description })}
                 />
               ))}
             </View>
             <Button variant="ghost" isFullWidth onPress={() => setIsSheetOpen(false)} style={styles.cancel}>
-              Cancel
+              {t('common.actions.cancel')}
             </Button>
           </View>
         </View>

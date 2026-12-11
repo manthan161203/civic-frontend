@@ -7,6 +7,8 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useT } from '@/i18n';
+
 import Button from '../../../components/ui/Button';
 import Card from '../../../components/ui/Card';
 import IconTile from '../../../components/ui/IconTile';
@@ -24,24 +26,25 @@ interface ReportConfirmationProps {
   onGoHome: () => void;
 }
 
-const NEXT_STEPS = [
-  'An official checks it and sends a worker, usually within a day.',
-  'You get a notification each time it moves: assigned, being fixed, fixed.',
-  'Once it is fixed you can rate the fix, or say it is not fixed.',
-];
+const NEXT_STEP_KEYS = [
+  'issue.confirmation.nextOfficial',
+  'issue.confirmation.nextNotifications',
+  'issue.confirmation.nextRate',
+] as const;
 
 export default function ReportConfirmation({ outcome, onOpenReport, onReportAnother, onGoHome }: ReportConfirmationProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const insets = useSafeAreaInsets();
   const isReported = outcome.kind === 'reported';
   const reference = isReported ? outcome.issueId.slice(0, REFERENCE_LENGTH).toUpperCase() : null;
-  const heading = isReported ? 'Report sent' : 'Saved on your phone';
+  const heading = isReported ? t('issue.confirmation.sent') : t('issue.confirmation.savedOffline');
 
   // Screen readers hear the result, not just the tap on the button that sent it.
   useEffect(() => {
-    AccessibilityInfo.announceForAccessibility(reference ? `${heading}. Your reference is ${reference}.` : heading);
-  }, [heading, reference]);
+    AccessibilityInfo.announceForAccessibility(reference ? t('issue.confirmation.announce', { heading, reference }) : heading);
+  }, [heading, reference, t]);
 
   return (
     <ScrollView
@@ -59,7 +62,7 @@ export default function ReportConfirmation({ outcome, onOpenReport, onReportAnot
         </Text>
         {reference ? (
           <>
-            <Text style={[theme.type.body, styles.center, { color: colors['ink-muted'] }]}>Your reference is</Text>
+            <Text style={[theme.type.body, styles.center, { color: colors['ink-muted'] }]}>{t('issue.confirmation.referenceIs')}</Text>
             <View style={[styles.reference, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
               <Text style={[theme.type.title, theme.fonts.extrabold, styles.referenceText, { color: colors.primary }]}>
                 #{reference}
@@ -68,7 +71,7 @@ export default function ReportConfirmation({ outcome, onOpenReport, onReportAnot
           </>
         ) : (
           <Text style={[theme.type.body, styles.center, { color: colors['ink-muted'] }]}>
-            It is sent with its photos as soon as you are back online. You do not need to do anything.
+            {t('issue.confirmation.offlineBody')}
           </Text>
         )}
       </View>
@@ -76,15 +79,15 @@ export default function ReportConfirmation({ outcome, onOpenReport, onReportAnot
       {isReported && (
         <Card>
           <Text style={[theme.type.heading, theme.fonts.bold, { color: colors.ink }]} accessibilityRole="header">
-            What happens next
+            {t('issue.confirmation.nextTitle')}
           </Text>
           <View style={styles.next}>
-            {NEXT_STEPS.map((step, index) => (
-              <View key={step} style={styles.nextRow}>
+            {NEXT_STEP_KEYS.map((stepKey, index) => (
+              <View key={stepKey} style={styles.nextRow}>
                 <View style={[styles.number, { backgroundColor: colors['primary-soft'], borderRadius: theme.radius.full }]}>
                   <Text style={[theme.type.caption, theme.fonts.extrabold, { color: colors.primary }]}>{index + 1}</Text>
                 </View>
-                <Text style={[theme.type.body, styles.flex, { color: colors.ink }]}>{step}</Text>
+                <Text style={[theme.type.body, styles.flex, { color: colors.ink }]}>{t(stepKey)}</Text>
               </View>
             ))}
           </View>
@@ -94,11 +97,11 @@ export default function ReportConfirmation({ outcome, onOpenReport, onReportAnot
       <View style={styles.actions}>
         {isReported && (
           <Button size="lg" trailingIcon="arrow-right" onPress={() => onOpenReport(outcome.issueId)}>
-            Follow your report
+            {t('issue.confirmation.follow')}
           </Button>
         )}
         <Button size="lg" variant="secondary" onPress={isReported ? onReportAnother : onGoHome}>
-          {isReported ? 'Report another problem' : 'Back to home'}
+          {isReported ? t('issue.confirmation.reportAnother') : t('issue.confirmation.backHome')}
         </Button>
       </View>
     </ScrollView>

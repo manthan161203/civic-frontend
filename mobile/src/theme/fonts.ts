@@ -32,13 +32,45 @@ export const INTER_FAMILY_BY_WEIGHT: Readonly<Record<FontWeight, keyof typeof IN
   '800': 'Inter_800ExtraBold',
 };
 
+/** The weight names text styles pick from. */
+export type FontName = 'regular' | 'medium' | 'semibold' | 'bold' | 'extrabold';
+
+const WEIGHT_BY_FONT_NAME: Readonly<Record<FontName, FontWeight>> = {
+  regular: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+  extrabold: '800',
+};
+
+/** A text style that picks a weight: an Inter family, or the system face at a weight. */
+export interface FontStyle {
+  readonly fontFamily?: string;
+  readonly fontWeight?: FontWeight;
+}
+
 /** Text styles that set only the font family, by weight name. */
-export const fonts = {
+export const fonts: Readonly<Record<FontName, FontStyle>> = {
   regular: { fontFamily: INTER_FAMILY_BY_WEIGHT['400'] },
   medium: { fontFamily: INTER_FAMILY_BY_WEIGHT['500'] },
   semibold: { fontFamily: INTER_FAMILY_BY_WEIGHT['600'] },
   bold: { fontFamily: INTER_FAMILY_BY_WEIGHT['700'] },
   extrabold: { fontFamily: INTER_FAMILY_BY_WEIGHT['800'] },
-} as const;
+};
 
-export type FontName = keyof typeof fonts;
+/**
+ * The same weights in the system face, for Gujarati and Hindi. Inter has no Gujarati or
+ * Devanagari letters: the phone or browser drew them from another font at the regular weight,
+ * so every bold heading lost its weight, and on the web the fallback face could be a serif.
+ * The system face (Noto on Android, the platform fonts on iOS and in browsers) has both scripts
+ * at every weight. Here `fontWeight` is right, because no family is set: the platform picks the
+ * real bold face, rather than drawing a synthetic bold over a face that is already bold.
+ */
+export const systemFonts: Readonly<Record<FontName, FontStyle>> = Object.fromEntries(
+  Object.entries(WEIGHT_BY_FONT_NAME).map(([name, weight]) => [name, { fontWeight: weight }]),
+) as Record<FontName, FontStyle>;
+
+/** The weight of a type role in the system face (`'700'`), for the gu and hi themes. */
+export function systemFontForWeight(weight: FontWeight): FontStyle {
+  return { fontWeight: weight };
+}

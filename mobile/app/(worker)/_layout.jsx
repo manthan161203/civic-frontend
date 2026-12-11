@@ -1,27 +1,36 @@
 import { Tabs, useRouter } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { AppState } from 'react-native';
-import * as Location from 'expo-location';
 import { useAuthStore } from '../../src/store/authStore';
 import { useNotificationStore } from '../../src/store/notificationStore';
-import { workersApi } from '../../src/features/workers/workers.api';
+import { shareWorkerLocation, stopSharingWorkerLocation } from '../../src/features/workers/workerLocation';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import TabBar from '../../src/components/ui/TabBar';
+import WebColumn from '../../src/components/ui/WebColumn';
 import { useTheme } from '../../src/theme';
-import { logger } from '../../src/utils/logger';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
+import { useT } from '@/i18n';
 
 /*
  * The same floating tab bar as citizens, with Tasks as the saffron action in the middle. Alerts
  * and rewards have no tab of their own any more: Today opens alerts (the bell) and Stats opens
  * rewards; history, shifts and the leaderboard are opened from Stats and Profile as before.
  */
+const LOCATION_INTERVAL_MS = 30 * 1000;
+
+/** The tab buttons; labels are dictionary keys, read in the current language when drawn. */
 const WORKER_TABS = [
-  { name: 'index', label: 'Today', icon: 'home' },
-  { name: 'map', label: 'Map', icon: 'map' },
-  { name: 'tasks', label: 'Tasks', icon: 'list-checks', isCentral: true, accessibilityLabel: 'My tasks' },
-  { name: 'performance', label: 'Stats', icon: 'chart' },
-  { name: 'profile', label: 'Profile', icon: 'user' },
+  { name: 'index', labelKey: 'nav.workerTabs.today', icon: 'home' },
+  { name: 'map', labelKey: 'nav.workerTabs.map', icon: 'map' },
+  {
+    name: 'tasks',
+    labelKey: 'nav.workerTabs.tasks',
+    icon: 'list-checks',
+    isCentral: true,
+    accessibilityLabelKey: 'nav.workerTabs.tasksAccessibility',
+  },
+  { name: 'performance', labelKey: 'nav.workerTabs.stats', icon: 'chart' },
+  { name: 'profile', labelKey: 'nav.workerTabs.profile', icon: 'user' },
 ];
 
 export default function WorkerLayout() {
@@ -29,7 +38,13 @@ export default function WorkerLayout() {
   const { fetchNotifications } = useNotificationStore();
   const router = useRouter();
   const theme = useTheme();
-  const locationIntervalRef = useRef(null);
+  const t = useT();
+  const tabItems = WORKER_TABS.map(({ labelKey, accessibilityLabelKey, ...tab }) => ({
+    ...tab,
+    label: t(labelKey),
+    accessibilityLabel: accessibilityLabelKey ? t(accessibilityLabelKey) : undefined,
+  }));
+  const isOnDuty = Boolean(user?.is_online);
 
   useEffect(() => {
     if (user && user.role === 'citizen') router.replace('/(citizen)/');
@@ -39,64 +54,47 @@ export default function WorkerLayout() {
     fetchNotifications();
   }, []);
 
-  // Location tracking — send every 2 minutes while app is active
+  /*
+   * While on duty, the position goes to the backend every 30 seconds and on each return to the
+   * app. Only this first run may show the permission prompt, once per app session; the timer
+   * and the foreground handler only check it, because the prompt itself sends the app to the
+   * background and back, and asking from there looped (src/features/workers/workerLocation.ts).
+   */
   useEffect(() => {
-    let cancelled = false;
-
-    const sendLocation = async () => {
-      try {
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') {
-          logger.warn('Background location permission not granted; positions will not update');
-          return;
-        }
-        const pos = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
-        });
-        if (!cancelled) {
-          workersApi.updateLocation(pos.coords.latitude, pos.coords.longitude)
-            .catch(err => {
-              logger.warn('WorkerLayout', 'Failed to update location', err);
-            });
-        }
-      } catch (err) {
-        logger.warn('WorkerLayout', 'Location tracking error', err);
-      }
-    };
-
-    sendLocation();
-    locationIntervalRef.current = setInterval(sendLocation, 30 * 1000); // every 30 sec
-
+    if (!isOnDuty) {
+      stopSharingWorkerLocation();
+      return undefined;
+    }
+    shareWorkerLocation({ mayAsk: true });
+    const interval = setInterval(() => shareWorkerLocation(), LOCATION_INTERVAL_MS);
     const appStateSub = AppState.addEventListener('change', (state) => {
-      if (state === 'active') sendLocation();
+      if (state === 'active') shareWorkerLocation();
     });
-
     return () => {
-      cancelled = true;
-      clearInterval(locationIntervalRef.current);
+      clearInterval(interval);
       appStateSub.remove();
     };
-  }, []);
+  }, [isOnDuty]);
 
   return (
-    <>
+    <WebColumn>
       <OfflineBanner />
       <Tabs
-        tabBar={(props) => <TabBar {...props} items={WORKER_TABS} />}
+        tabBar={(props) => <TabBar {...props} items={tabItems} />}
         screenOptions={{
           // Every screen draws its own header (src/components/ui/ScreenHeader).
           headerShown: false,
           sceneStyle: { backgroundColor: theme.colors.canvas },
         }}
       >
-        <Tabs.Screen name="index" options={{ title: 'Today' }} />
-        <Tabs.Screen name="map" options={{ title: 'Map' }} />
-        <Tabs.Screen name="tasks" options={{ title: 'Tasks' }} />
-        <Tabs.Screen name="performance" options={{ title: 'Stats' }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+        <Tabs.Screen name="index" options={{ title: t('nav.workerTabs.today') }} />
+        <Tabs.Screen name="map" options={{ title: t('nav.workerTabs.map') }} />
+        <Tabs.Screen name="tasks" options={{ title: t('nav.workerTabs.tasks') }} />
+        <Tabs.Screen name="performance" options={{ title: t('nav.workerTabs.stats') }} />
+        <Tabs.Screen name="profile" options={{ title: t('nav.workerTabs.profile') }} />
         {/* Opened with router.push, without a tab button; see HIDDEN_TAB_OPTIONS. */}
-        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Alerts' }} />
-        <Tabs.Screen name="rewards" options={{ ...HIDDEN_TAB_OPTIONS, title: 'Rewards' }} />
+        <Tabs.Screen name="notifications" options={{ ...HIDDEN_TAB_OPTIONS, title: t('nav.screens.alerts') }} />
+        <Tabs.Screen name="rewards" options={{ ...HIDDEN_TAB_OPTIONS, title: t('nav.screens.rewards') }} />
         <Tabs.Screen name="history" options={HIDDEN_TAB_OPTIONS} />
         <Tabs.Screen name="shifts" options={HIDDEN_TAB_OPTIONS} />
         <Tabs.Screen name="leaderboard" options={HIDDEN_TAB_OPTIONS} />
@@ -105,7 +103,7 @@ export default function WorkerLayout() {
             exist (getTaskDetail / updateTaskStatus). The live screen is
             app/task/[id].jsx, which every path already used. */}
       </Tabs>
-    </>
+    </WebColumn>
   );
 }
 

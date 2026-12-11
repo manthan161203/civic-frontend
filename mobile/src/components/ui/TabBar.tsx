@@ -15,6 +15,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 
+import { useT } from '../../i18n';
 import { haptics } from '../../lib/haptics';
 import { useTheme } from '../../theme';
 import Icon, { type IconName } from './Icon';
@@ -37,12 +38,18 @@ interface TabBarProps extends BottomTabBarProps {
 const BAR_HEIGHT = 68;
 const CENTRAL_SIZE = 60;
 const CENTRAL_LIFT = 30;
+/**
+ * How far the raised middle button reaches up into the screen above the bar. A list on a tab
+ * screen adds it to its bottom padding, or the button covers the last row's buttons.
+ */
+export const TAB_BAR_CENTRAL_OVERHANG = CENTRAL_LIFT;
 const MAX_BADGE = 99;
 const GRADIENT_START = { x: 0, y: 0 };
 const GRADIENT_END = { x: 1, y: 1 };
 
 export default function TabBar({ state, descriptors, emitter, navigateToTab, insets, items }: TabBarProps) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const focusedRoute = state.routes[state.index];
   const focusedOptions = focusedRoute ? descriptors[focusedRoute.key]?.options : undefined;
@@ -116,7 +123,7 @@ export default function TabBar({ state, descriptors, emitter, navigateToTab, ins
               onPress={() => press(route.key, isFocused)}
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: route.key })}
               accessibilityRole="tab"
-              accessibilityLabel={badgeCount > 0 ? `${label}, ${badgeCount} new` : label}
+              accessibilityLabel={badgeCount > 0 ? t('nav.tabBar.newCount', { label, count: badgeCount }) : label}
               accessibilityState={{ selected: isFocused }}
               style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
             >

@@ -17,50 +17,54 @@ import { TextField, FormError } from '@/components/ui/form';
 import CivicLogo from '@/components/ui/CivicLogo';
 
 /**
- * Forced password change.
+ * Change the password, set a first one, or the forced change after an invitation.
  *
- * The backend has supported this the whole time — `POST /api/v1/auth/change-password`
- * skips current-password verification when `must_change_password` is true, and
- * every login response carries that flag. There was simply no screen, so an
- * invited admin whose account required a password change had nowhere to do it.
- * The mobile app has had this flow for ages; the console did not.
+ * `POST /api/v1/auth/change-password` skips the current-password check when
+ * `must_change_password` is true or the account has no password yet
+ * (`has_password` false: admins who sign in with a code or Google). Asking those
+ * admins for a current password they never had made the page a dead end.
  *
  * ── The behaviour that shapes this screen ────────────────────────────────────
  *
- * On success the backend calls `revoke_all_user_tokens()` and sets
- * `tokens_valid_from`. **That includes the caller's own token.** So there is no
- * "carry on where you left off" — the session is deliberately dead, and the
- * only correct next step is a fresh sign-in. Trying to keep the user here would
- * produce a screen where every subsequent request 401s.
+ * On success the backend ends every other session and returns new tokens for
+ * this one (in cookie mode as new cookies, the CSRF cookie included, which the
+ * API client reads on every write). So the admin stays signed in and carries on.
  */
 export default function ChangePasswordPage() {
   const router = useRouter();
-  const { user, clearSession } = useAuthStore();
+  const { user, setSession } = useAuthStore();
   const addToast = useUiStore((s) => s.addToast);
-  const [done, setDone] = useState(false);
+  // The heading of the success card. Kept in state because the saved user no longer has the
+  // flags that chose it.
+  const [doneTitle, setDoneTitle] = useState(null);
 
   // `must_change_password` is the reason this route exists; anyone who lands
-  // here without it is just changing their password voluntarily, which is also
-  // fine — the current-password field appears for them.
+  // here without it is changing their password voluntarily, or setting a first
+  // one, which is also fine.
   const forced = Boolean(user?.must_change_password);
+  const isFirstPassword = !forced && user?.has_password === false;
+  const needsCurrentPassword = !forced && !isFirstPassword;
 
   const form = useApiForm({
     defaultValues: { current_password: '', new_password: '', confirm_password: '' },
     onSubmit: (values) =>
       authApi.changePassword(
-        forced ? undefined : values.current_password,
+        needsCurrentPassword ? values.current_password : undefined,
         values.new_password,
         values.confirm_password,
       ),
-    onSuccess: () => {
-      logger.info('ChangePassword', 'Password changed; all sessions revoked');
-      setDone(true);
-      addToast('Password changed. Please sign in again.', 'success', 5000);
-      // Give the toast a beat, then end the session for real.
-      setTimeout(() => {
-        clearSession();
-        router.replace('/login');
-      }, 1500);
+    onSuccess: (tokens) => {
+      logger.info('ChangePassword', 'Password changed; other sessions ended');
+      // Bearer mode stores the new pair; cookie mode stores nothing (the cookies are already
+      // set) and only takes the fresh user, whose flags are now cleared.
+      if (tokens?.user) setSession(tokens.access_token, tokens.refresh_token, tokens.user);
+      setDoneTitle(isFirstPassword ? 'Password set' : 'Password changed');
+      addToast(
+        isFirstPassword ? 'Password set. Other devices were signed out.' : 'Password changed. Other devices were signed out.',
+        'success',
+        5000,
+      );
+      router.replace('/dashboard');
     },
   });
 
@@ -79,25 +83,27 @@ export default function ChangePasswordPage() {
           <CivicLogo size="lg" />
           <div>
             <h1 className="text-[1.75rem] font-extrabold tracking-tight text-ink">
-              {forced ? 'Set a new password' : 'Change your password'}
+              {forced ? 'Set a new password' : isFirstPassword ? 'Set a password' : 'Change your password'}
             </h1>
             <p className="mt-1.5 text-sm text-ink-muted">
               {forced
                 ? 'Your account was created with a temporary password. Choose your own to continue.'
-                : 'You will be signed out of every device afterwards.'}
+                : isFirstPassword
+                  ? 'You sign in with a code today. Choose a password for your account.'
+                  : 'Your other devices will be signed out afterwards.'}
             </p>
           </div>
         </div>
 
         <Card padding="lg">
-          {done ? (
+          {doneTitle ? (
             <div className="flex flex-col items-center py-6 text-center">
               <span className="mb-3 flex size-12 items-center justify-center rounded-control bg-success-soft text-success">
                 <CircleCheck size={24} strokeWidth={2} aria-hidden="true" />
               </span>
-              <p className="text-base font-bold text-ink">Password changed</p>
+              <p className="text-base font-bold text-ink">{doneTitle}</p>
               <p className="mt-1 text-sm text-ink-muted">
-                Taking you to the sign-in page…
+                Taking you to the dashboard…
               </p>
             </div>
           ) : (
@@ -105,10 +111,10 @@ export default function ChangePasswordPage() {
               <form onSubmit={form.submit} className="space-y-4" noValidate>
                 <FormError message={form.serverError} />
 
-                {/* Omitted when forced: the backend does not check it in that
-                    case, and asking for a password the user was given in an
-                    email is friction with no security value. */}
-                {!forced && (
+                {/* Omitted when forced or for a first password: the backend
+                    does not check it then, and an admin who signs in with a
+                    code has no current password to give. */}
+                {needsCurrentPassword && (
                   <TextField
                     name="current_password"
                     label="Current password"
@@ -146,8 +152,7 @@ export default function ChangePasswordPage() {
 
                 <p className="flex items-start gap-2 rounded-control bg-surface-alt px-3.5 py-2.5 text-caption font-normal text-ink-muted">
                   <Info size={16} strokeWidth={1.75} aria-hidden="true" className="mt-px shrink-0 text-primary" />
-                  Changing your password signs you out everywhere, including here.
-                  You will need to sign in again with the new one.
+                  Saving signs you out on every other device. You stay signed in here.
                 </p>
 
                 <Button
@@ -157,7 +162,7 @@ export default function ChangePasswordPage() {
                   isLoading={form.formState.isSubmitting}
                   loadingText="Saving…"
                 >
-                  {forced ? 'Set password and sign in' : 'Change password'}
+                  {forced ? 'Set password and continue' : isFirstPassword ? 'Set password' : 'Change password'}
                 </Button>
               </form>
             </FormProvider>

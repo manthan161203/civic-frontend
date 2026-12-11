@@ -13,7 +13,8 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
@@ -43,8 +44,14 @@ import { useNetworkStatus } from '../../src/hooks/useNetworkStatus';
 import { haptics } from '../../src/lib/haptics';
 import { useTheme, withAlpha } from '../../src/theme';
 import { logger } from '../../src/utils/logger';
+import { useLanguage, useT } from '@/i18n';
 
-const STEPS = ['Photo', 'Place', 'Details', 'Check'] as const;
+const STEP_KEYS = [
+  'issue.report.stepPhoto',
+  'issue.report.stepPlace',
+  'issue.report.stepDetails',
+  'issue.report.stepCheck',
+] as const;
 const PHOTO_STEP = 0;
 const PLACE_STEP = 1;
 const DETAILS_STEP = 2;
@@ -59,14 +66,19 @@ interface StepErrors {
   customLabel?: string;
 }
 
+/** Space kept between the focused field and the keyboard. */
+const KEYBOARD_GAP = 24;
+
 export default function ReportScreen() {
+  const t = useT();
+  const language = useLanguage();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const theme = useTheme();
   const { isOffline } = useNetworkStatus();
   const location = useReportLocation();
   const submission = useReportSubmission({ isOffline });
-  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrollRef = useRef<KeyboardAwareScrollViewRef>(null);
 
   const [stepIndex, setStepIndex] = useState(PHOTO_STEP);
   const [errors, setErrors] = useState<StepErrors>({});
@@ -104,13 +116,13 @@ export default function ReportScreen() {
   /** What is missing on the step, so "Next" can stop there and say so. */
   const findStepErrors = (index: number): StepErrors => {
     if (index === PLACE_STEP && !location.point) {
-      return { place: 'Place the pin: use your location, search an address, or tap the map.' };
+      return { place: t('issue.report.placeMissing') };
     }
     if (index === DETAILS_STEP) {
       const found: StepErrors = {};
-      if (!description.trim()) found.description = 'Say what is wrong before going on.';
+      if (!description.trim()) found.description = t('issue.report.descriptionMissing');
       if (typeChoice.issueType === 'other' && !typeChoice.customLabel.trim()) {
-        found.customLabel = 'Name the kind of problem, or pick one above.';
+        found.customLabel = t('issue.report.customLabelMissing');
       }
       return found;
     }
@@ -127,7 +139,8 @@ export default function ReportScreen() {
     goToStep(stepIndex + 1);
   };
 
-  const buildReport = (): IssueCreate | null => {
+  /* confirmedNotDuplicate: the citizen saw the similar reports and said theirs differs. */
+  const buildReport = (confirmedNotDuplicate = false): IssueCreate | null => {
     if (!location.point) return null;
     const customLabel = typeChoice.issueType === 'other' ? typeChoice.customLabel.trim() : '';
     return {
@@ -142,11 +155,20 @@ export default function ReportScreen() {
       // The server's defaults; the generated type lists them as required.
       severity: null,
       is_sos: false,
+      confirmed_not_duplicate: confirmedNotDuplicate,
     };
   };
 
   const finish = (sent: Awaited<ReturnType<typeof submission.send>>) => {
-    if (sent.kind === 'not_sent') return;
+    if (sent.kind === 'not_sent') {
+      // A place no ward covers is refused (422): back to the Place step, with the reason there.
+      if (sent.placeError) {
+        haptics.error();
+        setErrors({ place: sent.placeError });
+        goToStep(PLACE_STEP);
+      }
+      return;
+    }
     haptics.success();
     setOutcome(sent);
   };
@@ -157,7 +179,7 @@ export default function ReportScreen() {
   };
 
   const reportAnyway = async () => {
-    const report = buildReport();
+    const report = buildReport(true);
     if (report) finish(await submission.send(report, photos));
   };
 
@@ -199,38 +221,40 @@ export default function ReportScreen() {
   }
 
   const reviewRows: ReviewRow[] = [
-    { label: 'Place', value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || 'The pin on the map', stepIndex: PLACE_STEP },
-    { label: 'Ward', value: location.selection.ward?.name ?? 'Not chosen', stepIndex: PLACE_STEP },
-    { label: 'Kind of problem', value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
-    { label: 'How urgent', value: getIssuePriorityLabel(priority), stepIndex: DETAILS_STEP },
-    { label: 'What is wrong', value: description.trim(), stepIndex: DETAILS_STEP },
+    {
+      label: t('issue.report.reviewPlace'),
+      value: [location.address.trim(), landmark.trim()].filter(Boolean).join(', ') || t('issue.report.reviewPinOnly'),
+      stepIndex: PLACE_STEP,
+    },
+    { label: t('issue.report.reviewWard'), value: location.selection.ward?.name ?? t('issue.report.reviewNoWard'), stepIndex: PLACE_STEP },
+    { label: t('issue.report.reviewType'), value: describeIssueTypeChoice(typeChoice), stepIndex: DETAILS_STEP },
+    { label: t('issue.report.reviewPriority'), value: getIssuePriorityLabel(priority, language), stepIndex: DETAILS_STEP },
+    { label: t('issue.report.reviewDescription'), value: description.trim(), stepIndex: DETAILS_STEP },
   ];
   const isLastStep = stepIndex === CHECK_STEP;
 
   const forwardLabel = isLastStep
-    ? 'Send report'
+    ? t('issue.report.send')
     : stepIndex === PHOTO_STEP && photos.length === 0
-      ? 'Skip photo'
-      : 'Next';
+      ? t('issue.report.skipPhoto')
+      : t('common.actions.next');
 
   return (
-    // The keyboard would cover the description and address fields without this. The header is
-    // inside the view, so nothing above it needs an offset.
-    <KeyboardAvoidingView
-      style={[styles.fill, { backgroundColor: theme.colors.canvas }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    // The keyboard would cover the description and address fields without the scroll view
+    // below, which moves the focused field above it (keyboard-controller, Android included).
+    <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <ScreenHeader
         variant="surface"
-        title="Report an issue"
+        title={t('nav.citizenTabs.reportAccessibility')}
         onBack={() => router.push('/(citizen)/')}
         backIcon="close"
-        backLabel="Close the report and go home"
+        backLabel={t('issue.report.closeA11y')}
       >
-        <ReportStepper steps={STEPS} currentIndex={stepIndex} />
+        <ReportStepper steps={STEP_KEYS.map((stepKey) => t(stepKey))} currentIndex={stepIndex} />
       </ScreenHeader>
-      <ScrollView
+      <KeyboardAwareScrollView
         ref={scrollRef}
+        bottomOffset={KEYBOARD_GAP}
         style={styles.fill}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
@@ -269,11 +293,11 @@ export default function ReportScreen() {
           <View style={[styles.offline, { backgroundColor: theme.colors['warning-soft'], borderRadius: theme.radius.md }]}>
             <Icon name="cloud-off" size={18} color={theme.colors['warning-strong']} />
             <Text style={[theme.type.body, styles.fill, { color: theme.colors['warning-strong'] }]}>
-              You are offline. The report is kept on your phone and sent when you reconnect.
+              {t('issue.report.offlineNote')}
             </Text>
           </View>
         )}
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       <View
         style={[
@@ -291,16 +315,16 @@ export default function ReportScreen() {
             size="lg"
             onPress={() => goToStep(stepIndex - 1)}
             style={styles.back}
-            accessibilityLabel={`Back to ${STEPS[stepIndex - 1].toLowerCase()}`}
+            accessibilityLabel={t('issue.report.backTo', { step: t(STEP_KEYS[stepIndex - 1]) })}
           >
-            Back
+            {t('common.actions.back')}
           </Button>
         )}
         <Button
           size="lg"
           onPress={isLastStep ? send : next}
           isLoading={submission.isSubmitting}
-          loadingText="Sending…"
+          loadingText={t('issue.sheet.sending')}
           trailingIcon={isLastStep ? 'send' : 'arrow-right'}
           style={styles.forward}
         >
@@ -310,12 +334,12 @@ export default function ReportScreen() {
 
       <DuplicateSheet
         duplicates={submission.duplicates}
-        typeLabel={chosenCustomType?.label ?? getIssueTypeLabel(typeChoice.issueType)}
+        typeLabel={chosenCustomType?.label ?? getIssueTypeLabel(typeChoice.issueType, language)}
         onOpen={openDuplicate}
         onReportAnyway={reportAnyway}
         onCancel={submission.dismissDuplicates}
       />
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

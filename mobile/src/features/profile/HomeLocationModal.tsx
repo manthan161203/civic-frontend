@@ -5,13 +5,14 @@
 
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { findLocationSelection, type LocationSelection } from '@civic/domain';
+import type { LocationSelection } from '@civic/domain';
 import type { UserResponse } from '@civic/api-types';
 
+import { useT } from '@/i18n';
 import { notify, notifyError } from '../../lib/notify';
 import AddressPicker, { type PickedPoint } from '../locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../locations/LocationCascadePicker';
-import { useLocationTree } from '../locations/useLocationTree';
+import { useSavedLocationSelection } from '../locations/locations.queries';
 import { profileApi } from './profile.api';
 import ProfileSheet, { useFieldStyles } from './ProfileSheet';
 
@@ -29,8 +30,12 @@ function savedPoint(user: UserResponse): PickedPoint | null {
 }
 
 export default function HomeLocationModal({ user, isVisible, onClose, onSaved }: HomeLocationModalProps) {
+  const t = useT();
   const fieldStyles = useFieldStyles();
-  const { tree } = useLocationTree({ enabled: isVisible });
+  const savedSelection = useSavedLocationSelection(
+    { district_id: user.district_id, taluka_id: user.taluka_id, ward_id: user.ward_id, ward_name: user.ward },
+    { enabled: isVisible },
+  );
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const [address, setAddress] = useState('');
   const [location, setLocation] = useState<LocationSelection>(EMPTY_LOCATION_SELECTION);
@@ -49,17 +54,14 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible, user.id]);
 
-  const { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId } = user;
+  const savedLocation = savedSelection.data;
   useEffect(() => {
-    if (!isVisible || !tree.length) return;
-    setLocation(
-      findLocationSelection(tree, { district_id: savedDistrictId, taluka_id: savedTalukaId, ward_id: savedWardId }),
-    );
-  }, [isVisible, tree, savedDistrictId, savedTalukaId, savedWardId]);
+    if (isVisible && savedLocation) setLocation(savedLocation);
+  }, [isVisible, savedLocation]);
 
   const save = async () => {
     if (!point) {
-      notify.error('Set your home first — use GPS, search, or drag the pin.');
+      notify.error(t('citizen.homeLocation.pointRequired'));
       return;
     }
     setIsSaving(true);
@@ -71,9 +73,9 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
       });
       onSaved(saved);
       onClose();
-      notify.success('Home location updated.');
+      notify.success(t('citizen.homeLocation.saved'));
     } catch (error) {
-      notifyError(error, 'Could not save your home location.');
+      notifyError(error, t('citizen.homeLocation.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -81,15 +83,15 @@ export default function HomeLocationModal({ user, isVisible, onClose, onSaved }:
 
   return (
     <ProfileSheet
-      title="Edit Home Location"
+      title={t('citizen.homeLocation.title')}
       isVisible={isVisible}
       isSaving={isSaving}
-      saveLabel="Save Location"
+      saveLabel={t('citizen.homeLocation.saveLabel')}
       onClose={onClose}
       onSave={save}
     >
       <View style={fieldStyles.group}>
-        <Text style={fieldStyles.label}>Location</Text>
+        <Text style={fieldStyles.label}>{t('citizen.homeLocation.locationLabel')}</Text>
         {isPrepared && (
           <AddressPicker point={point} address={address} onPointChange={setPoint} onAddressChange={setAddress} />
         )}

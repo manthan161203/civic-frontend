@@ -4,12 +4,13 @@
  * Fields: Name, Email, District → Taluka → Ward, Home Location, Language.
  */
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, BackHandler, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, StyleSheet, BackHandler, Platform } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '../../src/store/authStore';
 import { profileApi } from '../../src/features/profile/profile.api';
-import { isValidEmail } from '@civic/domain';
+import { APP_LANGUAGES, isValidEmail } from '@civic/domain';
 import AddressPicker from '../../src/features/locations/AddressPicker';
 import LocationCascadePicker, { EMPTY_LOCATION_SELECTION } from '../../src/features/locations/LocationCascadePicker';
 import Button from '../../src/components/ui/Button';
@@ -21,13 +22,11 @@ import TextField from '../../src/components/ui/TextField';
 import { notify, notifyError } from '../../src/lib/notify';
 import { haptics } from '../../src/lib/haptics';
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
+import { setLanguage as setAppLanguage, useLanguage, useT } from '../../src/i18n';
 import { useTheme } from '../../src/theme';
 
-const LANGUAGES = [
-  { code: 'en', label: 'English' },
-  { code: 'hi', label: 'हिंदी' },
-  { code: 'gu', label: 'ગુજરાતી' },
-];
+/** Space kept between the focused field and the keyboard. */
+const KEYBOARD_GAP = 24;
 
 /**
  * Validation lives beside the field it is about.
@@ -38,13 +37,14 @@ const LANGUAGES = [
  * back button is disabled during setup) that is the difference between fixing
  * one field and re-reading the whole thing.
  */
-function FieldError({ message }) {
+function FieldError({ messageKey }) {
   const theme = useTheme();
-  if (!message) return null;
+  const t = useT();
+  if (!messageKey) return null;
   return (
     <View style={styles.fieldErrorRow} accessibilityRole="alert">
       <Icon name="alert-circle" size={14} color={theme.colors.danger} />
-      <Text style={[theme.type.caption, styles.flex, { color: theme.colors.danger }]}>{message}</Text>
+      <Text style={[theme.type.caption, styles.flex, { color: theme.colors.danger }]}>{t(messageKey)}</Text>
     </View>
   );
 }
@@ -73,6 +73,7 @@ export default function SetupScreen() {
   const theme = useTheme();
   const { colors } = theme;
   const insets = useSafeAreaInsets();
+  const t = useT();
   const { user, updateUser } = useAuthStore();
 
   // The screen starts with the brand gradient.
@@ -80,8 +81,12 @@ export default function SetupScreen() {
 
   const [name, setName] = useState(user?.name || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [language, setLanguage] = useState(user?.language || 'en');
+  // A new citizen starts in the language the app already speaks (the device's, or the last one
+  // chosen on this phone).
+  const appLanguage = useLanguage();
+  const [language, setLanguage] = useState(user?.language || appLanguage);
   const [saving, setSaving] = useState(false);
+  // Each field's error as a translation key, so a language tapped below redraws it too.
   const [errors, setErrors] = useState({});
 
   // Clearing on edit rather than re-validating on every keystroke: nobody wants
@@ -107,20 +112,17 @@ export default function SetupScreen() {
     // sequential alerts, each fixed and re-submitted, was four round trips
     // through a form the user cannot leave.
     const found = {};
-    if (!name.trim()) found.name = 'Enter your full name.';
-    if (!email.trim()) found.email = 'Enter your email address.';
-    else if (!isValidEmail(email)) found.email = 'Check this address — it does not look right.';
-    if (!location.ward) found.ward = 'Choose the ward you live in.';
-    if (!homePoint) found.location = 'Set your home with GPS, search, or by dragging the pin.';
+    if (!name.trim()) found.name = 'auth.setup.errors.nameRequired';
+    if (!email.trim()) found.email = 'auth.setup.errors.emailRequired';
+    else if (!isValidEmail(email)) found.email = 'auth.setup.errors.emailInvalid';
+    if (!location.ward) found.ward = 'auth.setup.errors.wardRequired';
+    if (!homePoint) found.location = 'auth.setup.errors.homeRequired';
 
-    if (Object.keys(found).length > 0) {
+    const missingCount = Object.keys(found).length;
+    if (missingCount > 0) {
       setErrors(found);
       haptics.error();
-      notify.error(
-        Object.keys(found).length === 1
-          ? 'One field still needs filling in.'
-          : `${Object.keys(found).length} fields still need filling in.`,
-      );
+      notify.error(t('auth.setup.missingFields', { count: missingCount }));
       return;
     }
 
@@ -137,10 +139,10 @@ export default function SetupScreen() {
         longitude: homePoint.longitude,
       };
       updateUser(await profileApi.updateMyProfile(payload));
-      notify.success('You’re all set.');
+      notify.success(t('auth.setup.saved'));
       router.replace('/(citizen)/');
     } catch (err) {
-      notifyError(err, 'Could not save your profile. Please try again.');
+      notifyError(err, t('auth.setup.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -150,43 +152,41 @@ export default function SetupScreen() {
     <View style={[styles.container, { backgroundColor: colors.canvas }]}>
       <ScreenHeader
         variant="brand"
-        eyebrow="Three quick things"
-        title="Welcome to Civic Seva!"
-        subtitle="Set up your profile and home location to get started"
+        eyebrow={t('auth.setup.eyebrow')}
+        title={t('auth.setup.title')}
+        subtitle={t('auth.setup.subtitle')}
       />
 
-      {/* Scrollable Content */}
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      >
-        <ScrollView
+      {/* Scrollable content. The focused field scrolls above the keyboard (keyboard-controller). */}
+      <View style={styles.flex}>
+        <KeyboardAwareScrollView
+          bottomOffset={KEYBOARD_GAP}
           style={styles.flex}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <SetupSection number={1} title="About you">
+          <SetupSection number={1} title={t('auth.setup.aboutYou')}>
             <TextField
-              label="Full Name *"
-              placeholder="Enter your full name"
+              label={t('auth.setup.nameLabel')}
+              placeholder={t('auth.setup.namePlaceholder')}
               value={name}
               onChangeText={(v) => { setName(v); clearError('name'); }}
-              error={errors.name}
+              error={errors.name ? t(errors.name) : undefined}
             />
             <TextField
-              label="Email *"
-              placeholder="Enter your email address"
+              label={t('auth.setup.emailLabel')}
+              placeholder={t('auth.setup.emailPlaceholder')}
               value={email}
               onChangeText={(v) => { setEmail(v); clearError('email'); }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
-              error={errors.email}
+              error={errors.email ? t(errors.email) : undefined}
             />
           </SetupSection>
 
-          <SetupSection number={2} title="Where you live">
+          <SetupSection number={2} title={t('auth.setup.whereYouLive')}>
             <LocationCascadePicker
               selection={location}
               onChange={(selection) => {
@@ -195,16 +195,16 @@ export default function SetupScreen() {
               }}
               isRequired
             />
-            <FieldError message={errors.ward} />
+            <FieldError messageKey={errors.ward} />
           </SetupSection>
 
-          <SetupSection number={3} title="Your home and language">
+          <SetupSection number={3} title={t('auth.setup.homeAndLanguage')}>
             <View style={styles.fieldGroup}>
-              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>Home Location *</Text>
+              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>{t('auth.setup.homeLabel')}</Text>
               <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-                Set your home so we can send relevant local alerts.
+                {t('auth.setup.homeHint')}
               </Text>
-              <FieldError message={errors.location} />
+              <FieldError messageKey={errors.location} />
 
               <AddressPicker
                 point={homePoint}
@@ -219,29 +219,33 @@ export default function SetupScreen() {
                   // map to drag, this tells the user the way forward.
                   setErrors((previous) => ({
                     ...previous,
-                    location: 'Address search is not working right now. Use "Use My Current Location" instead.',
+                    location: 'auth.setup.errors.searchFailed',
                   }))
                 }
               />
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>Language Preference</Text>
+              <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>{t('auth.setup.languageLabel')}</Text>
               <View style={styles.langRow} accessibilityRole="radiogroup">
-                {LANGUAGES.map(({ code, label }) => (
+                {APP_LANGUAGES.map(({ code, nativeName }) => (
                   <Chip
                     key={code}
                     variant="choice"
-                    label={label}
+                    label={nativeName}
                     isSelected={language === code}
-                    onPress={() => setLanguage(code)}
+                    onPress={() => {
+                      setLanguage(code);
+                      // The app switches at once, so the rest of setup reads in the chosen language.
+                      setAppLanguage(code);
+                    }}
                   />
                 ))}
               </View>
             </View>
           </SetupSection>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </KeyboardAwareScrollView>
+      </View>
 
       {/* Footer */}
       <View
@@ -250,8 +254,8 @@ export default function SetupScreen() {
           { backgroundColor: colors.surface, borderTopColor: colors.border, paddingBottom: Math.max(insets.bottom, 16) },
         ]}
       >
-        <Button onPress={handleSave} isLoading={saving} loadingText="Saving…" trailingIcon="arrow-right" size="lg" isFullWidth>
-          Get Started
+        <Button onPress={handleSave} isLoading={saving} loadingText={t('common.words.saving')} trailingIcon="arrow-right" size="lg" isFullWidth>
+          {t('auth.setup.submit')}
         </Button>
       </View>
     </View>

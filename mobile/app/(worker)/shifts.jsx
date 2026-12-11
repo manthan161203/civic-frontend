@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, FlatList, StyleSheet, RefreshControl, KeyboardAvoidingView, Platform,
+  View, Text, FlatList, StyleSheet, RefreshControl,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
@@ -17,29 +17,38 @@ import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
 import { getErrorMessage } from '@civic/api-client';
+import { t as translateNow, useT } from '@/i18n';
 
+// Day names are read in the current language: worker.shifts.days.<key> and daysShort.<key>.
 const DAYS = [
-  { key: 'monday', label: 'Mon', full: 'Monday', num: 0 },
-  { key: 'tuesday', label: 'Tue', full: 'Tuesday', num: 1 },
-  { key: 'wednesday', label: 'Wed', full: 'Wednesday', num: 2 },
-  { key: 'thursday', label: 'Thu', full: 'Thursday', num: 3 },
-  { key: 'friday', label: 'Fri', full: 'Friday', num: 4 },
-  { key: 'saturday', label: 'Sat', full: 'Saturday', num: 5 },
-  { key: 'sunday', label: 'Sun', full: 'Sunday', num: 6 },
+  { key: 'monday', num: 0 },
+  { key: 'tuesday', num: 1 },
+  { key: 'wednesday', num: 2 },
+  { key: 'thursday', num: 3 },
+  { key: 'friday', num: 4 },
+  { key: 'saturday', num: 5 },
+  { key: 'sunday', num: 6 },
 ];
+
+/** The longest shift the app lets a worker set, in hours. */
+const MAX_SHIFT_HOURS = 12;
+
+function getDayName(translate, dayKey) {
+  return translate(`worker.shifts.days.${dayKey}`);
+}
 
 function timeToMinutes(t) {
   const [h, m] = (t || '00:00').split(':').map(Number);
   return h * 60 + m;
 }
 
-function formatTime(t) {
+/** `17:30` as `5:30 PM`, with the AM/PM wording from the dictionary. */
+function formatTime(translate, t) {
   if (!t) return '';
   const [h, m] = t.split(':');
   const hour = parseInt(h, 10);
-  const ampm = hour >= 12 ? 'PM' : 'AM';
-  const display = hour % 12 || 12;
-  return `${display}:${m} ${ampm}`;
+  const display = `${hour % 12 || 12}:${m}`;
+  return translate(hour >= 12 ? 'worker.shifts.timePm' : 'worker.shifts.timeAm', { time: display });
 }
 
 function validateTime(t) {
@@ -57,22 +66,23 @@ function calculateDuration(start, end) {
 }
 
 function ShiftModal({ day, existing, onClose, onSaved }) {
+  const translate = useT();
   const [startTime, setStartTime] = useState(existing?.start_time || '09:00');
   const [endTime, setEndTime] = useState(existing?.end_time || '17:00');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const handleSave = async () => {
-    if (!validateTime(startTime)) { setError('Enter start time as HH:MM (24-hour)'); return; }
-    if (!validateTime(endTime)) { setError('Enter end time as HH:MM (24-hour)'); return; }
+    if (!validateTime(startTime)) { setError(translate('worker.shifts.startFormatError')); return; }
+    if (!validateTime(endTime)) { setError(translate('worker.shifts.endFormatError')); return; }
     if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
-      setError('End time must be after start time'); return;
+      setError(translate('worker.shifts.endBeforeStartError')); return;
     }
     
     // Validate maximum 12-hour shift duration
     const duration = calculateDuration(startTime, endTime);
-    if (duration > 12) {
-      setError(`Shift duration (${duration.toFixed(1)}h) exceeds maximum of 12 hours`);
+    if (duration > MAX_SHIFT_HOURS) {
+      setError(translate('worker.shifts.tooLongError', { hours: duration.toFixed(1), max: MAX_SHIFT_HOURS }));
       return;
     }
     
@@ -85,7 +95,7 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
     } catch (err) {
       // Show backend error message if available
       const backendError = getErrorMessage(err);
-      setError(backendError || 'Failed to save shift. Please try again.');
+      setError(backendError || translate('worker.shifts.saveFailed'));
     }
     setSaving(false);
   };
@@ -96,18 +106,18 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
     <Sheet
       isVisible
       onClose={onClose}
-      title={`${existing ? 'Edit' : 'Add'} shift`}
-      subtitle={day.full}
+      title={translate(existing ? 'worker.shifts.editTitle' : 'worker.shifts.addTitle')}
+      subtitle={getDayName(translate, day.key)}
       footer={
-        <Button isFullWidth onPress={handleSave} isLoading={saving} loadingText="Saving…">
-          Save shift
+        <Button isFullWidth onPress={handleSave} isLoading={saving} loadingText={translate('common.words.saving')}>
+          {translate('worker.shifts.saveShift')}
         </Button>
       }
     >
       <View style={styles.fieldGroup}>
         <View style={styles.field}>
           <TextField
-            label="Start (24-hour)"
+            label={translate('worker.shifts.startLabel')}
             value={startTime}
             onChangeText={setStartTime}
             placeholder="09:00"
@@ -117,7 +127,7 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
         </View>
         <View style={styles.field}>
           <TextField
-            label="End (24-hour)"
+            label={translate('worker.shifts.endLabel')}
             value={endTime}
             onChangeText={setEndTime}
             placeholder="17:00"
@@ -129,8 +139,13 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
 
       <Text style={[theme.type.caption, styles.centred, { color: isValid ? theme.colors.primary : theme.colors['ink-subtle'] }]}>
         {isValid
-          ? `${formatTime(startTime)} to ${formatTime(endTime)} (${calculateDuration(startTime, endTime).toFixed(1)}h) · Max 12h`
-          : 'Use 24-hour format, e.g. 09:00 or 17:30 (max 12 hours)'}
+          ? translate('worker.shifts.preview', {
+              start: formatTime(translate, startTime),
+              end: formatTime(translate, endTime),
+              hours: calculateDuration(startTime, endTime).toFixed(1),
+              max: MAX_SHIFT_HOURS,
+            })
+          : translate('worker.shifts.formatHint', { max: MAX_SHIFT_HOURS })}
       </Text>
 
       {error ? (
@@ -144,6 +159,7 @@ function ShiftModal({ day, existing, onClose, onSaved }) {
 
 export default function ShiftsScreen() {
   const router = useRouter();
+  const translate = useT();
   const theme = useTheme();
   const [shifts, setShifts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -192,13 +208,13 @@ export default function ShiftsScreen() {
   const getShift = (dayNum) => shifts.find((s) => s.day_of_week === dayNum);
 
   const handleDelete = async (dayNum, dayKey) => {
-    const day = DAYS.find((d) => d.key === dayKey)?.full;
+    const day = getDayName(translateNow, dayKey);
     const ok = await confirm({
-      title: `Remove your ${day} shift?`,
+      title: translateNow('worker.shifts.removeTitle', { day }),
       // Says the consequence, not just the action: a removed shift is not a
       // blank row, it is a day nothing gets assigned to you.
-      message: `You will not be assigned tasks on ${day}s until you add it back.`,
-      confirmLabel: 'Remove',
+      message: translateNow('worker.shifts.removeMessage', { day }),
+      confirmLabel: translateNow('worker.shifts.removeConfirm'),
       destructive: true,
     });
     if (!ok) return;
@@ -206,13 +222,15 @@ export default function ShiftsScreen() {
     try {
       await workersApi.deleteShift(dayNum);
       setShifts((prev) => prev.filter((s) => s.day_of_week !== dayNum));
-      notify.success(`${day} shift removed.`);
+      notify.success(translateNow('worker.shifts.removed', { day }));
     } catch (err) {
-      notifyError(err, 'Could not remove that shift.');
+      notifyError(err, translateNow('worker.shifts.removeFailed'));
     }
   };
 
-  const header = <ScreenHeader title="My shifts" subtitle="When you can be assigned tasks" onBack={() => router.back()} />;
+  const header = (
+    <ScreenHeader title={translate('worker.shifts.title')} subtitle={translate('worker.shifts.subtitle')} onBack={() => router.back()} />
+  );
 
   if (loading) {
     return (
@@ -237,17 +255,17 @@ export default function ShiftsScreen() {
   const { colors } = theme;
 
   return (
-    // A FlatList of HH:MM time inputs rather than a ScrollView, so the avoider
-    // wraps the container. Without it the later weekday rows sit under the
-    // keyboard while being edited.
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    // The times are typed in ShiftModal, a Sheet, which keeps its fields above the keyboard.
+    <View style={styles.container}>
       {header}
       <View style={styles.summary}>
-        <StatCard value={shifts.length} label="Days scheduled" tone="primary" icon="calendar" />
-        <StatCard value={`${totalHours.toFixed(1)}h`} label="Weekly hours" tone="success" icon="clock" />
+        <StatCard value={shifts.length} label={translate('worker.shifts.daysScheduled')} tone="primary" icon="calendar" />
+        <StatCard
+          value={translate('worker.shifts.hoursValue', { hours: totalHours.toFixed(1) })}
+          label={translate('worker.shifts.weeklyHours')}
+          tone="success"
+          icon="clock"
+        />
       </View>
 
       <FlatList
@@ -256,6 +274,9 @@ export default function ShiftsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         renderItem={({ item: day }) => {
           const shift = getShift(day.num);
+          const dayName = getDayName(translate, day.key);
+          const shiftStart = shift ? formatTime(translate, shift.start_time) : null;
+          const shiftEnd = shift ? formatTime(translate, shift.end_time) : null;
           return (
             <Card padding={12}>
               <View
@@ -268,29 +289,38 @@ export default function ShiftsScreen() {
                   ]}
                 >
                   <Text style={[theme.type.label, theme.fonts.bold, { color: shift ? colors.primary : colors['ink-subtle'] }]}>
-                    {day.label}
+                    {translate(`worker.shifts.daysShort.${day.key}`)}
                   </Text>
                 </View>
                 <View
                   style={styles.dayInfo}
                   accessible
-                  accessibilityLabel={`${day.full}: ${shift ? `${formatTime(shift.start_time)} to ${formatTime(shift.end_time)}` : 'day off'}`}
+                  accessibilityLabel={
+                    shift
+                      ? translate('worker.shifts.dayShiftAccessibility', { day: dayName, start: shiftStart, end: shiftEnd })
+                      : translate('worker.shifts.dayOffAccessibility', { day: dayName })
+                  }
                 >
-                  <Text style={[theme.type.body, theme.fonts.semibold, { color: colors.ink }]}>{day.full}</Text>
+                  <Text style={[theme.type.body, theme.fonts.semibold, { color: colors.ink }]}>{dayName}</Text>
                   <Text style={[theme.type.caption, { color: shift ? colors['ink-muted'] : colors['ink-subtle'] }]}>
-                    {shift ? `${formatTime(shift.start_time)} – ${formatTime(shift.end_time)}` : 'Day off'}
+                    {shift
+                      ? translate('worker.shifts.timeRange', { start: shiftStart, end: shiftEnd })
+                      : translate('worker.shifts.dayOff')}
                   </Text>
                 </View>
                 <IconButton
                   icon={shift ? 'pencil' : 'plus'}
-                  accessibilityLabel={shift ? `Edit ${day.full} shift` : `Add ${day.full} shift`}
+                  accessibilityLabel={translate(
+                    shift ? 'worker.shifts.editDayAccessibility' : 'worker.shifts.addDayAccessibility',
+                    { day: dayName },
+                  )}
                   variant="soft"
                   onPress={() => setEditingDay(day)}
                 />
                 {shift && (
                   <IconButton
                     icon="trash"
-                    accessibilityLabel={`Remove ${day.full} shift`}
+                    accessibilityLabel={translate('worker.shifts.removeDayAccessibility', { day: dayName })}
                     variant="plain"
                     onPress={() => handleDelete(day.num, day.key)}
                   />
@@ -310,7 +340,7 @@ export default function ShiftsScreen() {
           onSaved={handleShiftSaved}
         />
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

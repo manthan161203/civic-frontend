@@ -37,6 +37,7 @@ make run-mobile-web    # http://localhost:8081 (needs mobile/.env: EXPO_PUBLIC_A
 make run-mobile        # Expo Go on a phone on the same Wi-Fi
 make lint              # ESLint, both apps; red until roadmap P2 fixes the known crash bugs
 make typecheck         # tsc --noEmit in admin, mobile and every package in packages/
+make i18n-check        # mobile translations: key parity across en/gu/hi, same {params}; lists literals left
 make test              # admin Jest (137 tests); the live suite needs RUN_LIVE_API_TESTS=1
 make build-admin / build-mobile-web     # production build smoke tests
 make api-types         # regenerate packages/api-types from the backend checkout (BACKEND_DIR)
@@ -101,16 +102,21 @@ server first.
   `mobile/src/api/secureStorage.js` (expo-secure-store on devices, `sessionStorage` on web).
 - **Domain API modules:** every admin call is on `/api/v1`, in `admin/src/features/<domain>/`
   (admin domains: `adminIssues`, `adminWorkers`, `adminPeople`, `adminComms`, `adminOversight`,
-  `insights`, `map`); `admin/src/api/index.js` only re-exports errors, permissions and session
+  `insights`, `map`, `notifications`); `admin/src/api/index.js` only re-exports errors, permissions and session
   helpers. Write paths as string literals there: `derive-endpoint-access.py` finds calls by
   pattern. Mobile calls live in `mobile/src/features/<domain>/` the same way; `mobile/src/api/` keeps only the client, storage, network status and the offline queue. Admin query keys
   live in `admin/src/api/queryKeys.js`. Modules on `/api/v1` return payloads (no `{ data }`):
-  - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade`, mobile
-    `useLocationTree`, `LocationCascadePicker` and `AddressPicker` (tree helpers in `@civic/domain`);
+  - locations: `locationsApi`, admin `useLocationTree` / `useLocationCascade` (the whole tree),
+    mobile `locations.queries.ts` (one level at a time: districts, a district's talukas, a
+    taluka's wards; a saved ward's parents found by name), `LocationCascadePicker` (each level
+    in a full-height sheet) and `AddressPicker` (helpers in `@civic/domain`);
   - auth: `authApi`; profile (`/api/v1/me`): `profileApi`, and in mobile the profile sheets
     (`EditProfileModal`, `HomeLocationModal`, `ChangePhoneModal`, `ComplaintsTab`, `SurveysTab`).
     The phone number changes only through `ChangePhoneModal` (a code to the new
-    number); the backend refuses a new number in a profile edit;
+    number), hidden while `GET /api/v1/meta` (mobile `useApiMeta`) says `phone_change_enabled`
+    false; the backend refuses a new number in a profile edit;
+  - photo uploads (mobile): `appendPhoto` / `buildPhotoForm` in `src/features/issues/photoForm.utils.ts`,
+    never a bare `{ uri, name, type }` object, which a browser sends as text;
   - issue feedback (mobile): `issueFeedbackApi` and `issueFeedback.queries.ts` in
     `src/features/issues/feedback/`: comments, upvotes, bookmarks, flags, disputes and surveys. Upvote and bookmark
     patch the cached issue at once and roll back on error; `user_bookmarked` comes with the issue;
@@ -137,7 +143,9 @@ server first.
   from `admin/app/tokens.css`, which `make tokens` generates (never edit it; `make check` fails when
   it is stale), plus primitives in `admin/src/components/ui/`. Mobile uses `StyleSheet.create` with
   `useTheme()` from `mobile/src/theme/` (text styles in `theme.type` set an Inter family per weight,
-  never `fontWeight`; fonts load in `src/theme/fonts.ts`). Shared mobile primitives live in
+  never `fontWeight`; fonts load in `src/theme/fonts.ts`; in Gujarati and Hindi, which Inter cannot
+  draw, `theme.type` and `theme.fonts` switch to the system face and set `fontWeight` themselves, so
+  text is styled only through them, never a hard-coded `fontFamily`). Shared mobile primitives live in
   `mobile/src/components/ui/` (Button, IconButton, Card, ListRow, Chip, Pill, Avatar, Sheet,
   ScreenHeader, SegmentedControl, StatCard, IssueCard, IssueTrack, ProgressRing, BrandGradient,
   TabBar, Icon and the form fields); no screen uses hex literals. Icons in both apps are Lucide
@@ -166,6 +174,13 @@ server first.
   `ui/Modal.jsx` and `ui/Tabs.jsx` are our own, tested implementations of the ARIA patterns.
   Every redesigned screen follows [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) (direction Civic
   Clear: tokens, motion rules, components, and the loading, empty and error state of each screen).
+- **Mobile languages:** English, Gujarati and Hindi through `mobile/src/i18n/` (in-house, no
+  library; [its README](mobile/src/i18n/README.md)): `useT()` in components, `t()` elsewhere, keys
+  `<namespace>.<screen>.<what>` in `src/i18n/locales/{en,gu,hi}/<namespace>.json`, plurals by
+  `count` with `_one` / `_other`. The language is the user's `language`, applied in `app/_layout.jsx`.
+  The language list is `APP_LANGUAGES` and the translated labels take a language, both in
+  `@civic/domain`. `make i18n-check` (in CI) fails on a key missing in a language or `{params}` that
+  differ. The admin console stays English.
 - **Loggers:** admin `admin/src/lib/logger.js`, mobile `mobile/src/utils/logger.js` (named exports
   only: `logger`, `addLogSink`).
 - **Admin pages come in two styles.** New-style pages use TanStack Query, `@/` imports and ui
@@ -228,6 +243,8 @@ mobile/app/**                  thin expo-router files
 - Imports use the `@/` alias, not `../../src/...`.
 - No `console.log`; use the app's logger. No empty `catch {}`: handle the error or explain why not.
 - User-facing errors go through `notify` / `notifyError` (mobile) or `addToast` (admin).
+- Mobile text a user sees or hears goes through `t()` with a key in all three languages, never a
+  literal in a screen (`make i18n-check` lists the ones left).
 - Comments explain why, in plain full sentences. No commented-out code.
 
 **File names say what role a file plays.** Feature folders are lowercase and plural (`issues`,
@@ -275,6 +292,10 @@ Markdown docs are named in UPPER-KEBAB-CASE (`docs/PRODUCTION-READINESS.md`).
   current; they are rewritten in roadmap P6. The README files are kept current (rule 10).
 
 ## 10. Rule history
+
+- 2026-12-11: the mobile app is translated into Gujarati and Hindi with an in-house module
+  (`mobile/src/i18n/`, no library), from the user; a native speaker reviews the text before launch.
+  Gujarati and Hindi use the system face because Inter lacks both scripts.
 
 - 2026-12-07: push tokens from React Native Firebase (`pushToken.native.ts`), from the user; Firebase
   project `civic-517005`; `expo-build-properties` with dynamic iOS frameworks.

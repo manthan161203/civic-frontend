@@ -8,6 +8,7 @@ import {
 } from 'expo-audio';
 import { useEffect, useRef, useState } from 'react';
 
+import { t } from '@/i18n';
 import { logger } from '../../utils/logger';
 import { transcriptionApi, type SpokenLanguage } from './transcription.api';
 
@@ -16,19 +17,19 @@ export const MAX_VOICE_NOTE_SECONDS = 60;
 
 export type VoiceNotePhase = 'idle' | 'recording' | 'transcribing';
 
-/** What to tell the user when a voice note fails, in plain words. */
+/** What to tell the user when a voice note fails, in plain words and the app's language. */
 export function describeVoiceNoteError(error: unknown): string {
   const apiError = toApiError(error);
   if (apiError.kind === 'rateLimited') {
-    return "You've used today's voice notes. Please type the description.";
+    return t('citizen.voiceNote.limitReached');
   }
   if (apiError.kind === 'validation') {
-    return 'That was too short to hear. Hold the button a little longer, or type it.';
+    return t('citizen.voiceNote.tooShort');
   }
   if (apiError.kind === 'network' || apiError.kind === 'timeout') {
-    return 'No connection, so the voice note could not be sent. Please type it.';
+    return t('citizen.voiceNote.offline');
   }
-  return 'Voice typing is unavailable right now. Please type the description.';
+  return t('citizen.voiceNote.unavailable');
 }
 
 /**
@@ -57,7 +58,7 @@ export function useVoiceNote({
   const start = async () => {
     const permission = await requestRecordingPermissionsAsync();
     if (!permission.granted) {
-      onError('Microphone access is off. Allow it in Settings, or type the description.');
+      onError(t('citizen.voiceNote.permissionOff'));
       return;
     }
     try {
@@ -66,14 +67,14 @@ export function useVoiceNote({
       recorder.record({ forDuration: MAX_VOICE_NOTE_SECONDS });
     } catch (error) {
       logger.warn('VoiceNote', 'Recording could not start', error);
-      onError('The microphone could not start. Please type the description.');
+      onError(t('citizen.voiceNote.startFailed'));
     }
   };
 
   const transcribe = async () => {
     const recordingUri = recorder.uri;
     if (!recordingUri) {
-      onError('Nothing was recorded. Please try again, or type it.');
+      onError(t('citizen.voiceNote.nothingRecorded'));
       return;
     }
     setIsTranscribing(true);
@@ -82,7 +83,7 @@ export function useVoiceNote({
       if (text.trim()) {
         onText(text.trim());
       } else {
-        onError('No speech was heard. Please try again closer to the phone.');
+        onError(t('citizen.voiceNote.noSpeech'));
       }
     } catch (error) {
       onError(describeVoiceNoteError(error));

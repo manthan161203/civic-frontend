@@ -13,6 +13,8 @@ import { toApiError, type ApiError } from '@civic/api-client';
 import type { IssuePriority, IssueResponse, IssueStatus } from '@civic/api-types';
 
 import { haptics } from '../../../lib/haptics';
+import { t } from '@/i18n';
+
 import { notify, notifyError } from '../../../lib/notify';
 import { logger } from '../../../utils/logger';
 import { issuesApi, type IssueSort } from '../issues.api';
@@ -124,7 +126,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
       setTotal(page.total);
       setNextPage((current) => current + 1);
     } catch (loadError) {
-      notifyError(loadError, 'Could not load more issues.');
+      notifyError(loadError, t('issue.homeFeed.loadMoreFailed'));
     } finally {
       setIsLoadingMore(false);
     }
@@ -137,7 +139,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
       return;
     }
     if (searchText.length < MIN_SEARCH_LENGTH) {
-      notify.info('Type at least two characters to search.');
+      notify.info(t('issue.homeFeed.searchTooShort'));
       return;
     }
     const loadNumber = ++latestLoad.current;
@@ -148,7 +150,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
       setIsSearchResult(true);
       setError(null);
     } catch (searchError) {
-      notifyError(searchError, 'Search failed.');
+      notifyError(searchError, t('issue.homeFeed.searchFailed'));
     }
   };
 
@@ -163,7 +165,7 @@ export function useHomeFeed(wardName: string | null | undefined) {
       haptics.success();
     } catch (rateError) {
       haptics.error();
-      notifyError(rateError, 'Could not save your rating.');
+      notifyError(rateError, t('issue.detail.toasts.ratingFailed'));
     }
   };
 
@@ -173,10 +175,10 @@ export function useHomeFeed(wardName: string | null | undefined) {
       await issuesApi.update(issue.id, { status: 'closed' });
       updateIssueInList(issue.id, { status: 'closed' });
       haptics.success();
-      notify.success('Issue closed');
+      notify.success(t('issue.homeFeed.closed'));
     } catch (closeError) {
       haptics.error();
-      notifyError(closeError, 'Could not close the issue.');
+      notifyError(closeError, t('issue.homeFeed.closeFailed'));
     }
   };
 

@@ -48,7 +48,16 @@ function AuthGuard({ children }) {
   );
 
   useEffect(() => {
-    if (isLoading || pathname === '/login') return;
+    if (isLoading) return;
+
+    // A signed-in admin who opens /login (a bookmark, the back button) goes to the console
+    // instead of seeing the sign-in form again.
+    if (pathname === '/login') {
+      if (isAuthenticated) {
+        router.replace(user?.must_change_password ? '/change-password' : '/dashboard');
+      }
+      return;
+    }
 
     if (!isAuthenticated) {
       router.replace('/login');
@@ -75,6 +84,8 @@ function AuthGuard({ children }) {
   }, [isAuthenticated, isLoading, pathname, user, router]);
 
   if (isLoading && pathname !== '/login') return <Splash message="Loading…" />;
+
+  if (!isLoading && isAuthenticated && pathname === '/login') return <Splash message="Redirecting…" />;
 
   // Avoid painting a page the user is about to be redirected away from.
   if (
