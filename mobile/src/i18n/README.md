@@ -92,7 +92,7 @@ hard-coded `fontFamily`, or Gujarati and Hindi lose their weights.
 ```bash
 make i18n-check                                         # from the repository root; part of make check and CI
 npm run i18n-check --workspace mobile -- --verbose      # every literal with its line
-npm run i18n-check --workspace mobile -- --area=worker  # one area: shell, auth, citizen, worker, components
+npm run i18n-check --workspace mobile -- --area=worker  # one area: shell, auth, citizen, issue, worker, components
 ```
 
 `mobile/scripts/check-i18n.mjs` always fails when:

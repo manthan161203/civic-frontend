@@ -20,7 +20,7 @@
  *
  * Options:
  *   --fail-on-literals   exit 1 when any literal is left (the end state once every screen is converted)
- *   --area=<name>        only report literals in one area: shell, auth, citizen, worker, components
+ *   --area=<name>        only report literals in one area: shell, auth, citizen, issue, worker, components
  *   --verbose            list every literal with its line, not only the counts per file
  */
 
@@ -36,7 +36,7 @@ const ALLOWLIST_PATH = join(MOBILE_DIR, 'scripts', 'i18n-allowlist.json');
 const LANGUAGES = ['en', 'gu', 'hi'];
 const SOURCE_LANGUAGE = 'en';
 // The same list as NAMESPACES in src/i18n/dictionaries.ts.
-const NAMESPACES = ['common', 'nav', 'auth', 'citizen', 'worker', 'components'];
+const NAMESPACES = ['common', 'nav', 'auth', 'citizen', 'issue', 'worker', 'components'];
 const SOURCE_FOLDERS = ['app', 'src'];
 // The dictionaries themselves, and type declarations, hold no screen text.
 const SKIPPED_PATHS = [join('src', 'i18n') + sep];
@@ -167,7 +167,10 @@ function areaOf(file) {
   if (file.startsWith('app/(worker)/') || file.startsWith('app/task/') || file.startsWith('src/features/workers/')) {
     return 'worker';
   }
-  if (file.startsWith('app/(citizen)/') || file.startsWith('app/issue/') || file.startsWith('src/features/')) {
+  if (file.startsWith('app/issue/') || file.startsWith('src/features/issues/') || file.startsWith('src/features/chat/')) {
+    return 'issue';
+  }
+  if (file.startsWith('app/(citizen)/') || file.startsWith('src/features/')) {
     return 'citizen';
   }
   return 'shell';
@@ -321,7 +324,7 @@ for (const path of files) {
 
 // ── Report ──────────────────────────────────────────────────────────────────
 
-const AREAS = ['shell', 'auth', 'citizen', 'worker', 'components'];
+const AREAS = ['shell', 'auth', 'citizen', 'issue', 'worker', 'components'];
 const countsByArea = Object.fromEntries(AREAS.map((area) => [area, 0]));
 const reportedFiles = [...literalsByFile.keys()].sort().filter((file) => !onlyArea || areaOf(file) === onlyArea);
 for (const [file, literals] of literalsByFile) countsByArea[areaOf(file)] += literals.length;
