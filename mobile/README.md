@@ -151,7 +151,7 @@ library): `const t = useT()` then `t('citizen.home.searchPlaceholder')`, with `{
 and plurals by `count`. The dictionaries are one JSON file per namespace per language in
 `src/i18n/locales/`. The language is the signed-in user's `language`; signed out, the last one
 chosen on the phone, else the phone's own language, else English. Choosing one in setup or edit
-profile switches the app at once. Issue types, statuses, priorities and roles come translated from
+profile (citizen or worker) switches the app at once. Issue types, statuses, priorities and roles come translated from
 `@civic/domain` (pass the language). Gujarati and Hindi are drawn in the system face, since Inter
 has neither script. How to add a key, the naming rules and the check:
 [src/i18n/README.md](src/i18n/README.md). A native speaker must review the Gujarati and Hindi
