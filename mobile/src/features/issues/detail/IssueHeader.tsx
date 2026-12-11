@@ -20,7 +20,14 @@ export function buildIssueReference(issueId: string): string {
   return issueId.slice(0, REFERENCE_LENGTH).toUpperCase();
 }
 
-export default function IssueHeader({ issue }: { issue: IssueResponse }) {
+interface IssueHeaderProps {
+  issue: IssueResponse;
+  /** A worker or an admin: sees the AI's full verdict on the after-photo. */
+  isStaff: boolean;
+  isReporter: boolean;
+}
+
+export default function IssueHeader({ issue, isStaff, isReporter }: IssueHeaderProps) {
   const theme = useTheme();
   const { colors } = theme;
   const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
@@ -51,7 +58,7 @@ export default function IssueHeader({ issue }: { issue: IssueResponse }) {
       ) : null}
       {/* Both widgets render nothing when the issue has no AI results. */}
       <AIClassificationWidget issue={issue} />
-      <AIResolutionWidget issue={issue} />
+      <AIResolutionWidget issue={issue} isStaff={isStaff} isReporter={isReporter} />
     </View>
   );
 }
