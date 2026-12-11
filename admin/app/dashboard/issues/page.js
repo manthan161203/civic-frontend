@@ -1,13 +1,15 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminIssuesApi } from '@/features/adminIssues/adminIssues.api';
+import { buildIssueFilterParams } from '@/features/adminIssues/adminIssues.utils';
 import { useLocationTree } from '@/features/locations/locations.queries';
 import { qk } from '@/api/queryKeys';
-import { getErrorMessage } from '@civic/api-client';
+import { getErrorMessage, toApiError } from '@civic/api-client';
 import { useAuthStore } from '@/store/authStore';
 import { useUiStore } from '@/store/uiStore';
 import { elapsed, ageTone } from '@/lib/relativeTime';
@@ -89,6 +91,11 @@ const AGE_TONE_CLASS = {
 /** The status tabs. "All" is the empty filter; its tab id cannot be empty. */
 const ALL_STATUSES_TAB = 'all';
 
+/** "1 issue", "3 issues". */
+function countIssues(count) {
+  return `${count} ${count === 1 ? 'issue' : 'issues'}`;
+}
+
 /** The first reported photo as a small square, or a quiet placeholder when there is none. */
 function IssueThumbnail({ issue }) {
   const [hasFailed, setHasFailed] = useState(false);
@@ -120,16 +127,27 @@ export default function IssuesPage() {
   const queryClient = useQueryClient();
 
   // `?search=` comes from the command palette and the SOS banner's links.
+  const searchParam = searchParams.get('search') ?? '';
   const [filters, setFilters] = useState(() => ({
     status: '',
     priority: '',
     flag: '',
-    search: searchParams.get('search') ?? '',
+    search: searchParam,
   }));
+  // A new `?search=` while this page is already open (another SOS link, the palette) replaces
+  // the search. It used to be read only when the page mounted, so the link did nothing.
+  const [appliedSearchParam, setAppliedSearchParam] = useState(searchParam);
+  if (searchParam !== appliedSearchParam) {
+    setAppliedSearchParam(searchParam);
+    setFilters((current) => ({ ...current, search: searchParam }));
+  }
+
   const [selectedIds, setSelectedIds] = useState([]);
   const [assignIssue, setAssignIssue] = useState(null);
   const [detailIssue, setDetailIssue] = useState(null);
-  const [isDeepLinkDismissed, setIsDeepLinkDismissed] = useState(false);
+  // The `?issue_id=` whose sheet was closed; a different link opens again.
+  const [dismissedLinkedIssueId, setDismissedLinkedIssueId] = useState(null);
+  const linkedIssueId = searchParams.get('issue_id');
 
   const search = useDebouncedValue(filters.search, 350);
 
@@ -141,21 +159,23 @@ export default function IssuesPage() {
       // bulk action touch rows that are no longer on screen.
       setSelectedIds([]);
       setDetailIssue(null);
-      setIsDeepLinkDismissed(true);
+      setDismissedLinkedIssueId(linkedIssueId);
     },
   });
 
-  const listParams = useMemo(
-    () => ({
-      ...paged.params,
-      ...(filters.status && { status: filters.status }),
-      ...(filters.priority && { priority: filters.priority }),
-      ...(filters.flag === 'escalated' && { is_escalated: true }),
-      ...(filters.flag === 'blocked' && { is_blocked: true }),
-      ...(search && { search }),
-    }),
-    [paged.params, filters.status, filters.priority, filters.flag, search],
+  // The filters as the API names them; the CSV export sends the same ones.
+  const filterParams = useMemo(
+    () =>
+      buildIssueFilterParams({
+        status: filters.status,
+        priority: filters.priority,
+        flag: filters.flag,
+        search,
+      }),
+    [filters.status, filters.priority, filters.flag, search],
   );
+
+  const listParams = useMemo(() => ({ ...paged.params, ...filterParams }), [paged.params, filterParams]);
 
   const issuesQuery = useQuery({
     queryKey: qk.issues.list(listParams),
@@ -192,12 +212,32 @@ export default function IssuesPage() {
   const bulk = useMutation({
     mutationFn: (action) => adminIssuesApi.actOnMany({ issue_ids: selectedIds, action }),
     onSuccess: (_result, action) => {
-      addToast(`${selectedIds.length} issue(s) ${action}d`, 'success');
+      addToast(`${countIssues(selectedIds.length)} ${action === 'close' ? 'closed' : 'escalated'}`, 'success');
       setSelectedIds([]);
       invalidate();
     },
     onError: (e) => addToast(getErrorMessage(e, 'Bulk action failed'), 'error'),
   });
+
+  // Both bulk actions reach every selected issue at once, so they ask first, naming the count.
+  const confirmBulk = async (action) => {
+    const count = selectedIds.length;
+    const ok = await confirm(
+      action === 'close'
+        ? {
+            title: `Close ${countIssues(count)}?`,
+            description: 'Closed issues leave the open queues. The reporters are told.',
+            tone: 'danger',
+            confirmLabel: `Close ${countIssues(count)}`,
+          }
+        : {
+            title: `Escalate ${countIssues(count)}?`,
+            description: 'The admins above you are told about each one.',
+            confirmLabel: `Escalate ${countIssues(count)}`,
+          },
+    );
+    if (ok) bulk.mutate(action);
+  };
 
   const autoAssign = useMutation({
     mutationFn: () => adminIssuesApi.autoAssignOpen(100),
@@ -211,18 +251,32 @@ export default function IssuesPage() {
     onError: (e) => addToast(getErrorMessage(e, 'Auto-assign failed'), 'error'),
   });
 
-  /* ── Deep link from the SLA dashboard ───────────────────────────────────── */
+  /* ── Deep link from the SLA dashboard, surveys and duplicates ───────────── */
 
-  // `?issue_id=` opens that issue's sheet once it is on the loaded page, until it is closed.
-  const linkedIssueId = searchParams.get('issue_id');
-  const linkedIssue = useMemo(
+  // `?issue_id=` opens that issue's sheet, until it is closed. From the loaded page when it is
+  // there; otherwise it is fetched on its own, because it used to open only when it happened
+  // to be on the current page.
+  const isDeepLinkDismissed = Boolean(linkedIssueId) && dismissedLinkedIssueId === linkedIssueId;
+  const linkedIssueOnPage = useMemo(
     () => (linkedIssueId ? rows.find((issue) => issue.id === linkedIssueId) ?? null : null),
     [linkedIssueId, rows],
   );
+  const linkedIssueQuery = useQuery({
+    queryKey: qk.issues.detail(linkedIssueId ?? ''),
+    queryFn: ({ signal }) => adminIssuesApi.get(linkedIssueId, { signal }),
+    enabled: Boolean(linkedIssueId) && !isDeepLinkDismissed && !issuesQuery.isPending && !linkedIssueOnPage,
+  });
+  const linkedIssue = linkedIssueOnPage ?? linkedIssueQuery.data ?? null;
+  const isLinkedIssueMissing =
+    !isDeepLinkDismissed && !linkedIssueOnPage && toApiError(linkedIssueQuery.error).status === 404;
+  const linkedIssueError =
+    !isDeepLinkDismissed && !linkedIssueOnPage && linkedIssueQuery.error && !isLinkedIssueMissing
+      ? linkedIssueQuery.error
+      : null;
   const shownIssue = detailIssue ?? (isDeepLinkDismissed ? null : linkedIssue);
   const closeDetail = () => {
     setDetailIssue(null);
-    setIsDeepLinkDismissed(true);
+    setDismissedLinkedIssueId(linkedIssueId);
   };
 
   /* ── Columns ────────────────────────────────────────────────────────────── */
@@ -276,6 +330,20 @@ export default function IssuesPage() {
             {issue.is_sos && <StatusBadge kind="issueFlag" value="sos" />}
             {issue.is_escalated && <StatusBadge kind="issueFlag" value="escalated" />}
             {issue.is_blocked && <StatusBadge kind="issueFlag" value="blocked" />}
+            {issue.is_duplicate &&
+              (issue.parent_issue_id ? (
+                // Opens the original report's sheet, fetched on its own when it is not on this page.
+                <Link
+                  href={`/dashboard/issues?issue_id=${issue.parent_issue_id}`}
+                  title="Open the original report"
+                  aria-label="Duplicate: open the original report"
+                  className="rounded-full hover:opacity-80"
+                >
+                  <StatusBadge kind="issueFlag" value="duplicate" />
+                </Link>
+              ) : (
+                <StatusBadge kind="issueFlag" value="duplicate" />
+              ))}
           </span>
         ),
       },
@@ -343,7 +411,14 @@ export default function IssuesPage() {
               label={issue.is_escalated ? 'Already escalated' : 'Escalate issue'}
               size="sm"
               disabled={issue.is_escalated || (escalate.isPending && escalate.variables === issue.id)}
-              onClick={() => escalate.mutate(issue.id)}
+              onClick={async () => {
+                const ok = await confirm({
+                  title: 'Escalate this issue?',
+                  description: issue.description || 'The admins above you are told about it.',
+                  confirmLabel: 'Escalate',
+                });
+                if (ok) escalate.mutate(issue.id);
+              }}
             />
             <IconButton
               icon="trash"
@@ -375,7 +450,8 @@ export default function IssuesPage() {
 
   const handleExport = async () => {
     try {
-      const csv = await adminIssuesApi.exportCsv();
+      // The same filters as the list on screen; it used to export everything.
+      const csv = await adminIssuesApi.exportCsv(filterParams);
       const url = URL.createObjectURL(csv);
       const a = document.createElement('a');
       a.href = url;
@@ -482,7 +558,7 @@ export default function IssuesPage() {
           size="sm"
           variant="secondary"
           isLoading={bulk.isPending && bulk.variables === 'close'}
-          onClick={() => bulk.mutate('close')}
+          onClick={() => confirmBulk('close')}
         >
           Close
         </Button>
@@ -490,11 +566,27 @@ export default function IssuesPage() {
           size="sm"
           variant="secondary"
           isLoading={bulk.isPending && bulk.variables === 'escalate'}
-          onClick={() => bulk.mutate('escalate')}
+          onClick={() => confirmBulk('escalate')}
         >
           Escalate
         </Button>
       </Toolbar.Selection>
+
+      {(isLinkedIssueMissing || linkedIssueError) && (
+        <div
+          role="status"
+          className="flex items-center justify-between gap-3 rounded-card border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-ink"
+        >
+          <span>
+            {isLinkedIssueMissing
+              ? 'That issue was not found, or it is outside your area.'
+              : getErrorMessage(linkedIssueError, 'Could not open that issue.')}
+          </span>
+          <Button size="sm" variant="ghost" onClick={() => setDismissedLinkedIssueId(linkedIssueId)}>
+            Dismiss
+          </Button>
+        </div>
+      )}
 
       <TabPanel id={statusTab} value={statusTab}>
         <Card flush>

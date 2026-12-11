@@ -87,6 +87,7 @@ export const CAPABILITY_ENDPOINTS = {
   manageAdmins: 'POST /api/v1/admin/admins',
   changeUserRole: 'PATCH /api/v1/admin/users/{user_id}/role',
   deleteUser: 'DELETE /api/v1/admin/users/{user_id}',
+  reactivateAdmin: 'POST /api/v1/admin/admins/{admin_id}/reactivate',
   grantOverride: 'POST /api/v1/admin/overrides',
   viewOverrideAudit: 'GET /api/v1/admin/overrides/audit-log',
   manageWorkers: 'POST /api/v1/admin/workers',

@@ -8,12 +8,16 @@
  * filter tap, and its "on track" count read a `total_open` field the API does not send, so
  * it showed 0 whenever anything was at risk. Each row opens the issue in the issues console's
  * side sheet (`?issue_id=`), so there is one issue detail view, not two.
+ *
+ * "Resolved on time" counts only issues resolved in the last `compliance_period_days`; open
+ * issues never count towards it (one open issue used to read as "100% resolved within SLA").
+ * They are shown on their own as on track or overdue.
  */
 
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { AlarmClockOff, ShieldCheck, TimerReset } from 'lucide-react';
+import { AlarmClockOff, Hourglass, ShieldCheck, TimerReset } from 'lucide-react';
 import { getIssuePriorityLabel, getIssueTypeLabel } from '@civic/domain';
 
 import { issuesApi } from '@/features/issues/issues.api';
@@ -72,8 +76,15 @@ export default function SlaPage() {
     const priorities = PRIORITY_ORDER.filter((priority) => byPriority[priority]);
     const total = priorities.reduce((sum, priority) => sum + byPriority[priority].total, 0);
     const compliant = priorities.reduce((sum, priority) => sum + byPriority[priority].compliant, 0);
-    return { byPriority, priorities, rate: total > 0 ? Math.round((compliant / total) * 100) : null };
+    return {
+      byPriority,
+      priorities,
+      total,
+      compliant,
+      rate: total > 0 ? Math.round((compliant / total) * 100) : null,
+    };
   }, [sla]);
+  const periodDays = sla?.compliance_period_days ?? 30;
 
   const columns = useMemo(
     () => [
@@ -148,7 +159,7 @@ export default function SlaPage() {
       >
         {sla && (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label="Past SLA"
                 value={sla.escalated_count.toLocaleString()}
@@ -165,16 +176,29 @@ export default function SlaPage() {
                 isHighlighted={sla.at_risk_count > 0}
               />
               <StatCard
-                label="Resolved within SLA"
+                label="Open issues"
+                value={`${(sla.open_on_track ?? 0).toLocaleString()} on track`}
+                hint={`${(sla.open_overdue ?? 0).toLocaleString()} overdue`}
+                icon={<Hourglass size={18} strokeWidth={1.75} aria-hidden="true" />}
+                tone={(sla.open_overdue ?? 0) > 0 ? 'danger' : 'success'}
+              />
+              <StatCard
+                label={`Resolved on time, last ${periodDays} days`}
                 value={compliance.rate === null ? '—' : `${compliance.rate}%`}
-                hint="Across all priorities"
+                hint={
+                  compliance.total > 0
+                    ? `${compliance.compliant.toLocaleString()} of ${compliance.total.toLocaleString()} resolved issues`
+                    : `No issues resolved in the last ${periodDays} days`
+                }
                 icon={<ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />}
-                tone={compliance.rate !== null && compliance.rate < 80 ? 'warning' : 'success'}
+                tone={compliance.rate === null ? 'default' : compliance.rate < 80 ? 'warning' : 'success'}
               />
             </div>
 
-            {compliance.priorities.length > 0 && (
-              <Card title="Resolved within SLA, by priority">
+            <Card title={`Resolved on time by priority, last ${periodDays} days`}>
+              {compliance.priorities.length === 0 ? (
+                <p className="text-sm text-ink-muted">No issues resolved in the last {periodDays} days.</p>
+              ) : (
                 <dl className="space-y-3">
                   {compliance.priorities.map((priority) => {
                     const { total, compliant, compliance_rate: rate } = compliance.byPriority[priority];
@@ -186,7 +210,7 @@ export default function SlaPage() {
                           <div
                             className="h-2.5 flex-1 overflow-hidden rounded-full bg-surface-alt"
                             role="img"
-                            aria-label={`${getIssuePriorityLabel(priority)}: ${percent}% of ${total} resolved within SLA`}
+                            aria-label={`${getIssuePriorityLabel(priority)}: ${percent}% of ${total} resolved on time`}
                           >
                             <div
                               className={`h-full rounded-full ${percent >= 80 ? 'bg-success' : percent >= 50 ? 'bg-warning' : 'bg-danger'}`}
@@ -201,8 +225,8 @@ export default function SlaPage() {
                     );
                   })}
                 </dl>
-              </Card>
-            )}
+              )}
+            </Card>
 
             {/* The counts come with the dashboard response, so every tab can show its own. */}
             <Tabs

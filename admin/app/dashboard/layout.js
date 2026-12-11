@@ -87,10 +87,16 @@ export default function DashboardLayout({ children }) {
       >
         Skip to content
       </a>
-      <div className="flex h-full">
+      {/* The shell is exactly the window's height and clips, so only the content pane scrolls.
+          Before, a focused row far down the page (or an off-screen sr-only control, which is
+          positioned against the page, not the scroller) made the whole document scroll and
+          left the sidebar and content cut off above blank space. */}
+      <div className="flex h-dvh overflow-clip">
         <Sidebar />
-        {/* The page scrolls under the sticky glass header, so the header is inside the scroller. */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+        {/* The page scrolls under the sticky glass header, so the header is inside the scroller.
+            `relative` makes the scroller the containing block of absolutely positioned
+            descendants, so they scroll and clip with it instead of stretching the document. */}
+        <div className="relative flex min-w-0 flex-1 flex-col overflow-y-auto">
           <Header />
           <main id="main-content" tabIndex={-1} className="flex-1 px-4 py-6 outline-none md:px-7">
             <SOSBanner />

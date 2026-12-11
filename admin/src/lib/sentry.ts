@@ -111,27 +111,48 @@ export function initSentry(): void {
   });
 }
 
+/** The logger's record, as the sink receives it. */
+type LogRecord = Parameters<Parameters<typeof setSink>[0]>[0];
+
+/**
+ * Errors that are a normal part of using the console, not faults: an ended session ("Your
+ * session has expired", from the SOS poll or any request after the refresh token lapsed). The
+ * console already handles it by going to the sign-in page, so it becomes a breadcrumb instead
+ * of a Sentry issue.
+ */
+const EXPECTED_ERROR_KINDS = new Set(['unauthenticated']);
+
+export function isExpectedError(record: LogRecord): boolean {
+  const kind = record.error?.kind;
+  return kind !== undefined && EXPECTED_ERROR_KINDS.has(kind);
+}
+
+/** One log record to Sentry: errors as issues, the rest (and expected errors) as breadcrumbs. */
+export function sendLogToSentry(record: LogRecord): void {
+  if (record.level === 'error' && !isExpectedError(record)) {
+    const error = new Error(record.error?.message ?? record.message);
+    if (record.error) {
+      error.name = record.error.name;
+      if (record.error.stack) error.stack = record.error.stack;
+    }
+    // Only the context and request id: `meta` can hold the details of whoever was on screen.
+    Sentry.captureException(error, {
+      tags: { context: record.context, request_id: record.requestId },
+    });
+  } else if (record.level !== 'debug') {
+    Sentry.addBreadcrumb({
+      category: record.context,
+      message: record.message,
+      level: record.level === 'info' ? 'info' : 'warning',
+    });
+  }
+}
+
 /** Send `logger.error` records to Sentry and keep the rest as breadcrumbs; console as before. */
 export function forwardLogsToSentry(): void {
   if (!SENTRY_DSN) return;
   setSink((record) => {
     consoleSink(record);
-    if (record.level === 'error') {
-      const error = new Error(record.error?.message ?? record.message);
-      if (record.error) {
-        error.name = record.error.name;
-        if (record.error.stack) error.stack = record.error.stack;
-      }
-      // Only the context and request id: `meta` can hold the details of whoever was on screen.
-      Sentry.captureException(error, {
-        tags: { context: record.context, request_id: record.requestId },
-      });
-    } else if (record.level !== 'debug') {
-      Sentry.addBreadcrumb({
-        category: record.context,
-        message: record.message,
-        level: record.level === 'warn' ? 'warning' : 'info',
-      });
-    }
+    sendLogToSentry(record);
   });
 }

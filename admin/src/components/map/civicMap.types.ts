@@ -16,6 +16,11 @@ export interface CivicMapProps {
   showControls?: boolean;
   /** Where the zoom buttons sit; pages with a panel over one corner move them. */
   controlsPosition?: MapControlsPosition;
+  /**
+   * Whether the scroll wheel zooms the map (the default). Turn it off for a map inside a
+   * scrolling panel, so scrolling over it moves the panel; Google then asks for Ctrl + scroll.
+   */
+  scrollZoom?: boolean;
   className?: string;
   style?: CSSProperties;
   children?: ReactNode;

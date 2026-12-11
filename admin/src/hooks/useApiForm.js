@@ -1,7 +1,7 @@
 'use client';
 
 import { useForm } from 'react-hook-form';
-import { getErrorMessage, getFieldErrors } from '@civic/api-client';
+import { getErrorMessage, getFieldErrors, toApiError } from '@civic/api-client';
 
 /**
  * `react-hook-form` plus the one piece the console was missing: routing a
@@ -30,9 +30,12 @@ import { getErrorMessage, getFieldErrors } from '@civic/api-client';
  *   onSubmit: (values: any) => Promise<unknown>,
  *   onSuccess?: (result: unknown, values: any) => void,
  *   fieldAliases?: Record<string, string>,
+ *   conflictField?: (message: string) => string | undefined,
  * }} options
+ *   `conflictField` names the field a 409 belongs to ("Email address already in use" → `email`),
+ *   because a conflict carries a message but no field; without it a 409 shows above the form.
  */
-export function useApiForm({ onSubmit, onSuccess, fieldAliases = {}, ...formOptions }) {
+export function useApiForm({ onSubmit, onSuccess, fieldAliases = {}, conflictField, ...formOptions }) {
   const form = useForm({
     // Validate on blur rather than on submit: telling someone their phone
     // number is too short as they leave the field beats telling them after
@@ -51,6 +54,15 @@ export function useApiForm({ onSubmit, onSuccess, fieldAliases = {}, ...formOpti
     } catch (error) {
       const fields = getFieldErrors(error);
       const known = new Set(Object.keys(form.getValues()));
+
+      if (conflictField && toApiError(error).status === 409) {
+        const message = getErrorMessage(error, 'Already in use.');
+        const key = conflictField(message);
+        if (key && known.has(key)) {
+          form.setError(key, { type: 'server', message }, { shouldFocus: true });
+          return undefined;
+        }
+      }
       let placed = 0;
 
       for (const [rawKey, message] of Object.entries(fields ?? {})) {

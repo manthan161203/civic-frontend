@@ -68,6 +68,7 @@ export const STATUS_TONES = {
     escalated: { tone: 'accent',  label: 'Escalated' },
     blocked:   { tone: 'warning', label: 'Blocked' },
     sos:       { tone: 'danger',  label: 'SOS' },
+    duplicate: { tone: 'info',    label: 'Duplicate' },
   },
 
   /**
@@ -155,6 +156,12 @@ export const STATUS_TONES = {
   yesNo: {
     yes: { tone: 'success', label: 'Yes' },
     no:  { tone: 'danger',  label: 'No' },
+  },
+
+  /** An account that may sign in, or one that was deactivated (`is_active`). */
+  accountStatus: {
+    active:      { tone: 'success', label: 'Active' },
+    deactivated: { tone: 'neutral', label: 'Deactivated' },
   },
 
   /** Worker availability */
