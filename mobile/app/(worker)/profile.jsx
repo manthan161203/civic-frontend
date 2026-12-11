@@ -16,6 +16,8 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
 import { profileApi } from '../../src/features/profile/profile.api';
+import { appendPhoto } from '../../src/features/issues/photoForm.utils';
+import { getAppVersionLabel } from '../../src/lib/appVersion';
 import { compressImage } from '../../src/utils/imageUtils';
 import { logger } from '../../src/utils/logger';
 import { notify, notifyError, confirm } from '../../src/lib/notify';
@@ -135,11 +137,8 @@ export default function WorkerProfile() {
     setUploadingPhoto(true);
     try {
       const formData = new FormData();
-      formData.append('file', {
-        uri: selectedPhotoUri,
-        name: 'profile.jpg',
-        type: 'image/jpeg',
-      });
+      // A real file on the web too: a browser sent the old `{ uri }` object as text, and nothing saved.
+      await appendPhoto(formData, 'file', { uri: selectedPhotoUri, name: 'profile.jpg', type: 'image/jpeg' });
       const data = await profileApi.uploadMyPhoto(formData);
       setProfilePhoto(data.profile_photo_url);
       updateUser(data);
@@ -350,13 +349,19 @@ export default function WorkerProfile() {
             title="Manage shifts"
             onPress={() => router.push('/(worker)/shifts')}
           />
+          <ListRow
+            hasDivider
+            icon="lock"
+            title={user?.has_password === false ? 'Set a password' : 'Change password'}
+            onPress={() => router.push('/(auth)/change-password')}
+          />
         </Card>
 
         <Button variant="secondary" icon="log-out" isFullWidth style={styles.section} onPress={handleLogout}>
           Sign out
         </Button>
 
-        <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>Civic Seva Worker v1.0.0</Text>
+        <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>{getAppVersionLabel('Civic Seva Worker')}</Text>
       </ScrollView>
 
       {/* Edit profile */}
