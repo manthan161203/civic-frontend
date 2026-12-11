@@ -1,12 +1,17 @@
 'use client';
 import { useState, useEffect, useCallback } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { MessagesSquare, PenLine } from 'lucide-react';
 import { adminOversightApi } from '@/features/adminOversight/adminOversight.api';
-import { adminPeopleApi } from '@/features/adminPeople/adminPeople.api';
+import {
+  buildRecipientOptions,
+  filterRecipientOptions,
+} from '@/features/adminOversight/messageRecipients.utils';
+import { qk } from '@/api/queryKeys';
 import { getErrorMessage } from '@/lib/apiError';
 import { useUiStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/authStore';
-import { formatDate, formatDateTime, getRoleLabel } from '@civic/domain';
+import { formatDate, formatDateTime } from '@civic/domain';
 import Button from '@/components/ui/Button';
 import Modal from '@/components/ui/Modal';
 import Badge from '@/components/ui/Badge';
@@ -53,33 +58,39 @@ function MessageChips({ message }) {
 
 const SELECT_CLASSES = `${CONTROL_CLASSES} ${borderClass(false)}`;
 
-// Send Message Modal
-function SendMessageModal({ onClose, onSent, initialReceiverId = '' }) {
+const RECIPIENT_FILTER_MIN_OPTIONS = 12;
+
+/**
+ * Compose, or reply when `replyTo` names who wrote.
+ *
+ * The recipients come from `GET /admin/messages/recipients`: the admins above the sender up to
+ * the super admin, and those in their area below. The form used to load `GET /admin/admins`,
+ * which refuses ward admins and lists nobody above the sender, so a ward admin could not write
+ * at all and nobody could write upward (B77, B80).
+ */
+function SendMessageModal({ onClose, onSent, replyTo = null }) {
   const { addToast } = useUiStore();
   const [form, setForm] = useState({
-    receiver_id: initialReceiverId,
+    receiver_id: replyTo?.id ?? '',
     subject: '',
     body: '',
     message_type: 'general',
     is_urgent: 'normal',
   });
-  const [admins, setAdmins] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [recipientQuery, setRecipientQuery] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  // Fetch list of admins
-  useEffect(() => {
-    adminPeopleApi.listAdmins({ page: 1, size: 100 })
-      .then((page) => {
-        setAdmins(page.items);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError('Failed to load admin list');
-        setLoading(false);
-      });
-  }, []);
+  const recipientsQuery = useQuery({
+    queryKey: qk.messages.recipients(),
+    queryFn: ({ signal }) => adminOversightApi.listMessageRecipients({ signal }),
+  });
+  const loading = recipientsQuery.isPending;
+  const recipientOptions = buildRecipientOptions(recipientsQuery.data ?? [], replyTo);
+  const visibleRecipientOptions = filterRecipientOptions(recipientOptions, recipientQuery, form.receiver_id);
+  const recipientsError = recipientsQuery.error
+    ? getErrorMessage(recipientsQuery.error, 'Could not load who you can write to.')
+    : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -97,7 +108,9 @@ function SendMessageModal({ onClose, onSent, initialReceiverId = '' }) {
       onSent?.();
       onClose();
     } catch (err) {
-      setError(getErrorMessage(err));
+      // A refused send (403) carries the server's reason, e.g. that this admin is outside the
+      // sender's chain and area; it is shown as is.
+      setError(getErrorMessage(err, 'Could not send the message.'));
     } finally {
       setSaving(false);
     }
@@ -127,23 +140,41 @@ function SendMessageModal({ onClose, onSent, initialReceiverId = '' }) {
         <SkeletonText lines={5} />
       ) : (
         <form id="send-message" onSubmit={handleSubmit} className="space-y-4">
-          <FormError message={error} />
+          <FormError message={error || recipientsError} />
 
-          <Field label="Recipient" htmlFor="message-recipient" required>
-            {() => (
-              <select
-                id="message-recipient"
-                value={form.receiver_id}
-                onChange={(e) => setForm({ ...form, receiver_id: e.target.value })}
-                className={SELECT_CLASSES}
-              >
-                <option value="">Select recipient</option>
-                {admins.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name} ({getRoleLabel(a.role)})
-                  </option>
-                ))}
-              </select>
+          <Field
+            label="Recipient"
+            htmlFor="message-recipient"
+            hint="Admins above you up to the state admin, and those in your area."
+            required
+          >
+            {({ describedBy }) => (
+              <div className="space-y-2">
+                {recipientOptions.length > RECIPIENT_FILTER_MIN_OPTIONS && (
+                  <input
+                    type="search"
+                    value={recipientQuery}
+                    onChange={(e) => setRecipientQuery(e.target.value)}
+                    placeholder="Filter by name, role or place"
+                    aria-label="Filter recipients"
+                    className={SELECT_CLASSES}
+                  />
+                )}
+                <select
+                  id="message-recipient"
+                  value={form.receiver_id}
+                  onChange={(e) => setForm({ ...form, receiver_id: e.target.value })}
+                  aria-describedby={describedBy}
+                  className={SELECT_CLASSES}
+                >
+                  <option value="">Select recipient</option>
+                  {visibleRecipientOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             )}
           </Field>
 
@@ -256,7 +287,7 @@ function MessageDetailModal({ messageId, currentUserId, onClose, onReply }) {
           {isReceiver && (
             <Button
               onClick={() => {
-                onReply?.(message.sender?.id);
+                onReply?.(message.sender);
                 onClose();
               }}
             >
@@ -438,7 +469,7 @@ export default function AdminMessagesPage() {
 
       {composeFor !== null && (
         <SendMessageModal
-          initialReceiverId={composeFor}
+          replyTo={composeFor || null}
           onClose={() => setComposeFor(null)}
           onSent={() => loadMessages()}
         />
@@ -448,7 +479,7 @@ export default function AdminMessagesPage() {
           messageId={selectedMessage}
           currentUserId={currentUser?.id}
           onClose={() => setSelectedMessage(null)}
-          onReply={(senderId) => setComposeFor(senderId ?? '')}
+          onReply={(sender) => setComposeFor(sender ?? '')}
         />
       )}
     </div>

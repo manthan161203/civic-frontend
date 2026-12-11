@@ -63,6 +63,7 @@ export const qk = {
   messages: {
     all: ['admin', 'messages'],
     unreadCount: () => ['admin', 'messages', 'unread-count'],
+    recipients: () => ['admin', 'messages', 'recipients'],
   },
 
   announcements: {
