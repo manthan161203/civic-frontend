@@ -131,7 +131,8 @@ export default function ReportScreen() {
     goToStep(stepIndex + 1);
   };
 
-  const buildReport = (): IssueCreate | null => {
+  /* confirmedNotDuplicate: the citizen saw the similar reports and said theirs differs. */
+  const buildReport = (confirmedNotDuplicate = false): IssueCreate | null => {
     if (!location.point) return null;
     const customLabel = typeChoice.issueType === 'other' ? typeChoice.customLabel.trim() : '';
     return {
@@ -146,6 +147,7 @@ export default function ReportScreen() {
       // The server's defaults; the generated type lists them as required.
       severity: null,
       is_sos: false,
+      confirmed_not_duplicate: confirmedNotDuplicate,
     };
   };
 
@@ -161,7 +163,7 @@ export default function ReportScreen() {
   };
 
   const reportAnyway = async () => {
-    const report = buildReport();
+    const report = buildReport(true);
     if (report) finish(await submission.send(report, photos));
   };
 
