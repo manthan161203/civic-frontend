@@ -6,6 +6,7 @@ import { useNotificationStore } from '../../src/store/notificationStore';
 import { shareWorkerLocation, stopSharingWorkerLocation } from '../../src/features/workers/workerLocation';
 import OfflineBanner from '../../src/components/OfflineBanner';
 import TabBar from '../../src/components/ui/TabBar';
+import WebColumn from '../../src/components/ui/WebColumn';
 import { useTheme } from '../../src/theme';
 import { HIDDEN_TAB_OPTIONS } from '@/lib/navigation.constants';
 
@@ -62,7 +63,7 @@ export default function WorkerLayout() {
   }, [isOnDuty]);
 
   return (
-    <>
+    <WebColumn>
       <OfflineBanner />
       <Tabs
         tabBar={(props) => <TabBar {...props} items={WORKER_TABS} />}
@@ -88,7 +89,7 @@ export default function WorkerLayout() {
             exist (getTaskDetail / updateTaskStatus). The live screen is
             app/task/[id].jsx, which every path already used. */}
       </Tabs>
-    </>
+    </WebColumn>
   );
 }
 
