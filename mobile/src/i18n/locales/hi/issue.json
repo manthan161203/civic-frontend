@@ -87,11 +87,6 @@
     "inProgress": "काम चल रहा है",
     "resolved": "हल हुई",
     "resolvedClosed": "हल होकर बंद",
-    "stepReported": "दर्ज",
-    "stepAssigned": "सौंपा गया",
-    "stepInProgress": "जारी",
-    "stepResolved": "हल हुई",
-    "progressA11y": "प्रगति: {total} में से चरण {step}, {name}",
     "otherUpdates": "अन्य अपडेट"
   },
   "topBar": {

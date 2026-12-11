@@ -87,11 +87,6 @@
     "inProgress": "કામ ચાલુ છે",
     "resolved": "ઉકેલાયું",
     "resolvedClosed": "ઉકેલાયું અને બંધ",
-    "stepReported": "નોંધાઈ",
-    "stepAssigned": "સોંપાયું",
-    "stepInProgress": "ચાલુ",
-    "stepResolved": "ઉકેલાયું",
-    "progressA11y": "પ્રગતિ: {total}માંથી પગલું {step}, {name}",
     "otherUpdates": "બીજી માહિતી"
   },
   "topBar": {

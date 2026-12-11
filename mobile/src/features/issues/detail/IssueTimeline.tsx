@@ -13,19 +13,12 @@ import { formatDateTime } from '@civic/domain';
 import { useLocaleTag, useT } from '@/i18n';
 
 import Icon, { type IconName } from '../../../components/ui/Icon';
-import { getIssueTrackStep, ISSUE_TRACK_STEPS } from '../../../components/ui/IssueTrack';
+import { getIssueTrackStep, ISSUE_TRACK_STEP_KEYS } from '../../../components/ui/IssueTrack';
 import { useTheme } from '../../../theme';
 
 /** The timeline event that marks each of the four steps, in order. */
 const STEP_EVENTS = ['reported', 'assigned', 'in_progress', 'resolved'] as const;
 const DOT_SIZE = 22;
-/** The short name of each step, read out with the step count. */
-const STEP_NAME_KEYS = [
-  'issue.timeline.stepReported',
-  'issue.timeline.stepAssigned',
-  'issue.timeline.stepInProgress',
-  'issue.timeline.stepResolved',
-] as const;
 
 /** The icon for each event outside the four steps; anything else gets the warning sign. */
 const OTHER_EVENT_ICONS: Readonly<Record<string, IconName>> = {
@@ -53,7 +46,7 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
   const t = useT();
   const localeTag = useLocaleTag();
   const reached = getIssueTrackStep(status);
-  const isFinished = reached === ISSUE_TRACK_STEPS.length;
+  const isFinished = reached === ISSUE_TRACK_STEP_KEYS.length;
   const [first, second, ...others] = theme.brandGradient;
   const last = others[others.length - 1] ?? second;
   const stepColours = [first, second, last, last];
@@ -72,10 +65,10 @@ export default function IssueTimeline({ status, events, workerName }: IssueTimel
     <View>
       <View
         accessibilityRole="list"
-        accessibilityLabel={t('issue.timeline.progressA11y', {
+        accessibilityLabel={t('components.issueTrack.progress', {
           step: reached,
           total: STEP_EVENTS.length,
-          name: t(STEP_NAME_KEYS[reached - 1]),
+          name: t(ISSUE_TRACK_STEP_KEYS[reached - 1]),
         })}
       >
         {STEP_EVENTS.map((eventName, index) => {

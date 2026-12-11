@@ -87,11 +87,6 @@
     "inProgress": "Work in progress",
     "resolved": "Resolved",
     "resolvedClosed": "Resolved and closed",
-    "stepReported": "Reported",
-    "stepAssigned": "Assigned",
-    "stepInProgress": "In progress",
-    "stepResolved": "Resolved",
-    "progressA11y": "Progress: step {step} of {total}, {name}",
     "otherUpdates": "Other updates"
   },
   "topBar": {
