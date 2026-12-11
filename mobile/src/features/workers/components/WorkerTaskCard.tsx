@@ -14,6 +14,7 @@ import Icon from '../../../components/ui/Icon';
 import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
 import { formatTaskAge } from '../workerTask.utils';
+import { useLanguage } from '@/i18n';
 
 interface WorkerTaskCardProps {
   task: IssueResponse;
@@ -24,15 +25,16 @@ interface WorkerTaskCardProps {
 }
 
 export default function WorkerTaskCard({ task, onPress, dateLabel, children }: WorkerTaskCardProps) {
+  const language = useLanguage();
   const theme = useTheme();
   const { colors } = theme;
-  const typeLabel = task.custom_issue_type_label || getIssueTypeLabel(task.issue_type);
+  const typeLabel = task.custom_issue_type_label || getIssueTypeLabel(task.issue_type, language);
   const when = dateLabel ?? formatTaskAge(task.created_at);
   const place = task.address || 'No address';
   const label = [
     typeLabel,
-    task.priority ? `${getIssuePriorityLabel(task.priority)} priority` : null,
-    task.is_blocked ? 'Blocked' : getIssueStatusLabel(task.status),
+    task.priority ? `${getIssuePriorityLabel(task.priority, language)} priority` : null,
+    task.is_blocked ? 'Blocked' : getIssueStatusLabel(task.status, language),
     task.description,
     place,
     when,

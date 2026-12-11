@@ -19,6 +19,7 @@ import Card from './Card';
 import Icon from './Icon';
 import IssueTrack from './IssueTrack';
 import Pill, { PriorityPill, StatusPill } from './Pill';
+import { useLanguage } from '@/i18n';
 
 const ROW_THUMB_SIZE = 84;
 const TILE_WIDTH = 232;
@@ -41,10 +42,11 @@ interface IssueCardProps {
 }
 
 export default function IssueCard({ issue, onPress, variant = 'row', distanceLabel, style }: IssueCardProps) {
+  const language = useLanguage();
   const theme = useTheme();
   const { colors } = theme;
   const photo = getImageUrl(issue.before_photos?.[0], BASE_URL);
-  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
   const title = issue.description || typeLabel;
   const place = issue.address || issue.ward || 'Place not given';
   const age = issue.created_at ? formatRelativeTime(issue.created_at) : null;
@@ -52,7 +54,7 @@ export default function IssueCard({ issue, onPress, variant = 'row', distanceLab
   const owner = describeOwner(issue);
   const upvotes = issue.upvote_count || 0;
   const comments = issue.comment_count || 0;
-  const label = `${typeLabel}, ${getIssueStatusLabel(issue.status)}. ${title}. ${place}.${age ? ` Reported ${age}.` : ''} ${upvotes} upvotes, ${comments} comments.`;
+  const label = `${typeLabel}, ${getIssueStatusLabel(issue.status, language)}. ${title}. ${place}.${age ? ` Reported ${age}.` : ''} ${upvotes} upvotes, ${comments} comments.`;
 
   const placeholder = (size: { width: number | '100%'; height: number }) => (
     <View style={[styles.placeholder, size, { backgroundColor: colors['primary-soft'] }]}>

@@ -13,6 +13,7 @@ import IconTile from '../../../components/ui/IconTile';
 import { StatusPill } from '../../../components/ui/Pill';
 import Sheet from '../../../components/ui/Sheet';
 import { useTheme } from '../../../theme';
+import { useLanguage } from '@/i18n';
 
 const SHOWN_DUPLICATES = 5;
 
@@ -25,6 +26,7 @@ interface DuplicateSheetProps {
 }
 
 export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReportAnyway, onCancel }: DuplicateSheetProps) {
+  const language = useLanguage();
   const theme = useTheme();
   const { colors } = theme;
   const count = duplicates.length;
@@ -58,12 +60,12 @@ export default function DuplicateSheet({ duplicates, typeLabel, onOpen, onReport
           key={issue.id}
           padding={14}
           onPress={() => onOpen(issue)}
-          accessibilityLabel={`${issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type)}. ${issue.description ?? ''}`}
+          accessibilityLabel={`${issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language)}. ${issue.description ?? ''}`}
           accessibilityHint="Follows this report and opens it"
         >
           <View style={styles.itemRow}>
             <Text style={[theme.type.label, theme.fonts.bold, styles.flex, { color: colors.ink }]}>
-              {issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type)}
+              {issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language)}
             </Text>
             <StatusPill status={issue.status} />
           </View>

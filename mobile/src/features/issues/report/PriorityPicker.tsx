@@ -6,6 +6,7 @@ import { getIssuePriorityLabel } from '@civic/domain';
 
 import { useTheme } from '../../../theme';
 import { useReportStyles } from './reportForm.styles';
+import { useLanguage } from '@/i18n';
 
 const PRIORITIES: IssuePriority[] = ['low', 'medium', 'high', 'urgent'];
 
@@ -22,6 +23,7 @@ interface PriorityPickerProps {
 }
 
 export default function PriorityPicker({ priority, onChange }: PriorityPickerProps) {
+  const language = useLanguage();
   const theme = useTheme();
   const reportStyles = useReportStyles();
   return (
@@ -49,7 +51,7 @@ export default function PriorityPicker({ priority, onChange }: PriorityPickerPro
               accessibilityHint={PRIORITY_HINTS[option]}
             >
               <Text style={[theme.type.label, { color: isSelected ? theme.colors.primary : theme.colors['ink-muted'] }]}>
-                {getIssuePriorityLabel(option)}
+                {getIssuePriorityLabel(option, language)}
               </Text>
             </Pressable>
           );

@@ -43,11 +43,13 @@ import {
   type ReplyBlock,
 } from '../chat.utils';
 import { useChat, type ChatMessage } from '../useChat';
+import { useLanguage } from '@/i18n';
 
 const TYPING_DOT_COUNT = 3;
 const TYPING_PULSE_MS = 600;
 
 export default function ChatScreen() {
+  const language = useLanguage();
   const { issue_id: issueIdParam } = useLocalSearchParams<{ issue_id?: string }>();
   const issueId = typeof issueIdParam === 'string' && issueIdParam ? issueIdParam : null;
   const router = useRouter();
@@ -60,7 +62,7 @@ export default function ChatScreen() {
 
   const suggestions = issue ? buildIssueSuggestions(issue) : GENERAL_SUGGESTIONS;
   const greeting = issue
-    ? `Ask me anything about this ${getIssueTypeLabel(issue.issue_type).toLowerCase()} issue.`
+    ? `Ask me anything about this ${getIssueTypeLabel(issue.issue_type, language).toLowerCase()} issue.`
     : `Hi${userName ? ` ${userName}` : ''}! Ask me about your reports, your ward, or how things work.`;
 
   const submit = (text: string) => {
@@ -95,11 +97,11 @@ export default function ChatScreen() {
           style={styles.context}
           onPress={() => router.push(`/issue/${issue.id}`)}
           accessibilityRole="link"
-          accessibilityLabel={`About: ${getIssueTypeLabel(issue.issue_type)}, ${getIssueStatusLabel(issue.status)}. Open the issue.`}
+          accessibilityLabel={`About: ${getIssueTypeLabel(issue.issue_type, language)}, ${getIssueStatusLabel(issue.status, language)}. Open the issue.`}
         >
           <IconTile icon="file-text" tone="primary" size={32} />
           <Text style={styles.contextText} numberOfLines={1}>
-            {getIssueTypeLabel(issue.issue_type)} · {getIssueStatusLabel(issue.status)}
+            {getIssueTypeLabel(issue.issue_type, language)} · {getIssueStatusLabel(issue.status, language)}
           </Text>
           <Icon name="chevron-right" size={16} color={theme.colors['ink-subtle']} />
         </Pressable>

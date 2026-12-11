@@ -40,6 +40,7 @@ import { useIssueDetail, type FlagTarget } from '../../src/features/issues/detai
 import { useStatusBarStyle } from '../../src/lib/useStatusBarStyle';
 import { useAuthStore } from '../../src/store/authStore';
 import { useTheme } from '../../src/theme';
+import { useLanguage } from '@/i18n';
 
 type OpenSheet = 'flag' | 'dispute' | 'survey' | 'complaint' | null;
 
@@ -53,6 +54,7 @@ const SCROLL_MARGIN = 12;
 const HIDDEN_HEADER = { headerShown: false } as const;
 
 export default function IssueDetailScreen() {
+  const language = useLanguage();
   const { id, action } = useLocalSearchParams<{ id: string; action?: string }>();
   const navigation = useNavigation();
   const router = useRouter();
@@ -81,7 +83,7 @@ export default function IssueDetailScreen() {
     // A custom type is filed as `other`; its own label says more than "Other". The header is
     // hidden, but the title still names the browser tab on the web.
     navigation.setOptions({
-      title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type) || 'Issue Details',
+      title: issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language) || 'Issue Details',
     });
   }, [navigation, issue]);
 
@@ -126,8 +128,8 @@ export default function IssueDetailScreen() {
   const share = async () => {
     try {
       await Share.share({
-        message: `Civic Seva issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
-        title: `Civic Seva issue - ${getIssueTypeLabel(issue.issue_type)}`,
+        message: `Civic Seva issue: ${issue.description}\nStatus: ${getIssueStatusLabel(issue.status, language)}\nLocation: ${issue.address || issue.ward || 'N/A'}`,
+        title: `Civic Seva issue - ${getIssueTypeLabel(issue.issue_type, language)}`,
       });
     } catch {
       // Dismissing the share sheet is not an error worth telling anyone about.
@@ -144,7 +146,7 @@ export default function IssueDetailScreen() {
   const isStaff = !!user && user.role !== 'citizen';
   const isFinished = FINISHED_STATUSES.includes(issue.status);
   const workerId = issue.assigned_worker_id;
-  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>

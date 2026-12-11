@@ -12,6 +12,7 @@ import { AIClassificationWidget, AIResolutionWidget } from '../../../components/
 import Icon from '../../../components/ui/Icon';
 import Pill, { PriorityPill, StatusPill } from '../../../components/ui/Pill';
 import { useTheme } from '../../../theme';
+import { useLanguage } from '@/i18n';
 
 /** The same short reference the report confirmation gives (ReportConfirmation.tsx). */
 const REFERENCE_LENGTH = 8;
@@ -28,9 +29,10 @@ interface IssueHeaderProps {
 }
 
 export default function IssueHeader({ issue, isStaff, isReporter }: IssueHeaderProps) {
+  const language = useLanguage();
   const theme = useTheme();
   const { colors } = theme;
-  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type);
+  const typeLabel = issue.custom_issue_type_label || getIssueTypeLabel(issue.issue_type, language);
   const reference = buildIssueReference(issue.id);
   const place = [issue.address, issue.ward].filter(Boolean).join(' · ');
 
