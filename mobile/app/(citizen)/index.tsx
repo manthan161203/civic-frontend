@@ -126,7 +126,11 @@ export default function HomeScreen() {
     return feed.refresh();
   };
 
-  const isMine = tab === 'mine';
+  // Search results are the list itself, whichever tab was chosen before.
+  const isMine = tab === 'mine' || feed.isSearchResult;
+  // While searching, the results sit straight under the search box: the ward card, quick
+  // actions, announcement and Trending step aside until the search is cleared.
+  const isSearching = isSearchOpen && (searchText.trim().length > 0 || feed.isSearchResult);
   // A filtered empty list is not "nothing reported": it says so and offers to clear.
   // Sort is left out: it never empties the list.
   const hasFilters = Boolean(feed.filters.status || feed.filters.priority);
@@ -177,7 +181,7 @@ export default function HomeScreen() {
         variant="brand"
         eyebrow={greetingFor(new Date())}
         title={user?.name || 'Welcome'}
-        overlap={feed.wardHealth ? RING_CARD_OVERLAP : 0}
+        overlap={feed.wardHealth && !isSearching ? RING_CARD_OVERLAP : 0}
         leading={
           <View
             style={[styles.initials, { backgroundColor: withAlpha(colors['on-primary'], GLASS_ALPHA), borderRadius: theme.radius.sm + 2 }]}
@@ -242,9 +246,9 @@ export default function HomeScreen() {
         ) : null}
       </ScreenHeader>
 
-      {feed.wardHealth ? <WardHealthCard health={feed.wardHealth} style={styles.ringCard} /> : null}
+      {feed.wardHealth && !isSearching ? <WardHealthCard health={feed.wardHealth} style={styles.ringCard} /> : null}
 
-      <View style={styles.quickActions}>
+      <View style={[styles.quickActions, isSearching && styles.hidden]}>
         {quickActions.map((action) => (
           <Pressable
             key={action.key}
@@ -275,7 +279,7 @@ export default function HomeScreen() {
         ))}
       </View>
 
-      {announcement ? (
+      {announcement && !isSearching ? (
         <Pressable
           onPress={() => router.push('/(citizen)/announcements')}
           style={({ pressed }) => [styles.announcement, { backgroundColor: colors.ink, borderRadius: theme.radius.md + 2 }, pressed && styles.pressed]}
@@ -304,7 +308,7 @@ export default function HomeScreen() {
         </Pressable>
       ) : null}
 
-      {trendingIssues.length > 0 ? (
+      {trendingIssues.length > 0 && !isSearching ? (
         <>
           <View style={styles.sectionHeader}>
             <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
@@ -329,27 +333,29 @@ export default function HomeScreen() {
 
       <View style={styles.sectionHeader}>
         <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]} accessibilityRole="header">
-          Your reports
+          {feed.isSearchResult ? 'Search results' : 'Your reports'}
         </Text>
       </View>
-      <SegmentedControl
-        segments={[
-          { key: 'mine', label: 'My issues' },
-          { key: 'following', label: `Following${feed.following.length ? ` (${feed.following.length})` : ''}` },
-        ]}
-        value={tab}
-        onChange={setTab}
-        style={styles.segments}
-        accessibilityLabel="Which issues to show"
-      />
-      {isMine && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
+      {feed.isSearchResult ? null : (
+        <SegmentedControl
+          segments={[
+            { key: 'mine', label: 'My issues' },
+            { key: 'following', label: `Following${feed.following.length ? ` (${feed.following.length})` : ''}` },
+          ]}
+          value={tab}
+          onChange={setTab}
+          style={styles.segments}
+          accessibilityLabel="Which issues to show"
+        />
+      )}
+      {isMine && !feed.isSearchResult && <FeedFilters filters={feed.filters} onChange={feed.changeFilters} />}
     </View>
   );
 
   const renderIssue = ({ item }: { item: IssueResponse }) => (
     <View>
       <IssueCard issue={item} onPress={() => router.push(`/issue/${item.id}`)} />
-      {isMine && item.status === 'resolved' && (
+      {isMine && !feed.isSearchResult && item.status === 'resolved' && (
         <ResolvedIssueActions issue={item} onRate={feed.rate} onClose={feed.close} />
       )}
     </View>
@@ -466,6 +472,7 @@ const styles = StyleSheet.create({
   searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingHorizontal: 14, marginTop: 14 },
   searchInput: { flex: 1 },
   ringCard: { marginTop: -RING_CARD_OVERLAP, marginHorizontal: 16 },
+  hidden: { display: 'none' },
   quickActions: { flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 16 },
   quickAction: { flex: 1, alignItems: 'center', gap: 6, minHeight: 48 },
   reportTile: { width: QUICK_TILE_SIZE, height: QUICK_TILE_SIZE, alignItems: 'center', justifyContent: 'center' },
