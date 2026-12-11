@@ -26,6 +26,10 @@ ARG EXPO_PUBLIC_SENTRY_DSN=
 ARG SUPPORT_EMAIL
 # The public website's bare domain (civicseva.tech): its links go to app.<domain> and admin.<domain>.
 ARG SITE_DOMAIN
+# Where the website's Google Play links go. Today the opt-in page of the test; on launch day set it
+# to the store listing, https://play.google.com/store/apps/details?id=tech.civicseva.app (no "&":
+# sed would read it as the matched text).
+ARG PLAY_STORE_URL=https://play.google.com/apps/testing/tech.civicseva.app
 ENV APP_ENV=production \
     EXPO_PUBLIC_API_URL=$EXPO_PUBLIC_API_URL \
     EXPO_PUBLIC_AADHAAR_ENABLED=false \
@@ -40,7 +44,8 @@ ENV APP_ENV=production \
 # mistake; fail here instead of shipping it.
 RUN case "$EXPO_PUBLIC_API_URL" in https://*) ;; *) echo "EXPO_PUBLIC_API_URL must be an https URL" >&2; exit 1 ;; esac \
     && case "$SUPPORT_EMAIL" in *@*.*) ;; *) echo "SUPPORT_EMAIL must be set" >&2; exit 1 ;; esac \
-    && case "$SITE_DOMAIN" in *.*) ;; *) echo "SITE_DOMAIN must be set" >&2; exit 1 ;; esac
+    && case "$SITE_DOMAIN" in *.*) ;; *) echo "SITE_DOMAIN must be set" >&2; exit 1 ;; esac \
+    && case "$PLAY_STORE_URL" in https://play.google.com/*) ;; *) echo "PLAY_STORE_URL must be a Google Play https URL" >&2; exit 1 ;; esac
 
 # The lockfile and every workspace manifest first, so the install layer is reused until a
 # dependency changes. The whole workspace is installed because npm resolves it as one tree.
@@ -55,15 +60,16 @@ COPY scripts/ scripts/
 COPY mobile/ mobile/
 RUN npm run build:web --workspace mobile
 
-# The public website: plain files with three placeholders, filled in here. A placeholder left in a
+# The public website: plain files with four placeholders, filled in here. A placeholder left in a
 # page would ship a broken link, so the build fails instead.
 # nginx's redirect of the app's old /privacy and /delete-account to the website needs the domain too.
 RUN find mobile/website -type f \( -name "*.html" -o -name "*.js" \) -exec sed -i \
       -e "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" \
       -e "s|__API_URL__|${EXPO_PUBLIC_API_URL}|g" \
-      -e "s|__SUPPORT_EMAIL__|${SUPPORT_EMAIL}|g" {} + \
+      -e "s|__SUPPORT_EMAIL__|${SUPPORT_EMAIL}|g" \
+      -e "s|__PLAY_STORE_URL__|${PLAY_STORE_URL}|g" {} + \
     && sed -i "s|__SITE_DOMAIN__|${SITE_DOMAIN}|g" mobile/web.nginx.conf \
-    && ! grep -rqE "__(SITE_DOMAIN|API_URL|SUPPORT_EMAIL)__" mobile/website mobile/web.nginx.conf
+    && ! grep -rqE "__(SITE_DOMAIN|API_URL|SUPPORT_EMAIL|PLAY_STORE_URL)__" mobile/website mobile/web.nginx.conf
 
 # ── Runtime stage ─────────────────────────────────────────────────────────────
 FROM nginxinc/nginx-unprivileged:1.31.7-alpine

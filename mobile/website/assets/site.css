@@ -81,7 +81,6 @@ button { font: inherit; color: inherit; }
 .btn-white:hover { color: var(--blue-deep); }
 .btn-glass { color: #fff; background: rgba(11, 18, 32, 0.28); border-color: rgba(255, 255, 255, 0.45); }
 .btn-glass:hover { color: #fff; background: rgba(11, 18, 32, 0.38); }
-.btn-static, .btn-static:hover { cursor: default; transform: none; }
 .play-dot { width: 24px; height: 24px; border-radius: 50%; background: var(--blue-soft); display: grid; place-items: center; color: var(--blue); }
 .play-dot svg { width: 12px; height: 12px; fill: currentColor; }
 
