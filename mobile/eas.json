@@ -16,7 +16,11 @@
       "autoIncrement": true
     },
     "production": {
-      "env": { "APP_ENV": "production", "EXPO_PUBLIC_AADHAAR_ENABLED": "false" },
+      "env": {
+        "APP_ENV": "production",
+        "EXPO_PUBLIC_AADHAAR_ENABLED": "false",
+        "EXPO_PUBLIC_ADMIN_URL": "https://admin.civicseva.tech"
+      },
       "autoIncrement": true
     }
   },

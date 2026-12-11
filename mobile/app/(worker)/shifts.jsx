@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
-  View, Text, FlatList, StyleSheet, RefreshControl, KeyboardAvoidingView, Platform,
+  View, Text, FlatList, StyleSheet, RefreshControl,
 } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
@@ -237,13 +237,8 @@ export default function ShiftsScreen() {
   const { colors } = theme;
 
   return (
-    // A FlatList of HH:MM time inputs rather than a ScrollView, so the avoider
-    // wraps the container. Without it the later weekday rows sit under the
-    // keyboard while being edited.
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
+    // The times are typed in ShiftModal, a Sheet, which keeps its fields above the keyboard.
+    <View style={styles.container}>
       {header}
       <View style={styles.summary}>
         <StatCard value={shifts.length} label="Days scheduled" tone="primary" icon="calendar" />
@@ -310,7 +305,7 @@ export default function ShiftsScreen() {
           onSaved={handleShiftSaved}
         />
       )}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 

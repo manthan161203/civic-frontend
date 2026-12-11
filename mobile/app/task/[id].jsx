@@ -11,8 +11,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppImage from '../../src/components/AppImage';
 import * as ImagePicker from 'expo-image-picker';
 import { runOrQueue, ACTIONS } from '../../src/api/offlineQueue';
-import { useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
+import { Redirect, useLocalSearchParams, useNavigation, useRouter, useFocusEffect } from 'expo-router';
 import { workersApi } from '../../src/features/workers/workers.api';
+import { useAuthStore } from '../../src/store/authStore';
 import { hasTaskCoordinates, openTaskDirections } from '../../src/features/workers/workerTask.utils';
 import { issuesApi } from '../../src/features/issues/issues.api';
 import { flattenComments, issueFeedbackApi } from '../../src/features/issues/feedback/issueFeedback.api';
@@ -48,7 +49,19 @@ function describeActionError(error, fallback) {
   return firstFieldMessage || getErrorMessage(error, fallback);
 }
 
-export default function TaskDetailScreen() {
+/*
+ * The task screen is a worker's (Resolve, Reject, Block, internal notes). Anyone else opening
+ * `civic://task/<id>` saw it, and the server then refused every action (B50): a citizen goes to
+ * the issue screen for the same issue instead.
+ */
+export default function TaskRoute() {
+  const { id } = useLocalSearchParams();
+  const role = useAuthStore((state) => state.user?.role);
+  if (role && role !== 'worker') return <Redirect href={`/issue/${encodeURIComponent(String(id))}`} />;
+  return <TaskDetailScreen />;
+}
+
+function TaskDetailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams();

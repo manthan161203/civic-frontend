@@ -35,9 +35,11 @@ export default function ErrorState({ error, onRetry, compact = false }) {
   const apiError = toApiError(error);
 
   const forbidden = apiError.kind === 'forbidden';
-  // The transport's own classification, or the radio — either is enough to know
-  // that retrying right now cannot work.
-  const offline = isOffline || apiError.kind === 'network';
+  // Offline means the device has no connection: the radio says so now, or it had none when
+  // the request failed. A request that failed while the phone was online means the server
+  // could not be reached, and calling that "offline" hid Retry when Retry was the way out.
+  const offline = isOffline || apiError.isOffline;
+  const unreachable = !offline && (apiError.kind === 'network' || apiError.kind === 'timeout');
 
   const { icon, title, message, tone } = forbidden
     ? {
@@ -53,12 +55,19 @@ export default function ErrorState({ error, onRetry, compact = false }) {
           message: 'This will load as soon as you have a connection.',
           tone: 'warning',
         }
-      : {
-          icon: 'alert-circle',
-          title: 'Could not load this',
-          message: apiError.message,
-          tone: 'danger',
-        };
+      : unreachable
+        ? {
+            icon: 'cloud-off',
+            title: "Can't reach Civic Seva",
+            message: 'The server is not answering right now. Please try again in a moment.',
+            tone: 'warning',
+          }
+        : {
+            icon: 'alert-circle',
+            title: 'Could not load this',
+            message: apiError.message,
+            tone: 'danger',
+          };
 
   // Retry is offered only when it could plausibly succeed. A retry button on a
   // 403, or while the radio is down, teaches people the button does nothing.

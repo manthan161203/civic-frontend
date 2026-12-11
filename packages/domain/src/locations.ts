@@ -115,25 +115,73 @@ export function findScopeName(tree: readonly DistrictNode[], user: LocationScope
   return null;
 }
 
+/**
+ * What a district → taluka → ward picker holds. Plain nodes, not tree nodes: the mobile app
+ * loads one level at a time, so a picked district does not carry its talukas.
+ */
 export interface LocationSelection {
-  district: DistrictNode | null;
-  taluka: TalukaNode | null;
+  district: LocationNode | null;
+  taluka: LocationNode | null;
   ward: WardNode | null;
 }
 
+/** A taluka as `GET /api/v1/locations/districts/{id}/talukas` lists it. */
+export interface TalukaListItem extends LocationNode {
+  district_id: string;
+}
+
+/** A ward as `GET /api/v1/locations/talukas/{id}/wards` lists it. */
+export interface WardListItem extends WardNode {
+  taluka_id: string;
+}
+
+/** One level each, as loaded lazily: every district, one district's talukas, one taluka's wards. */
+export interface LoadedLocationLevels {
+  districts: readonly LocationNode[];
+  talukas: readonly TalukaListItem[];
+  wards: readonly WardListItem[];
+}
+
 /**
- * The tree nodes for a saved district, taluka and ward, for preselecting a
- * picker. The ward decides when it is set: a citizen's profile stores only
- * `ward_id`, so their district and taluka come from where the ward sits. A
- * level that is unset, unknown or not under its parent comes back null.
+ * The nodes for a saved district, taluka and ward, for preselecting a picker from levels
+ * loaded one at a time. A level that is unset, not loaded, or not under its parent comes back
+ * null, and so does everything below it.
  */
-export function findLocationSelection(
-  tree: readonly DistrictNode[],
+export function pickLocationSelection(
+  levels: LoadedLocationLevels,
   saved: Pick<LocationScope, 'district_id' | 'taluka_id' | 'ward_id'> | null | undefined,
 ): LocationSelection {
-  const wardPath = findWardPath(tree, saved?.ward_id);
-  if (wardPath) return wardPath;
-  const district = tree.find((candidate) => candidate.id === saved?.district_id) ?? null;
-  const taluka = district?.talukas.find((candidate) => candidate.id === saved?.taluka_id) ?? null;
-  return { district, taluka, ward: null };
+  const district = levels.districts.find((candidate) => candidate.id === saved?.district_id) ?? null;
+  const taluka = district
+    ? (levels.talukas.find((candidate) => candidate.id === saved?.taluka_id && candidate.district_id === district.id) ??
+      null)
+    : null;
+  const ward = taluka
+    ? (levels.wards.find((candidate) => candidate.id === saved?.ward_id && candidate.taluka_id === taluka.id) ?? null)
+    : null;
+  return { district, taluka, ward };
+}
+
+/** One match from `GET /api/v1/locations/suggest`, as far as finding a ward's parents needs. */
+export interface LocationSuggestionMatch {
+  type: LocationLevel;
+  id: string;
+  district_id?: string | null;
+  taluka_id?: string | null;
+}
+
+/**
+ * The district and taluka of a ward, read from name-search results that include it. A
+ * citizen's profile stores only `ward_id`, and the API has no "one ward" route, so the app
+ * searches by the ward's name and keeps the match with the same id. Null when the ward is not
+ * among the results or they lack its parents.
+ */
+export function findWardParentIds(
+  suggestions: readonly LocationSuggestionMatch[] | null | undefined,
+  wardId: string | null | undefined,
+): { district_id: string; taluka_id: string } | null {
+  if (!wardId || !Array.isArray(suggestions)) return null;
+  const match = suggestions.find((suggestion) => suggestion.type === 'ward' && suggestion.id === wardId);
+  if (!match?.district_id || !match.taluka_id) return null;
+  return { district_id: match.district_id, taluka_id: match.taluka_id };
 }

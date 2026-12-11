@@ -9,33 +9,48 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import * as Location from 'expo-location';
-import { findLocationSelection, type LocationSelection } from '@civic/domain';
+import { useQueryClient } from '@tanstack/react-query';
+import type { NearestWardResponse } from '@civic/api-types';
+import type { LocationSelection } from '@civic/domain';
 
 import { logger } from '../../../utils/logger';
 import { findAddressAt } from '../../locations/geocoding.utils';
 import { locationsApi } from '../../locations/locations.api';
-import { EMPTY_LOCATION_SELECTION } from '../../locations/LocationCascadePicker';
 import type { PickedPoint } from '../../locations/AddressPicker';
-import { useLocationTree } from '../../locations/useLocationTree';
+import { EMPTY_LOCATION_SELECTION, fetchLocationSelection } from '../../locations/locations.queries';
 
 export function useReportLocation() {
-  const { tree } = useLocationTree();
+  const queryClient = useQueryClient();
   const [point, setPoint] = useState<PickedPoint | null>(null);
   const [address, setAddress] = useState('');
   const [selection, setSelection] = useState<LocationSelection>(EMPTY_LOCATION_SELECTION);
-  const [nearestWardId, setNearestWardId] = useState<string | null>(null);
+  const [nearestWard, setNearestWard] = useState<NearestWardResponse | null>(null);
+  const nearestWardId = nearestWard?.id ?? null;
   const [isLocating, setIsLocating] = useState(true);
   const [isLocationDenied, setIsLocationDenied] = useState(false);
 
-  // The nearest ward may arrive before the tree; it is applied once both exist.
+  // The nearest ward knows its taluka; its district and the picker's lists are loaded for it.
   useEffect(() => {
-    if (nearestWardId && tree.length) setSelection(findLocationSelection(tree, { ward_id: nearestWardId }));
-  }, [nearestWardId, tree]);
+    if (!nearestWard) return undefined;
+    let isCurrent = true;
+    fetchLocationSelection(queryClient, {
+      ward_id: nearestWard.id,
+      ward_name: nearestWard.name,
+      taluka_id: nearestWard.taluka_id,
+    })
+      .then((nearestSelection) => {
+        if (isCurrent && nearestSelection.ward) setSelection(nearestSelection);
+      })
+      .catch((error) => logger.warn('ReportLocation', 'Could not load the places around the nearest ward', error));
+    return () => {
+      isCurrent = false;
+    };
+  }, [nearestWard, queryClient]);
 
   const findWardFor = useCallback(async (latitude: number, longitude: number) => {
     try {
       const ward = await locationsApi.findNearestWard(latitude, longitude);
-      setNearestWardId(ward?.id ?? null);
+      setNearestWard(ward ?? null);
     } catch (error) {
       logger.warn('ReportLocation', 'Ward lookup failed', error);
     }
@@ -76,7 +91,7 @@ export function useReportLocation() {
     setPoint(null);
     setAddress('');
     setSelection(EMPTY_LOCATION_SELECTION);
-    setNearestWardId(null);
+    setNearestWard(null);
     locate();
   };
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getImageUrl, getRoleLabel } from '@civic/domain';
@@ -177,8 +178,8 @@ export default function ProfileScreen() {
     : [];
 
   return (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView style={[styles.flex, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.content}>
+    <View style={styles.flex}>
+      <KeyboardAwareScrollView style={[styles.flex, { backgroundColor: colors.canvas }]} contentContainerStyle={styles.content}>
         <BrandGradient style={{ height: BAND_HEIGHT + insets.top }} />
 
         {/* Identity card, raised over the gradient */}
@@ -357,8 +358,8 @@ export default function ProfileScreen() {
           onClose={() => setIsEditingHome(false)}
           onSaved={updateUser}
         />
-      </ScrollView>
-    </KeyboardAvoidingView>
+      </KeyboardAwareScrollView>
+    </View>
   );
 }
 

@@ -2,13 +2,11 @@ import { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
-  ScrollView,
   Pressable,
   StyleSheet,
   Switch,
-  KeyboardAvoidingView,
-  Platform,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import * as ImagePicker from 'expo-image-picker';
 import { useAuthStore } from '../../src/store/authStore';
 import { useUiStore } from '../../src/store/uiStore';
@@ -220,11 +218,8 @@ export default function WorkerProfile() {
   );
 
   return (
-    <KeyboardAvoidingView
-      style={styles.flex}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+    <View style={styles.flex}>
+      <KeyboardAwareScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <ScreenHeader variant="brand" title="Profile" overlap={HEADER_OVERLAP} />
 
         {/* Not a Card: Card clips its content, and the avatar rises out of the top edge. */}
@@ -362,7 +357,7 @@ export default function WorkerProfile() {
         </Button>
 
         <Text style={[theme.type.caption, styles.version, { color: colors['ink-subtle'] }]}>{getAppVersionLabel('Civic Seva Worker')}</Text>
-      </ScrollView>
+      </KeyboardAwareScrollView>
 
       {/* Edit profile */}
       <Sheet
@@ -400,7 +395,7 @@ export default function WorkerProfile() {
         />
         <TextField label="Phone" hint="Your phone number cannot be changed here." value={user?.phone || ''} editable={false} />
       </Sheet>
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
