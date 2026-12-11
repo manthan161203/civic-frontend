@@ -214,7 +214,6 @@
     "summary": "Fixed: {fixed} · Speed: {speed} · Would report again: {again}"
   },
   "report": {
-    "title": "Report an issue",
     "closeA11y": "Close the report and go home",
     "stepPhoto": "Photo",
     "stepPlace": "Place",

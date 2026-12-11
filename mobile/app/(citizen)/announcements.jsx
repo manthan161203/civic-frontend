@@ -18,6 +18,7 @@ import Pill from '../../src/components/ui/Pill';
 import ScreenHeader from '../../src/components/ui/ScreenHeader';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
+import { useLocaleTag, useT } from '@/i18n';
 
 /** The tone each level of government gets; the scope is always written out too. */
 const SCOPE_TONES = {
@@ -30,6 +31,8 @@ const SCOPE_TONES = {
 export default function AnnouncementsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
+  const localeTag = useLocaleTag();
   const { colors } = theme;
   const { clearAnnouncementBadge } = useNotificationStore();
   const [announcements, setAnnouncements] = useState([]);
@@ -72,7 +75,7 @@ export default function AnnouncementsScreen() {
 
   const toggleExpand = (id) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
-  const header = <ScreenHeader title="Announcements" onBack={() => router.navigate('/(citizen)/')} />;
+  const header = <ScreenHeader title={t('nav.screens.announcements')} onBack={() => router.navigate('/(citizen)/')} />;
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
   // wipes the header and any list already rendered, so a refresh looked
@@ -88,19 +91,21 @@ export default function AnnouncementsScreen() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         renderItem={({ item }) => {
           const scope = item.scope || 'state';
+          const scopeLabel = SCOPE_TONES[scope] ? t(`citizen.announcements.scope.${scope}`) : scope;
           const isExpanded = expanded[item.id];
+          const dateText = formatDate(item.created_at, localeTag);
 
           return (
             <Card
               onPress={() => toggleExpand(item.id)}
-              accessibilityLabel={`${scope} announcement, ${formatDate(item.created_at)}. ${item.title}`}
-              accessibilityHint={isExpanded ? 'Shows less' : 'Shows the full announcement'}
+              accessibilityLabel={t('citizen.announcements.cardLabel', { scope: scopeLabel, date: dateText, title: item.title })}
+              accessibilityHint={isExpanded ? t('citizen.announcements.collapseHint') : t('citizen.announcements.expandHint')}
               style={styles.card}
             >
               <View style={styles.cardTop}>
-                <Pill label={scope.charAt(0).toUpperCase() + scope.slice(1)} tone={SCOPE_TONES[scope] || 'neutral'} />
+                <Pill label={scopeLabel} tone={SCOPE_TONES[scope] || 'neutral'} />
                 <Text style={[theme.type.caption, styles.cardDate, { color: colors['ink-subtle'] }]}>
-                  {formatDate(item.created_at)}
+                  {dateText}
                 </Text>
                 <Icon name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color={colors['ink-subtle']} />
               </View>
@@ -128,8 +133,8 @@ export default function AnnouncementsScreen() {
         ListEmptyComponent={
           <EmptyState
             icon="megaphone"
-            title="No announcements for your ward"
-            message="News from your ward office and the government will appear here."
+            title={t('citizen.announcements.emptyTitle')}
+            message={t('citizen.announcements.emptyMessage')}
           />
         }
         contentContainerStyle={[styles.listContent, announcements.length === 0 && styles.grow]}

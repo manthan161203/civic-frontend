@@ -8,6 +8,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, RefreshControl } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { rewardsApi } from '../../src/features/rewards/rewards.api';
+import { getRewardLevelLabel } from '../../src/features/rewards/rewardEvents';
 import { useAuthStore } from '../../src/store/authStore';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import ErrorState from '../../src/components/ErrorState';
@@ -21,13 +22,9 @@ import SegmentedControl from '../../src/components/ui/SegmentedControl';
 import StatCard from '../../src/components/ui/StatCard';
 import { logger } from '../../src/utils/logger';
 import { useTheme } from '../../src/theme';
+import { useT } from '@/i18n';
 
 const TAB = { CITIZENS: 'citizens', WORKERS: 'workers', BADGES: 'badges' };
-const SEGMENTS = [
-  { key: TAB.CITIZENS, label: 'Citizens' },
-  { key: TAB.WORKERS, label: 'Workers' },
-  { key: TAB.BADGES, label: 'Badges' },
-];
 
 /** Badge tiers as tones; the tier is always written out as well. */
 const TIER_TONES = {
@@ -58,29 +55,37 @@ function RankCell({ rank, isMe }) {
 
 function CitizenRow({ item, index, myId }) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const isMe = item.user_id === myId;
+  const name = item.name || t('citizen.leaderboard.citizenFallbackName');
+  const rowLabel = t(isMe ? 'citizen.leaderboard.rowLabelMe' : 'citizen.leaderboard.rowLabel', {
+    rank: index + 1,
+    name,
+    count: item.total_points ?? 0,
+  });
   return (
     <View
       style={[styles.row, { backgroundColor: isMe ? colors['primary-soft'] : colors.surface, borderBottomColor: colors.divider }]}
       accessible
-      accessibilityLabel={`Rank ${index + 1}, ${item.name || 'User'}${isMe ? ', you' : ''}, ${item.total_points ?? 0} points`}
+      accessibilityLabel={rowLabel}
     >
       <RankCell rank={index + 1} isMe={isMe} />
-      <Avatar name={item.name || 'User'} size={40} tone={isMe ? 'brand' : 'neutral'} />
+      <Avatar name={name} size={40} tone={isMe ? 'brand' : 'neutral'} />
       <View style={styles.rowInfo}>
         <Text style={[theme.type.label, theme.fonts.semibold, { color: isMe ? colors.primary : colors.ink }]} numberOfLines={1}>
-          {item.name || 'User'} {isMe ? '(You)' : ''}
+          {isMe ? t('citizen.leaderboard.nameWithYou', { name }) : name}
         </Text>
         <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>
-          {item.badge_count ?? 0} badges · Lv.{item.level ?? 1} {item.level_name || ''}
+          {t('citizen.rewards.badgeCount', { count: item.badge_count ?? 0 })} ·{' '}
+          {t('citizen.rewards.level', { level: item.level ?? 1 })} {getRewardLevelLabel(item.level_name, t)}
         </Text>
       </View>
       <View style={styles.pointsCell}>
         <Text style={[theme.type.heading, theme.fonts.extrabold, { color: isMe ? colors.primary : colors.ink }]}>
           {item.total_points ?? 0}
         </Text>
-        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>pts</Text>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('citizen.rewards.pointsShort')}</Text>
       </View>
     </View>
   );
@@ -88,26 +93,34 @@ function CitizenRow({ item, index, myId }) {
 
 function WorkerRow({ item, index }) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
+  const name = item.name || t('citizen.leaderboard.workerFallbackName');
+  const tasksText = t('citizen.leaderboard.taskCount', { count: item.tasks_completed ?? 0 });
   const details = [
-    `${item.tasks_completed ?? 0} tasks`,
-    item.avg_rating ? `${item.avg_rating.toFixed(1)} stars` : null,
+    tasksText,
+    item.avg_rating ? t('citizen.leaderboard.ratingStars', { rating: item.avg_rating.toFixed(1) }) : null,
     item.ward || null,
   ].filter(Boolean);
   return (
     <View
       style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.divider }]}
       accessible
-      accessibilityLabel={`Rank ${index + 1}, ${item.name || 'Worker'}, ${details.join(', ')}, ${item.total_points ?? 0} points`}
+      accessibilityLabel={t('citizen.leaderboard.workerRowLabel', {
+        rank: index + 1,
+        name,
+        details: details.join(', '),
+        count: item.total_points ?? 0,
+      })}
     >
       <RankCell rank={index + 1} />
-      <Avatar name={item.name || 'Worker'} size={40} />
+      <Avatar name={name} size={40} />
       <View style={styles.rowInfo}>
         <Text style={[theme.type.label, theme.fonts.semibold, { color: colors.ink }]} numberOfLines={1}>
-          {item.name || 'Worker'}
+          {name}
         </Text>
         <View style={styles.subRow}>
-          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{item.tasks_completed ?? 0} tasks</Text>
+          <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{tasksText}</Text>
           {!!item.avg_rating && (
             <>
               <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}> · </Text>
@@ -120,7 +133,7 @@ function WorkerRow({ item, index }) {
       </View>
       <View style={styles.pointsCell}>
         <Text style={[theme.type.heading, theme.fonts.extrabold, { color: colors.ink }]}>{item.total_points ?? 0}</Text>
-        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>pts</Text>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('citizen.rewards.pointsShort')}</Text>
       </View>
     </View>
   );
@@ -128,27 +141,30 @@ function WorkerRow({ item, index }) {
 
 function BadgeCard({ badge }) {
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const tier = badge.tier?.toLowerCase() || 'bronze';
   const tone = TIER_TONES[tier] || 'neutral';
+  // A tier this version knows reads in the app's language; a new one as the server wrote it.
+  const tierLabel = badge.tier ? (TIER_TONES[tier] ? t(`citizen.leaderboard.tier.${tier}`) : badge.tier) : null;
   return (
     <View
       style={[styles.badgeCard, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: theme.radius.lg }]}
       accessible
-      accessibilityLabel={`${badge.name}${badge.tier ? `, ${badge.tier}` : ''}${badge.description ? `. ${badge.description}` : ''}`}
+      accessibilityLabel={`${badge.name}${tierLabel ? `, ${tierLabel}` : ''}${badge.description ? `. ${badge.description}` : ''}`}
     >
       <IconTile icon="award" tone={tone} size={52} />
       <Text style={[theme.type.label, theme.fonts.bold, styles.centred, { color: colors.ink }]} numberOfLines={2}>
         {badge.name}
       </Text>
-      {badge.tier ? <Pill label={badge.tier.toUpperCase()} tone={tone} /> : null}
+      {tierLabel ? <Pill label={tierLabel.toUpperCase()} tone={tone} /> : null}
       {badge.description && (
         <Text style={[theme.type.caption, styles.centred, { color: colors['ink-muted'] }]} numberOfLines={2}>
           {badge.description}
         </Text>
       )}
       {badge.points_required != null && (
-        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{badge.points_required} pts required</Text>
+        <Text style={[theme.type.caption, { color: colors['ink-subtle'] }]}>{t('citizen.leaderboard.pointsRequired', { count: badge.points_required })}</Text>
       )}
     </View>
   );
@@ -157,6 +173,7 @@ function BadgeCard({ badge }) {
 export default function LeaderboardScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const t = useT();
   const { colors } = theme;
   const { user } = useAuthStore();
   const [tab, setTab] = useState(TAB.CITIZENS);
@@ -203,7 +220,7 @@ export default function LeaderboardScreen() {
   };
 
   const header = (
-    <ScreenHeader title="Leaderboard & Badges" onBack={() => router.navigate('/(citizen)/performance')} />
+    <ScreenHeader title={t('citizen.leaderboard.title')} onBack={() => router.navigate('/(citizen)/performance')} />
   );
 
   // A skeleton, not a full-screen spinner: replacing the whole screen
@@ -227,18 +244,22 @@ export default function LeaderboardScreen() {
       {/* My Stats */}
       {myRewards && (
         <View style={styles.myStats}>
-          <StatCard value={myRewards.total_points ?? 0} label="My points" tone="saffron" />
-          <StatCard value={myRewards.rank ? `#${myRewards.rank}` : null} label="My rank" tone="primary" />
-          <StatCard value={myRewards.badges?.length ?? 0} label="My badges" />
+          <StatCard value={myRewards.total_points ?? 0} label={t('citizen.leaderboard.myPoints')} tone="saffron" />
+          <StatCard value={myRewards.rank ? `#${myRewards.rank}` : null} label={t('citizen.leaderboard.myRank')} tone="primary" />
+          <StatCard value={myRewards.badges?.length ?? 0} label={t('citizen.leaderboard.myBadges')} />
         </View>
       )}
 
       <SegmentedControl
-        segments={SEGMENTS}
+        segments={[
+          { key: TAB.CITIZENS, label: t('citizen.leaderboard.citizensTab') },
+          { key: TAB.WORKERS, label: t('citizen.leaderboard.workersTab') },
+          { key: TAB.BADGES, label: t('citizen.leaderboard.badgesTab') },
+        ]}
         value={tab}
         onChange={setTab}
         style={styles.segments}
-        accessibilityLabel="Leaderboard view"
+        accessibilityLabel={t('citizen.leaderboard.tabsLabel')}
       />
 
       {/* Content */}
@@ -250,7 +271,14 @@ export default function LeaderboardScreen() {
             <CitizenRow item={item} index={index} myId={user?.id} />
           )}
           refreshControl={refreshControl}
-          ListEmptyComponent={<EmptyState icon="trophy" title="No points yet" message="Report an issue to start." isCompact />}
+          ListEmptyComponent={
+            <EmptyState
+              icon="trophy"
+              title={t('citizen.leaderboard.citizensEmptyTitle')}
+              message={t('citizen.leaderboard.citizensEmptyMessage')}
+              isCompact
+            />
+          }
           contentContainerStyle={styles.listContent}
         />
       )}
@@ -261,7 +289,7 @@ export default function LeaderboardScreen() {
           keyExtractor={(item) => String(item.user_id)}
           renderItem={({ item, index }) => <WorkerRow item={item} index={index} />}
           refreshControl={refreshControl}
-          ListEmptyComponent={<EmptyState icon="trophy" title="No worker points yet" isCompact />}
+          ListEmptyComponent={<EmptyState icon="trophy" title={t('citizen.leaderboard.workersEmptyTitle')} isCompact />}
           contentContainerStyle={styles.listContent}
         />
       )}
@@ -273,7 +301,7 @@ export default function LeaderboardScreen() {
           numColumns={2}
           renderItem={({ item }) => <BadgeCard badge={item} />}
           refreshControl={refreshControl}
-          ListEmptyComponent={<EmptyState icon="award" title="No badges yet" isCompact />}
+          ListEmptyComponent={<EmptyState icon="award" title={t('citizen.leaderboard.badgesEmptyTitle')} isCompact />}
           contentContainerStyle={styles.badgeContent}
           columnWrapperStyle={styles.badgeColumns}
         />

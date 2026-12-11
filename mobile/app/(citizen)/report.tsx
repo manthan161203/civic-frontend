@@ -245,7 +245,7 @@ export default function ReportScreen() {
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <ScreenHeader
         variant="surface"
-        title={t('issue.report.title')}
+        title={t('nav.citizenTabs.reportAccessibility')}
         onBack={() => router.push('/(citizen)/')}
         backIcon="close"
         backLabel={t('issue.report.closeA11y')}
