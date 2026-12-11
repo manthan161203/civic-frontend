@@ -1,4 +1,4 @@
-import type { MapPressEvent } from './webMap.types';
+import type { Coordinate, MapPadding, MapPressEvent } from './webMap.types';
 
 const FULL_CIRCLE_DEGREES = 360;
 const MIN_ZOOM = 1;
@@ -20,3 +20,18 @@ export function regionToZoom(latitudeDelta: number | undefined): number {
 export function toPressEvent(lat: number, lng: number): MapPressEvent {
   return { nativeEvent: { coordinate: { latitude: lat, longitude: lng } } };
 }
+
+/** The south-west and north-east corners around `coordinates`, or null when there are none. */
+export function boundsOf(coordinates: readonly Coordinate[]): { south: number; west: number; north: number; east: number } | null {
+  if (!coordinates.length) return null;
+  const latitudes = coordinates.map((point) => point.latitude);
+  const longitudes = coordinates.map((point) => point.longitude);
+  return {
+    south: Math.min(...latitudes),
+    west: Math.min(...longitudes),
+    north: Math.max(...latitudes),
+    east: Math.max(...longitudes),
+  };
+}
+
+export const NO_PADDING: MapPadding = { top: 0, right: 0, bottom: 0, left: 0 };
