@@ -1,28 +1,30 @@
 /**
- * District → taluka → ward, as three dropdowns read from the one cached tree.
+ * District → taluka → ward, as three fields, each loaded only when it is needed: every
+ * district, then the talukas of the district picked, then the wards of the taluka picked
+ * (`locations.queries.ts`).
  *
- * Picking a level clears the levels below it. The profile screen had three
- * copies of this, each loading talukas and wards with its own requests.
+ * A field opens its choices in a full-height sheet with the search box at the top and the list
+ * under it, all above the keyboard. The list used to open inline inside the page's scroll
+ * view, so on Android the matches were drawn under the keyboard and, in setup, the open list
+ * could slide under the header where it could not be tapped.
+ *
+ * Picking a level clears the levels below it.
  */
 
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import {
-  findTalukas,
-  findWards,
-  type LocationLevel,
-  type LocationNode,
-  type LocationSelection,
-} from '@civic/domain';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import type { LocationNode, LocationSelection, WardNode } from '@civic/domain';
 
+import ErrorState from '../../components/ErrorState';
 import Icon from '../../components/ui/Icon';
+import Sheet from '../../components/ui/Sheet';
 import { useTheme } from '../../theme';
-import { useLocationTree } from './useLocationTree';
+import { useDistricts, useTalukas, useWards } from './locations.queries';
+
+export { EMPTY_LOCATION_SELECTION } from './locations.queries';
 
 // Rural talukas list 100+ gram panchayats, so a long level gets a search box.
 const SEARCH_THRESHOLD = 15;
-
-export const EMPTY_LOCATION_SELECTION: LocationSelection = { district: null, taluka: null, ward: null };
 
 interface LocationCascadePickerProps {
   selection: LocationSelection;
@@ -31,42 +33,56 @@ interface LocationCascadePickerProps {
   isRequired?: boolean;
 }
 
-interface LevelDropdownProps<T extends LocationNode> {
+interface LevelFieldProps<T extends LocationNode> {
   label: string;
+  /** The level's name in lower case, for "Search wards" and "Choose a ward". */
+  noun: string;
   placeholder: string;
-  options: readonly T[];
+  options: readonly T[] | undefined;
   selected: T | null;
-  isOpen: boolean;
   isEnabled: boolean;
+  isLoading: boolean;
+  error: unknown;
+  onRetry: () => void;
   describe: (option: T) => string;
-  onToggle: () => void;
   onPick: (option: T) => void;
 }
 
-function LevelDropdown<T extends LocationNode>({
+function LevelField<T extends LocationNode>({
   label,
+  noun,
   placeholder,
   options,
   selected,
-  isOpen,
   isEnabled,
+  isLoading,
+  error,
+  onRetry,
   describe,
-  onToggle,
   onPick,
-}: LevelDropdownProps<T>) {
+}: LevelFieldProps<T>) {
   const theme = useTheme();
   const { colors } = theme;
-  // Cleared whenever the list opens, closes or a choice is made, so it never outlives its list.
+  const [isOpen, setIsOpen] = useState(false);
+  // Cleared whenever the sheet opens or a choice is made, so it never outlives its list.
   const [query, setQuery] = useState('');
-  const isSearchable = options.length > SEARCH_THRESHOLD;
+  const choices = options ?? [];
+  const isSearchable = choices.length > SEARCH_THRESHOLD;
   const needle = query.trim().toLowerCase();
-  const shown = needle ? options.filter((option) => describe(option).toLowerCase().includes(needle)) : options;
+  // Anywhere in the name, not only at the start: "Raiya" finds "Old Raiya Road".
+  const shown = needle ? choices.filter((option) => describe(option).toLowerCase().includes(needle)) : choices;
+
+  const open = () => {
+    setQuery('');
+    setIsOpen(true);
+  };
+
   return (
     <View style={styles.fieldGroup}>
       <Text style={[theme.type.label, { color: colors['ink-muted'] }]}>{label}</Text>
       <Pressable
         style={[
-          styles.dropdownButton,
+          styles.fieldButton,
           {
             borderRadius: theme.radius.md,
             borderColor: isOpen ? colors.primary : colors.border,
@@ -74,13 +90,11 @@ function LevelDropdown<T extends LocationNode>({
           },
           !isEnabled && styles.disabled,
         ]}
-        onPress={() => {
-          setQuery('');
-          onToggle();
-        }}
+        onPress={open}
         disabled={!isEnabled}
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityHint={`Opens the list of ${noun}s`}
         accessibilityState={{ expanded: isOpen, disabled: !isEnabled }}
       >
         <Text
@@ -94,47 +108,65 @@ function LevelDropdown<T extends LocationNode>({
         >
           {selected ? describe(selected) : placeholder}
         </Text>
-        <Icon name={isOpen ? 'chevron-up' : 'chevron-down'} size={20} color={colors['ink-muted']} />
+        <Icon name="chevron-down" size={20} color={colors['ink-muted']} />
       </Pressable>
-      {isOpen && (
-        <View
-          style={[
-            styles.dropdownMenu,
-            theme.elevation[2],
-            { borderRadius: theme.radius.md, borderColor: colors.border, backgroundColor: colors['surface-raised'] },
-          ]}
-        >
-          {isSearchable ? (
-            <View style={[styles.searchRow, { borderBottomColor: colors.divider }]}>
-              <Icon name="search" size={18} color={colors['ink-subtle']} />
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder={`Search ${label.replace(/\s*\*$/, '').toLowerCase()}s`}
-                placeholderTextColor={colors['ink-subtle']}
-                style={[theme.type.body, styles.flex, { color: colors.ink }]}
-                autoCorrect={false}
-                autoCapitalize="none"
-                accessibilityLabel={`Search ${label}`}
-              />
-            </View>
-          ) : null}
-          <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.dropdownScroll}>
-            {shown.length === 0 ? (
+
+      <Sheet
+        isVisible={isOpen}
+        onClose={() => setIsOpen(false)}
+        title={`Choose a ${noun}`}
+        isScrollable={false}
+        isFullHeight
+      >
+        {isSearchable ? (
+          <View
+            style={[
+              styles.searchRow,
+              { borderRadius: theme.radius.md, borderColor: colors.border, backgroundColor: colors['surface-alt'] },
+            ]}
+          >
+            <Icon name="search" size={18} color={colors['ink-subtle']} />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder={`Search ${noun}s`}
+              placeholderTextColor={colors['ink-subtle']}
+              style={[theme.type.body, styles.flex, styles.searchInput, { color: colors.ink }]}
+              autoCorrect={false}
+              autoCapitalize="none"
+              autoFocus
+              returnKeyType="search"
+              accessibilityLabel={`Search ${noun}s`}
+            />
+          </View>
+        ) : null}
+        {isLoading && !options ? (
+          <ActivityIndicator style={styles.loading} color={colors.primary} accessibilityLabel={`Loading ${noun}s`} />
+        ) : error && !options ? (
+          <ErrorState error={error} onRetry={onRetry} compact />
+        ) : (
+          <FlatList
+            data={shown}
+            keyExtractor={(option) => option.id}
+            style={styles.flex}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            ListEmptyComponent={
               <Text style={[theme.type.body, styles.noMatch, { color: colors['ink-muted'] }]}>No match</Text>
-            ) : null}
-            {shown.map((option, index) => {
+            }
+            renderItem={({ item: option, index }) => {
               const isSelected = selected?.id === option.id;
               return (
                 <Pressable
-                  key={option.id}
                   style={({ pressed }) => [
-                    styles.dropdownItem,
+                    styles.option,
+                    { borderRadius: theme.radius.md },
                     index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider },
                     (isSelected || pressed) && { backgroundColor: colors['primary-soft'] },
                   ]}
                   onPress={() => {
                     setQuery('');
+                    setIsOpen(false);
                     onPick(option);
                   }}
                   accessibilityRole="button"
@@ -153,63 +185,60 @@ function LevelDropdown<T extends LocationNode>({
                   {isSelected ? <Icon name="check" size={18} color={colors.primary} /> : null}
                 </Pressable>
               );
-            })}
-          </ScrollView>
-        </View>
-      )}
+            }}
+          />
+        )}
+      </Sheet>
     </View>
   );
 }
 
 export default function LocationCascadePicker({ selection, onChange, isRequired = false }: LocationCascadePickerProps) {
-  const { tree, isLoading } = useLocationTree();
-  const [openLevel, setOpenLevel] = useState<LocationLevel | null>(null);
+  const districts = useDistricts();
+  const talukas = useTalukas(selection.district?.id);
+  const wards = useWards(selection.taluka?.id);
   const requiredMark = isRequired ? ' *' : '';
-  const toggle = (level: LocationLevel) => setOpenLevel((current) => (current === level ? null : level));
 
   return (
     <View>
-      <LevelDropdown
+      <LevelField<LocationNode>
         label={`District${requiredMark}`}
-        placeholder={isLoading ? 'Loading…' : '-- Select District --'}
-        options={tree}
+        noun="district"
+        placeholder={districts.isPending ? 'Loading…' : '-- Select District --'}
+        options={districts.data}
         selected={selection.district}
-        isOpen={openLevel === 'district'}
-        isEnabled={!isLoading}
+        isEnabled={!districts.isPending || Boolean(districts.error)}
+        isLoading={districts.isFetching}
+        error={districts.error}
+        onRetry={() => districts.refetch()}
         describe={(district) => district.name}
-        onToggle={() => toggle('district')}
-        onPick={(district) => {
-          setOpenLevel(null);
-          onChange({ district, taluka: null, ward: null });
-        }}
+        onPick={(district) => onChange({ district, taluka: null, ward: null })}
       />
-      <LevelDropdown
+      <LevelField<LocationNode>
         label={`Taluka${requiredMark}`}
+        noun="taluka"
         placeholder="-- Select Taluka --"
-        options={findTalukas(tree, selection.district?.id)}
+        options={talukas.data}
         selected={selection.taluka}
-        isOpen={openLevel === 'taluka'}
         isEnabled={Boolean(selection.district)}
+        isLoading={talukas.isFetching}
+        error={talukas.error}
+        onRetry={() => talukas.refetch()}
         describe={(taluka) => taluka.name}
-        onToggle={() => toggle('taluka')}
-        onPick={(taluka) => {
-          setOpenLevel(null);
-          onChange({ district: selection.district, taluka, ward: null });
-        }}
+        onPick={(taluka) => onChange({ district: selection.district, taluka, ward: null })}
       />
-      <LevelDropdown
+      <LevelField<WardNode>
         label={`Ward${requiredMark}`}
+        noun="ward"
         placeholder="-- Select Ward --"
-        options={findWards(tree, selection.taluka?.id)}
+        options={wards.data}
         selected={selection.ward}
-        isOpen={openLevel === 'ward'}
         isEnabled={Boolean(selection.taluka)}
+        isLoading={wards.isFetching}
+        error={wards.error}
+        onRetry={() => wards.refetch()}
         describe={(ward) => `${ward.name} (${ward.ward_number})`}
-        onToggle={() => toggle('ward')}
-        onPick={(ward) => {
-          setOpenLevel(null);
-          onChange({ ...selection, ward });
-        }}
+        onPick={(ward) => onChange({ ...selection, ward })}
       />
     </View>
   );
@@ -217,7 +246,7 @@ export default function LocationCascadePicker({ selection, onChange, isRequired 
 
 const styles = StyleSheet.create({
   fieldGroup: { marginBottom: 16, gap: 6 },
-  dropdownButton: {
+  fieldButton: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -228,16 +257,16 @@ const styles = StyleSheet.create({
   },
   disabled: { opacity: 0.6 },
   flex: { flex: 1 },
-  dropdownMenu: { borderWidth: StyleSheet.hairlineWidth, marginTop: 4, maxHeight: 300, overflow: 'hidden' },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     minHeight: 48,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 14,
+    borderWidth: 1,
   },
+  searchInput: { minHeight: 46 },
+  loading: { marginTop: 32 },
   noMatch: { paddingHorizontal: 16, paddingVertical: 14 },
-  dropdownScroll: { maxHeight: 240 },
-  dropdownItem: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16, paddingVertical: 10 },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16, paddingVertical: 10 },
 });
