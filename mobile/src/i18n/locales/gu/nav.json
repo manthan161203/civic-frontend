@@ -1,0 +1,30 @@
+{
+  "citizenTabs": {
+    "home": "હોમ",
+    "map": "નકશો",
+    "report": "જાણ કરો",
+    "reportAccessibility": "સમસ્યાની જાણ કરો",
+    "rewards": "ઇનામ",
+    "profile": "પ્રોફાઇલ"
+  },
+  "workerTabs": {
+    "today": "આજે",
+    "map": "નકશો",
+    "tasks": "કામ",
+    "tasksAccessibility": "મારાં કામ",
+    "stats": "આંકડા",
+    "profile": "પ્રોફાઇલ"
+  },
+  "screens": {
+    "alerts": "સૂચનાઓ",
+    "announcements": "જાહેરાતો",
+    "aiChat": "AI સહાયક",
+    "rewards": "ઇનામ",
+    "issueDetails": "સમસ્યાની વિગતો",
+    "taskDetails": "કામની વિગતો"
+  },
+  "tabBar": {
+    "newCount_one": "{label}, {count} નવી",
+    "newCount_other": "{label}, {count} નવી"
+  }
+}
