@@ -9,6 +9,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import {
   FlatList,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -224,7 +225,7 @@ function ReplyLine({ block, styles }: { block: ReplyBlock; styles: Styles }) {
   const text = (
     <Text style={[styles.assistantText, block.kind === 'bullet' && styles.bulletText]}>
       {block.parts.map((part, index) => (
-        <Text key={index} style={part.isBold ? styles.bold : undefined}>
+        <Text key={index} style={part.isCode ? styles.code : part.isBold ? styles.bold : undefined}>
           {part.text}
         </Text>
       ))}
@@ -310,6 +311,11 @@ function createStyles({ colors, space, radius, type, fonts }: Theme) {
     bulletMark: { ...type.body, color: colors.primary },
     bulletText: { flex: 1 },
     bold: fonts.bold,
+    // Inline code (an issue reference): a monospace span on a tint, without the backticks.
+    code: {
+      fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+      backgroundColor: colors['surface-alt'],
+    },
     typing: { flexDirection: 'row', gap: space[1], paddingVertical: space[3] },
     dot: { width: 8, height: 8, borderRadius: radius.full, backgroundColor: colors['ink-subtle'] },
     // A horizontal ScrollView otherwise grows to fill the column on web, stretching the chips.

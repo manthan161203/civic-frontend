@@ -192,7 +192,18 @@ export function useIssueDetail(issueId: string) {
     }
   };
 
+  /* Reopening takes back the points paid for the fix, so it is asked first. */
+  const confirmReopen = () =>
+    confirm({
+      title: 'Reopen this issue?',
+      message:
+        'It goes back to open and waits for a worker again. The points given for this fix are taken back.',
+      confirmLabel: 'Reopen',
+      destructive: true,
+    });
+
   const reopen = async () => {
+    if (!(await confirmReopen())) return;
     setIsReopening(true);
     try {
       await issuesApi.reopen(issueId);
@@ -242,6 +253,7 @@ export function useIssueDetail(issueId: string) {
   /** A one-star rating also reopens the issue for review. */
   const rate = async (rating: number) => {
     if (isRating) return;
+    if (rating === REOPENING_RATING && !(await confirmReopen())) return;
     setIsRating(true);
     try {
       const updated = await issuesApi.update(issueId, { citizen_rating: rating });

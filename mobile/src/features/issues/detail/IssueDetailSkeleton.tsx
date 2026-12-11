@@ -1,11 +1,11 @@
 /**
  * The issue screen's shape while it loads: the photo hero, then the sheet with the chips, the
- * title, the three facts, the progress card and the comments. The back button is live already.
+ * title, the three facts, the progress card and the comments, under the screen's top bar
+ * (IssueTopBar, which places itself), whose back button is live already.
  */
 
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SkeletonBlock } from '../../../components/Skeleton';
 import { useTheme } from '../../../theme';
@@ -13,9 +13,14 @@ import { useTheme } from '../../../theme';
 export const HERO_HEIGHT = 280;
 export const SHEET_OVERLAP = 28;
 
-export default function IssueDetailSkeleton({ topBar }: { topBar?: ReactNode }) {
+interface IssueDetailSkeletonProps {
+  topBar?: ReactNode;
+  /** Room left at the top for the bar. */
+  topBarHeight: number;
+}
+
+export default function IssueDetailSkeleton({ topBar, topBarHeight }: IssueDetailSkeletonProps) {
   const theme = useTheme();
-  const insets = useSafeAreaInsets();
   const card = [
     styles.card,
     { backgroundColor: theme.colors.surface, borderColor: theme.colors.border, borderRadius: theme.radius.lg },
@@ -23,6 +28,7 @@ export default function IssueDetailSkeleton({ topBar }: { topBar?: ReactNode }) 
   return (
     <View style={[styles.fill, { backgroundColor: theme.colors.canvas }]}>
       <View accessibilityRole="progressbar" accessibilityLabel="Loading the issue" style={styles.fill}>
+        <View style={{ height: topBarHeight }} />
         <SkeletonBlock height={HERO_HEIGHT} radius={0} />
         <View
           style={[
@@ -54,7 +60,7 @@ export default function IssueDetailSkeleton({ topBar }: { topBar?: ReactNode }) 
           </View>
         </View>
       </View>
-      <View style={[styles.topBar, { top: insets.top + 8 }]}>{topBar}</View>
+      {topBar}
     </View>
   );
 }
@@ -64,5 +70,4 @@ const styles = StyleSheet.create({
   sheet: { marginTop: -SHEET_OVERLAP, padding: 20, gap: 12 },
   row: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
   card: { padding: 16, gap: 12, borderWidth: StyleSheet.hairlineWidth },
-  topBar: { position: 'absolute', left: 16, right: 16 },
 });

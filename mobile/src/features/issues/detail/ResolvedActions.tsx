@@ -3,8 +3,8 @@
  *
  * One main action here (principle 3): the reporter is asked how it
  * went. Everything for when it is not fixed (dispute, reopen, report the worker) sits behind
- * "Not fixed?" in a sheet, each with one line on what it does. Another citizen may only
- * report the worker.
+ * "Not fixed?" in a sheet, each with one line on what it does. Only the reporter may complain
+ * about the worker (the backend refuses anyone else), so other readers see nothing here.
  */
 
 import { useRef, useState } from 'react';

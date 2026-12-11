@@ -5,13 +5,16 @@
  *
  * The filters only narrow what is already loaded; the counts are the loaded issues, nothing
  * else. Pins take their colour from the status tone every other screen uses.
+ *
+ * The tab stays mounted, so coming back to it reloads the issues around the same point
+ * (quietly, at most once every 30 seconds) instead of showing what was there when it first opened.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { getErrorMessage } from '@civic/api-client';
 import { formatRelativeTime, getImageUrl, getIssueStatusLabel, getIssueTypeLabel } from '@civic/domain';
 import { ISSUE_STATUS_TONES } from '@civic/ui-tokens';
@@ -36,6 +39,8 @@ import { logger } from '../../src/utils/logger';
 // location. A permission prompt nobody answers never resolves at all.
 const LOCATION_TIMEOUT_MS = 8000;
 const NEARBY_RADIUS_KM = 5;
+/** Returning to the map reloads the issues, but not more often than this. */
+const REFETCH_INTERVAL_MS = 30000;
 const MAX_LISTED = 3;
 const AREA_DELTA = 0.02;
 const ISSUE_DELTA = 0.01;
@@ -80,6 +85,9 @@ export default function MapScreen() {
   const [error, setError] = useState(null);
   const [filterKey, setFilterKey] = useState('all');
   const [selectedId, setSelectedId] = useState(null);
+  // Read by the focus reload, which must not change identity on every render.
+  const loadedAtRef = useRef(0);
+  const centreRef = useRef(null);
 
   const init = async () => {
     setLoading(true);
@@ -115,6 +123,7 @@ export default function MapScreen() {
         return;
       }
       const loc = { coords };
+      centreRef.current = { latitude: coords.latitude, longitude: coords.longitude };
       setUserLocation(loc.coords);
       setIsLiveLocation(isLive);
       const nearby = await issuesApi.listNearby({
@@ -123,6 +132,7 @@ export default function MapScreen() {
         radiusKm: NEARBY_RADIUS_KM,
       });
       setIssues(nearby);
+      loadedAtRef.current = Date.now();
       // After loading, snap map to user location
       setTimeout(() => {
         mapRef.current?.animateToRegion({
@@ -151,6 +161,19 @@ export default function MapScreen() {
   useEffect(() => {
     init();
   }, []);
+
+  // The first focus is the mount, which init() covers; later ones reload around the same point.
+  useFocusEffect(
+    useCallback(() => {
+      const centre = centreRef.current;
+      if (!centre || Date.now() - loadedAtRef.current < REFETCH_INTERVAL_MS) return;
+      loadedAtRef.current = Date.now();
+      issuesApi
+        .listNearby({ latitude: centre.latitude, longitude: centre.longitude, radiusKm: NEARBY_RADIUS_KM })
+        .then(setIssues)
+        .catch((refreshError) => logger.warn('CitizenMap', 'Reloading nearby issues failed', refreshError));
+    }, []),
+  );
 
   // A chosen issue, from its pin or from the list, is brought to the middle of the map.
   useEffect(() => {

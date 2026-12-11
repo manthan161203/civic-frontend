@@ -28,28 +28,34 @@ export function buildIssueSuggestions(issue: IssueResponse): Suggestion[] {
   ];
 }
 
-export type ReplyPart = { text: string; isBold: boolean };
+export type ReplyPart = { text: string; isBold: boolean; isCode: boolean };
 export type ReplyBlock =
   | { kind: 'paragraph'; parts: ReplyPart[] }
   | { kind: 'bullet'; parts: ReplyPart[] };
 
 const BULLET = /^(?:[*•-]|\d+[.)])\s+/;
-const BOLD = /\*\*([^*]+)\*\*/g;
+/** `**bold**` or `` `code` `` (the model quotes ids such as an issue reference this way). */
+const INLINE_MARK = /\*\*([^*]+)\*\*|`([^`]+)`/g;
 
-function splitBold(line: string): ReplyPart[] {
+function splitInline(line: string): ReplyPart[] {
   const parts: ReplyPart[] = [];
   let last = 0;
-  for (const match of line.matchAll(BOLD)) {
+  for (const match of line.matchAll(INLINE_MARK)) {
     const start = match.index ?? 0;
-    if (start > last) parts.push({ text: line.slice(last, start), isBold: false });
-    parts.push({ text: match[1], isBold: true });
+    if (start > last) parts.push({ text: line.slice(last, start), isBold: false, isCode: false });
+    const [, boldText, codeText] = match;
+    parts.push(
+      boldText !== undefined
+        ? { text: boldText, isBold: true, isCode: false }
+        : { text: codeText, isBold: false, isCode: true },
+    );
     last = start + match[0].length;
   }
-  if (last < line.length) parts.push({ text: line.slice(last), isBold: false });
+  if (last < line.length) parts.push({ text: line.slice(last), isBold: false, isCode: false });
   return parts;
 }
 
-/** The assistant's reply as paragraphs and bullet points, with **bold** kept. */
+/** The assistant's reply as paragraphs and bullet points, with **bold** and `code` kept, marks removed. */
 export function parseReply(reply: string): ReplyBlock[] {
   return reply
     .split('\n')
@@ -57,8 +63,8 @@ export function parseReply(reply: string): ReplyBlock[] {
     .filter(Boolean)
     .map((line) =>
       BULLET.test(line)
-        ? { kind: 'bullet', parts: splitBold(line.replace(BULLET, '')) }
-        : { kind: 'paragraph', parts: splitBold(line) },
+        ? { kind: 'bullet', parts: splitInline(line.replace(BULLET, '')) }
+        : { kind: 'paragraph', parts: splitInline(line) },
     );
 }
 
